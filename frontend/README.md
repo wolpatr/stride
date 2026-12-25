@@ -1,7 +1,6 @@
 # Stride frontend (v2)
 
-The next-generation Stride web client — a ground-up rewrite of `frontend`
-following the strangler-fig plan in `devdocs/UX_INCREMENTAL_MIGRATION_PLAN.md`.
+The next-generation Stride web client — a ground-up rewrite of `frontend`.
 
 ## Stack
 

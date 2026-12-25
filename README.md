@@ -37,7 +37,8 @@ Edit `.env`:
 - Set `LOCAL_PATH` to an absolute data directory you control (for example
   `/var/opt/stride`).
 - Replace `DB_PASSWORD`, `POSTGRES_PASSWORD`, `SECRET_KEY` and `FERNET_KEY` with your own
-  generated values. Stride refuses to start while any published example value remains.
+  generated values. Stride refuses to start while `DB_PASSWORD`, `SECRET_KEY` or `FERNET_KEY`
+  is still the published example value.
   - `openssl rand -hex 32` for `DB_PASSWORD`, `POSTGRES_PASSWORD` and `SECRET_KEY`
   - `openssl rand -base64 32 | tr '+/' '-_'` for `FERNET_KEY`
 - Set `STRIDE_HOST` to the URL where Stride will be reachable, for example

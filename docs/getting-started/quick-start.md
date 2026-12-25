@@ -66,7 +66,7 @@ Set `STRIDE_SOURCE_PATH=/opt/stride` in `.env` so Compose can find the build con
 
 Now set the values in `.env` to match your environment. The data storage location is controlled by `LOCAL_PATH` — it is commented out by default and defaults to `/var/opt/stride`. Uncomment and change it if you need a different path.
 
-The `DB_PASSWORD`, `POSTGRES_PASSWORD`, `SECRET_KEY` and `FERNET_KEY` values in `.env.example` are published, so anyone can read them, and Stride refuses to start while any of them is still set. Replace each one with a value you generate yourself.
+The `DB_PASSWORD`, `POSTGRES_PASSWORD`, `SECRET_KEY` and `FERNET_KEY` values in `.env.example` are published, so anyone can read them. Replace each one with a value you generate yourself; Stride refuses to start while `DB_PASSWORD`, `SECRET_KEY` or `FERNET_KEY` is still the published example value, and `POSTGRES_PASSWORD` must match `DB_PASSWORD`.
 
 Here is an explanation of what you can set in the `.env`:
 
