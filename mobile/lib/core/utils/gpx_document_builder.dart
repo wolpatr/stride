@@ -143,7 +143,7 @@ class GpxDocumentWriter {
       ..writeln('<?xml version="1.0" encoding="UTF-8"?>')
       ..write('<gpx version="1.1" creator="Stride mobile app" ')
       ..write('xmlns="http://www.topografix.com/GPX/1/1"');
-    if (hasHeartRate || hasCadence) {
+    if (hasHeartRate || hasCadence || hasPower) {
       _sink.write(' $_gpxtpxNamespace');
     }
     if (hasPower) {

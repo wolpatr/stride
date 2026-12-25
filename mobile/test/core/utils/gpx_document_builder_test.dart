@@ -160,6 +160,7 @@ void main() {
         ],
       );
 
+      expect(gpx, contains('xmlns:gpxtpx='));
       expect(gpx, contains('xmlns:ns3='));
       expect(gpx, contains('<ns3:wrapper>'));
       expect(gpx, contains('<ns3:power>250</ns3:power>'));

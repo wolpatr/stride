@@ -81,16 +81,16 @@ class HealthAccessService {
     if (!_healthSyncEnabled) return false;
     final before = await load();
     try {
-      await _saveSettings.setAccessRequested();
-    } catch (_) {
-      // Asking still goes ahead; the flag only stops the automatic prompt.
-    }
-    try {
       await _access.request();
     } on AppException {
       rethrow;
     } catch (e) {
       throw AppException(AppErrorCode.healthUnavailable, cause: e);
+    }
+    try {
+      await _saveSettings.setAccessRequested();
+    } catch (_) {
+      // The flag only stops the automatic prompt.
     }
     final after = await load();
     _diagnostics.recordBreadcrumbSync(

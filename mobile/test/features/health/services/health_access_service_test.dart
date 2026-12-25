@@ -186,6 +186,7 @@ void main() {
         ),
       );
       expect(drained, 0);
+      expect(await saveSettings.isAccessRequested(), isFalse);
     });
 
     test('asks for nothing when the feature is off', () async {
