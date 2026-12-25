@@ -133,7 +133,8 @@ function buildGradient(
     if (binCount === 1) {
       return GRADIENT_PALETTE[Math.floor(GRADIENT_PALETTE.length / 2)]!
     }
-    const paletteIndex = Math.round((bin * (GRADIENT_PALETTE.length - 1)) / (binCount - 1))
+    const paletteBin = metric === 'pace' ? binCount - 1 - bin : bin
+    const paletteIndex = Math.round((paletteBin * (GRADIENT_PALETTE.length - 1)) / (binCount - 1))
     return GRADIENT_PALETTE[paletteIndex] ?? GRADIENT_PALETTE[0]!
   }
   const bins: MapGradientBin[] = Array.from({ length: binCount }, (_, bin) => ({

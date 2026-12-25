@@ -12,6 +12,8 @@ import {
   GRADIENT_BIN_COUNT,
   nearestSampleForChartX,
 } from '@/features/activities/utils/routeMap'
+import { themeColor } from '@/lib/themeColor'
+
 import { makeActivity, NO_PRIVACY } from './fixtures/activity'
 
 const UNIT_TEXT: Partial<Record<UnitKey, string>> = {
@@ -260,6 +262,43 @@ describe('buildRouteMapModel', () => {
       unitLabel,
     )
     expect(belowStep.splits).toEqual([])
+  })
+
+  it('maps the fastest pace bin to the hot end of the palette', () => {
+    const route = buildRouteMapModel(
+      routeStreams(),
+      makeActivity(),
+      null,
+      'metric',
+      null,
+      unitLabel,
+    )
+    const gradient = route.gradients.pace!
+    const fastestBin = gradient.bins[0]!
+    const slowestBin = gradient.bins[gradient.bins.length - 1]!
+
+    expect(fastestBin.max).toBeLessThan(slowestBin.min)
+    expect(fastestBin.color).toBe(themeColor('--color-hr'))
+    expect(slowestBin.color).toBe(themeColor('--color-info'))
+    const fastestSegment = gradient.segments.find((segment) => segment.bin === 0)
+    expect(fastestSegment?.points.at(-1)).toEqual({ lat: 38.72, lng: -9.1 })
+  })
+
+  it('maps high speed and heart rate to the hot end of the palette', () => {
+    const route = buildRouteMapModel(
+      routeStreams(),
+      makeActivity({ activityType: 'ride' }),
+      null,
+      'metric',
+      null,
+      unitLabel,
+    )
+    const speed = route.gradients.speed!
+    expect(speed.bins[0]?.color).toBe(themeColor('--color-info'))
+    expect(speed.bins[speed.bins.length - 1]?.color).toBe(themeColor('--color-hr'))
+    const hr = route.gradients.hr!
+    expect(hr.bins[0]?.color).toBe(themeColor('--color-info'))
+    expect(hr.bins[hr.bins.length - 1]?.color).toBe(themeColor('--color-hr'))
   })
 
   it('starts a new gradient run at a pause break', () => {
