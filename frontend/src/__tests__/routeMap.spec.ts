@@ -9,6 +9,7 @@ import {
   buildSplitsChart,
   buildSplitTooltipRows,
   chartXForSample,
+  chartXForSplit,
   GRADIENT_BIN_COUNT,
   nearestSampleForChartX,
 } from '@/features/activities/utils/routeMap'
@@ -46,6 +47,50 @@ function routeStreams(overrides: Partial<ActivityStreams> = {}): ActivityStreams
     hrZones: null,
     ...overrides,
   }
+}
+
+function lapsWithRest(): ActivityLap[] {
+  return [
+    {
+      id: 'lap-1',
+      totalDistance: 1000,
+      totalElapsedTime: 300,
+      totalTimerTime: 300,
+      enhancedAvgPace: 0.3,
+      enhancedAvgSpeed: 3.33,
+      totalAscent: null,
+      avgHeartRate: null,
+      avgCadence: null,
+      totalCycles: null,
+      intensity: null,
+    },
+    {
+      id: 'rest',
+      totalDistance: 0,
+      totalElapsedTime: 60,
+      totalTimerTime: 60,
+      enhancedAvgPace: null,
+      enhancedAvgSpeed: null,
+      totalAscent: null,
+      avgHeartRate: null,
+      avgCadence: null,
+      totalCycles: null,
+      intensity: 'rest',
+    },
+    {
+      id: 'lap-2',
+      totalDistance: 1000,
+      totalElapsedTime: 300,
+      totalTimerTime: 300,
+      enhancedAvgPace: 0.3,
+      enhancedAvgSpeed: 3.33,
+      totalAscent: null,
+      avgHeartRate: null,
+      avgCadence: null,
+      totalCycles: null,
+      intensity: null,
+    },
+  ]
 }
 
 describe('buildRouteMapModel', () => {
@@ -114,6 +159,45 @@ describe('buildRouteMapModel', () => {
     expect(route.splits[0]?.pace).toBeCloseTo(0.3, 6)
     expect(route.splits[0]?.hr).toBe(150)
     expect(route.splits[1]?.distance).toBe(2000)
+  })
+
+  it('accumulates elapsed time from rest laps before locating later splits', () => {
+    const streams = routeStreams({
+      offsetsMs: [0, 300_000, 660_000],
+      distance: [0, 1000, 2000],
+    })
+    const route = buildRouteMapModel(
+      streams,
+      makeActivity(),
+      lapsWithRest(),
+      'metric',
+      null,
+      unitLabel,
+    )
+
+    expect(route.splits.map((split) => split.elapsedSeconds)).toEqual([300, 660])
+    expect(route.splits[1]?.distance).toBe(2000)
+  })
+
+  it('locates later splits after a rest lap when the distance stream is withheld', () => {
+    const streams = routeStreams({
+      offsetsMs: [0, 300_000, 660_000],
+      latitude: [38.7, 38.71, 38.72],
+      distance: [0, 1000, 2000],
+    })
+    const activity = makeActivity({ privacy: { ...NO_PRIVACY, hidePace: true } })
+    const route = buildRouteMapModel(
+      streams,
+      activity,
+      lapsWithRest(),
+      'metric',
+      null,
+      unitLabel,
+    )
+
+    expect(route.samples.every((sample) => sample.distance === null)).toBe(true)
+    expect(route.splits[1]?.elapsedSeconds).toBe(660)
+    expect(route.splits[1]?.point).toEqual({ lat: 38.72, lng: -9.1 })
   })
 
   it('derives both pace and speed from the route when a lap has no server metrics', () => {
@@ -359,6 +443,16 @@ describe('route tooltip rows', () => {
 })
 
 describe('chart/map synchronization helpers', () => {
+  it('converts splits to chart x values from their distance or elapsed time', () => {
+    const activity = makeActivity()
+    const route = buildRouteMapModel(routeStreams(), activity, null, 'metric', null, unitLabel)
+
+    expect(chartXForSplit(route, 0, 'distance', activity, 'metric')).toBeCloseTo(1, 6)
+    expect(chartXForSplit(route, 0, 'time', activity, 'metric')).toBeCloseTo(10, 6)
+    expect(chartXForSplit(route, null, 'distance', activity, 'metric')).toBeNull()
+    expect(chartXForSplit(route, 9, 'time', activity, 'metric')).toBeNull()
+  })
+
   it('converts samples to chart x values and maps clicked x values back to the nearest sample', () => {
     const activity = makeActivity()
     const route = buildRouteMapModel(routeStreams(), activity, null, 'metric', null, unitLabel)

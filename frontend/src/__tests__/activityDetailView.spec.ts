@@ -219,6 +219,28 @@ describe('ActivityDetailView', () => {
       expect(splitsChart!.props('selectedIndex')).toBeNull()
       expect(gallery.props('selectedSplitNumber')).toBeNull()
     })
+
+    it.each(['distance', 'time'] as const)(
+      'places the elevation crosshair at the selected split on the %s basis',
+      async (basis) => {
+        if (basis === 'time') {
+          localStorage.setItem('stride:activityChartBasis', JSON.stringify('time'))
+        }
+        const wrapper = await mountWithRoute()
+        const charts = wrapper.findAllComponents(ActivityStreamChart)
+        const splitsChart = charts.find((chart) => chart.props('render')?.kind === 'bar')
+        const elevationChart = charts.find(
+          (chart) => chart.props('title') === i18n.global.t('activities.streams.elevation'),
+        )
+        expect(splitsChart).toBeDefined()
+        expect(elevationChart).toBeDefined()
+
+        splitsChart!.vm.$emit('select-index', 0)
+        await nextTick()
+
+        expect(elevationChart!.props('selectedX')).toBeCloseTo(basis === 'distance' ? 1 : 10, 6)
+      },
+    )
   })
 
   describe('social', () => {
