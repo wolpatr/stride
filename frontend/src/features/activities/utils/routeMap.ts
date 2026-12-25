@@ -16,12 +16,7 @@ import type { Activity, ActivityLap, ActivityStreams, ActivityType } from '../ty
 import { themeColor } from '@/lib/themeColor'
 import { formatFixed, formatNumber } from '@/utils/formatNumber'
 
-import {
-  activityTypeIsRowing,
-  activityTypeIsStandUpPaddling,
-  activityTypeIsSwimming,
-  activityTypeUsesPace,
-} from './activityType'
+import { activityTypeUsesPace } from './activityType'
 import {
   distanceToDisplay,
   elevationToDisplay,
@@ -39,6 +34,7 @@ import {
   type Units,
 } from './format'
 import { canViewField } from './privacy'
+import { gapThresholdMs, paceThresholdSeconds } from './streams'
 
 /** Number of perceptual bins in a route metric gradient. */
 export const GRADIENT_BIN_COUNT = 6
@@ -78,19 +74,6 @@ function finiteAt(channel: (number | null)[] | null | undefined, index: number):
   return value !== null && value !== undefined && Number.isFinite(value) ? value : null
 }
 
-/** The gap threshold past which a time gap starts a new route segment, in milliseconds. */
-function gapThresholdMs(offsetsMs: readonly number[]): number {
-  const spacings = offsetsMs
-    .slice(1)
-    .map((offset, index) => offset - (offsetsMs[index] ?? offset))
-    .filter((gap) => Number.isFinite(gap) && gap > 0)
-    .sort((a, b) => a - b)
-  const middle = Math.floor(spacings.length / 2)
-  const upper = spacings[middle] ?? 0
-  const median = spacings.length % 2 === 0 ? ((spacings[middle - 1] ?? upper) + upper) / 2 : upper
-  return Math.max(10_000, 3 * median)
-}
-
 /** Formats a metric with its unit for a tooltip row. */
 function withUnit(metric: FormattedMetric, unitLabel: (unit: UnitKey) => string): string {
   return metric.value === '--' || metric.unit === null
@@ -113,21 +96,12 @@ function quantile(sorted: readonly number[], fraction: number): number {
   )
 }
 
-/** Whether a pace is plausible enough for the route gradient (slower than 20 minutes per unit is noise). */
+/** Whether a pace is plausible enough for the route gradient (slower than the pace threshold is noise). */
 function plausiblePace(secondsPerMeter: number, type: ActivityType, units: Units): boolean {
-  if (secondsPerMeter <= 0) {
-    return false
-  }
-  const threshold = activityTypeIsSwimming(type)
-    ? units === 'imperial'
-      ? 10 * 1.0936 * 60
-      : 10 * 60
-    : activityTypeIsRowing(type) || activityTypeIsStandUpPaddling(type)
-      ? 10 * 60
-      : units === 'imperial'
-        ? 20 * 1.60934 * 60
-        : 20 * 60
-  return paceToDisplaySeconds(secondsPerMeter, type, units) <= threshold
+  return (
+    secondsPerMeter > 0 &&
+    paceToDisplaySeconds(secondsPerMeter, type, units) <= paceThresholdSeconds(type, units)
+  )
 }
 
 /** Chooses roughly equal-count bins and builds the gradient segments for one metric. */
@@ -433,8 +407,12 @@ export function buildRouteMapModel(
   const type = activity.activityType
   const showElevation = canViewField(activity, 'hideElevation', currentUserId)
   const showHr = canViewField(activity, 'hideHr', currentUserId)
-  const showSpeed = canViewField(activity, 'hideSpeed', currentUserId)
-  const showPace = canViewField(activity, 'hidePace', currentUserId)
+  const showPaceAndSpeed =
+    canViewField(activity, 'hideSpeed', currentUserId) &&
+    canViewField(activity, 'hidePace', currentUserId)
+  const showSpeed = showPaceAndSpeed
+  const showPace = showPaceAndSpeed
+  const showDistance = showPaceAndSpeed
   const showLaps = canViewField(activity, 'hideLaps', currentUserId)
 
   const total = streams.offsetsMs.length
@@ -446,13 +424,15 @@ export function buildRouteMapModel(
     const lat = finiteAt(streams.latitude, i)
     const lng = finiteAt(streams.longitude, i)
     if (lat !== null && lng !== null) {
-      const point = { lat, lng }
-      if (previousPoint) {
-        runningDistance += haversineMeters(previousPoint, point)
+      if (showDistance) {
+        const point = { lat, lng }
+        if (previousPoint) {
+          runningDistance += haversineMeters(previousPoint, point)
+        }
+        previousPoint = point
+        fallbackDistances[i] = runningDistance
       }
-      previousPoint = point
       validOffsets.push(streams.offsetsMs[i] ?? 0)
-      fallbackDistances[i] = runningDistance
     } else {
       fallbackDistances[i] = null
     }
@@ -478,8 +458,9 @@ export function buildRouteMapModel(
     if (isFirst || originalGap || timeGap) {
       breaks.push(samples.length)
     }
-    const channelDistance = finiteAt(streams.distance, i)
-    const distance = channelDistance ?? fallbackDistances[i] ?? null
+    const distance = showDistance
+      ? (finiteAt(streams.distance, i) ?? fallbackDistances[i] ?? null)
+      : null
     const elevation = showElevation ? finiteAt(streams.elevation, i) : null
     const speed = showSpeed ? finiteAt(streams.speed, i) : null
     const rawPace = showPace ? finiteAt(streams.pace, i) : null

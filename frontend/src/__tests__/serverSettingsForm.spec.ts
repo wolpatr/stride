@@ -166,6 +166,31 @@ describe('step-up for the geocoding and tile server settings', () => {
   })
 })
 
+describe('vector style URL validation', () => {
+  it.each(['https://', 'https:///style.json', 'http://styles.example.org/style.json'])(
+    'refuses a malformed or insecure style URL %s',
+    (value) => {
+      const form = mountForm({})
+      form.setFieldValue('vectorStyleUrl', value)
+
+      expect(form.validateField('vectorStyleUrl')).toBe(
+        i18n.global.t('settings.server.maps.vectorStyleUrlInvalid'),
+      )
+    },
+  )
+
+  it.each([
+    'https://styles.example.org/style.json',
+    'http://localhost:8080/style.json',
+    'http://127.0.0.1/style.json',
+  ])('accepts a style URL with a host %s', (value) => {
+    const form = mountForm({})
+    form.setFieldValue('vectorStyleUrl', value)
+
+    expect(form.validateField('vectorStyleUrl')).toBeNull()
+  })
+})
+
 describe('a 422 from the server', () => {
   it('shows the refusal on the field it names and keeps the form', async () => {
     mutateAsync.mockReset()

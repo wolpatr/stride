@@ -145,6 +145,58 @@ describe('buildRouteMapModel', () => {
     expect(route.splits).toEqual([])
   })
 
+  it.each(['hidePace', 'hideSpeed'] as const)(
+    'does not reconstruct the withheld distance channel when %s is set',
+    (flag) => {
+      const streams = routeStreams({ distance: null })
+      const activity = makeActivity({ privacy: { ...NO_PRIVACY, [flag]: true } })
+
+      const route = buildRouteMapModel(streams, activity, null, 'metric', null, unitLabel)
+
+      expect(route.samples.every((sample) => sample.distance === null)).toBe(true)
+      expect(route.splits).toEqual([])
+      const rows = buildSampleTooltipRows(route.samples[1]!, activity, 'metric', unitLabel)
+      expect(rows.some((row) => row.labelKey === 'activities.map.tooltip.distance')).toBe(false)
+    },
+  )
+
+  it('synthesizes distance from GPS only when pace and speed are visible', () => {
+    const streams = routeStreams({ distance: null })
+    const activity = makeActivity()
+
+    const route = buildRouteMapModel(streams, activity, null, 'metric', null, unitLabel)
+
+    expect(route.samples[0]?.distance).toBe(0)
+    expect(route.samples[1]?.distance).toBeGreaterThan(1000)
+    expect(route.splits.length).toBeGreaterThan(0)
+  })
+
+  it('withholds lap speed and pace when either pace or speed is hidden', () => {
+    const streams = routeStreams({ distance: null, speed: null, pace: null })
+    const activity = makeActivity({ privacy: { ...NO_PRIVACY, hidePace: true } })
+    const laps: ActivityLap[] = [
+      {
+        id: 'lap-1',
+        totalDistance: 1000,
+        totalElapsedTime: 300,
+        totalTimerTime: 300,
+        enhancedAvgPace: 0.3,
+        enhancedAvgSpeed: 3.33,
+        totalAscent: 10,
+        avgHeartRate: 150,
+        avgCadence: null,
+        totalCycles: null,
+        intensity: null,
+      },
+    ]
+
+    const route = buildRouteMapModel(streams, activity, laps, 'metric', null, unitLabel)
+
+    expect(route.splits).toHaveLength(1)
+    expect(route.splits[0]?.speed).toBeNull()
+    expect(route.splits[0]?.pace).toBeNull()
+  })
+
   it('starts a new gradient run at a pause break', () => {
     const streams = routeStreams({
       offsetsMs: [0, 1000, 120_000, 121_000],

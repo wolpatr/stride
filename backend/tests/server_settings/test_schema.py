@@ -380,6 +380,34 @@ class TestServerSettingsEdit:
         with pytest.raises(ValidationError):
             server_settings_schema.ServerSettingsEdit(**self._values(tileserver_api_key="k" * 257))
 
+    @pytest.mark.parametrize(
+        "url",
+        [
+            "https://",
+            "https:///style.json",
+            "http://styles.example.org/style.json",
+            "ftp://styles.example.org/style.json",
+            "https://styles.example.org:notaport/style.json",
+        ],
+    )
+    def test_edit_rejects_a_vector_style_url_without_a_valid_host(self, url):
+        """A malformed style URL would persist without yielding a CSP source."""
+        with pytest.raises(ValidationError):
+            server_settings_schema.ServerSettingsEdit(**self._values(vector_style_url=url))
+
+    @pytest.mark.parametrize(
+        "url",
+        [
+            "https://styles.example.org/style.json",
+            "http://localhost:8080/style.json",
+            "http://127.0.0.1/style.json",
+        ],
+    )
+    def test_edit_accepts_a_vector_style_url_with_a_host(self, url):
+        settings = server_settings_schema.ServerSettingsEdit(**self._values(vector_style_url=url))
+
+        assert settings.vector_style_url == url
+
 
 class TestServerSettingsRead:
     """Tests for ServerSettingsRead schema."""

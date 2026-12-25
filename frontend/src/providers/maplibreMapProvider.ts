@@ -128,6 +128,7 @@ export function createMapLibreMapProvider(config: MapLibreMapProviderConfig = {}
       let current: MapRenderOptions = options
       let selectedIndex: number | null = options.selectedIndex ?? null
       let styleReady = false
+      let styleErrorReported = false
       let currentRoute: MapActivityRoute | null = current.route ?? null
       let lastFitKey = ''
       let selectedMarker: Marker | null = null
@@ -330,7 +331,7 @@ export function createMapLibreMapProvider(config: MapLibreMapProviderConfig = {}
           const marker = new Marker({
             element: markerElement(
               'stride-map-marker stride-map-marker--start',
-              currentRoute ? 'Start' : undefined,
+              currentRoute ? (current.labels?.start ?? 'Start') : undefined,
             ),
             anchor: 'center',
           })
@@ -342,7 +343,7 @@ export function createMapLibreMapProvider(config: MapLibreMapProviderConfig = {}
           const marker = new Marker({
             element: markerElement(
               'stride-map-marker stride-map-marker--finish',
-              currentRoute ? 'Finish' : undefined,
+              currentRoute ? (current.labels?.finish ?? 'Finish') : undefined,
             ),
             anchor: 'center',
           })
@@ -447,6 +448,12 @@ export function createMapLibreMapProvider(config: MapLibreMapProviderConfig = {}
       })
       map.on('click', (event) => handlePointer(event))
       map.on('mousemove', (event) => handlePointer(event))
+      map.on('error', () => {
+        if (!styleReady && !styleErrorReported) {
+          styleErrorReported = true
+          current.onStyleLoadError?.()
+        }
+      })
       map.on('webglcontextlost', () => {
         current.onContextLost?.()
       })

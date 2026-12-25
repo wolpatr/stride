@@ -128,7 +128,7 @@ export function isMetricRelevantForType(metric: StreamMetric, activityType: Acti
  * @param units - The user's unit system.
  * @returns The threshold in seconds, beyond which a pace sample is discarded.
  */
-function paceThresholdSeconds(activityType: ActivityType, units: Units): number {
+export function paceThresholdSeconds(activityType: ActivityType, units: Units): number {
   if (activityTypeIsSwimming(activityType)) {
     // 10 min per 100m (metric) / per 100yd (imperial, ×1.0936).
     return units === 'imperial' ? 10 * 1.0936 * 60 : 10 * 60
@@ -279,10 +279,11 @@ const MIN_GAP_MS = 10_000
  * @param offsetsMs - The channel's sample times in milliseconds, in order.
  * @returns The gap threshold in milliseconds.
  */
-function gapThresholdMs(offsetsMs: readonly number[]): number {
+export function gapThresholdMs(offsetsMs: readonly number[]): number {
   const spacings = offsetsMs
     .slice(1)
     .map((offset, index) => offset - (offsetsMs[index] ?? offset))
+    .filter((gap) => Number.isFinite(gap) && gap > 0)
     .sort((a, b) => a - b)
   const middle = Math.floor(spacings.length / 2)
   const upper = spacings[middle] ?? 0

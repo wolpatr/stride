@@ -192,11 +192,11 @@ export function buildChartConfiguration(
     if (typeof value !== 'number' || !Number.isFinite(value)) {
       return
     }
-    if (options.onSelectIndex) {
+    if (xValues) {
+      options.onSelectX?.(value)
+    } else if (options.onSelectIndex) {
       const max = Math.max((options.series[0]?.data.length ?? 1) - 1, 0)
       options.onSelectIndex(Math.min(Math.max(Math.round(value), 0), max))
-    } else if (options.onSelectX) {
-      options.onSelectX(value)
     }
   }
 

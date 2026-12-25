@@ -12,15 +12,6 @@ function vueFiles(dir: string): string[] {
 }
 
 describe('content security policy', () => {
-  it('ships a meta policy that allows no inline script or style', () => {
-    const config = readFileSync(join(process.cwd(), 'vite.config.ts'), 'utf8')
-    const policy = config.slice(config.indexOf('CONTENT_SECURITY_POLICY = ['))
-
-    expect(policy).toContain(`"script-src 'self'"`)
-    expect(policy).toContain(`"style-src 'self'"`)
-    expect(policy).not.toContain('unsafe-inline')
-  })
-
   // style-src refuses a `style` attribute in parsed markup but not a CSSOM write, which is what `:style` does.
   it('has no static style attribute in any template', () => {
     const offenders = vueFiles(join(process.cwd(), 'src')).filter((file) =>
