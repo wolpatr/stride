@@ -1,0 +1,10 @@
+{
+  "releaseNotes": "{version} 发行说明",
+  "project": "项目",
+  "website": "网站",
+  "documentation": "文档",
+  "sourceCode": "源代码",
+  "externalLink": "在新标签页中打开",
+  "compatibleStrava": "兼容 Strava",
+  "worksGarmin": "支持 Garmin Connect"
+}

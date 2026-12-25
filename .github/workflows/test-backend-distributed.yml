@@ -1,0 +1,128 @@
+name: Test Backend (distributed)
+
+# Runs the tests marked ``distributed``: real API and worker processes against
+# PostgreSQL, Redis and an S3-compatible store. Two of them wait out a real job
+# lease, so each test group runs as its own job, in parallel, with services of its
+# own: the run takes as long as the slowest test rather than the sum.
+on:
+  push:
+    branches:
+      - master
+      - main
+    paths:
+      - backend/**
+      - .github/workflows/test-backend-distributed.yml
+  pull_request:
+    branches:
+      - master
+      - release/**
+    paths:
+      - backend/**
+      - .github/workflows/test-backend-distributed.yml
+  schedule:
+    # Also catches a service image or dependency that changed underneath us.
+    - cron: "0 4 * * 1"
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+
+  test-distributed:
+    name: Backend (distributed, ${{ matrix.group.name }}, PostgreSQL ${{ matrix.postgres.version }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      # One group or PostgreSQL version failing says nothing about the others.
+      fail-fast: false
+      matrix:
+        postgres:
+          # The oldest supported major version and the one the compose file runs.
+          - version: 17
+            image: postgres:17@sha256:97fb53376be3e4fb1a8a61421daa69dcc3bf2fa39bda3259f5245f9a455af1a9
+          - version: 18
+            image: postgres:18@sha256:2ea8630df176ad090ec92136dee850397c5af8781e4bcf2e4162593691c61bbc
+        group:
+          - name: uploads
+            tests: tests/distributed/test_uploads_across_processes.py
+          - name: worker crash
+            tests: tests/distributed/test_worker_recovery.py::test_a_job_whose_worker_is_killed_is_finished_by_another_worker
+          - name: lease heartbeat
+            tests: tests/distributed/test_worker_recovery.py::test_a_handler_that_outlives_its_lease_is_not_taken_over
+          - name: idempotency
+            tests: tests/distributed/test_idempotency_across_processes.py
+          - name: followers
+            tests: tests/distributed/test_followers_across_processes.py
+          - name: realtime
+            tests: tests/distributed/test_realtime_across_processes.py
+          - name: shared state
+            tests: tests/distributed/test_shared_state_across_processes.py
+          - name: concurrent startup
+            tests: tests/distributed/test_startup_across_processes.py
+    # Disposable infrastructure shared by every process the tests start. The
+    # tests create and drop a database of their own, flush this Redis database
+    # and empty the bucket.
+    services:
+      postgres:
+        image: ${{ matrix.postgres.image }}
+        env:
+          POSTGRES_USER: stride
+          POSTGRES_PASSWORD: test
+          POSTGRES_DB: stride_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U stride -d stride_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+      redis:
+        image: redis:7@sha256:2e3eb11462c4e3759e6972678dd051d150ff54b1e60714b3c33b701260172a90
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+      s3:
+        image: adobe/s3mock@sha256:ab01a6946750f451ca215a47e91030695b260e4003b8a5a6201d25029b8fca92
+        ports:
+          - 9090:9090
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 1
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          working-directory: backend
+
+      - name: Sync dependencies
+        working-directory: backend
+        run: uv sync --frozen --no-dev --group test --extra distributed --no-install-project
+
+      - name: Wait for the S3 mock
+        run: |
+          for attempt in $(seq 1 30); do
+            if curl --silent --output /dev/null http://localhost:9090/; then exit 0; fi
+            sleep 2
+          done
+          echo "S3 mock did not become ready" >&2
+          exit 1
+
+      - name: Run distributed tests
+        working-directory: backend
+        env:
+          TEST_DATABASE_URL: postgresql+psycopg://stride:test@localhost:5432/stride_test
+          TEST_REDIS_URL: redis://localhost:6379/0
+          TEST_S3_ENDPOINT_URL: http://localhost:9090
+        # The coverage gate belongs to the main job; these tests only run the app in child processes.
+        run: uv run --no-sync pytest -m distributed --no-cov ${{ matrix.group.tests }}

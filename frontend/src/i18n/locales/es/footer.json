@@ -1,0 +1,10 @@
+{
+  "releaseNotes": "Notas de la versión {version}",
+  "project": "Proyecto",
+  "website": "Sitio web",
+  "documentation": "Documentación",
+  "sourceCode": "Código fuente",
+  "externalLink": "se abre en una pestaña nueva",
+  "compatibleStrava": "Compatible con Strava",
+  "worksGarmin": "Funciona con Garmin Connect"
+}

@@ -1,0 +1,10 @@
+{
+  "releaseNotes": "{version} laidiena piezīmes",
+  "project": "Projekts",
+  "website": "Tīmekļa vietne",
+  "documentation": "Dokumentācija",
+  "sourceCode": "Pirmkods",
+  "externalLink": "atveras jaunā cilnē",
+  "compatibleStrava": "Saderīgs ar Strava",
+  "worksGarmin": "Darbojas ar Garmin Connect"
+}

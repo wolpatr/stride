@@ -1,0 +1,289 @@
+"""Application-layer orchestration for activity streams.
+
+Sits between the thin route and :mod:`crud`, matching the layering the activities core uses, and owns the access
+decision so ``crud`` is left with nothing but persistence.
+
+An activity's streams are one resource: its samples on one timeline, a list per channel. Each channel is gated by its
+own parent flag (``hide_hr``, ``hide_power``, ``hide_cadence``, ...), so an activity can hide its heart rate while
+still publishing its route; a hidden channel is ``null`` for a non-owner. ``hide_start_time`` strips nothing: the
+offsets count from the start and show only the duration, which the activity shows anyway.
+
+The samples are read whole and masked, then optionally averaged into ``max_points`` buckets, so a client can ask for a
+chart-sized series of a long activity. The heart-rate zones are always computed from every sample.
+"""
+
+import uuid
+from collections.abc import Sequence
+from datetime import date
+
+from sqlalchemy.orm import Session
+
+import core.exceptions as core_exceptions
+import modules.activities.activity.constants as activity_constants
+import modules.activities.activity.integration_service as activity_integration
+import modules.activities.activity.schema as activity_schema
+import modules.activities.activity_streams.constants as activity_streams_constants
+import modules.activities.activity_streams.contracts as activity_streams_contracts
+import modules.activities.activity_streams.crud as activity_streams_crud
+import modules.activities.activity_streams.heatmap as activity_streams_heatmap
+import modules.activities.activity_streams.hr_zones as activity_streams_hr_zones
+import modules.activities.activity_streams.samples as activity_streams_samples
+import modules.activities.activity_streams.schema as activity_streams_schema
+import modules.users.users.integration_service as users_integration
+
+#: The parent ``hide_*`` flags that each withhold a served channel from a non-owner; any one set withholds it. A channel
+#: no flag covers has none. A channel missing here is withheld, so a new channel stays owner-only until it is given a
+#: rule. Speed and pace each answer to both flags because pace is the inverse of speed: the one left visible would give
+#: the hidden one away. The distance answers to both too, as its change over the offsets is the speed.
+_CHANNEL_HIDE_FLAGS: dict[str, tuple[str, ...]] = {
+    "latitude": ("hide_map",),
+    "longitude": ("hide_map",),
+    "elevation": ("hide_elevation",),
+    "heart_rate": ("hide_hr",),
+    "power": ("hide_power",),
+    "cadence": ("hide_cadence",),
+    "speed": ("hide_speed", "hide_pace"),
+    "pace": ("hide_speed", "hide_pace"),
+    # Ambient temperature is none of the data a flag covers.
+    "temperature": (),
+    "distance": ("hide_speed", "hide_pace"),
+}
+
+#: Every channel the response carries: the stored ones, and pace derived from speed.
+_SERVED_CHANNELS = (*activity_streams_constants.SAMPLE_CHANNELS, "pace")
+
+
+def _is_channel_hidden(activity: activity_schema.ActivityRead, channel: str) -> bool:
+    """Return whether the activity hides a channel from other viewers.
+
+    Args:
+        activity: The parent activity.
+        channel: The served channel name.
+
+    Returns:
+        True when any of the parent's hide flags for the channel is set, or when the channel has no rule.
+    """
+    if channel not in _CHANNEL_HIDE_FLAGS:
+        return True
+    return any(getattr(activity, flag) for flag in _CHANNEL_HIDE_FLAGS[channel])
+
+
+def _max_heart_rate_of(user_id: uuid.UUID, db: Session) -> int | None:
+    """Resolve a user's max heart rate, or ``None`` when it cannot be derived.
+
+    Args:
+        user_id: ID of the activity's owner.
+        db: Database session.
+
+    Returns:
+        The max heart rate, or None when it cannot be derived.
+    """
+    user = users_integration.get_user(user_id, db)
+    if user is None:
+        return None
+    return activity_streams_hr_zones.resolve_max_heart_rate(user.max_heart_rate, user.birthdate, user.timezone)
+
+
+def _zones_of(
+    samples: activity_streams_contracts.ParsedSamples,
+    activity: activity_schema.ActivityRead,
+    db: Session,
+) -> activity_streams_hr_zones.HrZoneBreakdown | None:
+    """Compute the heart-rate zone breakdown of an activity's samples.
+
+    Zones are a function of the samples and the owner's *current* max heart rate (which itself follows their age), so
+    they are computed per read rather than stored: a stored value is stale the moment the owner edits their profile or
+    has a birthday.
+
+    Args:
+        samples: Every sample of the activity.
+        activity: The parent activity, for its owner.
+        db: Database session.
+
+    Returns:
+        The breakdown, or ``None`` when the samples have no heart rate, the activity has no owner or the owner's max
+        heart rate is unknown.
+    """
+    if samples.heart_rate is None or activity.user_id is None:
+        return None
+    max_heart_rate = _max_heart_rate_of(activity.user_id, db)
+    if not max_heart_rate:
+        return None
+    return activity_streams_hr_zones.compute_hr_zone_breakdown_sync(
+        samples.offsets_ms, samples.heart_rate, max_heart_rate
+    )
+
+
+def stored_samples_of(
+    activity: activity_schema.ActivityRead, db: Session
+) -> activity_streams_contracts.ParsedSamples | None:
+    """Read an activity's samples.
+
+    An activity stored before v0.22 has no samples row until the reprocess converts it, so its old waypoint streams
+    are read and converted instead, without persisting the result.
+
+    Args:
+        activity: The parent activity.
+        db: Database session.
+
+    Returns:
+        The samples, or ``None`` when the activity has none.
+    """
+    stored = activity_streams_crud.get_activity_samples(activity.id, db)
+    if stored is not None:
+        return stored
+    # A public read passes the masked activity, whose start time is withheld; the conversion needs the stored one, and
+    # its offsets from the start reveal nothing of it.
+    start_time = activity.start_time
+    if start_time is None:
+        full = activity_integration.get_activity(activity.id, db)
+        start_time = None if full is None else full.start_time
+    if start_time is None:
+        return None
+    return activity_streams_samples.samples_from_streams(
+        activity_streams_crud.get_activity_streams(activity.id, db), start_time
+    )
+
+
+def _serve(
+    activity: activity_schema.ActivityRead,
+    *,
+    is_owner: bool,
+    max_points: int | None,
+    db: Session,
+) -> activity_streams_schema.ActivitySamplesRead:
+    """Build the streams of an activity as one viewer reads them.
+
+    Args:
+        activity: The parent activity, already readable by the viewer.
+        is_owner: Whether the viewer owns the activity and so sees every channel.
+        max_points: The most samples to return, or ``None`` for every sample.
+        db: Database session.
+
+    Returns:
+        The streams: an empty timeline with every channel ``null`` when the activity has no samples.
+    """
+    hidden = set() if is_owner else {channel for channel in _SERVED_CHANNELS if _is_channel_hidden(activity, channel)}
+    samples = stored_samples_of(activity, db) or activity_streams_contracts.ParsedSamples(offsets_ms=[])
+    zones = None if "heart_rate" in hidden else _zones_of(samples, activity, db)
+    served = activity_streams_samples.downsample(samples, max_points) if max_points else samples
+
+    channels: dict[str, list[float | None] | None] = {
+        name: getattr(served, name) for name in activity_streams_constants.SAMPLE_CHANNELS
+    }
+    channels["pace"] = None if served.speed is None else activity_streams_samples.pace_from_speed(served.speed)
+    return activity_streams_schema.ActivitySamplesRead(
+        offsets_ms=served.offsets_ms,
+        heart_rate_zones=zones,
+        **{name: None if name in hidden else values for name, values in channels.items()},
+    )
+
+
+def get_activity_streams(
+    activity_id: uuid.UUID,
+    requester_user_id: uuid.UUID,
+    db: Session,
+    *,
+    max_points: int | None = None,
+) -> activity_streams_schema.ActivitySamplesRead:
+    """Return an activity's streams for an authenticated caller, masked per channel.
+
+    Args:
+        activity_id: The parent activity.
+        requester_user_id: The authenticated caller.
+        db: Database session.
+        max_points: The most samples to return, or ``None`` for every sample.
+
+    Returns:
+        The streams.
+
+    Raises:
+        NotFoundError: When the activity does not exist or is not visible to the caller, indistinguishable on purpose
+            so the endpoint cannot be used to probe which activities exist.
+    """
+    activity = activity_integration.resolve_readable_parent(activity_id, requester_user_id, db)
+    if activity is None:
+        raise core_exceptions.NotFoundError("Activity not found")
+    return _serve(activity, is_owner=requester_user_id == activity.user_id, max_points=max_points, db=db)
+
+
+def get_public_activity_streams(
+    activity_id: uuid.UUID,
+    db: Session,
+    *,
+    max_points: int | None = None,
+) -> activity_streams_schema.ActivitySamplesRead:
+    """Return a publicly shared activity's streams, masked per channel.
+
+    Args:
+        activity_id: The parent activity.
+        db: Database session.
+        max_points: The most samples to return, or ``None`` for every sample.
+
+    Returns:
+        The streams.
+
+    Raises:
+        NotFoundError: When the activity is not publicly shareable, indistinguishable on purpose since this endpoint
+            is unauthenticated.
+    """
+    activity = activity_integration.resolve_public_parent(activity_id, db)
+    if activity is None:
+        raise core_exceptions.NotFoundError("Activity not found")
+    return _serve(activity, is_owner=False, max_points=max_points, db=db)
+
+
+def get_heatmap(
+    user_id: uuid.UUID,
+    viewport: activity_streams_contracts.HeatmapViewport,
+    db: Session,
+    *,
+    activity_types: Sequence[activity_constants.ActivityType] | None,
+    start_date: date | None,
+    end_date: date | None,
+) -> activity_streams_schema.HeatmapRead:
+    """Aggregate a user's own activity routes into the heatmap cells of one map viewport.
+
+    A cell counts the activities whose route passes through it. The cells are those of the viewport's zoom, aligned with
+    its map tiles, up to ``HEATMAP_MAX_GRID_ZOOM``, whose cells also answer a higher zoom.
+
+    Args:
+        user_id: The authenticated caller, whose activities are read.
+        viewport: The map viewport.
+        db: Database session.
+        activity_types: Optional activity types filter.
+        start_date: Optional inclusive start date filter.
+        end_date: Optional inclusive end date filter.
+
+    Returns:
+        The cells of the viewport and the extent of every matching route.
+    """
+    activity_ids = activity_integration.list_heatmap_activity_ids(
+        user_id, db, activity_types=activity_types, start_date=start_date, end_date=end_date
+    )
+    zoom = activity_streams_heatmap.grid_zoom(viewport.zoom)
+    # The cells the viewport's edges cut are counted whole.
+    min_x, max_y = activity_streams_heatmap.cell_at(viewport.south, viewport.west, zoom)
+    max_x, min_y = activity_streams_heatmap.cell_at(viewport.north, viewport.east, zoom)
+    counts = activity_streams_crud.aggregate_heatmap_cells(
+        activity_ids, zoom=zoom, min_x=min_x, max_x=max_x, min_y=min_y, max_y=max_y, db=db
+    )
+    cells = []
+    for count in counts:
+        latitude, longitude = activity_streams_heatmap.cell_centre(count.cell_x, count.cell_y, zoom)
+        cells.append(activity_streams_schema.HeatmapCell(latitude=latitude, longitude=longitude, count=count.count))
+    extent = activity_streams_crud.get_heatmap_extent(activity_ids, db)
+    bounds = None
+    if extent is not None:
+        extent_min_x, extent_max_x, extent_min_y, extent_max_y = extent
+        extent_zoom = activity_streams_constants.HEATMAP_MAX_GRID_ZOOM
+        north, west = activity_streams_heatmap.cell_corner(extent_min_x, extent_min_y, extent_zoom)
+        south, east = activity_streams_heatmap.cell_corner(extent_max_x + 1, extent_max_y + 1, extent_zoom)
+        bounds = activity_streams_schema.HeatmapBounds(south=south, west=west, north=north, east=east)
+    return activity_streams_schema.HeatmapRead(
+        zoom=viewport.zoom,
+        cell_size_px=activity_streams_heatmap.cell_size_px(viewport.zoom),
+        max_count=max((cell.count for cell in cells), default=0),
+        bounds=bounds,
+        cells=cells,
+    )

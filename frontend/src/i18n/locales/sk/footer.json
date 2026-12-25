@@ -1,0 +1,10 @@
+{
+  "releaseNotes": "Poznámky k vydaniu {version}",
+  "project": "Projekt",
+  "website": "Web",
+  "documentation": "Dokumentácia",
+  "sourceCode": "Zdrojový kód",
+  "externalLink": "otvorí sa na novej karte",
+  "compatibleStrava": "Kompatibilné so Strava",
+  "worksGarmin": "Funguje s Garmin Connect"
+}

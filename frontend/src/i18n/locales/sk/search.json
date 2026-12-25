@@ -1,0 +1,43 @@
+{
+  "title": "Hľadať",
+  "subtitle": "Nájdite používateľov, aktivity a vybavenie v Stride.",
+  "placeholder": "Hľadať…",
+  "clear": "Vymazať hľadanie",
+  "scopes": {
+    "users": "Používatelia",
+    "activities": "Aktivity",
+    "gears": "Vybavenie"
+  },
+  "filters": {
+    "all": "Všetky typy",
+    "activityType": "Filtrovať podľa typu aktivity",
+    "gearType": "Filtrovať podľa typu vybavenia"
+  },
+  "activityCategories": {
+    "running": "Beh",
+    "cycling": "Cyklistika",
+    "swimming": "Plávanie",
+    "walking": "Chôdza a turistika",
+    "racquet": "Raketové športy",
+    "rowing": "Veslovanie a pádlovanie",
+    "winterSports": "Zimné športy",
+    "waterSports": "Vodné športy",
+    "skating": "Korčuľovanie",
+    "fitness": "Posilňovňa a fitness",
+    "multisport": "Multisport"
+  },
+  "idle": {
+    "title": "Hľadať v Stride",
+    "description": "Vyberte, čo chcete hľadať, a začnite písať na zobrazenie zhôd.",
+    "usersDescription": "Na vyhľadávanie používateľov zadajte aspoň {min} znaky."
+  },
+  "empty": {
+    "title": "Žiadne zhody",
+    "description": "Nič sa nezhoduje s „{term}“. Skúste iné hľadanie."
+  },
+  "error": {
+    "title": "Hľadanie zlyhalo",
+    "description": "Vaše hľadanie sa nepodarilo spustiť. Skontrolujte pripojenie a skúste to znova.",
+    "retry": "Skúsiť znova"
+  }
+}

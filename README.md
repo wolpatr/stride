@@ -1,23 +1,91 @@
 # Stride
 
-Self-hosted, Strava-style activity tracker for running and cycling, built around an
-interactive route map that shows your progress as you move.
+Stride is a self-hosted, Strava-style activity tracker for running and cycling, built around
+an interactive route map that shows your progress as you move. The web app is the foundation;
+mobile is the next milestone once the foundation is solid.
 
-## Status
+Stride is a rebranded fork of [Endurain](https://github.com/endurain-project/endurain)
+v0.22.4, imported as the foundation for the Stride product. The application stack is
+unchanged from upstream:
 
-Foundation phase. The web app is the first deliverable; a mobile app is the immediate
-next milestone once the foundation is solid.
+- **Backend:** Python 3.15, FastAPI, SQLAlchemy 2, Alembic and PostgreSQL
+- **Frontend:** Vue 3, TypeScript, Vite, Tailwind CSS v4, Leaflet, TanStack Query and Pinia
+- **Deployment:** one multi-stage Docker image and the local Docker Compose profile
+  (application + PostgreSQL; no Redis or tile server required)
 
-## Intent
+## License and attribution
 
-- Record and import runs and rides (GPX files, phone GPS, watch exports).
-- Show activities on an interactive map: route trace, progress/replay, splits, elevation.
-- Personal stats and history comparable to Strava's core experience.
-- Run comfortably on a small server (2 vCPU / 4 GB) — the map stack must not put a
-  heavy tile server on the box.
+Stride is distributed under the GNU Affero General Public License v3.0 (AGPL-3.0). The
+original Endurain `LICENSE` is preserved in this repository.
 
-## Open decisions
+This project is a rebranded fork of Endurain v0.22.4
+(<https://github.com/endurain-project/endurain/tree/v0.22.4>), Copyright Endurain and its
+contributors. Endurain's names, logos and trademark assets are not part of Stride. See
+[`ATTRIBUTION.md`](ATTRIBUTION.md) for the full attribution notice.
 
-- Open-source base project (to be chosen by the foundation research task).
-- Map stack and tile source.
-- Mobile approach (shared API, then native or cross-platform app).
+## Run the stack locally
+
+Requirements: Docker with the Compose plugin.
+
+```bash
+cp .env.example .env
+cp docker-compose.yml.example docker-compose.yml
+```
+
+Edit `.env`:
+
+- Set `LOCAL_PATH` to an absolute data directory you control (for example
+  `/var/opt/stride`).
+- Replace `DB_PASSWORD`, `POSTGRES_PASSWORD`, `SECRET_KEY` and `FERNET_KEY` with your own
+  generated values. Stride refuses to start while any published example value remains.
+  - `openssl rand -hex 32` for `DB_PASSWORD`, `POSTGRES_PASSWORD` and `SECRET_KEY`
+  - `openssl rand -base64 32 | tr '+/' '-_'` for `FERNET_KEY`
+- Set `STRIDE_HOST` to the URL where Stride will be reachable, for example
+  `http://localhost:8080` for a local trial.
+- Create the bind-mount directories and make them writable by container UID 1000:
+
+```bash
+sudo mkdir -p "${LOCAL_PATH:-/var/opt/stride}/backend/data" \
+  "${LOCAL_PATH:-/var/opt/stride}/backend/logs" \
+  "${LOCAL_PATH:-/var/opt/stride}/postgres"
+sudo chown -R 1000:1000 "${LOCAL_PATH:-/var/opt/stride}"
+```
+
+The example Compose file builds the image from this source tree (`docker/Dockerfile`) and
+starts the app on port 8080 alongside PostgreSQL:
+
+```bash
+docker compose up -d --build
+docker compose ps
+curl -f http://localhost:8080/api/v1/about
+```
+
+Follow startup logs with `docker compose logs -f`; the first-run setup token is written to
+the log. Stop the stack with `docker compose down`.
+
+For reverse proxies, secrets, updates and bare-metal installation, see the documentation
+under [`docs/`](docs/).
+
+## Development
+
+Backend (Python 3.15, `uv`):
+
+```bash
+cd backend
+uv sync
+PYTHONPATH=app uv run lint-imports
+uv run pytest -n auto
+uv run ruff check . && uv run ruff format --check .
+```
+
+Frontend (Node 26):
+
+```bash
+cd frontend
+npm ci
+npm run check
+npm run build
+```
+
+The repository's `.no-mistakes.yaml` runs the same lightweight backend and frontend checks;
+`no-mistakes doctor` verifies the gate configuration.

@@ -1,0 +1,23 @@
+{
+  "home": "Home",
+  "search": "Cerca",
+  "activities": "Attività",
+  "activitiesList": "Elenco",
+  "summary": "Riepilogo",
+  "heatmap": "Mappa di calore",
+  "gear": "Attrezzatura",
+  "health": "Salute",
+  "alerts": "Avvisi",
+  "settings": "Impostazioni",
+  "profile": "Profilo",
+  "logout": "Esci",
+  "logoutFailed": "Impossibile disconnetterti. Controlla la connessione e riprova.",
+  "userMenu": "Menu utente",
+  "menu": "Menu",
+  "primary": "Navigazione principale",
+  "account": "Account",
+  "preferences": "Preferenze",
+  "updateAvailable": "Aggiornamento disponibile",
+  "updateAvailableTitle": "La versione {version} è disponibile",
+  "updateViewRelease": "Visualizza le note di rilascio"
+}

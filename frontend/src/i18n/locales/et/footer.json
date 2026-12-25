@@ -1,0 +1,10 @@
+{
+  "releaseNotes": "Versiooni {version} väljalaskemärkmed",
+  "project": "Projekt",
+  "website": "Veebisait",
+  "documentation": "Dokumentatsioon",
+  "sourceCode": "Lähtekood",
+  "externalLink": "avaneb uuel vahekaardil",
+  "compatibleStrava": "Ühildub Stravaga",
+  "worksGarmin": "Töötab Garmin Connectiga"
+}

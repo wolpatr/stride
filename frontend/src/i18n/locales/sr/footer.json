@@ -1,0 +1,10 @@
+{
+  "releaseNotes": "Napomene o izdanju {version}",
+  "project": "Projekat",
+  "website": "Veb-sajt",
+  "documentation": "Dokumentacija",
+  "sourceCode": "Izvorni kôd",
+  "externalLink": "otvara se u novoj kartici",
+  "compatibleStrava": "Kompatibilno sa Strava",
+  "worksGarmin": "Radi sa Garmin Connect"
+}

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="500" viewBox="0 0 1200 500" role="img" aria-label="Stride">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1d9e75"/>
+      <stop offset="1" stop-color="#0f6e56"/>
+    </linearGradient>
+  </defs>
+  <g transform="translate(40,70) scale(0.72)">
+    <rect x="18" y="18" width="464" height="464" rx="112" fill="url(#bg)"/>
+    <path d="M356 142 C 286 96, 168 116, 152 194 C 136 274, 350 220, 350 300 C 350 380, 214 406, 144 340"
+          fill="none" stroke="#ffffff" stroke-width="42" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="356" cy="142" r="27" fill="#ef9f27" stroke="#ffffff" stroke-width="10"/>
+    <circle cx="144" cy="340" r="27" fill="#ef9f27" stroke="#ffffff" stroke-width="10"/>
+  </g>
+  <text x="450" y="330" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="190" font-weight="800" letter-spacing="-6" fill="#0f6e56">Stride</text>
+</svg>

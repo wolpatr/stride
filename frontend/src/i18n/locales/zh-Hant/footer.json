@@ -1,0 +1,10 @@
+{
+  "releaseNotes": "{version} 發行說明",
+  "project": "專案",
+  "website": "網站",
+  "documentation": "說明文件",
+  "sourceCode": "原始碼",
+  "externalLink": "在新分頁中開啟",
+  "compatibleStrava": "與 Strava 相容",
+  "worksGarmin": "支援 Garmin Connect"
+}

@@ -1,0 +1,10 @@
+{
+  "releaseNotes": "Σημειώσεις έκδοσης {version}",
+  "project": "Έργο",
+  "website": "Ιστότοπος",
+  "documentation": "Τεκμηρίωση",
+  "sourceCode": "Πηγαίος κώδικας",
+  "externalLink": "ανοίγει σε νέα καρτέλα",
+  "compatibleStrava": "Συμβατό με το Strava",
+  "worksGarmin": "Λειτουργεί με το Garmin Connect"
+}
