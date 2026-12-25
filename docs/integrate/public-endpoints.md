@@ -77,7 +77,7 @@ You do not build these URLs. The API puts a ready-to-use URL in the field of the
 | `GET /public/idp/{slug}/icon` | The image uploaded for an identity provider, or `404` if it has none. Supports `ETag` and `If-None-Match` |
 | `GET /public/server-settings/login-photo` | The login page photo, or `404` if none is set. Supports `ETag` and `If-None-Match`, so a client that has the photo gets `304` |
 
-The server settings are public by design: the login page needs them before anyone signs in. That includes the tile URL, so do not put a secret in it. See [Map tile server](../getting-started/advanced-setup.md#map-tile-server).
+The server settings are public by design: the login page needs them before anyone signs in. That includes the tile URL and the vector style URL, so do not put a secret in either. See [Map tile server](../getting-started/advanced-setup.md#map-tile-server).
 
 ## Sign-in and account flows
 

@@ -114,6 +114,32 @@ describe('buildRouteMapModel', () => {
     expect(route.splits[1]?.distance).toBe(2000)
   })
 
+  it('derives both pace and speed from the route when a lap has no server metrics', () => {
+    const activity = makeActivity()
+    const laps: ActivityLap[] = [
+      {
+        id: 'lap-1',
+        totalDistance: 1000,
+        totalElapsedTime: 300,
+        totalTimerTime: 0,
+        enhancedAvgPace: null,
+        enhancedAvgSpeed: null,
+        totalAscent: null,
+        avgHeartRate: 150,
+        avgCadence: null,
+        totalCycles: null,
+        intensity: null,
+      },
+    ]
+
+    const route = buildRouteMapModel(routeStreams(), activity, laps, 'metric', null, unitLabel)
+
+    expect(route.splits).toHaveLength(1)
+    expect(route.splits[0]?.pace).toBeCloseTo(0.6, 6)
+    expect(route.splits[0]?.speed).toBeCloseTo(5 / 3, 6)
+    expect(buildSplitsChart(route, activity, 'metric', unitLabel)).not.toBeNull()
+  })
+
   it('breaks the route at time gaps and hides privacy-restricted channels completely', () => {
     const streams = routeStreams({
       offsetsMs: [0, 1000, 120_000, 121_000],

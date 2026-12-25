@@ -19,7 +19,6 @@ import { formatFixed, formatNumber } from '@/utils/formatNumber'
 import { activityTypeUsesPace } from './activityType'
 import {
   distanceToDisplay,
-  elevationToDisplay,
   formatDistance,
   formatElevation,
   formatHmsDuration,
@@ -319,6 +318,9 @@ function splitsFromLaps(
       located.offsetMs > previousOffsetMs
         ? lapDistance / ((located.offsetMs - previousOffsetMs) / 1000)
         : null
+    const computedPace = computedSpeed !== null && computedSpeed > 0 ? 1 / computedSpeed : null
+    const resolvedPace = rawPace ?? computedPace
+    const resolvedSpeed = rawSpeed ?? computedSpeed
     previousOffsetMs = located.offsetMs
     splits.push({
       index: splits.length + 1,
@@ -326,11 +328,8 @@ function splitsFromLaps(
       point: located.point,
       distance: cumulativeDistance,
       elapsedSeconds: cumulativeElapsed,
-      pace: flags.pace && rawPace !== null && rawPace > 0 ? rawPace : null,
-      speed:
-        flags.speed && (rawSpeed ?? computedSpeed) !== null && (rawSpeed ?? computedSpeed)! > 0
-          ? (rawSpeed ?? computedSpeed)
-          : null,
+      pace: flags.pace && resolvedPace !== null && resolvedPace > 0 ? resolvedPace : null,
+      speed: flags.speed && resolvedSpeed !== null && resolvedSpeed > 0 ? resolvedSpeed : null,
       hr: flags.hr && lap.avgHeartRate !== null ? lap.avgHeartRate : null,
     })
   }
@@ -764,9 +763,4 @@ export function chartXForSample(
       : distanceToDisplay(sample.chartDistance, activity.activityType, units)
   }
   return sample.offsetMs / 60_000
-}
-
-/** Converts a route sample's elevation to the user's display unit, or `null` when hidden. */
-export function sampleElevationDisplay(sample: MapSample, units: Units): number | null {
-  return sample.elevation === null ? null : elevationToDisplay(sample.elevation, units)
 }
