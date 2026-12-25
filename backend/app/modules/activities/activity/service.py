@@ -1,0 +1,1469 @@
+"""Application-layer orchestration for reading activities.
+
+Thin sync routes delegate their read/stats/feed orchestration here: timeframe
+math, owner-vs-requester scoping, aggregate stats, and the following-feed access
+guard. Functions return schemas / DTOs / primitives and never expose ORM
+instances. Access-control failures raise the transport-agnostic domain errors in
+:mod:`core.exceptions`, which the API boundary renders — this layer states *what*
+went wrong, never which HTTP status to send, so it stays usable from the durable
+job worker and unit-testable without FastAPI.
+
+Also the surface the module's **sibling sub-packages** read the activity row
+through (see *Derived-artifact maintenance* at the end of the file). The derived
+subsystems — thumbnails, geocoding, media — ask it, so the activities table has
+one owner.
+"""
+
+import calendar
+import dataclasses
+import uuid
+from collections.abc import Collection, Mapping, Sequence
+from datetime import UTC, date, datetime, time, timedelta
+
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import Session
+
+import core.calendar as core_calendar
+import core.etag as core_etag
+import core.exceptions as core_exceptions
+import core.logger as core_logger
+import core.pagination as core_pagination
+import core.partial_update as core_partial_update
+import core.sync as core_sync
+import core.timezone as core_timezone
+import modules.activities.activity.child_access_service as activity_child_access_service
+import modules.activities.activity.constants as activity_constants
+import modules.activities.activity.contracts as activity_contracts
+import modules.activities.activity.crud as activity_crud
+import modules.activities.activity.event_publishers as activity_event_publishers
+import modules.activities.activity.ingestion_service as activity_ingestion_service
+import modules.activities.activity.privacy_service as activity_privacy_service
+import modules.activities.activity.schema as activity_schema
+import modules.activities.activity.serializers as activity_serializers
+import modules.activities.activity.source_crud as activity_source_crud
+import modules.activities.activity.stats as activity_stats
+import modules.activities.computation as activities_computation
+import modules.activities.contributor_registry as activities_contributor_registry
+import modules.gears.gear.integration_service as gears_integration
+import modules.server_settings.integration_service as server_settings_integration
+import modules.users.users.integration_service as users_integration
+
+logger = core_logger.get_logger(__name__)
+
+
+def _followees_of(requester_user_id: uuid.UUID | None, db: Session) -> list[uuid.UUID]:
+    """Resolve whose followers-only activities the requester may see.
+
+    The cross-domain half of the visibility rule, answered here so the queries
+    below receive a plain list of ids. Persistence asking the followers module a
+    question mid-``SELECT`` is a service decision in the wrong layer.
+
+    Args:
+        requester_user_id: The authenticated caller, or ``None`` when anonymous.
+        db: Database session.
+
+    Returns:
+        The requester's accepted-followee user ids whose accounts are visible, empty when anonymous.
+    """
+    if requester_user_id is None:
+        return []
+    return activity_child_access_service.list_visible_followee_ids(requester_user_id, db)
+
+
+def sum_activities_in_timeframe(
+    user_id: uuid.UUID,
+    start: datetime,
+    end: datetime,
+    requester_user_id: uuid.UUID,
+    db: Session,
+) -> list[activity_contracts.ActivityTypeTotals]:
+    """Add up a user's activities in ``[start, end]`` per activity type, scoped to the requester.
+
+    The owner is counted with all of their activities; any other requester with only the ones visible
+    to them (the query applies the visibility filter).
+
+    Args:
+        user_id: The owner of the activities.
+        start: Inclusive start of the window (timezone-aware UTC).
+        end: Inclusive end of the window (timezone-aware UTC).
+        requester_user_id: The authenticated user making the request.
+        db: Database session.
+
+    Returns:
+        One total per activity type with a matching activity; empty when there are none.
+    """
+    is_owner = user_id == requester_user_id
+    logger.debug(
+        "Adding up activities in timeframe",
+        extra=core_logger.context(
+            user_id=user_id,
+            requester_user_id=requester_user_id,
+            is_owner=is_owner,
+            window_start=str(start),
+            window_end=str(end),
+        ),
+    )
+    if is_owner:
+        return activity_crud.sum_user_activities_per_timeframe_by_type(user_id, start, end, db, user_is_owner=True)
+    return activity_crud.sum_user_activities_per_timeframe_by_type(
+        user_id,
+        start,
+        end,
+        db,
+        user_is_owner=False,
+        followee_ids=_followees_of(requester_user_id, db),
+    )
+
+
+def _anchor_date(anchor: date | None, requester_user_id: uuid.UUID, db: Session) -> datetime:
+    """Return the midnight-aligned day the week/month window is built around.
+
+    ``anchor`` is the *caller's* local calendar date, sent by the client because
+    the request itself carries no timezone. When it is omitted we fall back to
+    today in the requester's own configured zone, which is the same frame of
+    reference the client would have sent. Falling back to the server's UTC date
+    instead put "this week" and "this month" one period off around their
+    boundaries: a day behind for up to 13 hours at UTC+13, a day ahead for up to
+    11 at UTC-11.
+
+    Args:
+        anchor: The caller's local date, or ``None`` to resolve it server-side.
+        requester_user_id: The authenticated user, whose timezone defines
+            "today" when ``anchor`` is omitted.
+        db: Database session.
+
+    Returns:
+        A midnight-aligned UTC datetime for the anchor day.
+    """
+    if anchor is None:
+        anchor = users_integration.local_today(requester_user_id, db)
+    return datetime.combine(anchor, time.min, tzinfo=UTC)
+
+
+def _week_bounds(
+    requester_user_id: uuid.UUID,
+    db: Session,
+    *,
+    week_number: int = 0,
+    anchor: date | None = None,
+) -> tuple[datetime, datetime]:
+    """Return the (start, end) of the week ``week_number`` weeks ago (0 = current).
+
+    Both bounds are midnight-aligned so the window is a real calendar week
+    based on the requester's configured first day, not a rolling span anchored
+    on *now*.
+
+    Args:
+        requester_user_id: The authenticated caller.
+        db: Database session.
+        week_number: How many weeks back from the current one (0 = current).
+        anchor: Reference day, or None for the requester's today.
+
+    Returns:
+        The start and end of the week.
+    """
+    requester = users_integration.get_user(requester_user_id, db)
+    if requester is None:
+        raise core_exceptions.NotFoundError("User not found")
+    if anchor is None:
+        anchor = core_timezone.today_in(users_integration.timezone_or_default(requester.timezone))
+    today = datetime.combine(anchor, time.min, tzinfo=UTC)
+    start_of_week = core_calendar.get_week_start(today, requester.first_day_of_week) - timedelta(weeks=week_number)
+    return start_of_week, start_of_week + timedelta(days=6)
+
+
+def _month_bounds(
+    requester_user_id: uuid.UUID,
+    db: Session,
+    *,
+    anchor: date | None = None,
+) -> tuple[datetime, datetime]:
+    """Return the (start, end) of the calendar month containing the anchor day.
+
+    Midnight-aligned for the same reason as :func:`_week_bounds`: a bound that
+    kept the current time of day would exclude activities recorded on the 1st
+    before "now".
+
+    Args:
+        requester_user_id: The authenticated caller.
+        db: Database session.
+        anchor: Reference day, or None for the requester's today.
+
+    Returns:
+        The start and end of the month.
+    """
+    today = _anchor_date(anchor, requester_user_id, db)
+    start_of_month = today.replace(day=1)
+    end_of_month = start_of_month.replace(day=calendar.monthrange(today.year, today.month)[1])
+    return start_of_month, end_of_month
+
+
+def week_stats(
+    user_id: uuid.UUID,
+    requester_user_id: uuid.UUID,
+    db: Session,
+    *,
+    anchor: date | None = None,
+) -> activity_schema.ActivityStatsRead:
+    """Aggregate per-sport stats for a user's current-week activities.
+
+    Args:
+        user_id: ID of the user.
+        requester_user_id: The authenticated caller.
+        db: Database session.
+        anchor: Reference day, or None for the requester's today.
+
+    Returns:
+        The aggregated stats.
+    """
+    start, end = _week_bounds(requester_user_id, db, week_number=0, anchor=anchor)
+    return activity_stats.calculate_activity_stats(
+        sum_activities_in_timeframe(user_id, start, end, requester_user_id, db)
+    )
+
+
+def month_stats(
+    user_id: uuid.UUID,
+    requester_user_id: uuid.UUID,
+    db: Session,
+    *,
+    anchor: date | None = None,
+) -> activity_schema.ActivityStatsRead:
+    """Aggregate per-sport stats for a user's current-month activities.
+
+    Args:
+        user_id: ID of the user.
+        requester_user_id: The authenticated caller.
+        db: Database session.
+        anchor: Reference day, or None for the requester's today.
+
+    Returns:
+        The aggregated stats.
+    """
+    start, end = _month_bounds(requester_user_id, db, anchor=anchor)
+    return activity_stats.calculate_activity_stats(
+        sum_activities_in_timeframe(user_id, start, end, requester_user_id, db)
+    )
+
+
+def _require_visible_owner(user_id: uuid.UUID, requester_user_id: uuid.UUID, db: Session) -> None:
+    """Refuse another user's activities when that user is inactive or awaits approval.
+
+    Args:
+        user_id: The owner whose activities are requested.
+        requester_user_id: The authenticated caller; their own activities are always readable.
+        db: Database session.
+
+    Raises:
+        NotFoundError: If the owner does not exist, is inactive or awaits approval, so the caller
+            cannot tell the three apart.
+    """
+    if user_id != requester_user_id:
+        users_integration.get_public_profile(user_id, db)
+
+
+def period_stats(
+    user_id: uuid.UUID,
+    period: activity_constants.StatsPeriod,
+    requester_user_id: uuid.UUID,
+    db: Session,
+    *,
+    anchor: date | None = None,
+) -> activity_schema.ActivityStatsRead:
+    """Aggregate per-sport stats for a user's ``week`` or ``month`` (default week).
+
+    Args:
+        user_id: The user whose stats to aggregate.
+        period: The period to aggregate.
+        requester_user_id: The authenticated user making the request.
+        db: Database session.
+        anchor: The caller's local calendar date, used to decide which week or
+            month is "current". Falls back to today in the requester's timezone.
+
+    Returns:
+        The aggregated stats.
+
+    Raises:
+        NotFoundError: If another user owns the stats and is inactive or awaits approval.
+    """
+    _require_visible_owner(user_id, requester_user_id, db)
+    logger.debug(
+        "Aggregating period stats",
+        extra=core_logger.context(user_id=user_id, period=period, requester_user_id=requester_user_id, anchor=anchor),
+    )
+    if period == activity_constants.StatsPeriod.MONTH:
+        return month_stats(user_id, requester_user_id, db, anchor=anchor)
+    return week_stats(user_id, requester_user_id, db, anchor=anchor)
+
+
+def user_profile_summary(
+    user_id: uuid.UUID,
+    requester_user_id: uuid.UUID,
+    db: Session,
+    *,
+    anchor: date | None = None,
+) -> activity_contracts.UserProfileActivitySummary:
+    """Return the visible activity aggregates displayed on a user's profile.
+
+    Args:
+        user_id: The profile owner's user ID.
+        requester_user_id: The authenticated caller.
+        db: Database session.
+        anchor: The caller's local calendar date, or None to resolve it server-side.
+
+    Returns:
+        The profile's current-week and current-month stats and visible activity count.
+    """
+    if anchor is None:
+        anchor = users_integration.local_today(requester_user_id, db)
+    month_start, month_end = _month_bounds(requester_user_id, db, anchor=anchor)
+    followee_ids = None if user_id == requester_user_id else _followees_of(requester_user_id, db)
+    month_activity_count = activity_crud.count_user_activities(
+        user_id=user_id,
+        db=db,
+        start_date=month_start.date(),
+        end_date=month_end.date(),
+        user_is_owner=user_id == requester_user_id,
+        followee_ids=followee_ids,
+    )
+    return activity_contracts.UserProfileActivitySummary(
+        week_stats=week_stats(user_id, requester_user_id, db, anchor=anchor),
+        month_stats=month_stats(user_id, requester_user_id, db, anchor=anchor),
+        month_activity_count=month_activity_count,
+    )
+
+
+def count_user_activities(
+    user_id: uuid.UUID,
+    db: Session,
+    *,
+    activity_types: Sequence[activity_constants.ActivityType] | None = None,
+    start_date: date | None = None,
+    end_date: date | None = None,
+    name_search: str | None = None,
+) -> int:
+    """Count a user's own activities matching the given filters.
+
+    Args:
+        user_id: ID of the user.
+        db: Database session.
+        activity_types: Activity types to filter by, any of them matching, or None.
+        start_date: Earliest activity date to include, or None.
+        end_date: Latest activity date to include, or None.
+        name_search: Case-insensitive name fragment to filter by, or None.
+
+    Returns:
+        The number of matching activities.
+    """
+    return activity_crud.count_user_activities(
+        user_id=user_id,
+        db=db,
+        activity_types=activity_types,
+        start_date=start_date,
+        end_date=end_date,
+        name_search=name_search,
+        user_is_owner=True,
+    )
+
+
+def _with_thumbnail_urls(
+    activities: list[activity_schema.ActivityRead],
+) -> list[activity_schema.ActivityRead]:
+    """Set each activity's client-facing thumbnail URL from its stored key.
+
+    The URL is a signed capability, so it is minted only for activities a client
+    receives, after visibility masking has cleared the key of a hidden map.
+    Resolved through the registry because the thumbnail package derives its work
+    from the activity row and so may not be imported from here.
+
+    Args:
+        activities: Masked activities about to be returned to a client.
+
+    Returns:
+        The same activities, with ``map_thumbnail_url`` set where there is a key.
+    """
+    for activity in activities:
+        activity.map_thumbnail_url = activities_contributor_registry.resolve_thumbnail_url(
+            activity.map_thumbnail_path, activity.id
+        )
+    return activities
+
+
+def _to_summaries(activities: list[activity_schema.ActivityRead]) -> list[activity_schema.ActivitySummaryRead]:
+    """Drop ``private_notes`` and ``sources`` from activities headed for a list response.
+
+    Args:
+        activities: Masked activities with their thumbnail URL and media already set.
+
+    Returns:
+        The same activities as list items.
+    """
+    return [
+        activity_schema.ActivitySummaryRead.model_validate(activity, from_attributes=True) for activity in activities
+    ]
+
+
+def with_media(
+    activities: list[activity_schema.ActivityRead],
+    requester_user_id: uuid.UUID,
+    db: Session,
+) -> list[activity_schema.ActivityRead]:
+    """Set the media of the requester's own activities, in one query for the page.
+
+    Media is owner-only, as the per-activity media endpoint is, so activities owned by
+    anyone else keep an empty ``media``. Resolved through the registry because the media
+    package asks this one who owns an activity and so may not be imported from here.
+
+    Args:
+        activities: Masked activities about to be returned to a client.
+        requester_user_id: The authenticated caller.
+        db: Database session.
+
+    Returns:
+        The same activities, with ``media`` set where the requester owns them and they have photos.
+    """
+    owned_ids = [activity.id for activity in activities if activity.user_id == requester_user_id]
+    media = activities_contributor_registry.resolve_media(owned_ids, db)
+    for activity in activities:
+        activity.media = list(media.get(activity.id, ()))
+    return activities
+
+
+def _with_social(
+    activities: list[activity_schema.ActivityRead],
+    requester_user_id: uuid.UUID,
+    db: Session,
+) -> list[activity_schema.ActivityRead]:
+    """Set the likes and comment summary of a response, in a constant number of queries for the page.
+
+    Resolved through the registry because the social package asks this one whether an activity is readable
+    and so may not be imported from here. A leg of a multisport activity takes no likes or comments, so it
+    keeps a null ``social``.
+
+    Args:
+        activities: Masked activities about to be returned to a signed-in client.
+        requester_user_id: The authenticated caller.
+        db: Database session.
+
+    Returns:
+        The same activities, with ``social`` set on each one that is not a leg once a resolver is installed.
+    """
+    summaries = activities_contributor_registry.resolve_social(
+        [activity for activity in activities if activity.parent_activity_id is None], requester_user_id, db
+    )
+    for activity in activities:
+        activity.social = summaries.get(activity.id)
+    return activities
+
+
+def list_changed_activities(
+    user_id: uuid.UUID, after: core_sync.Position | None, until: datetime, limit: int, db: Session
+) -> list[activity_schema.ActivityRead]:
+    """List the owner's activities changed after a position, each as the owner's own list reads it.
+
+    Args:
+        user_id: The owner, who is also the reader, so nothing is masked.
+        after: Return activities strictly after this ``(updated_at, id)``; None from the first.
+        until: Return only activities changed before this instant.
+        limit: The most activities to return.
+        db: Database session.
+
+    Returns:
+        The activities in ``(updated_at, id)`` order, with their thumbnail URL and media set.
+    """
+    activities = activity_crud.get_changed_activities(user_id, after, until, limit, db)
+    return with_media(_with_thumbnail_urls(activities), user_id, db)
+
+
+def list_user_activities_paginated(
+    user_id: uuid.UUID,
+    requester_user_id: uuid.UUID,
+    db: Session,
+    *,
+    page_number: int,
+    num_records: int,
+    activity_types: Sequence[activity_constants.ActivityType] | None = None,
+    start_date: date | None = None,
+    end_date: date | None = None,
+    name_search: str | None = None,
+    sort_by: str | None = None,
+    sort_order: str | None = None,
+    gear_id: uuid.UUID | None = None,
+) -> list[activity_schema.ActivityRead]:
+    """List a user's activities (filtered, paginated) scoped to the requester.
+
+    The owner sees all of their activities; any other requester sees only the
+    ones visible to them (the CRUD layer applies the mask from ``user_is_owner``
+    plus the requester id).
+
+    Args:
+        user_id: ID of the user.
+        requester_user_id: The authenticated caller.
+        page_number: 1-based page number.
+        num_records: Page size.
+        db: Database session.
+        activity_types: Activity types to filter by, any of them matching, or None.
+        start_date: Earliest activity date to include, or None.
+        end_date: Latest activity date to include, or None.
+        name_search: Case-insensitive name fragment to filter by, or None.
+        sort_by: Field to sort by, or None.
+        sort_order: Sort direction, or None.
+        gear_id: Gear to filter by, or None.
+
+    Returns:
+        The visible activities on this page, or None when none can be read.
+    """
+    activities = activity_crud.get_user_activities_with_pagination(
+        user_id=user_id,
+        db=db,
+        page_number=page_number,
+        num_records=num_records,
+        activity_types=activity_types,
+        start_date=start_date,
+        end_date=end_date,
+        name_search=name_search,
+        sort_by=sort_by,
+        sort_order=sort_order,
+        gear_id=gear_id,
+        user_is_owner=(user_id == requester_user_id),
+        followee_ids=_followees_of(requester_user_id, db),
+    )
+    logger.debug(
+        "Listed paginated user activities",
+        extra=core_logger.context(
+            user_id=user_id,
+            requester_user_id=requester_user_id,
+            page_number=page_number,
+            page_size=num_records,
+            returned=len(activities) if activities else 0,
+        ),
+    )
+    return activities
+
+
+# ---------------------------------------------------------------------------
+# Paged reads
+#
+# Each of these resolves a page and its total together so the API can answer in
+# one round trip, and the count cannot drift from the filters of the page.
+# ---------------------------------------------------------------------------
+
+
+def page_user_activities(
+    user_id: uuid.UUID,
+    requester_user_id: uuid.UUID,
+    db: Session,
+    *,
+    page_number: int,
+    num_records: int,
+    activity_types: Sequence[activity_constants.ActivityType] | None = None,
+    start_date: date | None = None,
+    end_date: date | None = None,
+    name_search: str | None = None,
+    sort_by: str | None = None,
+    sort_order: str | None = None,
+    gear_id: uuid.UUID | None = None,
+) -> activity_schema.ActivityPage:
+    """Return one page of a user's activities together with the matching total.
+
+    Args:
+        user_id: The owner whose activities to list.
+        requester_user_id: The authenticated caller, used to scope visibility.
+        page_number: 1-based page number.
+        num_records: Page size.
+        db: Database session.
+        activity_types: Optional activity types filter; an activity of any of them matches.
+        start_date: Optional inclusive start date filter.
+        end_date: Optional inclusive end date filter.
+        name_search: Optional case-insensitive name search.
+        sort_by: Optional sort field.
+        sort_order: Optional sort direction.
+        gear_id: Gear to filter by, or None.
+
+    Returns:
+        The page envelope. ``total`` carries the same filters and the same
+        visibility scoping as ``items``.
+
+    Raises:
+        NotFoundError: If another user owns the activities and is inactive or awaits approval.
+    """
+    _require_visible_owner(user_id, requester_user_id, db)
+    items = list_user_activities_paginated(
+        user_id,
+        requester_user_id,
+        db,
+        page_number=page_number,
+        num_records=num_records,
+        activity_types=activity_types,
+        start_date=start_date,
+        end_date=end_date,
+        name_search=name_search,
+        sort_by=sort_by,
+        sort_order=sort_order,
+        gear_id=gear_id,
+    )
+    total = activity_crud.count_user_activities(
+        user_id=user_id,
+        db=db,
+        activity_types=activity_types,
+        start_date=start_date,
+        end_date=end_date,
+        name_search=name_search,
+        gear_id=gear_id,
+        user_is_owner=(user_id == requester_user_id),
+        followee_ids=_followees_of(requester_user_id, db),
+    )
+    activities = _with_social(with_media(_with_thumbnail_urls(items), requester_user_id, db), requester_user_id, db)
+    return activity_schema.ActivityPage.build(
+        _to_summaries(activities),
+        total,
+        page_number,
+        num_records,
+    )
+
+
+def scroll_feed(
+    requester_user_id: uuid.UUID,
+    cursor: str | None,
+    num_records: int,
+    db: Session,
+    scope: activity_constants.FeedScope = activity_constants.FeedScope.FOLLOWING,
+) -> activity_schema.ActivityFeedPage:
+    """Return one keyset slice of the requester's following feed or of their own activities.
+
+    Args:
+        requester_user_id: The authenticated caller, whose feed is returned.
+        cursor: Opaque cursor from the previous slice, or ``None`` to start.
+        num_records: Slice size.
+        db: Database session.
+        scope: Whose activities the feed lists.
+
+    Returns:
+        The slice, the cursor for the next one and the public profile of each owner on the slice.
+    """
+    after = core_pagination.decode_uuid_cursor(cursor) if cursor else None
+    # Over-fetch by one: the extra row proves another slice exists without a
+    # second query, and is dropped before serialising.
+    if scope is activity_constants.FeedScope.MINE:
+        entries = activity_crud.get_own_feed_after(requester_user_id, after, num_records + 1, db)
+    else:
+        followee_ids = activity_child_access_service.list_visible_followee_ids(requester_user_id, db)
+        entries = activity_crud.get_following_feed_after(followee_ids, after, num_records + 1, db)
+    has_more = len(entries) > num_records
+    page_entries = entries[:num_records]
+    items = _to_summaries(
+        _with_social(
+            with_media(_with_thumbnail_urls([entry.activity for entry in page_entries]), requester_user_id, db),
+            requester_user_id,
+            db,
+        )
+    )
+    next_cursor = (
+        core_pagination.encode_cursor(page_entries[-1].cursor_sort_value, page_entries[-1].cursor_id)
+        if has_more and page_entries
+        else None
+    )
+    logger.debug(
+        "Built feed slice",
+        extra=core_logger.context(
+            requester_user_id=requester_user_id,
+            scope=scope.value,
+            returned=len(items),
+            has_more=has_more,
+        ),
+    )
+    owners = users_integration.list_public_profiles({item.user_id for item in items if item.user_id is not None}, db)
+    return activity_schema.ActivityFeedPage(items=items, num_records=num_records, next_cursor=next_cursor, users=owners)
+
+
+# ---------------------------------------------------------------------------
+# Single-activity reads and writes
+# ---------------------------------------------------------------------------
+
+
+def list_activity_types(user_id: uuid.UUID, db: Session) -> dict[activity_constants.ActivityType, str]:
+    """Return the distinct activity types a user has recorded.
+
+    Args:
+        user_id: ID of the user.
+        db: Database session.
+
+    Returns:
+        The distinct activity types a user has recorded, ordered by stored id.
+    """
+    return {
+        activity_type: activity_type.label
+        for activity_type in activity_crud.get_distinct_activity_types_for_user(user_id, db)
+    }
+
+
+def get_activity(activity_id: uuid.UUID, requester_user_id: uuid.UUID, db: Session) -> activity_schema.ActivityRead:
+    """Return an activity the requester owns or is permitted to see.
+
+    Args:
+        activity_id: The activity to read.
+        requester_user_id: The authenticated caller.
+        db: Database session.
+
+    Returns:
+        The activity, visibility-masked for a non-owner.
+
+    Raises:
+        NotFoundError: When the activity does not exist, is not visible to the
+            caller or its owner is inactive or awaiting approval — indistinguishable
+            on purpose, so the endpoint cannot be used to enumerate activity ids.
+    """
+    activity = activity_crud.get_activity_by_id_from_user_id_or_has_visibility(
+        activity_id, requester_user_id, db, followee_ids=_followees_of(requester_user_id, db)
+    )
+    if activity is None or not activity_child_access_service.is_owner_visible_to(
+        activity.user_id, requester_user_id, db
+    ):
+        logger.debug(
+            "Activity read resolved to nothing visible",
+            extra=core_logger.context(activity_id=activity_id, requester_user_id=requester_user_id),
+        )
+        raise core_exceptions.NotFoundError(f"Activity {activity_id} not found")
+    return _with_thumbnail_urls([activity])[0]
+
+
+def get_activity_with_social(
+    activity_id: uuid.UUID, requester_user_id: uuid.UUID, db: Session
+) -> activity_schema.ActivityRead:
+    """Return an activity the requester owns or is permitted to see, with its likes and comment summary.
+
+    Args:
+        activity_id: The activity to read.
+        requester_user_id: The authenticated caller.
+        db: Database session.
+
+    Returns:
+        The activity, visibility-masked for a non-owner, with ``social`` set unless it is a leg.
+
+    Raises:
+        NotFoundError: When the activity does not exist or is not visible to the caller.
+    """
+    return _with_social([get_activity(activity_id, requester_user_id, db)], requester_user_id, db)[0]
+
+
+def _require_public_activity(activity_id: uuid.UUID, db: Session) -> activity_schema.ActivityRead:
+    """Return an activity that anonymous viewers may see, as stored.
+
+    Args:
+        activity_id: The activity to read.
+        db: Database session.
+
+    Returns:
+        The activity.
+
+    Raises:
+        NotFoundError: When public links are off or the activity does not exist, is not public
+            or its owner is inactive or awaiting approval.
+    """
+    if not server_settings_integration.public_shareable_links_enabled(db):
+        raise core_exceptions.NotFoundError("Activity not found")
+    activity = activity_crud.get_activity_by_id_if_is_public(activity_id, db)
+    if activity is None or not activity_child_access_service.is_owner_visible_to(activity.user_id, None, db):
+        raise core_exceptions.NotFoundError("Activity not found")
+    return activity
+
+
+def get_public_activity(activity_id: uuid.UUID, db: Session) -> activity_schema.ActivityRead:
+    """Return a publicly shared activity, still naming its owner for the checks of the code that answers for it.
+
+    Args:
+        activity_id: The activity to read.
+        db: Database session.
+
+    Returns:
+        The activity, masked for an anonymous viewer apart from its ``user_id``.
+
+    Raises:
+        NotFoundError: When the activity does not exist or is not public.
+    """
+    return _with_thumbnail_urls([_require_public_activity(activity_id, db)])[0]
+
+
+def get_shared_activity(activity_id: uuid.UUID, db: Session) -> activity_schema.ActivityRead:
+    """Return a publicly shared activity as a viewer of its link sees it, without its owner's account id.
+
+    Args:
+        activity_id: The activity to read.
+        db: Database session.
+
+    Returns:
+        The activity.
+
+    Raises:
+        NotFoundError: When the activity does not exist or is not public.
+    """
+    return activity_serializers.for_anonymous_viewer(get_public_activity(activity_id, db))
+
+
+def list_legs_for_activity(
+    activity: activity_schema.ActivityRead,
+    requester_user_id: uuid.UUID | None,
+    db: Session,
+    *,
+    page_number: int = 1,
+    num_records: int = core_pagination.DEFAULT_CHILD_NUM_RECORDS,
+) -> activity_schema.ActivityPage:
+    """Return one page of the legs of an activity the viewer may already see.
+
+    Args:
+        activity: The parent activity, as the viewer is allowed to see it.
+        requester_user_id: The authenticated viewer, or ``None`` for an anonymous one.
+        db: Database session.
+        page_number: 1-based page number.
+        num_records: Page size.
+
+    Returns:
+        The page envelope: list rows masked as for the viewer, without a leg that is live Strava API data unless the
+        viewer owns it, and without the owner's account id for an anonymous viewer; empty for an activity with no
+        legs.
+    """
+    user_is_owner = requester_user_id is not None and requester_user_id == activity.user_id
+    legs = _with_thumbnail_urls(
+        activity_crud.get_legs_page(
+            activity.id,
+            db,
+            requester_user_id=requester_user_id,
+            user_is_owner=user_is_owner,
+            page_number=page_number,
+            num_records=num_records,
+        )
+    )
+    if requester_user_id is not None:
+        legs = with_media(legs, requester_user_id, db)
+    else:
+        legs = [activity_serializers.for_anonymous_viewer(leg) for leg in legs]
+    return activity_schema.ActivityPage.build(
+        _to_summaries(legs),
+        activity_crud.count_legs(activity.id, db, user_is_owner=user_is_owner),
+        page_number,
+        num_records,
+    )
+
+
+def list_legs(
+    activity_id: uuid.UUID,
+    requester_user_id: uuid.UUID,
+    db: Session,
+    *,
+    page_number: int,
+    num_records: int,
+) -> activity_schema.ActivityPage:
+    """Return one page of the legs of an activity the requester owns or is permitted to see.
+
+    Args:
+        activity_id: The parent activity.
+        requester_user_id: The authenticated caller.
+        db: Database session.
+        page_number: 1-based page number.
+        num_records: Page size.
+
+    Returns:
+        The page envelope, empty for an activity with no legs.
+
+    Raises:
+        NotFoundError: When the activity does not exist or is not visible to the caller, indistinguishable on
+            purpose so the endpoint cannot be used to probe which activities exist.
+    """
+    activity = activity_child_access_service.resolve_readable_parent(activity_id, requester_user_id, db)
+    if activity is None:
+        raise core_exceptions.NotFoundError("Activity not found")
+    return list_legs_for_activity(activity, requester_user_id, db, page_number=page_number, num_records=num_records)
+
+
+def list_public_legs(
+    activity_id: uuid.UUID,
+    db: Session,
+    *,
+    page_number: int,
+    num_records: int,
+) -> activity_schema.ActivityPage:
+    """Return one page of the legs of a publicly shared activity.
+
+    Args:
+        activity_id: The parent activity.
+        db: Database session.
+        page_number: 1-based page number.
+        num_records: Page size.
+
+    Returns:
+        The page envelope, empty for an activity with no legs.
+
+    Raises:
+        NotFoundError: When the activity does not exist or is not publicly shareable.
+    """
+    activity = activity_child_access_service.resolve_public_parent(activity_id, db)
+    if activity is None:
+        raise core_exceptions.NotFoundError("Activity not found")
+    return list_legs_for_activity(activity, None, db, page_number=page_number, num_records=num_records)
+
+
+def _apply_privacy_to_legs(
+    parent_id: uuid.UUID,
+    user_id: uuid.UUID,
+    activity_attributes: activity_schema.ActivityEdit,
+    privacy_fields: list[str],
+    db: Session,
+) -> None:
+    """Give every leg of a multisport activity the privacy its edit set, with an event and an audit row per leg.
+
+    The legs are written in the edit's transaction. A leg that already held the values is left alone.
+
+    Args:
+        parent_id: ID of the edited multisport activity.
+        user_id: ID of the owner.
+        activity_attributes: The edit, of which only the privacy fields reach the legs.
+        privacy_fields: The privacy fields the edit set.
+        db: Database session.
+    """
+    for before, after in activity_crud.edit_legs_privacy(user_id, parent_id, activity_attributes, db):
+        activity_privacy_service.stage_visibility_update(
+            after.id,
+            user_id,
+            before,
+            after,
+            [field for field in privacy_fields if activity_privacy_service.is_visibility_field(field)],
+            db,
+        )
+        activity_event_publishers.publish_activity_updated(
+            after.id, user_id, db, changed_fields=privacy_fields, source="api:edit_activity"
+        )
+
+
+def _shared[T](values: Collection[T | None]) -> T | None:
+    """Return the one value every item holds.
+
+    Args:
+        values: The values of the legs.
+
+    Returns:
+        The value all of them share, or ``None`` when they differ or none has one.
+    """
+    distinct = set(values)
+    return distinct.pop() if len(distinct) == 1 else None
+
+
+def regroup_legs(
+    parent: activity_contracts.ParsedActivity,
+    leg_ids: Collection[uuid.UUID],
+    db: Session,
+    *,
+    activity_id: uuid.UUID | None = None,
+    file_id: uuid.UUID | None = None,
+) -> activity_schema.ActivityRead | None:
+    """Stage a multisport activity over activities that were stored on their own, as its legs.
+
+    The parent takes the legs' common name, description and Garmin id when they share one, else the parsed parent's,
+    and the strictest privacy of the legs; each leg adopts that privacy, and a leg whose privacy fields
+    change gets an audit row. Names, notes, types and gear of the legs are kept; their likes and comments move to
+    the parent. Publishes no event. The caller commits.
+
+    Args:
+        parent: The multisport activity as the file parsed, with the file's hash as its source.
+        leg_ids: The activities that become its legs.
+        db: Database session.
+        activity_id: The ID the parent is stored under, or ``None`` to generate one.
+        file_id: The retained source file row the parent references, or ``None``.
+
+    Returns:
+        The staged parent, or ``None`` when nothing was staged because a leg no longer exists or is no longer
+        standalone, or an activity already holds the parent's source.
+    """
+    user_id = parent.activity.user_id
+    legs = activity_crud.lock_standalone_activities(user_id, leg_ids, db)
+    if len(legs) != len(set(leg_ids)):
+        return None
+    privacy = activity_privacy_service.most_private(legs)
+    description = _shared([leg.description for leg in legs])
+    activity = parent.activity.model_copy(
+        update={
+            **privacy.model_dump(exclude_unset=True),
+            "name": _shared([leg.name for leg in legs]) or parent.activity.name,
+            "description": description if description is not None else parent.activity.description,
+            "garminconnect_activity_id": _shared([leg.garminconnect_activity_id for leg in legs]),
+            "gear_id": None,
+        }
+    )
+    parent_source = activity_ingestion_service.parent_source(dataclasses.replace(parent, activity=activity))
+    if (
+        parent_source is not None
+        and activity_source_crud.get_activity_id_by_source(user_id, parent_source, db) is not None
+    ):
+        return None
+    created = activity_crud.create_activity(
+        activity,
+        db,
+        source=parent_source,
+        analysis_version=activities_computation.ANALYSIS_VERSION,
+        activity_id=activity_id,
+        file_id=file_id,
+    )
+    activity_privacy_service.adopt_legs(user_id, leg_ids, created.id, privacy, db)
+    return created
+
+
+def regroup_restored_legs(parent_id: uuid.UUID, leg_ids: Collection[uuid.UUID], db: Session) -> None:
+    """Stage activities stored on their own as legs of a restored multisport activity.
+
+    The parent and every leg take the strictest privacy of them all, so nothing becomes more visible than it was; the
+    parent and each leg whose privacy fields change get an audit row, each adopted activity publishes
+    ``activity.updated`` and its likes and comments move to the parent. One that is gone or no longer on its own is
+    left alone. The caller commits.
+
+    Args:
+        parent_id: The restored multisport activity.
+        leg_ids: The activities that become its legs.
+        db: Database session.
+    """
+    parent = activity_crud.get_activity_by_id(parent_id, db)
+    if parent is None or parent.user_id is None:
+        return
+    user_id = parent.user_id
+    adopted = activity_crud.lock_standalone_activities(user_id, leg_ids, db)
+    if not adopted:
+        return
+    restored = activity_crud.get_leg_ids_by_parent([parent_id], db).get(parent_id, [])
+    legs = [leg for leg_id in restored if (leg := activity_crud.get_activity_by_id(leg_id, db)) is not None]
+    privacy = activity_privacy_service.most_private([parent, *legs, *adopted])
+    parent_after = activity_crud.edit_activity(user_id, parent_id, privacy, db, if_match="*")
+    activity_privacy_service.stage_visibility_update(
+        parent_id, user_id, parent, parent_after, sorted(activity_constants.PRIVACY_FIELDS), db
+    )
+    adopted_ids = {activity.id for activity in adopted}
+    for before, after in activity_privacy_service.adopt_legs(
+        user_id, [*restored, *adopted_ids], parent_id, privacy, db
+    ):
+        if after.id in adopted_ids:
+            changed = core_partial_update.changed_field_names(before, after, activity_constants.PRIVACY_FIELDS)
+            activity_event_publishers.publish_activity_updated(
+                after.id,
+                user_id,
+                db,
+                changed_fields=["parent_activity_id", *sorted(changed)],
+                source="job:import_profile",
+            )
+
+
+def lock_for_recompute(
+    activity_id: uuid.UUID, expected_file_id: uuid.UUID | None, incoming_precedence: int, db: Session
+) -> bool:
+    """Lock an activity and check it is still what a better source was matched against.
+
+    The row, and for a multisport activity its legs', is locked until the transaction ends. It must still reference
+    the file row the match saw, and neither it nor a leg may hold a source as good as the incoming one: otherwise the
+    caller attaches the source instead, so a group is recomputed whole or not at all and keeps adding up to its legs.
+
+    Args:
+        activity_id: The activity to recompute.
+        expected_file_id: The file row it referenced when matched; ``None`` for one with no file row.
+        incoming_precedence: The precedence of the better source.
+        db: Database session, in the transaction that recomputes.
+
+    Returns:
+        ``True`` when the activity may be recomputed from the source.
+    """
+    exists, file_id = activity_crud.lock_file_id(activity_id, db)
+    if not exists or file_id != expected_file_id:
+        return False
+    leg_ids = activity_crud.get_leg_ids_by_parent([activity_id], db).get(activity_id, [])
+    # In id order, as every writer locks legs.
+    for leg_id in sorted(leg_ids):
+        activity_crud.lock_file_id(leg_id, db)
+    return all(
+        incoming_precedence > activity_source_crud.best_precedence(held_id, db) for held_id in [activity_id, *leg_ids]
+    )
+
+
+def export_sources(activity_ids: Collection[uuid.UUID], db: Session) -> list[activity_contracts.SourceArchiveRecord]:
+    """Read the sources of the given activities as the profile archive carries them.
+
+    Args:
+        activity_ids: The activities to export.
+        db: Database session.
+
+    Returns:
+        One record per source.
+    """
+    return [
+        activity_contracts.SourceArchiveRecord.model_validate(
+            {
+                "activity_id": source.activity_id,
+                "kind": source.kind,
+                "external_id": source.external_id,
+                "file_sha256": source.file_sha256,
+                "session_start": source.session_start,
+                "precedence": source.precedence,
+                "channel": source.channel,
+            }
+        )
+        for source in activity_source_crud.list_for_activities(list(activity_ids), db)
+    ]
+
+
+def stage_restored_sources(
+    records: Collection[activity_contracts.SourceArchiveRecord], activity: activity_schema.ActivityRead, db: Session
+) -> int:
+    """Stage the archived sources of a restored activity, leaving out any identity the user already holds.
+
+    The activity was restored with an unknown source. It keeps it when the archive carries one for it (the activity's
+    recording was unknown when a Strava activity was attached to it, say), with the channel the archive records, or
+    when no archived source could be stored; any other stored source replaces it.
+
+    Args:
+        records: The archived sources of the activity.
+        activity: The restored activity.
+        db: Database session; the caller commits.
+
+    Returns:
+        How many sources were stored, the unknown one not counted.
+    """
+    if activity.id is None or activity.user_id is None:
+        return 0
+    stored = 0
+    for record in records:
+        if record.kind == activity_constants.SOURCE_KIND_UNKNOWN:
+            activity_source_crud.set_unknown_source_channel(activity.id, record.channel, db)
+            continue
+        source = activity_contracts.NewSource(
+            record.kind,
+            record.external_id,
+            record.file_sha256,
+            record.session_start,
+            record.precedence,
+            record.channel,
+        )
+        if activity_source_crud.add_source_if_absent(activity.id, activity.user_id, source, db):
+            stored += 1
+    if stored and all(record.kind != activity_constants.SOURCE_KIND_UNKNOWN for record in records):
+        activity_source_crud.delete_unknown_source(activity.id, db)
+    return stored
+
+
+def add_file_source_if_absent(activity_id: uuid.UUID, extension: str, sha256: str, db: Session) -> bool:
+    """Stage the file source of an activity whose only source is unknown, in place of the unknown one.
+
+    An archive written before sources existed carries the activity's file but no sources, and an activity stored
+    before sources existed may have its file and no key; the file is then what identifies it. An activity with a
+    provider or file source is identified by that, as when it was imported. The source stands for the whole file for a
+    multisport activity, and for the activity's start otherwise. The unknown source goes only when the file source is
+    stored, so the activity is never left without one.
+
+    Args:
+        activity_id: The restored activity.
+        extension: The restored file's extension.
+        sha256: The file's SHA-256.
+        db: Database session; the caller commits.
+
+    Returns:
+        ``True`` when the source was stored.
+    """
+    activity = activity_crud.get_activity_by_id(activity_id, db)
+    start = core_timezone.to_utc_aware(activity.start_time) if activity is not None else None
+    if activity is None or activity.user_id is None or start is None:
+        return False
+    if activity_source_crud.has_known_source(activity_id, db):
+        return False
+    whole_file = activity.activity_type is activity_constants.ActivityType.MULTISPORT
+    source = activity_contracts.NewSource(
+        activity_constants.SOURCE_KIND_FILE,
+        None,
+        sha256,
+        None if whole_file else activity_source_crud.floor_to_second(start),
+        activity_constants.file_source_precedence(extension),
+    )
+    if not activity_source_crud.add_source_if_absent(activity_id, activity.user_id, source, db):
+        return False
+    activity_source_crud.delete_unknown_source(activity_id, db)
+    return True
+
+
+def edit_activity(
+    activity_id: uuid.UUID,
+    user_id: uuid.UUID,
+    activity_attributes: activity_schema.ActivityEdit,
+    db: Session,
+    *,
+    if_match: str,
+) -> activity_schema.ActivityRead:
+    """Apply partial updates to one of the user's activities.
+
+    The update and the event are staged and committed together, so when durable
+    jobs are enabled the ``activity.updated`` outbox row is written in the *same*
+    transaction as the change — a consumer can never see
+    a row that changed without the fact that it did.
+
+    Args:
+        activity_id: ID of the activity.
+        user_id: ID of the user.
+        activity_attributes: The fields to change.
+        db: Database session.
+        if_match: The ``If-Match`` precondition.
+
+    Returns:
+        The updated activity, with its likes and comment summary unless it is a leg.
+    """
+    logger.debug(
+        "Editing an activity",
+        extra=core_logger.context(activity_id=activity_id, user_id=user_id),
+    )
+    gears_integration.require_owned_gears(user_id, [activity_attributes.gear_id], db)
+    # Only the fields the client actually sent; the CRUD applies the same set.
+    changed_fields = [field for field in activity_attributes.model_dump(exclude_unset=True) if field != "id"]
+    with core_etag.refuse_stale_write(
+        db,
+        "activity",
+        lambda: activity_crud.get_activity_by_id_from_user_id(activity_id, user_id, db) is not None,
+        f"Activity {activity_id} not found",
+    ):
+        try:
+            visibility_fields = [
+                field for field in changed_fields if activity_privacy_service.is_visibility_field(field)
+            ]
+            before = (
+                activity_crud.get_activity_by_id_from_user_id(activity_id, user_id, db) if visibility_fields else None
+            )
+            updated = activity_crud.edit_activity(user_id, activity_id, activity_attributes, db, if_match=if_match)
+            if before is not None:
+                activity_privacy_service.stage_visibility_update(
+                    activity_id, user_id, before, updated, visibility_fields, db
+                )
+            activity_event_publishers.publish_activity_updated(
+                activity_id, user_id, db, changed_fields=changed_fields, source="api:edit_activity"
+            )
+            privacy_fields = [field for field in changed_fields if field in activity_constants.PRIVACY_FIELDS]
+            if privacy_fields and updated.activity_type is activity_constants.ActivityType.MULTISPORT:
+                _apply_privacy_to_legs(activity_id, user_id, activity_attributes, privacy_fields, db)
+            db.commit()
+        except IntegrityError:
+            # A gear deleted after the ownership check above fails the foreign key; report it as not found.
+            db.rollback()
+            gears_integration.require_owned_gears(user_id, [activity_attributes.gear_id], db)
+            raise
+    logger.info(
+        "Edited an activity",
+        extra=core_logger.context(activity_id=activity_id, user_id=user_id, changed_fields=sorted(changed_fields)),
+    )
+    return _with_social(_with_thumbnail_urls([updated]), user_id, db)[0]
+
+
+def make_private(activity_id: uuid.UUID, db: Session, *, source: str) -> bool:
+    """Stage making an activity private, for a data migration that finds it should be its owner's alone.
+
+    Its ``version`` moves, the change of who can see it gets an audit row and it publishes ``activity.updated``. The
+    caller commits.
+
+    Args:
+        activity_id: The activity.
+        db: Database session.
+        source: Origin label of the operation, for event-log correlation.
+
+    Returns:
+        True when the activity was made private; False when it is gone or already private.
+    """
+    private = activity_constants.ActivityVisibility.PRIVATE
+    before = activity_crud.get_activity_by_id(activity_id, db)
+    if before is None or before.user_id is None or before.visibility == private:
+        return False
+    after = activity_crud.edit_activity(
+        before.user_id, activity_id, activity_schema.ActivityEdit(visibility=private), db, if_match="*"
+    )
+    activity_privacy_service.stage_visibility_update(activity_id, before.user_id, before, after, ["visibility"], db)
+    activity_event_publishers.publish_activity_updated(
+        activity_id, before.user_id, db, changed_fields=["visibility"], source=source
+    )
+    return True
+
+
+def delete_activity(activity_id: uuid.UUID, user_id: uuid.UUID, db: Session, *, if_match: str) -> None:
+    """Delete one of the user's activities and publish ``activity.deleted``.
+
+    The delete and the event are staged and committed together, so when durable
+    jobs are enabled the outbox row is written in the *same* transaction as the
+    delete. A crash cannot leave the row deleted but the cleanup event
+    unpublished, which would orphan the thumbnail and source-file blobs. On the
+    best-effort path the event dispatches after the commit and a bus-dispatch
+    failure is swallowed.
+
+    Ownership lives in the delete's lookup (404 when the activity is missing
+    *or* owned by someone else), so there is no caller-side precondition to
+    forget.
+
+    A multisport activity takes its legs with it, and each leg gets its own ``activity.deleted`` in the same
+    transaction.
+
+    Args:
+        activity_id: The activity to delete.
+        user_id: The authenticated owner.
+        db: Database session.
+        if_match: The ``If-Match`` precondition.
+
+    Raises:
+        NotFoundError: When the activity is missing or not owned by ``user_id``.
+        PreconditionFailedError: When the activity changed since the client read it.
+        ConflictError: When the activity is a leg, which is deleted with its multisport activity.
+    """
+    with core_etag.refuse_stale_write(
+        db,
+        "activity",
+        lambda: activity_crud.get_activity_by_id_from_user_id(activity_id, user_id, db) is not None,
+        f"Activity {activity_id} not found",
+    ):
+        deleted = activity_crud.delete_activity(activity_id, user_id, db, if_match=if_match)
+        activity_event_publishers.publish_activities_deleted(deleted, user_id, db, source="api:delete_activity")
+        db.commit()
+    logger.info(
+        "Deleted an activity",
+        extra=core_logger.context(activity_id=activity_id, user_id=user_id),
+    )
+
+
+def bulk_set_activities_gear(
+    user_id: uuid.UUID,
+    gear_assignments: Mapping[uuid.UUID, uuid.UUID | None],
+    db: Session,
+    *,
+    source: str,
+) -> int:
+    """Assign gear to many of a user's activities at once.
+
+    Publishes one ``activity.updated`` per changed row, staged with the updates.
+    A provider re-syncing gear mutates activities from outside the activities
+    module, so the event is what lets a consumer see the change. The caller
+    commits.
+
+    Args:
+        user_id: The owning user id (ownership is enforced by the update).
+        gear_assignments: Map of activity id -> gear id (or ``None`` to clear).
+        db: Database session.
+        source: The caller recorded on the published events.
+
+    Returns:
+        The number of activities updated.
+    """
+    updated_ids = activity_crud.bulk_set_activities_gear_id(user_id, gear_assignments, db)
+    activity_event_publishers.publish_activities_updated(
+        updated_ids,
+        user_id,
+        db,
+        changed_fields=["gear_id"],
+        source=source,
+    )
+    logger.info(
+        "Bulk-assigned gear to activities",
+        extra=core_logger.context(user_id=user_id, requested=len(gear_assignments), updated=len(updated_ids)),
+    )
+    return len(updated_ids)
+
+
+def clear_activities_gear(gear_id: uuid.UUID, user_id: uuid.UUID, limit: int, db: Session, *, source: str) -> int:
+    """Unassign a gear from up to ``limit`` of a user's activities that carry it.
+
+    Used when the gear is deleted: the foreign key would null the column silently, so
+    this does it explicitly and publishes one ``activity.updated`` per row, staged with
+    the update. The caller commits and repeats until fewer than ``limit`` are updated.
+
+    Args:
+        gear_id: The gear being removed.
+        user_id: The owning user id.
+        limit: The most activities to update.
+        db: Database session.
+        source: The caller recorded on the published events.
+
+    Returns:
+        The number of activities updated.
+    """
+    updated_ids = activity_crud.clear_gear_from_activities(gear_id, user_id, limit, db)
+    activity_event_publishers.publish_activities_updated(
+        updated_ids, user_id, db, changed_fields=["gear_id"], source=source
+    )
+    return len(updated_ids)
+
+
+def delete_all_strava_activities(user_id: uuid.UUID, db: Session, *, source: str, limit: int) -> int:
+    """Delete up to ``limit`` of a user's Strava-sourced activities.
+
+    Emits one ``activity.deleted`` per removed activity, staged with the deletes,
+    so the thumbnail and source-file cleanup subscribers reclaim the blobs each
+    activity owned. The caller commits.
+
+    Args:
+        user_id: The owning user id.
+        db: Database session.
+        source: The caller recorded on the published events.
+        limit: The most activities to delete in this call.
+
+    Returns:
+        The number of activities deleted; fewer than ``limit`` means none are left.
+    """
+    deleted = activity_crud.delete_all_strava_activities_for_user(user_id, db, limit=limit)
+    activity_event_publishers.publish_activities_deleted(deleted, user_id, db, source=source)
+    # Irreversible and triggered from another module, so the count is recorded
+    # here rather than left to the caller.
+    logger.info(
+        "Deleted Strava-sourced activities for user",
+        extra=core_logger.context(user_id=user_id, deleted_count=len(deleted)),
+    )
+    return len(deleted)
+
+
+def delete_activities_batch_for_user(user_id: uuid.UUID, limit: int, db: Session, *, source: str) -> int:
+    """Delete up to ``limit`` of a user's activities, emitting cleanup events.
+
+    The account-deletion path. Deleting the user row alone would let the database
+    FK cascade remove the activities silently, orphaning every thumbnail and
+    stored source file the user ever produced — an incomplete erasure. Removing
+    them explicitly first yields the ids needed to publish ``activity.deleted``,
+    so the cleanup subscribers delete the blobs too. The caller commits, and
+    repeats the call until it returns 0.
+
+    Args:
+        user_id: The owning user id.
+        limit: The most activities to delete.
+        db: Database session.
+        source: The caller recorded on the published events.
+
+    Returns:
+        The number of activities deleted.
+    """
+    deleted = activity_crud.delete_activities_batch_for_user(user_id, limit, db)
+    activity_event_publishers.publish_activities_deleted(deleted, user_id, db, source=source)
+    logger.debug(
+        "Deleted a batch of a user's activities",
+        extra=core_logger.context(user_id=user_id, deleted_count=len(deleted)),
+    )
+    return len(deleted)
+
+
+def owns_activity(activity_id: uuid.UUID, user_id: uuid.UUID, db: Session) -> bool:
+    """Return whether the user owns the activity.
+
+    Args:
+        activity_id: The activity to check.
+        user_id: The claimed owner.
+        db: Database session.
+
+    Returns:
+        True when the activity exists and belongs to the user.
+    """
+    return activity_crud.get_activity_by_id_from_user_id(activity_id, user_id, db) is not None
+
+
+def prune_activity_deletions(now: datetime, db: Session) -> int:
+    """Remove the activity tombstones older than the retention, and commit.
+
+    Args:
+        now: The current instant.
+        db: Database session.
+
+    Returns:
+        How many tombstones were removed.
+    """
+    removed = activity_crud.prune_activity_deletions(now - core_sync.TOMBSTONE_RETENTION, db)
+    db.commit()
+    if removed:
+        logger.info("Pruned activity deletion tombstones", extra=core_logger.context(removed=removed))
+    return removed

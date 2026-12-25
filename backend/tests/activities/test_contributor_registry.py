@@ -1,0 +1,118 @@
+"""Tests for the process-local activity contributor registry."""
+
+import uuid
+from unittest.mock import MagicMock
+
+import pytest
+
+import module_registry
+import modules.activities.activity.schema as activity_schema
+import modules.activities.contributor_registry as contributor_registry
+import modules.activities.contributors as contributors
+
+
+@pytest.fixture(autouse=True)
+def _reset_contributors():
+    """Isolate registry mutations and restore app composition afterward."""
+    contributor_registry.clear()
+    yield
+    module_registry.configure_activity_contributors()
+
+
+def test_duplicate_key_replaces_in_place() -> None:
+    """A same-key registration is idempotent and keeps deterministic order."""
+    first = contributors.ActivityIngestionContributor("streams", MagicMock(), MagicMock())
+    laps = contributors.ActivityIngestionContributor("laps", MagicMock(), MagicMock())
+    replacement = contributors.ActivityIngestionContributor("streams", MagicMock(), MagicMock())
+
+    contributor_registry.register_activity_ingestion(first)
+    contributor_registry.register_activity_ingestion(laps)
+    contributor_registry.register_activity_ingestion(replacement)
+
+    assert contributor_registry.activity_ingestion_contributors() == (replacement, laps)
+    assert contributor_registry.get_activity_ingestion_contributor("streams") is replacement
+
+
+def test_all_contributor_kinds_have_ordered_accessors() -> None:
+    """Each contributor kind preserves registration order independently."""
+    activity = contributors.ActivityIngestionContributor("laps", MagicMock(), MagicMock())
+    profile_activity = contributors.ProfileActivityContributor(
+        "media",
+        "data/activity_media.json",
+        "activity_media",
+        False,
+        MagicMock(),
+        MagicMock(),
+    )
+
+    contributor_registry.register_activity_ingestion(activity)
+    contributor_registry.register_profile_activity(profile_activity)
+    contributor_registry.mark_profile_installed()
+
+    assert contributor_registry.activity_ingestion_contributors() == (activity,)
+    assert contributor_registry.profile_activity_contributors() == (profile_activity,)
+
+
+def test_clear_removes_every_contributor_kind() -> None:
+    """Composition reset removes contributors from every registry."""
+    contributor_registry.register_activity_ingestion(
+        contributors.ActivityIngestionContributor("laps", MagicMock(), MagicMock())
+    )
+
+    contributor_registry.mark_profile_installed()
+
+    contributor_registry.clear()
+
+    assert contributor_registry.activity_ingestion_contributors() == ()
+    with pytest.raises(RuntimeError, match="configure_activity_contributors"):
+        contributor_registry.profile_activity_contributors()
+
+
+def test_profile_accessors_fail_until_composition_installs_them() -> None:
+    """A profile export or import must not silently drop the activity sections."""
+    with pytest.raises(RuntimeError, match="configure_activity_contributors"):
+        contributor_registry.profile_activity_contributors()
+
+
+def test_composition_installs_the_profile_contributors() -> None:
+    module_registry.configure_activity_contributors()
+
+    assert contributor_registry.profile_activity_contributors()
+
+
+def _summary(activity_id: uuid.UUID) -> activity_schema.ActivitySocialSummary:
+    return activity_schema.ActivitySocialSummary(like_count=1, comment_count=2)
+
+
+def test_the_social_resolver_answers_for_the_activities_it_is_given() -> None:
+    """The registry hands the activities, the viewer and the session to the installed resolver."""
+    activity, viewer, db = MagicMock(id=uuid.uuid4()), uuid.uuid4(), MagicMock()
+    resolver = MagicMock(return_value={activity.id: _summary(activity.id)})
+
+    contributor_registry.register_social_resolver(resolver)
+
+    assert contributor_registry.resolve_social([activity], viewer, db) == {activity.id: _summary(activity.id)}
+    resolver.assert_called_once_with([activity], viewer, db)
+
+
+def test_resolving_social_without_activities_does_not_call_the_resolver() -> None:
+    """An empty page needs no summary, so the resolver is not asked."""
+    resolver = MagicMock()
+    contributor_registry.register_social_resolver(resolver)
+
+    assert contributor_registry.resolve_social([], uuid.uuid4(), MagicMock()) == {}
+    resolver.assert_not_called()
+
+
+def test_resolving_social_without_a_resolver_is_empty() -> None:
+    """A composition that installs no social subsystem leaves the summaries out."""
+    assert contributor_registry.resolve_social([MagicMock(id=uuid.uuid4())], uuid.uuid4(), MagicMock()) == {}
+
+
+def test_clear_removes_the_social_resolver() -> None:
+    """Composition reset removes the social resolver too."""
+    contributor_registry.register_social_resolver(MagicMock())
+
+    contributor_registry.clear()
+
+    assert contributor_registry.resolve_social([MagicMock(id=uuid.uuid4())], uuid.uuid4(), MagicMock()) == {}

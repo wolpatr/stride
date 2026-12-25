@@ -1,0 +1,596 @@
+import { computed, type ComputedRef, type MaybeRefOrGetter, toValue } from 'vue'
+import { storeToRefs } from 'pinia'
+import {
+  type QueryClient,
+  skipToken,
+  useMutation,
+  useQueries,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/vue-query'
+
+import type { GeoPoint } from '@/composables/useMapProvider'
+import type {
+  Activity,
+  ActivityEditInput,
+  ActivityExportFormat,
+  ActivityMedia,
+  ActivityOwner,
+  ActivitySummary,
+} from '@/features/activities/types'
+import type { Gear, GearType } from '@/features/gears/types'
+import type { Units } from '@/features/activities/utils/format'
+
+import { ACTIVITY_ROW_INDEPENDENT_KEYS, queryKeys } from '@/services/queryKeys'
+import { invalidateActivityData } from '@/composables/useInvalidatingMutation'
+import { isProblem } from '@/services/problems'
+import { useCurrentUser } from '@/features/auth/composables/useCurrentUser'
+import {
+  DEFAULT_PUBLIC_SERVER_SETTINGS,
+  fetchPublicServerSettings,
+} from '@/features/config/services/serverSettings'
+import { useAuthStore } from '@/features/auth/stores/auth'
+import { fetchGearsByType } from '@/features/gears/services/gears'
+import { unpinActivity } from '@/features/upload/composables/usePinnedActivities'
+import {
+  deleteActivity,
+  downloadActivityFile,
+  editActivity,
+  exportActivityFile,
+  fetchActivity,
+  fetchActivityDetail,
+  fetchActivityLaps,
+  fetchActivityLegs,
+  fetchActivitySets,
+  fetchActivityStreams,
+  fetchActivityWorkoutSteps,
+  refetchActivityFileFromGarmin,
+  setActivityGear,
+} from '@/features/activities/services/activities'
+import {
+  deleteActivityMedia,
+  fetchActivityMedia,
+  uploadActivityMedia,
+} from '@/features/activities/services/activityMedia'
+import { activityTypeIsMultisport } from '@/features/activities/utils/activityType'
+import { extractTrackPoints } from '@/features/activities/utils/streams'
+
+/** Resolves a reactive activity id to its string, or `''` when unavailable. */
+function resolveId(id: MaybeRefOrGetter<string | null>): string {
+  return toValue(id) ?? ''
+}
+
+/**
+ * Loads a single activity. Reads the authenticated endpoint when logged in and
+ * the public shareable-link endpoint otherwise, so the same route serves owners
+ * and public viewers. Gated on a valid id.
+ *
+ * The response also carries the activity's laps, sets, workout steps and legs, its media, its owner
+ * and the format of its original file, which are seeded into the caches of their own queries, so
+ * those make no request. A collection
+ * that did not arrive in full is left to its own query, which reads every page. The media is
+ * seeded for a signed-in viewer only (the media query is disabled for anonymous ones); it is empty
+ * unless the viewer owns the activity, which is also what the media route answers.
+ *
+ * @param id - Reactive activity id from the route.
+ * @returns The TanStack query result; data is `null` when not found/accessible.
+ */
+export function useActivityQuery(id: MaybeRefOrGetter<string | null>) {
+  const client = useQueryClient()
+  const auth = useAuthStore()
+
+  return useQuery({
+    queryKey: computed(() => queryKeys.activities.detail(resolveId(id))),
+    queryFn: async ({ signal }) => {
+      const activityId = resolveId(id)
+      const detail = await fetchActivityDetail(activityId, {
+        authenticated: auth.isAuthenticated,
+        signal,
+      })
+      if (!detail) {
+        return null
+      }
+      if (detail.activity.userId !== null) {
+        client.setQueryData(queryKeys.activities.owner(detail.activity.userId), detail.owner)
+      }
+      if (auth.isAuthenticated) {
+        client.setQueryData(queryKeys.activities.media(activityId), detail.activity.media)
+        client.setQueryData(
+          queryKeys.activities.originalFile(activityId),
+          detail.originalFileFormat,
+        )
+      }
+      if (detail.laps) {
+        client.setQueryData(queryKeys.activities.laps(activityId), detail.laps)
+      }
+      if (detail.sets) {
+        client.setQueryData(queryKeys.activities.sets(activityId), detail.sets)
+      }
+      if (detail.workoutSteps) {
+        client.setQueryData(queryKeys.activities.workoutSteps(activityId), detail.workoutSteps)
+      }
+      if (detail.legs) {
+        client.setQueryData(queryKeys.activities.legs(activityId), detail.legs)
+      }
+      return detail.activity
+    },
+    enabled: computed(() => resolveId(id) !== ''),
+  })
+}
+
+/**
+ * Reads the format of the activity's original file from the cache the activity detail seeds; it
+ * makes no request of its own.
+ *
+ * @param id - Reactive activity id.
+ * @returns The TanStack query result; data is the format (`fit`, `gpx` or `tcx`), `null` when the
+ *   activity has none or the viewer is not its owner, and `undefined` until the detail is read.
+ */
+export function useActivityOriginalFileQuery(id: MaybeRefOrGetter<string | null>) {
+  return useQuery<string | null>({
+    queryKey: computed(() => queryKeys.activities.originalFile(resolveId(id))),
+    queryFn: skipToken,
+  })
+}
+
+/**
+ * Builds the reader of one full activity (`GET /activities/{id}`, with the private notes and the
+ * current version) that an edit started from a list row needs. Every call reads the server, so the
+ * version the edit sends as `If-Match` is the current one.
+ *
+ * @returns A function resolving to the full activity, or `null` when it is missing or not visible.
+ * @throws {HttpError} From the returned function, when the request fails.
+ */
+export function useFullActivityReader() {
+  const client = useQueryClient()
+
+  return (id: string): Promise<Activity | null> =>
+    client.fetchQuery({
+      queryKey: queryKeys.activities.full(id),
+      queryFn: () => fetchActivity(id),
+      staleTime: 0,
+    })
+}
+
+/**
+ * Reads the activity owner's public-facing identity (name + avatar) from the cache the activity
+ * detail and the feeds seed; it makes no request of its own. The owner viewing their own activity
+ * is resolved by the callers from the cached current user.
+ *
+ * @param activity - Reactive activity supplying the owner's user id.
+ * @returns The TanStack query result; data is `null` when the owner is hidden and `undefined`
+ *   until a response that carries it has been read.
+ */
+export function useActivityOwnerQuery(
+  activity: MaybeRefOrGetter<Pick<Activity, 'userId'> | null | undefined>,
+) {
+  const ownerId = computed(() => toValue(activity)?.userId ?? null)
+
+  return useQuery<ActivityOwner | null>({
+    queryKey: computed(() => queryKeys.activities.owner(ownerId.value ?? '')),
+    queryFn: skipToken,
+  })
+}
+
+/**
+ * Loads an activity's metric streams. Gated on a valid id and an explicit
+ * `enabled` flag so the view only fetches once the activity itself has loaded
+ * (avoiding doomed requests when a public activity is not shareable).
+ *
+ * @param id - Reactive activity id.
+ * @param enabled - Reactive gate (typically "activity loaded").
+ * @returns The TanStack query result for the streams.
+ */
+export function useActivityStreamsQuery(
+  id: MaybeRefOrGetter<string | null>,
+  enabled: MaybeRefOrGetter<boolean>,
+) {
+  const auth = useAuthStore()
+
+  return useQuery({
+    queryKey: computed(() => queryKeys.activities.streams(resolveId(id))),
+    queryFn: ({ signal }) =>
+      fetchActivityStreams(resolveId(id), { authenticated: auth.isAuthenticated, signal }),
+    enabled: computed(() => resolveId(id) !== '' && toValue(enabled)),
+    staleTime: 5 * 60_000,
+  })
+}
+
+/**
+ * Loads an activity's laps. Gated like {@link useActivityStreamsQuery}.
+ *
+ * @param id - Reactive activity id.
+ * @param enabled - Reactive gate (typically "activity loaded").
+ * @returns The TanStack query result for the laps.
+ */
+export function useActivityLapsQuery(
+  id: MaybeRefOrGetter<string | null>,
+  enabled: MaybeRefOrGetter<boolean>,
+) {
+  const auth = useAuthStore()
+
+  return useQuery({
+    queryKey: computed(() => queryKeys.activities.laps(resolveId(id))),
+    queryFn: ({ signal }) =>
+      fetchActivityLaps(resolveId(id), { authenticated: auth.isAuthenticated, signal }),
+    enabled: computed(() => resolveId(id) !== '' && toValue(enabled)),
+    staleTime: 5 * 60_000,
+  })
+}
+
+/**
+ * Loads the legs of a multisport activity, earliest start first. Gated like
+ * {@link useActivityStreamsQuery}; the view only enables it for a multisport activity or a leg.
+ *
+ * @param id - Reactive id of the multisport activity.
+ * @param enabled - Reactive gate (typically "the activity is a multisport activity or a leg").
+ * @returns The TanStack query result for the legs.
+ */
+export function useActivityLegsQuery(
+  id: MaybeRefOrGetter<string | null>,
+  enabled: MaybeRefOrGetter<boolean>,
+) {
+  const auth = useAuthStore()
+
+  return useQuery<ActivitySummary[]>({
+    queryKey: computed(() => queryKeys.activities.legs(resolveId(id))),
+    queryFn: ({ signal }) =>
+      fetchActivityLegs(resolveId(id), { authenticated: auth.isAuthenticated, signal }),
+    enabled: computed(() => resolveId(id) !== '' && toValue(enabled)),
+    staleTime: 5 * 60_000,
+  })
+}
+
+/**
+ * The route of a multisport activity: the map tracks of its legs joined in leg order. Each leg's
+ * streams are read through the same query (and key) as the leg's own page, so a leg page opened
+ * afterwards finds them cached.
+ *
+ * @param legIds - Reactive ids of the legs, in leg order.
+ * @param enabled - Reactive gate (typically "the viewer may see the map").
+ * @returns A reactive list of the joined track points; empty until the streams have loaded.
+ */
+export function useActivityLegsTrack(
+  legIds: MaybeRefOrGetter<string[]>,
+  enabled: MaybeRefOrGetter<boolean>,
+) {
+  const auth = useAuthStore()
+
+  return useQueries({
+    queries: computed(() =>
+      toValue(legIds).map((legId) => ({
+        queryKey: queryKeys.activities.streams(legId),
+        queryFn: ({ signal }: { signal: AbortSignal }) =>
+          fetchActivityStreams(legId, { authenticated: auth.isAuthenticated, signal }),
+        enabled: toValue(enabled),
+        staleTime: 5 * 60_000,
+      })),
+    ),
+    combine: (results): GeoPoint[] => results.flatMap((result) => extractTrackPoints(result.data)),
+  })
+}
+
+/**
+ * Loads an activity's planned workout steps. Gated like
+ * {@link useActivityStreamsQuery}; the view only enables it for activity types
+ * that carry workout data (strength sessions, swims).
+ *
+ * @param id - Reactive activity id.
+ * @param enabled - Reactive gate ("activity loaded" + workout-capable type).
+ * @returns The TanStack query result for the workout steps.
+ */
+export function useActivityWorkoutStepsQuery(
+  id: MaybeRefOrGetter<string | null>,
+  enabled: MaybeRefOrGetter<boolean>,
+) {
+  const auth = useAuthStore()
+
+  return useQuery({
+    queryKey: computed(() => queryKeys.activities.workoutSteps(resolveId(id))),
+    queryFn: ({ signal }) =>
+      fetchActivityWorkoutSteps(resolveId(id), { authenticated: auth.isAuthenticated, signal }),
+    enabled: computed(() => resolveId(id) !== '' && toValue(enabled)),
+    staleTime: 5 * 60_000,
+  })
+}
+
+/**
+ * Loads an activity's performed workout sets. Gated like
+ * {@link useActivityWorkoutStepsQuery}.
+ *
+ * @param id - Reactive activity id.
+ * @param enabled - Reactive gate ("activity loaded" + workout-capable type).
+ * @returns The TanStack query result for the workout sets.
+ */
+export function useActivitySetsQuery(
+  id: MaybeRefOrGetter<string | null>,
+  enabled: MaybeRefOrGetter<boolean>,
+) {
+  const auth = useAuthStore()
+
+  return useQuery({
+    queryKey: computed(() => queryKeys.activities.sets(resolveId(id))),
+    queryFn: ({ signal }) =>
+      fetchActivitySets(resolveId(id), { authenticated: auth.isAuthenticated, signal }),
+    enabled: computed(() => resolveId(id) !== '' && toValue(enabled)),
+    staleTime: 5 * 60_000,
+  })
+}
+
+/**
+ * The gears that can be associated with an activity of the given gear type, for
+ * the activity gear picker. Gated on authentication and a valid (non-`null`)
+ * gear type so non-gear activities never fetch.
+ *
+ * @param gearType - Reactive gear type, or `null` when the activity
+ *   family has no associated gear.
+ * @returns The TanStack query result for the matching gears.
+ */
+export function useActivityGearOptionsQuery(gearType: MaybeRefOrGetter<GearType | null>) {
+  const auth = useAuthStore()
+  const type = computed(() => toValue(gearType))
+
+  return useQuery<Gear[]>({
+    queryKey: computed(() => queryKeys.gears.byType(type.value ?? 'bike')),
+    queryFn: ({ signal }) => fetchGearsByType(type.value as GearType, signal),
+    enabled: computed(() => auth.isAuthenticated && type.value !== null),
+    staleTime: 5 * 60_000,
+  })
+}
+
+/**
+ * Marks everything derived from activity rows stale: the lists and feeds, the
+ * summaries and stats, the name search and the type filters.
+ *
+ * @param client - The active query client.
+ */
+function invalidateActivityAggregates(client: QueryClient): void {
+  void invalidateActivityData(client, ACTIVITY_ROW_INDEPENDENT_KEYS)
+}
+
+/**
+ * Marks every gear's totals and activity rows stale, since they depend on which
+ * activities carry the gear. Stale rather than refetched: the gear card on the
+ * activity page switches to the new gear (or goes away) on its own, and anything
+ * that shows the old gear later refetches on mount.
+ *
+ * @param client - The active query client.
+ */
+function invalidateGearUsage(client: QueryClient): void {
+  const refetchType = 'none'
+  void client.invalidateQueries({ queryKey: queryKeys.gears.details(), refetchType })
+  void client.invalidateQueries({ queryKey: queryKeys.gears.activitiesLists(), refetchType })
+}
+
+/**
+ * Refetches one activity's detail only, so a save refused as stale (412) replaces
+ * the copy the user was editing with the current one.
+ *
+ * @param client - The active query client.
+ * @param id - The activity whose cached copy can no longer be trusted.
+ */
+function refetchActivity(client: QueryClient, id: string): void {
+  void client.invalidateQueries({ queryKey: queryKeys.activities.detail(id), exact: true })
+}
+
+/**
+ * Sets (or clears, with `gearId: null`) the gear associated with an activity.
+ * On success it writes the returned activity straight into the detail cache;
+ * on settle it marks the activity-derived data and the gear totals stale. The
+ * activity's sub-resources are left alone, and a failed save refetches only the
+ * activity itself.
+ *
+ * @returns The TanStack mutation for updating an activity's gear.
+ */
+export function useSetActivityGearMutation() {
+  const client = useQueryClient()
+
+  return useMutation<Activity, Error, { activity: Activity; gearId: string | null }>({
+    mutationFn: ({ activity, gearId }) => setActivityGear(activity, gearId),
+    onSuccess: (updated) => {
+      client.setQueryData(queryKeys.activities.detail(updated.id), updated)
+    },
+    onError: (_error, { activity }) => refetchActivity(client, activity.id),
+    onSettled: () => {
+      invalidateActivityAggregates(client)
+      invalidateGearUsage(client)
+    },
+  })
+}
+
+/**
+ * The unit system to present an activity in: the authenticated user's
+ * preference, or the instance default (public server settings) for anonymous
+ * public viewers. Shares the
+ * `public.serverSettings` query key so it reuses any warm cache.
+ *
+ * @returns A reactive unit system.
+ */
+export function useDisplayUnits(): ComputedRef<Units> {
+  const { isAuthenticated } = storeToRefs(useAuthStore())
+  const { data: currentUser } = useCurrentUser()
+
+  const publicSettings = useQuery({
+    queryKey: queryKeys.public.serverSettings(),
+    queryFn: fetchPublicServerSettings,
+    placeholderData: DEFAULT_PUBLIC_SERVER_SETTINGS,
+    staleTime: 5 * 60_000,
+    // Only public viewers need the instance default; authenticated viewers read
+    // their own preference.
+    enabled: computed(() => !isAuthenticated.value),
+  })
+
+  return computed<Units>(() => {
+    if (isAuthenticated.value) {
+      return currentUser.value?.units ?? 'metric'
+    }
+    return publicSettings.data.value?.units ?? 'metric'
+  })
+}
+
+/**
+ * Deletes an activity. On success it drops the activity, its sub-resources and, for a
+ * multisport activity, its legs from the cache instead of refetching them (the detail view is still mounted
+ * until the caller navigates away, and would otherwise request an activity that
+ * no longer exists); on settle it marks the lists, aggregates and gear totals
+ * stale so they drop the removed activity.
+ *
+ * @returns The TanStack mutation for deleting an activity.
+ */
+export function useDeleteActivityMutation() {
+  const client = useQueryClient()
+
+  return useMutation<void, Error, { id: string; version: number }>({
+    mutationFn: ({ id, version }) => deleteActivity(id, version),
+    onSuccess: (_data, { id }) => {
+      // Deleting a multisport activity deletes its legs; the legs query sits under the detail key.
+      for (const leg of client.getQueryData<ActivitySummary[]>(queryKeys.activities.legs(id)) ??
+        []) {
+        client.removeQueries({ queryKey: queryKeys.activities.detail(leg.id) })
+      }
+      client.removeQueries({ queryKey: queryKeys.activities.detail(id) })
+      unpinActivity(id)
+    },
+    onError: (_error, { id }) => refetchActivity(client, id),
+    onSettled: () => {
+      invalidateActivityAggregates(client)
+      invalidateGearUsage(client)
+    },
+  })
+}
+
+/**
+ * The photos attached to an activity. Authenticated-only (there is no public
+ * media endpoint), gated on a valid id.
+ *
+ * @param id - Reactive activity id.
+ * @returns The TanStack query result for the activity's media.
+ */
+export function useActivityMediaQuery(id: MaybeRefOrGetter<string | null>) {
+  const auth = useAuthStore()
+
+  return useQuery<ActivityMedia[]>({
+    queryKey: computed(() => queryKeys.activities.media(resolveId(id))),
+    queryFn: ({ signal }) => fetchActivityMedia(resolveId(id), signal),
+    enabled: computed(() => auth.isAuthenticated && resolveId(id) !== ''),
+    staleTime: 5 * 60_000,
+  })
+}
+
+/**
+ * Uploads an image to an activity. On settle it invalidates that activity's
+ * media query so the gallery refetches and shows the new photo.
+ *
+ * @param id - Reactive activity id.
+ * @returns The TanStack mutation for uploading activity media.
+ */
+export function useUploadActivityMediaMutation(id: MaybeRefOrGetter<string | null>) {
+  const client = useQueryClient()
+
+  return useMutation<ActivityMedia, Error, File>({
+    mutationFn: (file) => uploadActivityMedia(resolveId(id), file),
+    onSettled: () => {
+      void client.invalidateQueries({ queryKey: queryKeys.activities.media(resolveId(id)) })
+    },
+  })
+}
+
+/**
+ * Deletes one photo from an activity. On settle it invalidates that activity's
+ * media query so the gallery drops the removed photo.
+ *
+ * @param id - Reactive activity id (for cache invalidation).
+ * @returns The TanStack mutation for deleting activity media.
+ */
+export function useDeleteActivityMediaMutation(id: MaybeRefOrGetter<string | null>) {
+  const client = useQueryClient()
+
+  return useMutation<void, Error, string>({
+    // The delete route is nested under the activity, so the id the composable
+    // already tracks for cache invalidation is now part of the request path.
+    mutationFn: (mediaId) => deleteActivityMedia(resolveId(id), mediaId),
+    onSettled: () => {
+      void client.invalidateQueries({ queryKey: queryKeys.activities.media(resolveId(id)) })
+    },
+  })
+}
+
+/**
+ * Applies a full edit to an activity. On success it writes the updated activity
+ * into the detail cache; on settle it marks the lists and aggregates stale so
+ * they reflect the new name/type/visibility. The activity's sub-resources are
+ * left alone, and a failed save (e.g. a stale version) refetches only the
+ * activity itself.
+ *
+ * @returns The TanStack mutation for editing an activity.
+ */
+export function useEditActivityMutation() {
+  const client = useQueryClient()
+
+  return useMutation<Activity, Error, { id: string; input: ActivityEditInput; version: number }>({
+    mutationFn: ({ id, input, version }) => editActivity(id, input, version),
+    onSuccess: (updated) => {
+      client.setQueryData(queryKeys.activities.detail(updated.id), updated)
+      // A multisport activity's privacy is copied to its legs, and a leg's type is its tab's label.
+      const legsKey = queryKeys.activities.legs(updated.parentActivityId ?? updated.id)
+      if (activityTypeIsMultisport(updated.activityType)) {
+        for (const leg of client.getQueryData<ActivitySummary[]>(legsKey) ?? []) {
+          void client.invalidateQueries({ queryKey: queryKeys.activities.detail(leg.id) })
+        }
+      }
+      void client.invalidateQueries({ queryKey: legsKey })
+    },
+    onError: (_error, { id }) => refetchActivity(client, id),
+    onSettled: () => invalidateActivityAggregates(client),
+  })
+}
+
+/** A file the owner downloads from an activity: its original, or the activity written as a format. */
+export type ActivityFileDownload = 'original' | ActivityExportFormat
+
+/**
+ * Download mutation for an activity's files. Resolves with the file; the caller saves it (e.g. via
+ * `downloadBlob`). Modelled as a mutation for the in-flight and error state only: it changes no
+ * server state.
+ *
+ * @returns The TanStack mutation that produces the file.
+ */
+export function useDownloadActivityFileMutation() {
+  const client = useQueryClient()
+  return useMutation<Blob, Error, { id: string; file: ActivityFileDownload }>({
+    mutationFn: ({ id, file }) =>
+      file === 'original' ? downloadActivityFile(id) : exportActivityFile(id, file),
+    onError: (error, { id }) => {
+      // The file is recorded but its bytes are gone from storage: stop offering it to download.
+      if (isOriginalFileMissing(error)) {
+        client.setQueryData(queryKeys.activities.originalFile(id), null)
+      }
+    },
+  })
+}
+
+/**
+ * Whether a download failed because the activity's original file is recorded but gone from the
+ * server's storage.
+ *
+ * @param error - What the download threw.
+ * @returns `true` for the `original-file-missing` problem.
+ */
+export function isOriginalFileMissing(error: unknown): boolean {
+  return isProblem(error, 'original-file-missing')
+}
+
+/**
+ * Fetches an activity's missing original file from Garmin Connect again, following the job until
+ * it finishes, then refreshes every activity view: the activity has its file, or it is now a leg of
+ * a new multisport activity.
+ *
+ * @returns The TanStack mutation; it resolves with the activity read again (`null` when it is gone).
+ */
+export function useRefetchActivityFileMutation() {
+  const client = useQueryClient()
+  return useMutation<Activity | null, Error, string>({
+    mutationFn: (id) => refetchActivityFileFromGarmin(id),
+    onSuccess: () => invalidateActivityData(client),
+  })
+}

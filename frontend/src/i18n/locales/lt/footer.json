@@ -1,0 +1,10 @@
+{
+  "releaseNotes": "{version} versijos pastabos",
+  "project": "Projektas",
+  "website": "Svetainė",
+  "documentation": "Dokumentacija",
+  "sourceCode": "Šaltinio kodas",
+  "externalLink": "atidaroma naujame skirtuke",
+  "compatibleStrava": "Suderinama su Strava",
+  "worksGarmin": "Veikia su Garmin Connect"
+}

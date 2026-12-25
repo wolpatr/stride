@@ -1,0 +1,10 @@
+{
+  "releaseNotes": "{version} kiadási megjegyzései",
+  "project": "Projekt",
+  "website": "Weboldal",
+  "documentation": "Dokumentáció",
+  "sourceCode": "Forráskód",
+  "externalLink": "új lapon nyílik meg",
+  "compatibleStrava": "Strava-kompatibilis",
+  "worksGarmin": "Működik a Garmin Connecttel"
+}

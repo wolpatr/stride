@@ -1,0 +1,10 @@
+{
+  "releaseNotes": "Utgivelsesnotater for {version}",
+  "project": "Prosjekt",
+  "website": "Nettsted",
+  "documentation": "Dokumentasjon",
+  "sourceCode": "Kildekode",
+  "externalLink": "åpnes i en ny fane",
+  "compatibleStrava": "Kompatibel med Strava",
+  "worksGarmin": "Fungerer med Garmin Connect"
+}
