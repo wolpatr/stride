@@ -232,6 +232,31 @@ class WatchTransportChannelTest {
     }
 
     @Test
+    fun discardingClearsTheInboxWhenPullingFromTheLinkFails() {
+        inbox.save(envelope("readable"), "readable")
+        link.pullError = IllegalStateException("Wearable unavailable")
+
+        val result = call("discardAllHandoffs", mapOf("version" to WatchProtocol.PAYLOAD_VERSION))
+
+        assertTrue(result.succeeded)
+        assertTrue(inbox.entries().isEmpty())
+        assertEquals(listOf("readable"), link.acknowledged)
+    }
+
+    @Test
+    fun discardingAcknowledgesEverySessionWhenOneAcknowledgementFails() {
+        inbox.save(envelope("first"), "first")
+        inbox.save(envelope("second"), "second")
+        link.failingAcknowledgements += "first"
+
+        val result = call("discardAllHandoffs", mapOf("version" to WatchProtocol.PAYLOAD_VERSION))
+
+        assertEquals(WatchTransportChannel.ERROR_STORE_READ_FAILED, result.errorCode)
+        assertTrue(inbox.entries().isEmpty())
+        assertEquals(setOf("first", "second"), link.acknowledged.toSet())
+    }
+
+    @Test
     fun publishedSettingsReachTheWatch() {
         val result =
             call(
@@ -392,6 +417,8 @@ class WatchTransportChannelTest {
     private class FakeWatchLink : WatchLink {
         var status = "connected"
         var pending: Map<String, ByteArray> = emptyMap()
+        var pullError: Exception? = null
+        val failingAcknowledgements = mutableSetOf<String>()
         val acknowledged = mutableListOf<String>()
         val published = mutableListOf<WatchSettings>()
 
@@ -402,11 +429,13 @@ class WatchTransportChannelTest {
         }
 
         override fun pullPendingHandoffs(inbox: HandoffFileStore) {
+            pullError?.let { throw it }
             pending.forEach { (id, data) -> inbox.save(data, id) }
         }
 
         override fun acknowledge(sessionId: String) {
             acknowledged += sessionId
+            if (sessionId in failingAcknowledgements) throw IllegalStateException("Data Layer unavailable")
         }
 
         override fun startObserving(onLinkStatusChanged: (String) -> Unit) {}

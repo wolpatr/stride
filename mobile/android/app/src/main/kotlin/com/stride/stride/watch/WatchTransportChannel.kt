@@ -85,10 +85,23 @@ class WatchTransportChannel(
                 }
             "discardAllHandoffs" ->
                 runInBackground(result) {
-                    link.pullPendingHandoffs(inbox)
+                    try {
+                        link.pullPendingHandoffs(inbox)
+                    } catch (error: Exception) {
+                        Log.w(TAG, "Could not pull pending watch handoffs", error)
+                    }
                     val sessionIds = inbox.entries().map { it.sessionId }
                     sessionIds.forEach(inbox::remove)
-                    sessionIds.forEach(link::acknowledge)
+                    var acknowledgeError: Exception? = null
+                    sessionIds.forEach { sessionId ->
+                        try {
+                            link.acknowledge(sessionId)
+                        } catch (error: Exception) {
+                            Log.w(TAG, "Could not acknowledge watch session $sessionId", error)
+                            if (acknowledgeError == null) acknowledgeError = error
+                        }
+                    }
+                    acknowledgeError?.let { throw it }
                     null
                 }
             "publishSettings" -> {
