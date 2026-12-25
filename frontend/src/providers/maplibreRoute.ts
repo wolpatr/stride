@@ -122,11 +122,14 @@ export function buildGradientLineFeatures(
   }
 }
 
-/** Builds the data-driven line colour expression for gradient bins. */
+/** Builds the data-driven line colour expression for gradient bins, or the fallback colour when there are none. */
 export function buildGradientColorExpression(
   colors: readonly string[],
   fallback: string,
-): unknown[] {
+): string | unknown[] {
+  if (colors.length === 0) {
+    return fallback
+  }
   const expression: unknown[] = ['match', ['get', 'bin']]
   colors.forEach((color, index) => {
     expression.push(index, color)

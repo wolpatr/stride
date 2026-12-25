@@ -5,6 +5,7 @@ import type { MapActivityRoute, MapProvider, MapSample } from '@/composables/use
 import { loadActivityMapProvider } from '@/providers'
 import {
   boundsOfRoute,
+  buildGradientColorExpression,
   buildGradientLineFeatures,
   buildRouteLayers,
   buildRouteLineFeatures,
@@ -118,6 +119,24 @@ describe('route feature computation', () => {
       'symbol-placement': 'line',
       'icon-image': CHEVRON_IMAGE_ID,
     })
+  })
+
+  it('uses a plain fallback colour when there are no gradient bins', () => {
+    expect(buildGradientColorExpression([], '#1d9e75')).toBe('#1d9e75')
+    expect(buildGradientColorExpression(['#111111'], '#1d9e75')).toEqual([
+      'match',
+      ['get', 'bin'],
+      0,
+      '#111111',
+      '#1d9e75',
+    ])
+    const layers = buildRouteLayers({
+      casing: '#000000',
+      base: '#1d9e75',
+      gradient: [],
+    })
+    const gradient = layers.find((layer) => layer.id === ROUTE_LAYER_IDS.gradient)
+    expect(gradient?.paint).toMatchObject({ 'line-color': '#1d9e75' })
   })
 
   it('finds the nearest route sample and bounds including split points', () => {

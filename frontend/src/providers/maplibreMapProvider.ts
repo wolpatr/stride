@@ -340,7 +340,7 @@ export function createMapLibreMapProvider(config: MapLibreMapProviderConfig = {}
           const marker = new Marker({
             element: markerElement(
               'stride-map-marker stride-map-marker--start',
-              currentRoute ? (current.labels?.start ?? 'Start') : undefined,
+              current.labels?.start ?? 'Start',
             ),
             anchor: 'center',
           })
@@ -352,7 +352,7 @@ export function createMapLibreMapProvider(config: MapLibreMapProviderConfig = {}
           const marker = new Marker({
             element: markerElement(
               'stride-map-marker stride-map-marker--finish',
-              currentRoute ? (current.labels?.finish ?? 'Finish') : undefined,
+              current.labels?.finish ?? 'Finish',
             ),
             anchor: 'center',
           })

@@ -351,11 +351,12 @@ function automaticSplits(
   }
   const maxDistance = Math.max(...distances)
   const step = units === 'imperial' ? 1609.344 : 1000
+  const tolerance = 1e-6
   const splits: MapSplit[] = []
   let previousDistance = 0
   let previousOffsetMs = samples[0]?.offsetMs ?? 0
   let previousIndex = 0
-  for (let target = step; target < maxDistance - 1; target += step) {
+  for (let target = step; target <= maxDistance + tolerance; target += step) {
     const located = locateAtDistance(samples, target)
     if (!located) {
       continue
