@@ -59,9 +59,10 @@ describe('buildRouteMapModel', () => {
 
     expect(route.samples).toHaveLength(3)
     expect(route.samples[1]).toMatchObject({ distance: 1500, elevation: 120, heartRate: 140 })
-    expect(route.splits.map((split) => split.index)).toEqual([1, 2])
+    expect(route.splits.map((split) => split.index)).toEqual([1, 2, 3])
     expect(route.splits[0]?.distance).toBe(1000)
     expect(route.splits[1]?.distance).toBe(2000)
+    expect(route.splits[2]?.distance).toBe(3000)
     expect(route.splits[0]?.pace).toBeCloseTo(0.6, 6)
     expect(route.gradients.pace?.unit).toBe('min/km')
     expect(route.gradients.hr?.unit).toBe('bpm')
@@ -198,6 +199,34 @@ describe('buildRouteMapModel', () => {
     expect(buildSplitsChart(route, activity, 'metric', unitLabel)).toBeNull()
   })
 
+  it('includes a full split at the finish and never fabricates a partial split below the step', () => {
+    const exact = buildRouteMapModel(
+      routeStreams({
+        offsetsMs: [0, 600_000, 1_200_000],
+        distance: [0, 500, 1000],
+      }),
+      makeActivity(),
+      null,
+      'metric',
+      null,
+      unitLabel,
+    )
+    expect(exact.splits.map((split) => split.distance)).toEqual([1000])
+
+    const belowStep = buildRouteMapModel(
+      routeStreams({
+        offsetsMs: [0, 600_000, 1_200_000],
+        distance: [0, 500, 999],
+      }),
+      makeActivity(),
+      null,
+      'metric',
+      null,
+      unitLabel,
+    )
+    expect(belowStep.splits).toEqual([])
+  })
+
   it('starts a new gradient run at a pause break', () => {
     const streams = routeStreams({
       offsetsMs: [0, 1000, 120_000, 121_000],
@@ -273,7 +302,7 @@ describe('chart/map synchronization helpers', () => {
     const chart = buildSplitsChart(route, activity, 'metric', unitLabel)
 
     expect(chart?.kind).toBe('bar')
-    expect(chart?.series[0]?.data).toHaveLength(2)
-    expect(chart?.labels).toEqual(['1', '2'])
+    expect(chart?.series[0]?.data).toHaveLength(3)
+    expect(chart?.labels).toEqual(['1', '2', '3'])
   })
 })

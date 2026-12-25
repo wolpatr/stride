@@ -162,7 +162,9 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
                 "worker-src 'self' blob:; "
                 f"media-src 'self' data:{blob_src}; "
                 "base-uri 'self'; "
+                "form-action 'self'; "
                 "object-src 'none'; "
+                "frame-src 'none'; "
                 "frame-ancestors 'none'"
             )
 

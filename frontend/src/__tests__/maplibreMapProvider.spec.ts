@@ -155,6 +155,31 @@ describe('MapLibre map provider', () => {
     expect(labels).toEqual(['Départ', 'Arrivée'])
   })
 
+  it('labels start and finish markers on a plain track without a rich route', () => {
+    const { map } = mountProvider({
+      route: null,
+      labels: { start: 'Départ', finish: 'Arrivée' },
+    })
+
+    map.emit('load')
+
+    const labels = map.markers
+      .map((element) => element.getAttribute('aria-label'))
+      .filter((label): label is string => label !== null)
+    expect(labels).toEqual(['Départ', 'Arrivée'])
+  })
+
+  it('falls back to default start and finish labels when none are supplied', () => {
+    const { map } = mountProvider({ route: null, labels: undefined })
+
+    map.emit('load')
+
+    const labels = map.markers
+      .map((element) => element.getAttribute('aria-label'))
+      .filter((label): label is string => label !== null)
+    expect(labels).toEqual(['Start', 'Finish'])
+  })
+
   it('reports a style load failure once before the style loads', () => {
     const onStyleLoadError = vi.fn<() => void>()
     const { map } = mountProvider({ onStyleLoadError })

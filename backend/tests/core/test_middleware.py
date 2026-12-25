@@ -313,6 +313,23 @@ class TestSecurityHeadersMiddleware:
         assert "base-uri 'self'" in directives
         assert "object-src 'none'" in directives
 
+    def test_html_csp_restricts_forms_and_frames(self):
+        from fastapi.responses import HTMLResponse
+
+        from core.middleware import SecurityHeadersMiddleware
+
+        app = FastAPI()
+        app.add_middleware(SecurityHeadersMiddleware)
+
+        @app.get("/html")
+        async def html_endpoint():
+            return HTMLResponse("<html></html>")
+
+        directives = TestClient(app).get("/html").headers["Content-Security-Policy"].split("; ")
+
+        assert "form-action 'self'" in directives
+        assert "frame-src 'none'" in directives
+
     def test_html_csp_allows_no_inline_style(self):
         from fastapi.responses import HTMLResponse
 
