@@ -30,6 +30,8 @@ class ServerSettings(Base):
         sso_auto_redirect: Auto-redirect to SSO.
         tileserver_url: Map tile server URL template.
         tileserver_attribution: Map tile attribution.
+        vector_style_url: External vector style URL for the interactive map.
+        vector_style_attribution: Attribution shown for the vector style.
         tileserver_api_key: API key for tile server (encrypted).
         tileserver_regenerate_thumbnails_on_change: Regenerate
             thumbnails when tile server settings change.
@@ -141,6 +143,20 @@ class ServerSettings(Base):
         default=server_settings_constants.DEFAULT_TILE_ATTRIBUTION,
         nullable=False,
         comment="Attribution string for the map tileserver",
+    )
+    vector_style_url: Mapped[str] = mapped_column(
+        String(2048),
+        default=server_settings_constants.DEFAULT_VECTOR_STYLE_URL,
+        server_default=server_settings_constants.DEFAULT_VECTOR_STYLE_URL,
+        nullable=False,
+        comment="External vector style URL for the interactive map",
+    )
+    vector_style_attribution: Mapped[str] = mapped_column(
+        String(1024),
+        default=server_settings_constants.DEFAULT_VECTOR_STYLE_ATTRIBUTION,
+        server_default=server_settings_constants.DEFAULT_VECTOR_STYLE_ATTRIBUTION,
+        nullable=False,
+        comment="Attribution string for the vector style",
     )
     tileserver_api_key: Mapped[str | None] = mapped_column(
         String(length=512),

@@ -18,9 +18,22 @@ const props = withDefaults(
     render: ChartRenderOptions
     /** Summary stats shown beneath the chart. */
     stats?: StreamStat[]
+    /** X value of a crosshair selected on the map. */
+    selectedX?: number | null
+    /** Category index of a highlighted bar selected on the map. */
+    selectedIndex?: number | null
+    /** Whether clicking the chart reports the selected x value or bar index. */
+    selectable?: boolean
   }>(),
-  { stats: () => [] },
+  { stats: () => [], selectedX: null, selectedIndex: null, selectable: false },
 )
+
+const emit = defineEmits<{
+  /** The user clicked a point on the chart's linear x axis. */
+  'select-x': [value: number | null]
+  /** The user clicked a bar on the chart. */
+  'select-index': [index: number | null]
+}>()
 
 const { t } = useI18n()
 const { unitLabel } = useUnitFormat()
@@ -47,6 +60,10 @@ const chartRender = computed<ChartRenderOptions>(() => {
     series: props.render.series.map((series) => ({ ...series, label: t(series.label) })),
     // The axis ticks are unitless, so the title carries the unit: `Distance (km)`.
     xTitle: title && xUnit ? `${title} (${xUnit})` : title,
+    selectedX: props.selectedX,
+    selectedIndex: props.selectedIndex,
+    onSelectX: props.selectable ? (value) => emit('select-x', value) : undefined,
+    onSelectIndex: props.selectable ? (index) => emit('select-index', index) : undefined,
   }
 })
 

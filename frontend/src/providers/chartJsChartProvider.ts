@@ -6,7 +6,15 @@
  * The pure {@link buildChartConfiguration} helper is exported so the seam →
  * Chart.js translation can be unit-tested without a canvas.
  */
-import { Chart, registerables, type ChartConfiguration, type ChartDataset } from 'chart.js'
+import {
+  Chart,
+  registerables,
+  type ActiveElement,
+  type ChartConfiguration,
+  type ChartDataset,
+  type ChartEvent,
+  type Plugin,
+} from 'chart.js'
 import zoomPlugin from 'chartjs-plugin-zoom'
 
 import type {
@@ -14,6 +22,7 @@ import type {
   ChartProvider,
   ChartRenderOptions,
 } from '@/composables/useChartProvider'
+import { themeColor } from '@/lib/themeColor'
 import { numberLocale } from '@/utils/formatNumber'
 
 Chart.register(...registerables, zoomPlugin)
@@ -165,6 +174,32 @@ export function buildChartConfiguration(
     }
   })
 
+  const hasSelectionHandler = Boolean(options.onSelectX || options.onSelectIndex)
+  const handleClick = (event: ChartEvent, _elements: ActiveElement[], chart: Chart): void => {
+    const pointerX = event.x
+    if (pointerX === null || pointerX === undefined || !Number.isFinite(pointerX)) {
+      return
+    }
+    const area = chart.chartArea
+    if (!area || pointerX < area.left || pointerX > area.right) {
+      return
+    }
+    const scale = chart.scales.x
+    if (!scale) {
+      return
+    }
+    const value = scale.getValueForPixel(pointerX)
+    if (typeof value !== 'number' || !Number.isFinite(value)) {
+      return
+    }
+    if (options.onSelectIndex) {
+      const max = Math.max((options.series[0]?.data.length ?? 1) - 1, 0)
+      options.onSelectIndex(Math.min(Math.max(Math.round(value), 0), max))
+    } else if (options.onSelectX) {
+      options.onSelectX(value)
+    }
+  }
+
   return {
     type,
     data: {
@@ -173,6 +208,7 @@ export function buildChartConfiguration(
     },
     options: {
       locale: numberLocale(),
+      onClick: hasSelectionHandler ? handleClick : undefined,
       responsive: true,
       maintainAspectRatio: false,
       animation: false,
@@ -258,13 +294,55 @@ export function createChartJsChartProvider(config: ChartJsChartProviderConfig = 
       const canvas = document.createElement('canvas')
       target.replaceChildren(canvas)
 
+      const selection = {
+        x: options.selectedX ?? null,
+        index: options.selectedIndex ?? null,
+      }
+      const selectionPlugin: Plugin<'line' | 'bar'> = {
+        id: 'strideSelection',
+        afterDatasetsDraw(chart) {
+          const scale = chart.scales.x
+          const area = chart.chartArea
+          if (!scale || !area) {
+            return
+          }
+          let pixel: number | null = null
+          if (selection.x !== null && Number.isFinite(selection.x)) {
+            pixel = scale.getPixelForValue(selection.x)
+          } else if (selection.index !== null) {
+            pixel = scale.getPixelForValue(selection.index)
+          }
+          if (
+            pixel === null ||
+            !Number.isFinite(pixel) ||
+            pixel < area.left ||
+            pixel > area.right
+          ) {
+            return
+          }
+          const { ctx } = chart
+          ctx.save()
+          ctx.beginPath()
+          ctx.moveTo(pixel, area.top)
+          ctx.lineTo(pixel, area.bottom)
+          ctx.lineWidth = 1
+          ctx.strokeStyle = themeColor('--color-brand-mid')
+          ctx.setLineDash([4, 4])
+          ctx.stroke()
+          ctx.restore()
+        },
+      }
       const initialConfig = buildChartConfiguration(options, palette)
+      initialConfig.plugins = [selectionPlugin]
       let currentType = initialConfig.type
       let chart = new Chart(canvas, initialConfig)
 
       return {
         update(next: ChartRenderOptions): void {
+          selection.x = next.selectedX ?? null
+          selection.index = next.selectedIndex ?? null
           const nextConfig = buildChartConfiguration(next, palette)
+          nextConfig.plugins = [selectionPlugin]
           // Chart.js can't swap a chart's geometry in place, so recreate when
           // the kind changes; otherwise patch the data and re-render.
           if (currentType !== nextConfig.type) {

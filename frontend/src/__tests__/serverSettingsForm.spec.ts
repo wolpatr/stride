@@ -48,6 +48,8 @@ function makeSettings(overrides: Partial<ServerSettingsDto>) {
     sso_auto_redirect: false,
     tileserver_url: 'https://tile.test/{z}/{x}/{y}.png',
     tileserver_attribution: '© Test',
+    vector_style_url: 'https://styles.test/style.json',
+    vector_style_attribution: '© Test style',
     tileserver_api_key_set: false,
     tileserver_regenerate_thumbnails_on_change: false,
     map_background_color: '#dddddd',

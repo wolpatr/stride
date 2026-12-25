@@ -1,0 +1,226 @@
+import { describe, expect, it } from 'vitest'
+
+import type { ActivityLap, ActivityStreams } from '@/features/activities/types'
+import type { UnitKey } from '@/i18n'
+
+import {
+  buildRouteMapModel,
+  buildSampleTooltipRows,
+  buildSplitsChart,
+  buildSplitTooltipRows,
+  chartXForSample,
+  GRADIENT_BIN_COUNT,
+  nearestSampleForChartX,
+} from '@/features/activities/utils/routeMap'
+import { makeActivity, NO_PRIVACY } from './fixtures/activity'
+
+const UNIT_TEXT: Partial<Record<UnitKey, string>> = {
+  km: 'km',
+  mi: 'mi',
+  m: 'm',
+  ft: 'ft',
+  kmh: 'km/h',
+  mph: 'mph',
+  minPerKm: 'min/km',
+  minPerMi: 'min/mi',
+  bpm: 'bpm',
+}
+const unitLabel = (unit: UnitKey): string => UNIT_TEXT[unit] ?? unit
+
+/** Builds a straight 3-sample route covering `distance` metres over 30 minutes. */
+function routeStreams(overrides: Partial<ActivityStreams> = {}): ActivityStreams {
+  return {
+    offsetsMs: [0, 900_000, 1_800_000],
+    latitude: [38.7, 38.71, 38.72],
+    longitude: [-9.1, -9.1, -9.1],
+    elevation: [100, 120, 140],
+    heartRate: [120, 140, 160],
+    power: null,
+    cadence: null,
+    speed: [3, 3.2, 3.4],
+    pace: [0.333, 0.3125, 0.294],
+    temperature: null,
+    distance: [0, 1500, 3000],
+    hrZones: null,
+    ...overrides,
+  }
+}
+
+describe('buildRouteMapModel', () => {
+  it('builds privacy-filtered samples, automatic metric splits and gradients', () => {
+    const route = buildRouteMapModel(
+      routeStreams(),
+      makeActivity(),
+      null,
+      'metric',
+      null,
+      unitLabel,
+    )
+
+    expect(route.samples).toHaveLength(3)
+    expect(route.samples[1]).toMatchObject({ distance: 1500, elevation: 120, heartRate: 140 })
+    expect(route.splits.map((split) => split.index)).toEqual([1, 2])
+    expect(route.splits[0]?.distance).toBe(1000)
+    expect(route.splits[1]?.distance).toBe(2000)
+    expect(route.splits[0]?.pace).toBeCloseTo(0.6, 6)
+    expect(route.gradients.pace?.unit).toBe('min/km')
+    expect(route.gradients.hr?.unit).toBe('bpm')
+    expect(route.gradients.pace?.bins.length).toBeLessThanOrEqual(GRADIENT_BIN_COUNT)
+    expect(route.gradients.hr?.bins.length).toBeGreaterThan(0)
+  })
+
+  it('uses laps when supplied, preferring the server split metrics', () => {
+    const laps: ActivityLap[] = [
+      {
+        id: 'lap-1',
+        totalDistance: 1000,
+        totalElapsedTime: 300,
+        totalTimerTime: 300,
+        enhancedAvgPace: 0.3,
+        enhancedAvgSpeed: 3.33,
+        totalAscent: 10,
+        avgHeartRate: 150,
+        avgCadence: null,
+        totalCycles: null,
+        intensity: null,
+      },
+      {
+        id: 'lap-2',
+        totalDistance: 1000,
+        totalElapsedTime: 280,
+        totalTimerTime: 280,
+        enhancedAvgPace: 0.28,
+        enhancedAvgSpeed: 3.57,
+        totalAscent: 8,
+        avgHeartRate: 155,
+        avgCadence: null,
+        totalCycles: null,
+        intensity: null,
+      },
+    ]
+    const route = buildRouteMapModel(
+      routeStreams(),
+      makeActivity(),
+      laps,
+      'metric',
+      null,
+      unitLabel,
+    )
+
+    expect(route.splits).toHaveLength(2)
+    expect(route.splits[0]?.pace).toBeCloseTo(0.3, 6)
+    expect(route.splits[0]?.hr).toBe(150)
+    expect(route.splits[1]?.distance).toBe(2000)
+  })
+
+  it('breaks the route at time gaps and hides privacy-restricted channels completely', () => {
+    const streams = routeStreams({
+      offsetsMs: [0, 1000, 120_000, 121_000],
+      latitude: [38.7, 38.7001, 38.701, 38.7011],
+      longitude: [-9.1, -9.1, -9.1, -9.1],
+      distance: [0, 10, 100, 110],
+      elevation: [100, 101, 102, 103],
+      heartRate: [120, 121, 122, 123],
+      pace: [0.3, 0.3, 0.3, 0.3],
+      speed: [3, 3, 3, 3],
+    })
+    const restricted = makeActivity({
+      privacy: {
+        ...NO_PRIVACY,
+        hideHr: true,
+        hideElevation: true,
+        hidePace: true,
+        hideSpeed: true,
+        hideLaps: true,
+      },
+    })
+    const route = buildRouteMapModel(streams, restricted, null, 'metric', null, unitLabel)
+
+    expect(route.breaks).toEqual([0, 2])
+    expect(route.samples.every((sample) => sample.heartRate === null)).toBe(true)
+    expect(route.samples.every((sample) => sample.elevation === null)).toBe(true)
+    expect(route.samples.every((sample) => sample.pace === null)).toBe(true)
+    expect(route.samples.every((sample) => sample.speed === null)).toBe(true)
+    expect(route.gradients).toEqual({})
+    expect(route.splits).toEqual([])
+  })
+
+  it('starts a new gradient run at a pause break', () => {
+    const streams = routeStreams({
+      offsetsMs: [0, 1000, 120_000, 121_000],
+      latitude: [38.7, 38.7001, 38.701, 38.7011],
+      longitude: [-9.1, -9.1, -9.1, -9.1],
+      distance: [0, 10, 100, 110],
+      heartRate: [110, 120, 150, 160],
+    })
+    const route = buildRouteMapModel(streams, makeActivity(), null, 'metric', null, unitLabel)
+    const gradient = route.gradients.hr!
+
+    expect(gradient.segments.length).toBeGreaterThanOrEqual(2)
+    expect(gradient.segments.every((segment) => segment.points.length >= 2)).toBe(true)
+    // The first point of the second run stays inside its own segment, never bridging the pause.
+    expect(gradient.segments[1]?.points[0]).toEqual({ lat: 38.701, lng: -9.1 })
+  })
+})
+
+describe('route tooltip rows', () => {
+  it('formats visible sample values with units and omits hidden ones', () => {
+    const route = buildRouteMapModel(
+      routeStreams(),
+      makeActivity(),
+      null,
+      'metric',
+      null,
+      unitLabel,
+    )
+    const rows = buildSampleTooltipRows(route.samples[1]!, makeActivity(), 'metric', unitLabel)
+
+    expect(rows.map((row) => row.labelKey)).toEqual([
+      'activities.map.tooltip.distance',
+      'activities.map.tooltip.elapsed',
+      'activities.map.tooltip.pace',
+      'activities.map.tooltip.speed',
+      'activities.map.tooltip.elevation',
+      'activities.map.tooltip.hr',
+    ])
+    expect(rows.find((row) => row.labelKey === 'activities.map.tooltip.hr')?.value).toBe('140 bpm')
+  })
+
+  it('formats split marker rows', () => {
+    const route = buildRouteMapModel(
+      routeStreams(),
+      makeActivity(),
+      null,
+      'imperial',
+      null,
+      unitLabel,
+    )
+    const rows = buildSplitTooltipRows(route.splits[0]!, makeActivity(), 'imperial', unitLabel)
+
+    expect(rows.some((row) => row.labelKey === 'activities.map.tooltip.distance')).toBe(true)
+    expect(rows.some((row) => row.labelKey === 'activities.map.tooltip.pace')).toBe(true)
+  })
+})
+
+describe('chart/map synchronization helpers', () => {
+  it('converts samples to chart x values and maps clicked x values back to the nearest sample', () => {
+    const activity = makeActivity()
+    const route = buildRouteMapModel(routeStreams(), activity, null, 'metric', null, unitLabel)
+
+    expect(chartXForSample(route, 1, 'distance', activity, 'metric')).toBe(1.5)
+    expect(chartXForSample(route, 1, 'time', activity, 'metric')).toBe(15)
+    expect(nearestSampleForChartX(route, 1.4, 'distance', activity, 'metric')).toBe(1)
+    expect(nearestSampleForChartX(route, 29, 'time', activity, 'metric')).toBe(2)
+    expect(nearestSampleForChartX(route, Number.NaN, 'time', activity, 'metric')).toBeNull()
+  })
+
+  it('builds split bar chart options with the display pace values', () => {
+    const activity = makeActivity()
+    const route = buildRouteMapModel(routeStreams(), activity, null, 'metric', null, unitLabel)
+    const chart = buildSplitsChart(route, activity, 'metric', unitLabel)
+
+    expect(chart?.kind).toBe('bar')
+    expect(chart?.series[0]?.data).toHaveLength(2)
+    expect(chart?.labels).toEqual(['1', '2'])
+  })
+})

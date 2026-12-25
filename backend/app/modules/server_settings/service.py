@@ -166,7 +166,7 @@ def get_allowed_tile_domains(db: Session) -> list[str]:
         db: Database session.
 
     Returns:
-        The built-in provider domains plus the configured custom tile server's domain.
+        The built-in provider domains plus the configured custom tile server's and vector style's domains.
         Only the built-in ones when the settings row does not exist.
     """
     try:
@@ -174,7 +174,9 @@ def get_allowed_tile_domains(db: Session) -> list[str]:
     except core_exceptions.ServiceUnavailableError:
         logger.warning("Server settings row is missing; allowing only the built-in tile domains")
         return server_settings_constants.DEFAULT_ALLOWED_TILE_DOMAINS.copy()
-    return server_settings_tile_service.allowed_tile_domains_for_url(server_settings.tileserver_url)
+    return server_settings_tile_service.allowed_tile_domains_for_urls(
+        server_settings.tileserver_url, server_settings.vector_style_url
+    )
 
 
 def _require_geocoding_key(

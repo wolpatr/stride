@@ -24,6 +24,7 @@ const CONTENT_SECURITY_POLICY = [
   "base-uri 'self'",
   "object-src 'none'",
   "script-src 'self'",
+  "worker-src 'self' blob:",
   // Vue `:style` bindings and Reka UI positioning write through the CSSOM,
   // which style-src does not block, so no inline style is allowed.
   "style-src 'self'",
@@ -40,7 +41,7 @@ const CONTENT_SECURITY_POLICY = [
   // pinned here at container start by docker/start.sh (from STRIDE_HOST), which
   // rewrites this directive by matching to the end of the meta `content` attribute
   // — so connect-src MUST stay the LAST directive in this list.
-  "connect-src 'self' https://api.github.com",
+  "connect-src 'self' https://api.github.com https://tiles.openfreemap.org",
 ].join('; ')
 
 /**

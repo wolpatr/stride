@@ -476,7 +476,12 @@
       "apiKeyStored": "Egy kulcs el van tárolva",
       "apiKeyRemove": "A tárolt API-kulcs eltávolítása",
       "backgroundColor": "Térkép háttérszíne",
-      "regenerateThumbnails": "Tevékenység-bélyegképek újragenerálása a térképbeállítások módosulásakor"
+      "regenerateThumbnails": "Tevékenység-bélyegképek újragenerálása a térképbeállítások módosulásakor",
+      "vectorStyleUrl": "Vector style URL",
+      "vectorStyleUrlHint": "External MapLibre style JSON for the interactive activity map. Tiles load directly from the provider; the server never proxies them.",
+      "vectorStyleUrlRequired": "Vector style URL is required",
+      "vectorStyleUrlInvalid": "URL must use https (http is allowed only for localhost)",
+      "vectorStyleAttribution": "Vector style attribution"
     },
     "geocoding": {
       "title": "Fordított geokódolás",

@@ -144,7 +144,7 @@ def _is_covered_by(source: str, allowed_sources: list[str]) -> bool:
 
 
 def allowed_tile_domains_for_url(tile_url: str) -> list[str]:
-    """Return the tile domains the CSP ``img-src`` directive allows for a tile URL.
+    """Return the tile domains the CSP allows for a tile URL.
 
     Args:
         tile_url: The configured tile server URL template.
@@ -156,4 +156,21 @@ def allowed_tile_domains_for_url(tile_url: str) -> list[str]:
     custom_domain = extract_domain_from_tile_url(tile_url)
     if custom_domain and not _is_covered_by(custom_domain, allowed_domains):
         allowed_domains.append(custom_domain)
+    return allowed_domains
+
+
+def allowed_tile_domains_for_urls(tile_url: str, vector_style_url: str) -> list[str]:
+    """Return the map domains the CSP allows for the raster tile and vector style URLs.
+
+    Args:
+        tile_url: The configured tile server URL template.
+        vector_style_url: The configured external vector style URL.
+
+    Returns:
+        The built-in provider domains plus either configured URL's own domain.
+    """
+    allowed_domains = allowed_tile_domains_for_url(tile_url)
+    style_domain = extract_domain_from_tile_url(vector_style_url)
+    if style_domain and not _is_covered_by(style_domain, allowed_domains):
+        allowed_domains.append(style_domain)
     return allowed_domains

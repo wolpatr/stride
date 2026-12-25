@@ -70,7 +70,9 @@ export type GeocodingService = Schemas['GeocodingService']
  * @property localLoginEnabled - Whether username/password login is allowed.
  * @property ssoAutoRedirect - Whether to auto-redirect when a single IdP is configured.
  * @property tileserverUrl - Map tile URL template (`{z}`/`{x}`/`{y}` placeholders).
- * @property tileserverAttribution - Attribution string shown on the map.
+ * @property tileserverAttribution - Attribution string shown on the raster map.
+ * @property vectorStyleUrl - External vector style URL for the interactive map.
+ * @property vectorStyleAttribution - Attribution string shown for the vector style.
  * @property tileserverApiKeySet - Whether a tile-server API key is stored (the key itself is never returned).
  * @property tileserverRegenerateThumbnailsOnChange - Whether to regenerate thumbnails when map settings change.
  * @property mapBackgroundColor - Map background colour (`#RRGGBB`).
@@ -113,6 +115,8 @@ export interface ServerSettings {
   ssoAutoRedirect: boolean
   tileserverUrl: string
   tileserverAttribution: string
+  vectorStyleUrl: string
+  vectorStyleAttribution: string
   tileserverApiKeySet: boolean
   tileserverRegenerateThumbnailsOnChange: boolean
   mapBackgroundColor: string

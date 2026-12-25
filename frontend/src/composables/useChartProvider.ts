@@ -70,6 +70,14 @@ export interface ChartRenderOptions {
    * pinch on touch). Providers without zoom support ignore this.
    */
   zoom?: boolean
+  /** X value of a crosshair driven by another surface (e.g. the map selection). */
+  selectedX?: number | null
+  /** Category index of a highlighted bar driven by another surface. */
+  selectedIndex?: number | null
+  /** Called when the user clicks or hovers a point on a linear x axis, with its x value. */
+  onSelectX?: (x: number | null) => void
+  /** Called when the user clicks or hovers a bar, with its category index. */
+  onSelectIndex?: (index: number | null) => void
 }
 
 /** Imperative handle to a mounted chart, returned by {@link ChartProvider.mount}. */

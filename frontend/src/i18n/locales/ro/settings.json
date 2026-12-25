@@ -476,7 +476,12 @@
       "apiKeyStored": "Este stocată o cheie",
       "apiKeyRemove": "Elimină cheia API stocată",
       "backgroundColor": "Culoare de fundal a hărții",
-      "regenerateThumbnails": "Regenerează miniaturile activităților când se schimbă setările hărții"
+      "regenerateThumbnails": "Regenerează miniaturile activităților când se schimbă setările hărții",
+      "vectorStyleUrl": "Vector style URL",
+      "vectorStyleUrlHint": "External MapLibre style JSON for the interactive activity map. Tiles load directly from the provider; the server never proxies them.",
+      "vectorStyleUrlRequired": "Vector style URL is required",
+      "vectorStyleUrlInvalid": "URL must use https (http is allowed only for localhost)",
+      "vectorStyleAttribution": "Vector style attribution"
     },
     "geocoding": {
       "title": "Geocodare inversă",

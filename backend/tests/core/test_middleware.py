@@ -464,7 +464,28 @@ class TestSecurityHeadersMiddleware:
         response = client.get("/html")
 
         csp = response.headers["Content-Security-Policy"]
-        assert "https://*.custom-tiles.example.com" in csp
+        directives = {d.split()[0]: d for d in csp.split("; ")}
+        assert "https://*.custom-tiles.example.com" in directives["img-src"]
+        assert "https://*.custom-tiles.example.com" in directives["connect-src"]
+
+    def test_csp_allows_map_blob_workers(self):
+        from fastapi import FastAPI
+        from fastapi.responses import HTMLResponse
+        from fastapi.testclient import TestClient
+
+        from core.middleware import SecurityHeadersMiddleware
+
+        app = FastAPI()
+        app.add_middleware(SecurityHeadersMiddleware)
+
+        @app.get("/html")
+        async def html_endpoint():
+            return HTMLResponse("<html><body>Hello</body></html>")
+
+        csp = TestClient(app).get("/html").headers["Content-Security-Policy"]
+        directives = {d.split()[0]: d for d in csp.split("; ")}
+
+        assert directives["worker-src"] == "worker-src 'self' blob:"
 
     def test_connect_src_default_when_not_set(self):
         from fastapi import FastAPI
