@@ -15,10 +15,19 @@ LOGIN_PHOTO_MAX_BYTES = 5 * 1024 * 1024
 DEFAULT_TILE_URL = "https://tile.openstreetmap.org/{z}/{x}/{y}.png"
 DEFAULT_TILE_ATTRIBUTION = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
 
-#: Tile domains the CSP ``img-src`` directive always allows.
+#: Default external vector style URL for the activity map (OpenFreeMap Liberty, no API key).
+DEFAULT_VECTOR_STYLE_URL = "https://tiles.openfreemap.org/styles/liberty"
+DEFAULT_VECTOR_STYLE_ATTRIBUTION = (
+    '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a> contributors '
+    '&copy; <a href="https://openmaptiles.org/" target="_blank">OpenMapTiles</a> '
+    '&copy; <a href="https://openfreemap.org/" target="_blank">OpenFreeMap</a>'
+)
+
+#: Tile/style domains the CSP allows: raster tiles in ``img-src`` and external vector styles/tiles in ``connect-src``.
 DEFAULT_ALLOWED_TILE_DOMAINS: list[str] = [
     "https://*.openstreetmap.org",  # OpenStreetMap
     "https://*.stadiamaps.com",  # Stadia Maps
+    "https://tiles.openfreemap.org",  # OpenFreeMap vector style and tiles
 ]
 
 #: The settings that govern who can sign up or sign in, whether MFA is required, how long a session or token lives,
@@ -52,6 +61,7 @@ SECURITY_FIELDS: frozenset[str] = frozenset(
         "geocoding_host",
         "geocoding_use_https",
         "tileserver_url",
+        "vector_style_url",
         "activity_file_retention",
         "activity_file_retention_days",
     }

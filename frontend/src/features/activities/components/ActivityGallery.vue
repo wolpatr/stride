@@ -4,8 +4,9 @@ import { useI18n } from 'vue-i18n'
 import { RouterLink, type RouteLocationRaw } from 'vue-router'
 import { ChevronLeft, ChevronRight, Trash2, X } from '@lucide/vue'
 
-import type { GeoPoint } from '@/composables/useMapProvider'
-import type { ActivityMedia } from '@/features/activities/types'
+import type { GeoPoint, MapActivityRoute } from '@/composables/useMapProvider'
+import type { Activity, ActivityMedia } from '@/features/activities/types'
+import type { Units } from '@/features/activities/utils/format'
 
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { Image } from '@/components/ui/image'
@@ -45,6 +46,14 @@ const props = withDefaults(
     heightClass?: string
     /** Whether the viewer owns the activity (gates the per-photo delete button). */
     isOwner?: boolean
+    /** Rich route model for the activity detail map (splits, metric gradients). */
+    route?: MapActivityRoute | null
+    /** The activity, used to format map tooltips. */
+    activity?: Activity | null
+    /** The viewer's unit system. */
+    units?: Units
+    /** Controlled selected route sample index. */
+    selectedIndex?: number | null
   }>(),
   {
     thumbnailUrl: null,
@@ -52,8 +61,17 @@ const props = withDefaults(
     thumbnailPending: false,
     heightClass: 'h-72 lg:h-150',
     isOwner: false,
+    route: null,
+    activity: null,
+    units: 'metric',
+    selectedIndex: null,
   },
 )
+
+const emit = defineEmits<{
+  /** The user selected a route sample on the map, or `null`. */
+  'select-index': [index: number | null]
+}>()
 
 const { t } = useI18n()
 const toasts = useToasts()
@@ -187,7 +205,15 @@ async function confirmDelete(): Promise<void> {
         :class="heightClass"
         :aria-hidden="index !== current"
       >
-        <ActivityMap v-if="slide.kind === 'map'" :points="points" />
+        <ActivityMap
+          v-if="slide.kind === 'map'"
+          :points="points"
+          :route="route"
+          :activity="activity"
+          :units="units"
+          :selected-index="selectedIndex"
+          @select-index="emit('select-index', $event)"
+        />
         <component
           :is="thumbnailTo ? RouterLink : 'div'"
           v-else-if="slide.kind === 'thumbnail'"

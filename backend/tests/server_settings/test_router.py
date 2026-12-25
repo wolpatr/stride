@@ -39,6 +39,7 @@ _SECURITY_CHANGES: dict[str, object] = {
     "geocoding_host": "photon.example.org",
     "geocoding_use_https": False,
     "tileserver_url": "https://tiles.example.org/{z}/{x}/{y}.png",
+    "vector_style_url": "https://styles.example.org/style.json",
     "activity_file_retention": "days",
     "activity_file_retention_days": 30,
 }

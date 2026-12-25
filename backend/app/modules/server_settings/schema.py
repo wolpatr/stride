@@ -66,6 +66,8 @@ class ServerSettingsBase(BaseModel):
             enabled and local login is disabled.
         tileserver_url (StrictStr): URL template for map tile server with coordinate placeholders.
         tileserver_attribution (StrictStr): Attribution string for map tile server.
+        vector_style_url (StrictStr): External vector style URL for the interactive map.
+        vector_style_attribution (StrictStr): Attribution string for the vector style.
         map_background_color (StrictStr): Hex color code for map background (#RRGGBB format).
         password_length_regular_users (StrictInt): Minimum password length for regular users (8-128).
         password_length_admin_users (StrictInt): Minimum password length for admin users (8-128).
@@ -73,7 +75,8 @@ class ServerSettingsBase(BaseModel):
     Validators:
         - validate_tileserver_url: Ensures tile server URL is secure, uses proper protocol, contains required
           placeholders, and blocks dangerous patterns.
-        - validate_attribution: Sanitizes attribution string to prevent XSS attacks.
+        - validate_vector_style_url: Ensures the vector style URL is secure and blocks dangerous patterns.
+        - validate_attribution: Sanitizes attribution strings to prevent XSS attacks.
 
     Model Config:
         - Validates on assignment.
@@ -115,6 +118,16 @@ class ServerSettingsBase(BaseModel):
         max_length=1024,
         min_length=1,
         description="Attribution string for the map tileserver",
+    )
+    vector_style_url: StrictStr = Field(
+        max_length=2048,
+        min_length=1,
+        description="External vector style URL for the interactive map",
+    )
+    vector_style_attribution: StrictStr = Field(
+        max_length=1024,
+        min_length=1,
+        description="Attribution string for the vector style",
     )
     map_background_color: StrictStr = Field(
         max_length=7,
@@ -193,10 +206,49 @@ class ServerSettingsBase(BaseModel):
 
         return value
 
-    @field_validator("tileserver_attribution")
+    @field_validator("vector_style_url")
+    @classmethod
+    def validate_vector_style_url(cls, value: str) -> str:
+        """Validate the external vector style URL for security and correctness.
+
+        Args:
+            value: Vector style URL.
+
+        Returns:
+            Validated URL.
+
+        Raises:
+            ValueError: If URL is invalid or insecure.
+        """
+        if not value:
+            return value
+        if not re.match(r"^https?://", value, re.IGNORECASE):
+            raise ValueError("Vector style URL must use http:// or https://")
+        if value.lower().startswith("http://") and not re.match(
+            r"^http://(localhost|127\.0\.0\.1)(:|/)",
+            value,
+            re.IGNORECASE,
+        ):
+            raise ValueError("Vector style URL must use https:// (http:// only allowed for localhost)")
+        dangerous = [
+            r"javascript:",
+            r"data:",
+            r"vbscript:",
+            r"file:",
+            r"<script",
+            r"onerror",
+            r"onclick",
+        ]
+        for pattern in dangerous:
+            if re.search(pattern, value, re.IGNORECASE):
+                msg = f"Vector style URL contains disallowed: {pattern}"
+                raise ValueError(msg)
+        return value
+
+    @field_validator("tileserver_attribution", "vector_style_attribution")
     @classmethod
     def validate_attribution(cls, value: str) -> str:
-        """Sanitize tileserver attribution to prevent XSS.
+        """Sanitize map attribution to prevent XSS.
 
         Args:
             value: Raw attribution string.

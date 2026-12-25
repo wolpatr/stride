@@ -10,7 +10,7 @@ import migrations.startup as migrations_startup
 from tests._helpers import alembic_chain
 
 _RETIREMENT_REVISION = "50ac9225ce4f"
-_HEAD_REVISION = "a7d3e91c5b20"
+_HEAD_REVISION = "b4e9f2a7c1d8"
 #: The revision before the one that builds ``ix_activities_user_id_start_time``.
 _BEFORE_START_TIME_INDEX = "9e3b7a2c5d18"
 _START_TIME_INDEX = "ix_activities_user_id_start_time"
@@ -64,6 +64,12 @@ _SERVER_SETTINGS_SEED = {
 _HEAD_SERVER_SETTINGS_SEED = _SERVER_SETTINGS_SEED | {
     "activity_file_retention": "forever",
     "activity_file_retention_days": 365,
+    "vector_style_url": "https://tiles.openfreemap.org/styles/liberty",
+    "vector_style_attribution": (
+        '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a> contributors '
+        '&copy; <a href="https://openmaptiles.org/" target="_blank">OpenMapTiles</a> '
+        '&copy; <a href="https://openfreemap.org/" target="_blank">OpenFreeMap</a>'
+    ),
 }
 _MAIL_SETTINGS_SEED = {
     "id": 1,
@@ -198,6 +204,8 @@ def test_the_baseline_alone_differs_from_the_models_only_where_v0_22_changes_the
         ("add_column", "activity_ingestion_jobs", "claim_token"),
         ("add_column", "server_settings", "activity_file_retention"),
         ("add_column", "server_settings", "activity_file_retention_days"),
+        ("add_column", "server_settings", "vector_style_url"),
+        ("add_column", "server_settings", "vector_style_attribution"),
     }
     # The baseline still holds the import record that v0.22 drops.
     assert removed == {("remove_column", "activities", "import_info")}

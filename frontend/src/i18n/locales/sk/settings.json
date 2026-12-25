@@ -476,7 +476,12 @@
       "apiKeyStored": "Kľúč je uložený",
       "apiKeyRemove": "Odstrániť uložený kľúč API",
       "backgroundColor": "Farba pozadia mapy",
-      "regenerateThumbnails": "Pri zmene nastavení mapy znova vygenerovať miniatúry aktivít"
+      "regenerateThumbnails": "Pri zmene nastavení mapy znova vygenerovať miniatúry aktivít",
+      "vectorStyleUrl": "Vector style URL",
+      "vectorStyleUrlHint": "External MapLibre style JSON for the interactive activity map. Tiles load directly from the provider; the server never proxies them.",
+      "vectorStyleUrlRequired": "Vector style URL is required",
+      "vectorStyleUrlInvalid": "URL must use https (http is allowed only for localhost)",
+      "vectorStyleAttribution": "Vector style attribution"
     },
     "geocoding": {
       "title": "Reverzné geokódovanie",

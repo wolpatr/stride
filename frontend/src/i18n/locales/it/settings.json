@@ -476,7 +476,12 @@
       "apiKeyStored": "È memorizzata una chiave",
       "apiKeyRemove": "Rimuovi la chiave API memorizzata",
       "backgroundColor": "Colore di sfondo della mappa",
-      "regenerateThumbnails": "Rigenera le miniature delle attività quando le impostazioni della mappa cambiano"
+      "regenerateThumbnails": "Rigenera le miniature delle attività quando le impostazioni della mappa cambiano",
+      "vectorStyleUrl": "Vector style URL",
+      "vectorStyleUrlHint": "External MapLibre style JSON for the interactive activity map. Tiles load directly from the provider; the server never proxies them.",
+      "vectorStyleUrlRequired": "Vector style URL is required",
+      "vectorStyleUrlInvalid": "URL must use https (http is allowed only for localhost)",
+      "vectorStyleAttribution": "Vector style attribution"
     },
     "geocoding": {
       "title": "Geocodifica inversa",

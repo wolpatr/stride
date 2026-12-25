@@ -39,6 +39,8 @@ export function mapServerSettingsToAppConfig(settings: PublicServerSettings): Ap
     map: {
       tileUrl: settings.tileserver_url,
       attribution: settings.tileserver_attribution,
+      styleUrl: settings.vector_style_url,
+      styleAttribution: settings.vector_style_attribution,
     },
     enabledLocales: DEFAULT_APP_CONFIG.enabledLocales,
   }

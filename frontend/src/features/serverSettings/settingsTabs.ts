@@ -51,6 +51,8 @@ export const FIELD_TABS: Record<keyof ServerSettingsFormValues, SettingsTab> = {
   publicShareableLinksUserInfo: 'access',
   tileserverUrl: 'maps',
   tileserverAttribution: 'maps',
+  vectorStyleUrl: 'maps',
+  vectorStyleAttribution: 'maps',
   tileserverApiKey: 'maps',
   removeTileserverApiKey: 'maps',
   tileserverRegenerateThumbnailsOnChange: 'maps',

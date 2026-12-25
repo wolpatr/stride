@@ -41,6 +41,8 @@ async function bootstrap(): Promise<void> {
   void registerRenderProviders({
     tileUrl: config.value.map.tileUrl,
     attribution: config.value.map.attribution,
+    styleUrl: config.value.map.styleUrl,
+    styleAttribution: config.value.map.styleAttribution,
   }).catch((error: unknown) => {
     useTelemetry().captureError(error, { scope: 'registerRenderProviders' })
   })

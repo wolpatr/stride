@@ -476,7 +476,12 @@
       "apiKeyStored": "A key is stored",
       "apiKeyRemove": "Remove the stored API key",
       "backgroundColor": "Map background color",
-      "regenerateThumbnails": "Regenerate activity thumbnails when map settings change"
+      "regenerateThumbnails": "Regenerate activity thumbnails when map settings change",
+      "vectorStyleUrl": "Vector style URL",
+      "vectorStyleUrlHint": "External MapLibre style JSON for the interactive activity map. Tiles load directly from the provider; the server never proxies them.",
+      "vectorStyleUrlRequired": "Vector style URL is required",
+      "vectorStyleUrlInvalid": "URL must use https (http is allowed only for localhost)",
+      "vectorStyleAttribution": "Vector style attribution"
     },
     "geocoding": {
       "title": "Reverse geocoding",

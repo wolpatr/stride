@@ -27,12 +27,16 @@ export interface BrandingConfig {
 /**
  * Public map-rendering configuration for the current instance.
  *
- * @property tileUrl - URL template used to fetch map tiles.
- * @property attribution - Attribution shown with map tiles.
+ * @property tileUrl - URL template used to fetch raster map tiles.
+ * @property attribution - Attribution shown with raster map tiles.
+ * @property styleUrl - External vector style URL for the interactive map.
+ * @property styleAttribution - Attribution shown for the vector style.
  */
 export interface MapConfig {
   tileUrl: string
   attribution: string
+  styleUrl: string
+  styleAttribution: string
 }
 
 /**
@@ -70,8 +74,10 @@ export interface AppConfig {
  * @property password_length_regular_users - Minimum password length for regular users.
  * @property password_length_admin_users - Minimum password length for admin users.
  * @property num_records_per_page - Page size the server enforces for paginated lists.
- * @property tileserver_url - URL template used by frontend maps to request tiles.
- * @property tileserver_attribution - Attribution shown on frontend maps.
+ * @property tileserver_url - URL template used by frontend maps to request raster tiles.
+ * @property tileserver_attribution - Attribution shown on raster maps.
+ * @property vector_style_url - External vector style URL for the interactive map.
+ * @property vector_style_attribution - Attribution shown for the vector style.
  * @property allowed_redirect_uris - Exact addresses SSO redirects may target.
  */
 export type PublicServerSettings = Pick<
@@ -89,5 +95,7 @@ export type PublicServerSettings = Pick<
   | 'num_records_per_page'
   | 'tileserver_url'
   | 'tileserver_attribution'
+  | 'vector_style_url'
+  | 'vector_style_attribution'
   | 'allowed_redirect_uris'
 >

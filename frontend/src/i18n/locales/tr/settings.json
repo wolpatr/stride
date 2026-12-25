@@ -476,7 +476,12 @@
       "apiKeyStored": "Bir anahtar saklanıyor",
       "apiKeyRemove": "Saklanan API anahtarını kaldır",
       "backgroundColor": "Harita arka plan rengi",
-      "regenerateThumbnails": "Harita ayarları değiştiğinde etkinlik küçük resimlerini yeniden oluştur"
+      "regenerateThumbnails": "Harita ayarları değiştiğinde etkinlik küçük resimlerini yeniden oluştur",
+      "vectorStyleUrl": "Vector style URL",
+      "vectorStyleUrlHint": "External MapLibre style JSON for the interactive activity map. Tiles load directly from the provider; the server never proxies them.",
+      "vectorStyleUrlRequired": "Vector style URL is required",
+      "vectorStyleUrlInvalid": "URL must use https (http is allowed only for localhost)",
+      "vectorStyleAttribution": "Vector style attribution"
     },
     "geocoding": {
       "title": "Ters coğrafi kodlama",

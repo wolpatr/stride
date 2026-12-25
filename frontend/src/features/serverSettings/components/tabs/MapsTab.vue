@@ -96,6 +96,42 @@ const {
         </template>
       </FormField>
 
+      <FormField
+        data-setting="maps-vector-style-url"
+        :label="t('settings.server.maps.vectorStyleUrl')"
+        :hint="t('settings.server.maps.vectorStyleUrlHint')"
+        :error="errors.vectorStyleUrl"
+      >
+        <template #default="{ fieldId, describedBy, invalid }">
+          <Input
+            :id="fieldId"
+            v-model="values.vectorStyleUrl"
+            :aria-describedby="describedBy"
+            :aria-invalid="invalid"
+            type="text"
+            inputmode="url"
+            maxlength="2048"
+            :disabled="isSubmitting"
+            @blur="handleBlur('vectorStyleUrl')"
+          />
+        </template>
+      </FormField>
+
+      <FormField
+        data-setting="maps-vector-style-attribution"
+        :label="t('settings.server.maps.vectorStyleAttribution')"
+      >
+        <template #default="{ fieldId }">
+          <Input
+            :id="fieldId"
+            v-model="values.vectorStyleAttribution"
+            type="text"
+            maxlength="1024"
+            :disabled="isSubmitting"
+          />
+        </template>
+      </FormField>
+
       <FormField data-setting="maps-api-key" :label="t('settings.server.maps.apiKey')">
         <template #default="{ fieldId }">
           <Input

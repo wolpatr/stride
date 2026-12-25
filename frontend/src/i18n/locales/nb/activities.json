@@ -62,7 +62,27 @@
   },
   "map": {
     "label": "Kart over aktivitetsrute",
-    "recenter": "Sentrer kartet på nytt"
+    "recenter": "Sentrer kartet på nytt",
+    "metricLabel": "Route colour metric",
+    "metricPlain": "Plain",
+    "legendLabel": "Route colour legend",
+    "splitsChart": "Splits",
+    "fullscreen": "Fullscreen",
+    "exitFullscreen": "Exit fullscreen",
+    "fallbackNotice": "WebGL isn’t available, so this map uses the basic route view.",
+    "contextLost": "Map rendering stopped. Reload the page to try again.",
+    "reload": "Reload",
+    "tooltip": {
+      "distance": "Distance",
+      "elapsed": "Elapsed",
+      "pace": "Pace",
+      "speed": "Speed",
+      "elevation": "Elevation",
+      "hr": "Heart rate"
+    },
+    "start": "Start",
+    "finish": "Finish",
+    "split": "Split {index}"
   },
   "heatmap": {
     "mapLabel": "Varmekart over aktivitetsrutene dine",

@@ -476,7 +476,12 @@
       "apiKeyStored": "已儲存金鑰",
       "apiKeyRemove": "移除已儲存的 API 金鑰",
       "backgroundColor": "地圖背景色",
-      "regenerateThumbnails": "地圖設定變更時重新產生活動縮圖"
+      "regenerateThumbnails": "地圖設定變更時重新產生活動縮圖",
+      "vectorStyleUrl": "Vector style URL",
+      "vectorStyleUrlHint": "External MapLibre style JSON for the interactive activity map. Tiles load directly from the provider; the server never proxies them.",
+      "vectorStyleUrlRequired": "Vector style URL is required",
+      "vectorStyleUrlInvalid": "URL must use https (http is allowed only for localhost)",
+      "vectorStyleAttribution": "Vector style attribution"
     },
     "geocoding": {
       "title": "反向地理編碼",
