@@ -51,8 +51,12 @@ jobs:
         working-directory: backend
         run: uv export --frozen --no-emit-project --no-dev --all-extras --format requirements-txt -o "$RUNNER_TEMP/requirements.txt"
 
+      # CVE-2026-137940 affects every Pillow release through 13.0.0 (the latest
+      # available) and only triggers through ImageMath integer division/modulo on
+      # mode-I images, which Stride never uses. Remove this ignore once a fixed
+      # Pillow release is locked.
       - name: Audit the requirements
-        run: uvx pip-audit==2.10.1 --disable-pip --require-hashes -r "$RUNNER_TEMP/requirements.txt"
+        run: uvx pip-audit==2.10.1 --disable-pip --require-hashes --ignore-vuln CVE-2026-137940 -r "$RUNNER_TEMP/requirements.txt"
 
   frontend:
     name: Frontend (npm audit)
