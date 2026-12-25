@@ -11,6 +11,7 @@ const state = vi.hoisted(() => ({
     markers: HTMLElement[]
     emit: (type: string, event?: unknown) => void
   }>,
+  popups: [] as Array<{ visible: boolean; content: HTMLElement | null }>,
 }))
 
 vi.mock('maplibre-gl', () => {
@@ -54,6 +55,10 @@ vi.mock('maplibre-gl', () => {
       return undefined
     }
 
+    queryRenderedFeatures(): unknown[] {
+      return [{}]
+    }
+
     setLayoutProperty(): void {}
     setPaintProperty(): void {}
     jumpTo(): void {}
@@ -67,6 +72,7 @@ vi.mock('maplibre-gl', () => {
 
     constructor(options: { element: HTMLElement }) {
       this.element = options.element
+      this.element.classList.add('maplibregl-marker')
       state.maps.at(-1)?.markers.push(options.element)
     }
 
@@ -83,19 +89,29 @@ vi.mock('maplibre-gl', () => {
   }
 
   class FakePopup {
+    record = { visible: false, content: null as HTMLElement | null }
+
+    constructor() {
+      state.popups.push(this.record)
+    }
+
     setLngLat(): this {
       return this
     }
 
-    setDOMContent(): this {
+    setDOMContent(content: HTMLElement): this {
+      this.record.content = content
       return this
     }
 
     addTo(): this {
+      this.record.visible = true
       return this
     }
 
-    remove(): void {}
+    remove(): void {
+      this.record.visible = false
+    }
   }
 
   class FakeControl {
@@ -130,6 +146,32 @@ const route: MapActivityRoute = {
   gradients: {},
 }
 
+const splitRoute: MapActivityRoute = {
+  ...route,
+  splits: [
+    {
+      index: 1,
+      sampleIndex: 0,
+      point: { lat: 38.7, lng: -9.1 },
+      distance: 1000,
+      elapsedSeconds: 300,
+      pace: null,
+      speed: null,
+      hr: null,
+    },
+    {
+      index: 2,
+      sampleIndex: 0,
+      point: { lat: 38.71, lng: -9.1 },
+      distance: 2000,
+      elapsedSeconds: 600,
+      pace: null,
+      speed: null,
+      hr: null,
+    },
+  ],
+}
+
 function mountProvider(overrides: Partial<MapRenderOptions> = {}) {
   const target = document.createElement('div')
   const instance = createMapLibreMapProvider().mount(target, {
@@ -147,6 +189,7 @@ function mountProvider(overrides: Partial<MapRenderOptions> = {}) {
 describe('MapLibre map provider', () => {
   beforeEach(() => {
     state.maps.length = 0
+    state.popups.length = 0
   })
 
   it('labels the start and finish markers with the supplied localized labels', () => {
@@ -217,31 +260,6 @@ describe('MapLibre map provider', () => {
   it('selects the clicked split by identity and places the marker on the split point', () => {
     const onSelectSplit = vi.fn<(splitIndex: number | null) => void>()
     const onSelectIndex = vi.fn<(index: number | null) => void>()
-    const splitRoute: MapActivityRoute = {
-      ...route,
-      splits: [
-        {
-          index: 1,
-          sampleIndex: 0,
-          point: { lat: 38.7, lng: -9.1 },
-          distance: 1000,
-          elapsedSeconds: 300,
-          pace: null,
-          speed: null,
-          hr: null,
-        },
-        {
-          index: 2,
-          sampleIndex: 0,
-          point: { lat: 38.71, lng: -9.1 },
-          distance: 2000,
-          elapsedSeconds: 600,
-          pace: null,
-          speed: null,
-          hr: null,
-        },
-      ],
-    }
     const { map } = mountProvider({
       route: splitRoute,
       onSelectSplit,
@@ -263,5 +281,71 @@ describe('MapLibre map provider', () => {
       element.classList.contains('stride-map-selected-point'),
     )
     expect(selected?.dataset.lngLat).toBe('-9.1,38.71')
+  })
+
+  it('ignores map pointer events that originate on marker elements', () => {
+    const onSelectSplit = vi.fn<(splitIndex: number | null) => void>()
+    const onSelectIndex = vi.fn<(index: number | null) => void>()
+    const { map } = mountProvider({
+      route: splitRoute,
+      onSelectSplit,
+      onSelectIndex,
+      labels: { split: (index) => `Split ${index}` },
+    })
+
+    map.emit('load')
+    const splitMarkers = map.markers.filter((element) =>
+      element.classList.contains('stride-map-split-marker'),
+    )
+    splitMarkers[1]!.click()
+
+    const markerEvent = {
+      point: { x: 10, y: 10 },
+      lngLat: { lng: -9.1, lat: 38.71 },
+      originalEvent: { target: splitMarkers[1] },
+    }
+    map.emit('mousemove', markerEvent)
+    map.emit('click', markerEvent)
+
+    const startMarker = map.markers.find((element) =>
+      element.classList.contains('stride-map-marker--start'),
+    )
+    map.emit('mousemove', {
+      point: { x: 10, y: 10 },
+      lngLat: { lng: -9.1, lat: 38.7 },
+      originalEvent: { target: startMarker },
+    })
+
+    expect(onSelectSplit).toHaveBeenCalledOnce()
+    expect(onSelectSplit).toHaveBeenCalledWith(2)
+    expect(onSelectIndex).not.toHaveBeenCalled()
+  })
+
+  it('keeps the selected split tooltip when leaving a hovered split marker', () => {
+    const { map } = mountProvider({
+      route: splitRoute,
+      renderSplitTooltip: (splitIndex) => {
+        const content = document.createElement('div')
+        content.textContent = `Details ${splitIndex}`
+        return content
+      },
+      labels: { split: (index) => `Split ${index}` },
+    })
+
+    map.emit('load')
+    const splitMarkers = map.markers.filter((element) =>
+      element.classList.contains('stride-map-split-marker'),
+    )
+    splitMarkers[1]!.click()
+    const splitPopup = state.popups.at(-1)!
+    expect(splitPopup.visible).toBe(true)
+    expect(splitPopup.content?.textContent).toContain('Split 2')
+
+    splitMarkers[0]!.dispatchEvent(new MouseEvent('mouseenter'))
+    expect(splitPopup.content?.textContent).toContain('Split 1')
+    splitMarkers[0]!.dispatchEvent(new MouseEvent('mouseleave'))
+
+    expect(splitPopup.visible).toBe(true)
+    expect(splitPopup.content?.textContent).toContain('Split 2')
   })
 })
