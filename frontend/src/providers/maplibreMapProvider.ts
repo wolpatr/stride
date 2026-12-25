@@ -11,9 +11,11 @@ import {
   Marker,
   NavigationControl,
   Popup,
+  setWorkerUrl,
   type GeoJSONSource,
   type StyleImageSource,
 } from 'maplibre-gl'
+import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import './maplibreMapProvider.css'
 
@@ -147,6 +149,7 @@ export function createMapLibreMapProvider(config: MapLibreMapProviderConfig = {}
       let startFinishMarkers: Marker[] = []
       let splitMarkers: Marker[] = []
 
+      setWorkerUrl(workerUrl)
       const map = new MapLibreMap({
         container: target,
         style: styleUrl,

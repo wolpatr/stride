@@ -12,6 +12,8 @@ const state = vi.hoisted(() => ({
     emit: (type: string, event?: unknown) => void
   }>,
   popups: [] as Array<{ visible: boolean; content: HTMLElement | null }>,
+  workerUrl: '',
+  workerUrlAtConstruction: [] as string[],
 }))
 
 vi.mock('maplibre-gl', () => {
@@ -21,6 +23,7 @@ vi.mock('maplibre-gl', () => {
     markers: HTMLElement[] = []
 
     constructor() {
+      state.workerUrlAtConstruction.push(state.workerUrl)
       state.maps.push(this)
     }
 
@@ -124,6 +127,9 @@ vi.mock('maplibre-gl', () => {
     Popup: FakePopup,
     AttributionControl: FakeControl,
     NavigationControl: FakeControl,
+    setWorkerUrl(url: string): void {
+      state.workerUrl = url
+    },
   }
 })
 
@@ -190,6 +196,15 @@ describe('MapLibre map provider', () => {
   beforeEach(() => {
     state.maps.length = 0
     state.popups.length = 0
+    state.workerUrl = ''
+    state.workerUrlAtConstruction.length = 0
+  })
+
+  it('configures the packaged MapLibre worker before creating the map', () => {
+    mountProvider()
+
+    expect(state.workerUrlAtConstruction).toContain(state.workerUrl)
+    expect(state.workerUrl).toContain('maplibre-gl-worker.mjs')
   })
 
   it('labels the start and finish markers with the supplied localized labels', () => {
