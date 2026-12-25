@@ -336,6 +336,43 @@ describe('MapLibre map provider', () => {
     expect(onSelectIndex).not.toHaveBeenCalled()
   })
 
+  it('keeps the selected split when the pointer moves over the route', () => {
+    const onSelectSplit = vi.fn<(splitIndex: number | null) => void>()
+    const onSelectIndex = vi.fn<(index: number | null) => void>()
+    const { map } = mountProvider({
+      route: splitRoute,
+      onSelectSplit,
+      onSelectIndex,
+      labels: { split: (index) => `Split ${index}` },
+    })
+
+    map.emit('load')
+    const splitMarkers = map.markers.filter((element) =>
+      element.classList.contains('stride-map-split-marker'),
+    )
+    splitMarkers[1]!.click()
+    expect(onSelectSplit).toHaveBeenCalledWith(2)
+
+    map.emit('mousemove', {
+      point: { x: 10, y: 10 },
+      lngLat: { lng: -9.1, lat: 38.7 },
+    })
+
+    expect(onSelectSplit).toHaveBeenCalledOnce()
+    expect(onSelectIndex).not.toHaveBeenCalled()
+    const selected = map.markers.find((element) =>
+      element.classList.contains('stride-map-selected-point'),
+    )
+    expect(selected?.dataset.lngLat).toBe('-9.1,38.71')
+
+    map.emit('click', {
+      point: { x: 10, y: 10 },
+      lngLat: { lng: -9.1, lat: 38.7 },
+    })
+    expect(onSelectSplit).toHaveBeenLastCalledWith(null)
+    expect(onSelectIndex).toHaveBeenCalledWith(0)
+  })
+
   it('keeps the selected split tooltip when leaving a hovered split marker', () => {
     const { map } = mountProvider({
       route: splitRoute,

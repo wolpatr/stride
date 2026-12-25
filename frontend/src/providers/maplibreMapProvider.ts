@@ -499,7 +499,12 @@ export function createMapLibreMapProvider(config: MapLibreMapProviderConfig = {}
         fit()
       })
       map.on('click', (event) => handlePointer(event))
-      map.on('mousemove', (event) => handlePointer(event))
+      map.on('mousemove', (event) => {
+        if (selectedSplit !== null) {
+          return
+        }
+        handlePointer(event)
+      })
       map.on('error', (event) => {
         if (isSourceErrorEvent(event)) {
           return

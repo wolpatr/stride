@@ -302,11 +302,15 @@ function splitsFromLaps(
   for (const lap of laps) {
     const lapDistance = lap.totalDistance ?? 0
     const lapElapsed = lap.totalElapsedTime ?? lap.totalTimerTime ?? 0
+    if (lapDistance > 0) {
+      cumulativeDistance += lapDistance
+    }
+    if (lapElapsed > 0) {
+      cumulativeElapsed += lapElapsed
+    }
     if (lapDistance <= 0 || lapElapsed <= 0) {
       continue
     }
-    cumulativeDistance += lapDistance
-    cumulativeElapsed += lapElapsed
     const located = samples.some((sample) => sample.distance !== null)
       ? locateAtDistance(samples, cumulativeDistance)
       : locateAtOffset(samples, cumulativeElapsed * 1000)
@@ -764,4 +768,34 @@ export function chartXForSample(
       : distanceToDisplay(sample.chartDistance, activity.activityType, units)
   }
   return sample.offsetMs / 60_000
+}
+
+/**
+ * Converts a route split to the chart x value for the given basis.
+ *
+ * @param route - The route model.
+ * @param index - The split index, or `null`.
+ * @param basis - Whether the chart x axis is distance or time.
+ * @param activity - The activity (type and swimming conversion).
+ * @param units - The viewer's unit system.
+ * @returns The chart x value, or `null` when the split is missing.
+ */
+export function chartXForSplit(
+  route: MapActivityRoute,
+  index: number | null,
+  basis: 'distance' | 'time',
+  activity: Activity,
+  units: Units,
+): number | null {
+  if (index === null) {
+    return null
+  }
+  const split = route.splits[index]
+  if (!split) {
+    return null
+  }
+  if (basis === 'distance') {
+    return distanceToDisplay(split.distance, activity.activityType, units)
+  }
+  return split.elapsedSeconds / 60
 }

@@ -44,6 +44,7 @@ import {
   buildRouteMapModel,
   buildSplitsChart,
   chartXForSample,
+  chartXForSplit,
   nearestSampleForChartX,
 } from '@/features/activities/utils/routeMap'
 import {
@@ -165,17 +166,27 @@ const selectedSplitNumber = computed(() => {
   const index = selectedSplitIndex.value
   return route && index !== null ? (route.splits[index]?.index ?? null) : null
 })
-const elevationSelectedX = computed(() =>
-  activity.value && routeMap.value
-    ? chartXForSample(
-        routeMap.value,
-        selectedSampleIndex.value,
-        chartBasis.value,
-        activity.value,
-        units.value,
-      )
-    : null,
-)
+const elevationSelectedX = computed(() => {
+  if (!activity.value || !routeMap.value) {
+    return null
+  }
+  if (selectedSplitIndex.value !== null) {
+    return chartXForSplit(
+      routeMap.value,
+      selectedSplitIndex.value,
+      chartBasis.value,
+      activity.value,
+      units.value,
+    )
+  }
+  return chartXForSample(
+    routeMap.value,
+    selectedSampleIndex.value,
+    chartBasis.value,
+    activity.value,
+    units.value,
+  )
+})
 
 /** Selects the route sample nearest a clicked elevation-chart x value. */
 function onElevationSelectX(x: number | null): void {
