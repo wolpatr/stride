@@ -186,14 +186,7 @@ describe('buildRouteMapModel', () => {
       distance: [0, 1000, 2000],
     })
     const activity = makeActivity({ privacy: { ...NO_PRIVACY, hidePace: true } })
-    const route = buildRouteMapModel(
-      streams,
-      activity,
-      lapsWithRest(),
-      'metric',
-      null,
-      unitLabel,
-    )
+    const route = buildRouteMapModel(streams, activity, lapsWithRest(), 'metric', null, unitLabel)
 
     expect(route.samples.every((sample) => sample.distance === null)).toBe(true)
     expect(route.splits[1]?.elapsedSeconds).toBe(660)
@@ -224,6 +217,92 @@ describe('buildRouteMapModel', () => {
     expect(route.splits[0]?.pace).toBeCloseTo(0.6, 6)
     expect(route.splits[0]?.speed).toBeCloseTo(5 / 3, 6)
     expect(buildSplitsChart(route, activity, 'metric', unitLabel)).not.toBeNull()
+  })
+
+  it('does not stretch later fallback metrics by a skipped rest lap', () => {
+    const streams = routeStreams({
+      offsetsMs: [0, 300_000, 660_000],
+      distance: [0, 1000, 2000],
+    })
+    const laps: ActivityLap[] = [
+      {
+        id: 'lap-1',
+        totalDistance: 1000,
+        totalElapsedTime: 300,
+        totalTimerTime: 300,
+        enhancedAvgPace: null,
+        enhancedAvgSpeed: null,
+        totalAscent: null,
+        avgHeartRate: null,
+        avgCadence: null,
+        totalCycles: null,
+        intensity: null,
+      },
+      {
+        id: 'rest',
+        totalDistance: 0,
+        totalElapsedTime: 60,
+        totalTimerTime: 60,
+        enhancedAvgPace: null,
+        enhancedAvgSpeed: null,
+        totalAscent: null,
+        avgHeartRate: null,
+        avgCadence: null,
+        totalCycles: null,
+        intensity: 'rest',
+      },
+      {
+        id: 'lap-2',
+        totalDistance: 1000,
+        totalElapsedTime: 300,
+        totalTimerTime: 300,
+        enhancedAvgPace: null,
+        enhancedAvgSpeed: null,
+        totalAscent: null,
+        avgHeartRate: null,
+        avgCadence: null,
+        totalCycles: null,
+        intensity: null,
+      },
+    ]
+
+    const route = buildRouteMapModel(streams, makeActivity(), laps, 'metric', null, unitLabel)
+
+    expect(route.splits).toHaveLength(2)
+    expect(route.splits[1]?.speed).toBeCloseTo(1000 / 300, 6)
+    expect(route.splits[1]?.pace).toBeCloseTo(0.3, 6)
+  })
+
+  it('blanks pace and speed for a rest-intensity lap while keeping its totals', () => {
+    const streams = routeStreams({
+      offsetsMs: [0, 300_000, 600_000],
+      distance: [0, 500, 1000],
+    })
+    const laps: ActivityLap[] = [
+      {
+        id: 'rest',
+        totalDistance: 500,
+        totalElapsedTime: 300,
+        totalTimerTime: 300,
+        enhancedAvgPace: 0.6,
+        enhancedAvgSpeed: null,
+        totalAscent: null,
+        avgHeartRate: 110,
+        avgCadence: null,
+        totalCycles: null,
+        intensity: 'rest',
+      },
+    ]
+
+    const route = buildRouteMapModel(streams, makeActivity(), laps, 'metric', null, unitLabel)
+
+    expect(route.splits).toHaveLength(1)
+    expect(route.splits[0]).toMatchObject({
+      distance: 500,
+      elapsedSeconds: 300,
+      pace: null,
+      speed: null,
+    })
   })
 
   it('breaks the route at time gaps and hides privacy-restricted channels completely', () => {

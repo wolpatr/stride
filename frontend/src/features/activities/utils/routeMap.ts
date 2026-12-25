@@ -309,6 +309,9 @@ function splitsFromLaps(
       cumulativeElapsed += lapElapsed
     }
     if (lapDistance <= 0 || lapElapsed <= 0) {
+      if (lapElapsed > 0) {
+        previousOffsetMs += lapElapsed * 1000
+      }
       continue
     }
     const located = samples.some((sample) => sample.distance !== null)
@@ -317,10 +320,15 @@ function splitsFromLaps(
     if (!located) {
       continue
     }
-    const rawPace = lap.enhancedAvgPace ?? (lap.enhancedAvgSpeed ? 1 / lap.enhancedAvgSpeed : null)
-    const rawSpeed = lap.enhancedAvgSpeed ?? (lap.enhancedAvgPace ? 1 / lap.enhancedAvgPace : null)
+    const isRest = lap.intensity === 'rest'
+    const rawPace = isRest
+      ? null
+      : (lap.enhancedAvgPace ?? (lap.enhancedAvgSpeed ? 1 / lap.enhancedAvgSpeed : null))
+    const rawSpeed = isRest
+      ? null
+      : (lap.enhancedAvgSpeed ?? (lap.enhancedAvgPace ? 1 / lap.enhancedAvgPace : null))
     const computedSpeed =
-      located.offsetMs > previousOffsetMs
+      !isRest && located.offsetMs > previousOffsetMs
         ? lapDistance / ((located.offsetMs - previousOffsetMs) / 1000)
         : null
     const computedPace = computedSpeed !== null && computedSpeed > 0 ? 1 / computedSpeed : null
