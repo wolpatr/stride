@@ -130,6 +130,25 @@ describe('ActivityMap', () => {
     expect(tooltip?.textContent).toContain(i18n.global.t('activities.map.tooltip.hr'))
   })
 
+  it('shows a notice when the map style fails to load', async () => {
+    loadProvider.mockResolvedValue({ provider: makeFakeProvider(), fallback: false })
+    const wrapper = mount(ActivityMap, {
+      props: {
+        points: route.samples.map((sample) => ({ lat: sample.lat, lng: sample.lng })),
+        route,
+        activity: makeActivity(),
+        units: 'metric',
+      },
+      global: { plugins: [i18n] },
+    })
+    await flushPromises()
+
+    options?.onStyleLoadError?.()
+    await flushPromises()
+
+    expect(wrapper.text()).toContain(i18n.global.t('activities.map.styleError'))
+  })
+
   it('shows the fallback notice when the provider reports no WebGL', async () => {
     loadProvider.mockResolvedValue({ provider: makeFakeProvider(), fallback: true })
     const wrapper = mount(ActivityMap, {

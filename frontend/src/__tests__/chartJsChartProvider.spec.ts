@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
 import { setChartProvider, useChartProvider } from '@/composables/useChartProvider'
 import {
@@ -73,6 +73,60 @@ describe('buildChartConfiguration', () => {
     })
 
     expect(config.type).toBe('bar')
+  })
+
+  describe('selection callbacks', () => {
+    type ClickHandler = (
+      event: { x: number },
+      elements: unknown[],
+      chart: {
+        chartArea: { left: number; right: number; top: number; bottom: number }
+        scales: { x: { getValueForPixel: (pixel: number) => number } }
+      },
+    ) => void
+
+    function fakeChart(value: number) {
+      return {
+        chartArea: { left: 0, right: 100, top: 0, bottom: 100 },
+        scales: { x: { getValueForPixel: () => value } },
+      }
+    }
+
+    it('reports a linear x-axis click through onSelectX only', () => {
+      const onSelectX = vi.fn<(value: number | null) => void>()
+      const onSelectIndex = vi.fn<(index: number | null) => void>()
+      const config = buildChartConfiguration({
+        kind: 'line',
+        series: [{ label: 'Elevation', data: [100, 200] }],
+        xValues: [0, 30],
+        onSelectX,
+        onSelectIndex,
+      })
+      const onClick = config.options?.onClick as unknown as ClickHandler
+
+      onClick({ x: 50 }, [], fakeChart(15))
+
+      expect(onSelectX).toHaveBeenCalledWith(15)
+      expect(onSelectIndex).not.toHaveBeenCalled()
+    })
+
+    it('reports a category-axis click through onSelectIndex only', () => {
+      const onSelectX = vi.fn<(value: number | null) => void>()
+      const onSelectIndex = vi.fn<(index: number | null) => void>()
+      const config = buildChartConfiguration({
+        kind: 'bar',
+        labels: ['1', '2', '3'],
+        series: [{ label: 'Pace', data: [300, 310, 320] }],
+        onSelectX,
+        onSelectIndex,
+      })
+      const onClick = config.options?.onClick as unknown as ClickHandler
+
+      onClick({ x: 50 }, [], fakeChart(1.4))
+
+      expect(onSelectIndex).toHaveBeenCalledWith(1)
+      expect(onSelectX).not.toHaveBeenCalled()
+    })
   })
 
   it('renders a dashed series as a dashed line overlay regardless of chart kind', () => {

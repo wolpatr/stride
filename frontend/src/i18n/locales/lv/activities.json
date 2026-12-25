@@ -71,6 +71,7 @@
     "exitFullscreen": "Exit fullscreen",
     "fallbackNotice": "WebGL isn’t available, so this map uses the basic route view.",
     "contextLost": "Map rendering stopped. Reload the page to try again.",
+    "styleError": "The map style failed to load. Check the map style URL in server settings.",
     "reload": "Reload",
     "tooltip": {
       "distance": "Distance",

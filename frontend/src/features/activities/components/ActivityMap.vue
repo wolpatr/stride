@@ -55,6 +55,7 @@ const wrapper = ref<HTMLElement | null>(null)
 const container = ref<HTMLElement | null>(null)
 const isFallback = ref(false)
 const contextLost = ref(false)
+const styleLoadFailed = ref(false)
 const selectedMetric = ref<keyof MapActivityRoute['gradients'] | null>(null)
 const isFullscreen = ref(false)
 
@@ -157,6 +158,9 @@ function mapOptions(): MapRenderOptions {
         : undefined,
     onContextLost: () => {
       contextLost.value = true
+    },
+    onStyleLoadError: () => {
+      styleLoadFailed.value = true
     },
     labels: {
       start: t('activities.map.start'),
@@ -364,6 +368,16 @@ onBeforeUnmount(() => {
       role="status"
     >
       {{ $t('activities.map.fallbackNotice') }}
+    </p>
+
+    <!-- Failed map style notice. -->
+    <p
+      v-if="styleLoadFailed && !contextLost"
+      class="absolute bottom-3 z-20 max-w-xs rounded-input bg-card/90 px-2.5 py-2 text-hint shadow-sm backdrop-blur"
+      :class="activeGradient ? 'right-3' : 'left-3'"
+      role="status"
+    >
+      {{ $t('activities.map.styleError') }}
     </p>
 
     <!-- WebGL context loss notice. -->

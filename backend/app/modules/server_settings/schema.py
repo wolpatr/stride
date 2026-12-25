@@ -2,6 +2,7 @@
 
 import re
 from enum import Enum
+from urllib.parse import urlsplit
 
 from pydantic import (
     BaseModel,
@@ -224,11 +225,15 @@ class ServerSettingsBase(BaseModel):
             return value
         if not re.match(r"^https?://", value, re.IGNORECASE):
             raise ValueError("Vector style URL must use http:// or https://")
-        if value.lower().startswith("http://") and not re.match(
-            r"^http://(localhost|127\.0\.0\.1)(:|/)",
-            value,
-            re.IGNORECASE,
-        ):
+        try:
+            parsed = urlsplit(value)
+            hostname = parsed.hostname
+            _ = parsed.port
+        except ValueError as err:
+            raise ValueError("Vector style URL must include a valid host") from err
+        if not hostname or any(character.isspace() for character in hostname):
+            raise ValueError("Vector style URL must include a valid host")
+        if parsed.scheme.lower() == "http" and hostname.lower() not in ("localhost", "127.0.0.1"):
             raise ValueError("Vector style URL must use https:// (http:// only allowed for localhost)")
         dangerous = [
             r"javascript:",

@@ -136,6 +136,8 @@ export interface MapRenderOptions {
   renderSplitTooltip?: (splitIndex: number) => HTMLElement | null
   /** Called when the rendering context is lost (e.g. WebGL context loss). */
   onContextLost?: () => void
+  /** Called when the vector style fails to load. */
+  onStyleLoadError?: () => void
   /** Localized accessible labels for the route's start, finish and split markers. */
   labels?: {
     /** Label of the start marker. */

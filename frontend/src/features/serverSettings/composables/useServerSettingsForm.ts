@@ -188,9 +188,22 @@ function styleUrlValidator(requiredMessage: string, invalidMessage: string): Val
     if (!trimmed) {
       return requiredMessage
     }
-    return /^https:\/\//i.test(trimmed) || /^http:\/\/(localhost|127\.0\.0\.1)(:|\/)/i.test(trimmed)
-      ? null
-      : invalidMessage
+    if (!/^https?:\/\/[^/?#\s]/i.test(trimmed)) {
+      return invalidMessage
+    }
+    let url: URL
+    try {
+      url = new URL(trimmed)
+    } catch {
+      return invalidMessage
+    }
+    if (
+      url.protocol === 'https:' ||
+      (url.protocol === 'http:' && (url.hostname === 'localhost' || url.hostname === '127.0.0.1'))
+    ) {
+      return null
+    }
+    return invalidMessage
   }
 }
 
