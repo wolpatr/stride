@@ -56,9 +56,8 @@ final class WatchHealthKitTests: XCTestCase {
             if let name = vector["healthKit"] as? String {
                 expectedHealthKit = try XCTUnwrap(healthKitTypes[name], name)
             }
-            if let expectedHealthKit {
+            if let expectedHealthKit, let distance = HealthWorkoutWriter.distanceType(for: expectedHealthKit) {
                 // The distance saved with the workout is a type the app may write.
-                let distance = HealthWorkoutWriter.distanceType(for: expectedHealthKit)
                 XCTAssertTrue(HealthAccessTypes.share.contains(distance), apiValue)
             }
             let watchType = WatchActivityType(rawValue: apiValue)
@@ -73,8 +72,7 @@ final class WatchHealthKitTests: XCTestCase {
     func testEachSportSavesItsOwnDistanceType() {
         var expected: [HKWorkoutActivityType: HKQuantityTypeIdentifier] = [
             .running: .distanceWalkingRunning, .walking: .distanceWalkingRunning,
-            .hiking: .distanceWalkingRunning, .sailing: .distanceWalkingRunning,
-            .surfingSports: .distanceWalkingRunning, .other: .distanceWalkingRunning,
+            .hiking: .distanceWalkingRunning,
             .cycling: .distanceCycling, .swimming: .distanceSwimming,
             .downhillSkiing: .distanceDownhillSnowSports,
             .snowboarding: .distanceDownhillSnowSports,
@@ -88,6 +86,12 @@ final class WatchHealthKitTests: XCTestCase {
         for (workout, identifier) in expected {
             XCTAssertEqual(
                 HealthWorkoutWriter.distanceType(for: workout), HKQuantityType(identifier), "\(workout.rawValue)")
+        }
+    }
+
+    func testSportsWithoutADistanceTypeSaveNone() {
+        for workout: HKWorkoutActivityType in [.sailing, .surfingSports, .snowSports, .other] {
+            XCTAssertNil(HealthWorkoutWriter.distanceType(for: workout), "\(workout.rawValue)")
         }
     }
 
@@ -106,7 +110,9 @@ final class WatchHealthKitTests: XCTestCase {
     /// app must be able to read it for every activity the watch records.
     func testTheWorkoutReadsTheDistanceOfEveryActivity() {
         for type in WatchActivityType.allCases {
-            let distance = HealthWorkoutWriter.distanceType(for: type.healthKitActivityType)
+            guard let distance = HealthWorkoutWriter.distanceType(for: type.healthKitActivityType) else {
+                continue
+            }
             XCTAssertTrue(HealthAccessTypes.read.contains(distance), type.rawValue)
         }
     }

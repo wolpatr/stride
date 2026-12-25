@@ -195,6 +195,26 @@ void main() {
       );
     });
 
+    test('requests discarding every pending handoff natively', () async {
+      final calls = <MethodCall>[];
+      messenger.setMockMethodCallHandler(methodChannel, (call) async {
+        calls.add(call);
+        return null;
+      });
+
+      await MethodChannelWatchTransport().discardAllHandoffs();
+
+      expect(
+        calls.single.method,
+        WatchTransportChannelContract.discardAllHandoffs,
+      );
+      final arguments = calls.single.arguments as Map<Object?, Object?>;
+      expect(
+        arguments[WatchTransportChannelContract.argVersion],
+        WatchTransportChannelContract.payloadVersion,
+      );
+    });
+
     test('does not activate the event stream when unsupported', () async {
       final calls = <MethodCall>[];
       messenger.setMockMethodCallHandler(methodChannel, (call) async {
@@ -218,6 +238,7 @@ void main() {
       expect(await transport.drainPendingHandoffs(), isEmpty);
       expect(await transport.events.toList(), isEmpty);
       await expectLater(transport.acknowledgeHandoff('session_1'), completes);
+      await expectLater(transport.discardAllHandoffs(), completes);
     });
 
     test('keeps the push stream alive after a probe failure', () async {

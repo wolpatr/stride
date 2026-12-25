@@ -64,16 +64,21 @@ enum HealthWorkoutWriter {
         return HKWorkoutEvent(type: type, dateInterval: DateInterval(start: date, duration: 0), metadata: nil)
     }
 
-    /// The distance type of a workout of [activityType]: the one HealthKit
-    /// defines for its sport, else walking and running distance. Sailing, surfing and
-    /// snowshoeing have none, and rowing, paddling, cross-country skiing and
-    /// skating have one only since iOS 18 and watchOS 11.
-    static func distanceType(for activityType: HKWorkoutActivityType) -> HKQuantityType {
-        return HKQuantityType(distanceIdentifier(for: activityType))
+    /// The distance type of a workout of [activityType], or nil when
+    /// HealthKit defines none for its sport: sailing, surfing, snowshoeing and
+    /// other have none. Rowing, paddling, cross-country skiing and skating
+    /// have one only since iOS 18 and watchOS 11.
+    static func distanceType(for activityType: HKWorkoutActivityType) -> HKQuantityType? {
+        guard let identifier = distanceIdentifier(for: activityType) else {
+            return nil
+        }
+        return HKQuantityType(identifier)
     }
 
-    private static func distanceIdentifier(for activityType: HKWorkoutActivityType) -> HKQuantityTypeIdentifier {
+    private static func distanceIdentifier(for activityType: HKWorkoutActivityType) -> HKQuantityTypeIdentifier? {
         switch activityType {
+        case .walking, .running, .hiking:
+            return .distanceWalkingRunning
         case .cycling:
             return .distanceCycling
         case .swimming:
@@ -97,7 +102,7 @@ enum HealthWorkoutWriter {
                 break
             }
         }
-        return .distanceWalkingRunning
+        return nil
     }
 }
 

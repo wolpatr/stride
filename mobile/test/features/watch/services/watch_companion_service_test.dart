@@ -28,16 +28,19 @@ class FakeWatchTransport implements WatchTransportAdapter {
     this.handoffs = const [],
     this.status = WatchLinkStatus.connected,
     this.failDrain = false,
+    this.failDiscard = false,
   });
 
   final controller = StreamController<WatchTransportEvent>.broadcast();
   List<WatchSessionHandoff> handoffs;
   WatchLinkStatus status;
   bool failDrain;
+  bool failDiscard;
 
   final List<String> acknowledged = <String>[];
   final _firstAcknowledgement = Completer<void>();
   int drainCount = 0;
+  int discardCount = 0;
   bool disposed = false;
 
   /// When set, each drain waits on it before answering, so a test can make a
@@ -80,6 +83,20 @@ class FakeWatchTransport implements WatchTransportAdapter {
   Future<void> acknowledgeHandoff(String sessionId) async {
     acknowledged.add(sessionId);
     if (!_firstAcknowledgement.isCompleted) _firstAcknowledgement.complete();
+  }
+
+  @override
+  Future<void> discardAllHandoffs() async {
+    discardCount++;
+    final gate = drainGate;
+    if (gate != null) {
+      await gate.future;
+    }
+    if (failDiscard) {
+      throw StateError('discard failed');
+    }
+    acknowledged.addAll(handoffs.map((handoff) => handoff.sessionId));
+    handoffs = [];
   }
 
   @override
@@ -508,22 +525,23 @@ void main() {
     final discard = service.discardPendingSessions();
     await pumpEventQueue();
 
-    // The discard has not read the inbox while the sync still holds it.
+    // The discard has not touched the inbox while the sync still holds it.
     expect(transport.drainCount, 1);
+    expect(transport.discardCount, 0);
 
     transport.drainGate = null;
     gate.complete();
     await sync;
     await discard;
 
-    expect(transport.drainCount, 2);
+    expect(transport.discardCount, 1);
     expect(await repository.count(), 1);
     await service.dispose();
   });
 
   test('a transport failure fails the discard', () async {
     final service = WatchCompanionService(
-      transport: FakeWatchTransport(failDrain: true),
+      transport: FakeWatchTransport(failDiscard: true),
       ingestionService: ingestion,
       readSettings: readSettings,
     );
@@ -604,6 +622,7 @@ void main() {
     expect(await transport.events.isEmpty, isTrue);
     expect(await transport.drainPendingHandoffs(), isEmpty);
     await transport.acknowledgeHandoff('session_1');
+    await transport.discardAllHandoffs();
     await transport.publishSettings(settings);
     await transport.dispose();
   });

@@ -681,6 +681,23 @@ final class WatchConnectivityBridgeTests: XCTestCase {
         XCTAssertEqual(bridge.pendingAcknowledgements(), ["s"])
     }
 
+    func testDiscardingDropsEveryInboxEntryAndAcknowledgesIt() throws {
+        try bridge.inbox.save(envelope(sessionId: "readable"), sessionId: "readable")
+        try bridge.inbox.save(Data("{broken".utf8), sessionId: "broken")
+        try bridge.inbox.save(
+            envelope(sessionId: "newer", version: WatchProtocol.payloadVersion + 1),
+            sessionId: "newer"
+        )
+
+        let result = WatchTransportChannel.discardAll(bridge)
+
+        if case .failure(let error) = result {
+            XCTFail("Unexpected failure: \(error)")
+        }
+        XCTAssertTrue(bridge.inbox.isEmpty)
+        XCTAssertEqual(Set(bridge.pendingAcknowledgements()), ["readable", "broken", "newer"])
+    }
+
     func testReadInboxReturnsReadableEnvelopesOnly() throws {
         try bridge.inbox.save(envelope(sessionId: "good"), sessionId: "good")
         try bridge.inbox.save(Data("{broken".utf8), sessionId: "broken")

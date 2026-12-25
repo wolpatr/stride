@@ -211,6 +211,26 @@ class WatchTransportChannelTest {
     }
 
     @Test
+    fun discardingClearsEveryInboxEntryAndTellsTheWatch() {
+        inbox.save("{broken".toByteArray(), "broken")
+        inbox.save(
+            JSONObject()
+                .put("version", WatchProtocol.PAYLOAD_VERSION + 1)
+                .put("session", JSONObject().put("localSessionId", "newer"))
+                .toString()
+                .toByteArray(),
+            "newer",
+        )
+        inbox.save(envelope("readable"), "readable")
+
+        val result = call("discardAllHandoffs", mapOf("version" to WatchProtocol.PAYLOAD_VERSION))
+
+        assertTrue(result.succeeded)
+        assertTrue(inbox.entries().isEmpty())
+        assertEquals(setOf("broken", "newer", "readable"), link.acknowledged.toSet())
+    }
+
+    @Test
     fun publishedSettingsReachTheWatch() {
         val result =
             call(

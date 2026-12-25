@@ -48,9 +48,11 @@ struct HealthWorkoutSavePayload: Equatable {
     }
 
     private func distanceSamples(_ activity: HKWorkoutActivityType) -> [HKQuantitySample] {
-        guard let distanceMeters, distanceMeters > 0, end > start else { return [] }
+        guard let distanceMeters, distanceMeters > 0, end > start,
+              let type = HealthWorkoutWriter.distanceType(for: activity)
+        else { return [] }
         return [HKQuantitySample(
-            type: HealthWorkoutWriter.distanceType(for: activity),
+            type: type,
             quantity: HKQuantity(unit: .meter(), doubleValue: distanceMeters),
             start: start,
             end: end

@@ -68,6 +68,7 @@ final class HealthWorkoutSavePayloadTests: XCTestCase {
         XCTAssertEqual(samples[0].quantity.doubleValue(for: .meter()), 1234)
         XCTAssertTrue(payload(activityType: "run").content().samples[0].quantityType
             == HKQuantityType(.distanceWalkingRunning))
+        XCTAssertTrue(payload(activityType: "sailing").content().samples.isEmpty)
         XCTAssertTrue(payload(distanceMeters: nil).content().samples.isEmpty)
     }
 

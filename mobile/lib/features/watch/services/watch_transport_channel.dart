@@ -30,6 +30,7 @@ class WatchTransportChannelContract {
   static const String linkStatus = 'linkStatus';
   static const String drainHandoffs = 'drainHandoffs';
   static const String acknowledgeHandoff = 'acknowledgeHandoff';
+  static const String discardAllHandoffs = 'discardAllHandoffs';
   static const String publishSettings = 'publishSettings';
 
   // Method argument keys.
@@ -225,6 +226,21 @@ class MethodChannelWatchTransport implements WatchTransportAdapter {
           WatchTransportChannelContract.argVersion:
               WatchTransportChannelContract.payloadVersion,
           WatchTransportChannelContract.argSessionId: sessionId,
+        },
+      );
+    } on MissingPluginException {
+      return;
+    }
+  }
+
+  @override
+  Future<void> discardAllHandoffs() async {
+    try {
+      await _methodChannel.invokeMethod<void>(
+        WatchTransportChannelContract.discardAllHandoffs,
+        {
+          WatchTransportChannelContract.argVersion:
+              WatchTransportChannelContract.payloadVersion,
         },
       );
     } on MissingPluginException {

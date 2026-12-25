@@ -52,7 +52,9 @@ enum InterruptedWorkout {
         of recording: WatchRecording,
         points: [WatchRecordedPoint]
     ) -> [HKQuantitySample] {
-        let type = HealthWorkoutWriter.distanceType(for: recording.activityType.healthKitActivityType)
+        guard let type = HealthWorkoutWriter.distanceType(for: recording.activityType.healthKitActivityType) else {
+            return []
+        }
         let activePoints = points.filter { isActive(at: $0.timestamp, in: recording) }
         return Dictionary(grouping: activePoints, by: \.segmentIndex)
             .sorted { $0.key < $1.key }

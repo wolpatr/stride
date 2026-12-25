@@ -27,6 +27,11 @@ abstract class WatchTransportAdapter {
   /// native side (and in turn the watch) to drop its copy.
   Future<void> acknowledgeHandoff(String sessionId);
 
+  /// Drops every handoff in the phone's inbox without storing it and
+  /// acknowledges each session to the watch, including handoffs this app
+  /// version cannot read. Used when local data is deleted at sign-out.
+  Future<void> discardAllHandoffs();
+
   /// Sends [settings] to the paired watch, which keeps the latest and applies
   /// them to the next workout it records.
   Future<void> publishSettings(WatchSettings settings);
@@ -49,6 +54,9 @@ class UnsupportedWatchTransport implements WatchTransportAdapter {
 
   @override
   Future<void> acknowledgeHandoff(String sessionId) async {}
+
+  @override
+  Future<void> discardAllHandoffs() async {}
 
   @override
   Future<void> publishSettings(WatchSettings settings) async {}

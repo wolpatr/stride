@@ -20,9 +20,9 @@ import java.util.concurrent.Executors
  * Serves the Dart `WatchTransportChannelContract` from a [WatchLink] and the
  * phone's durable inbox.
  *
- * Methods: `linkStatus`, `drainHandoffs`, `acknowledgeHandoff` and
- * `publishSettings`, each with a `version` argument that must match
- * [WatchProtocol.PAYLOAD_VERSION].
+ * Methods: `linkStatus`, `drainHandoffs`, `acknowledgeHandoff`,
+ * `discardAllHandoffs` and `publishSettings`, each with a `version` argument
+ * that must match [WatchProtocol.PAYLOAD_VERSION].
  * Events: `linkStatusChanged` and `handoffAvailable`.
  */
 class WatchTransportChannel(
@@ -82,6 +82,13 @@ class WatchTransportChannel(
                             return@execute
                         }
                     mainHandler.post { result.success(handoffs) }
+                }
+            "discardAllHandoffs" ->
+                runInBackground(result) {
+                    val sessionIds = inbox.entries().map { it.sessionId }
+                    sessionIds.forEach(inbox::remove)
+                    sessionIds.forEach(link::acknowledge)
+                    null
                 }
             "publishSettings" -> {
                 val enabled = call.argument<Any>(WatchProtocol.KEY_AUTO_PAUSE_ENABLED) as? Boolean
@@ -170,7 +177,8 @@ class WatchTransportChannel(
         const val ERROR_INVALID_ARGUMENTS = "invalid_arguments"
         const val ERROR_UNSUPPORTED_VERSION = "unsupported_version"
         const val ERROR_STORE_READ_FAILED = "store_read_failed"
-        private val KNOWN_METHODS = setOf("linkStatus", "drainHandoffs", "acknowledgeHandoff", "publishSettings")
+        private val KNOWN_METHODS =
+            setOf("linkStatus", "drainHandoffs", "acknowledgeHandoff", "discardAllHandoffs", "publishSettings")
 
         /**
          * Every readable envelope in [inbox], as plain maps and lists the

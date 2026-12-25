@@ -7,9 +7,9 @@ import os
 /// Serves the Dart `WatchTransportChannelContract` from
 /// [WatchConnectivityBridge].
 ///
-/// Methods: `linkStatus`, `drainHandoffs`, `acknowledgeHandoff` and
-/// `publishSettings`, each with a `version` argument that must match
-/// [WatchProtocol.payloadVersion].
+/// Methods: `linkStatus`, `drainHandoffs`, `acknowledgeHandoff`,
+/// `discardAllHandoffs` and `publishSettings`, each with a `version` argument
+/// that must match [WatchProtocol.payloadVersion].
 /// Events: `linkStatusChanged` and `handoffAvailable`.
 ///
 /// Main-actor isolated like the Flutter channels it serves; inbox reads,
@@ -65,7 +65,9 @@ final class WatchTransportChannel: NSObject, @preconcurrency FlutterStreamHandle
 
     func handle(_ call: FlutterMethodCall, result: @escaping FlutterResult) {
         let arguments = call.arguments as? [String: Any]
-        let knownMethods = ["linkStatus", "drainHandoffs", "acknowledgeHandoff", "publishSettings"]
+        let knownMethods = [
+            "linkStatus", "drainHandoffs", "acknowledgeHandoff", "discardAllHandoffs", "publishSettings",
+        ]
         guard knownMethods.contains(call.method) else {
             result(FlutterMethodNotImplemented)
             return
@@ -88,6 +90,20 @@ final class WatchTransportChannel: NSObject, @preconcurrency FlutterStreamHandle
                 switch await Self.readInboxInBackground(inbox) {
                 case .success(let handoffs):
                     result(handoffs)
+                case .failure:
+                    result(FlutterError(
+                        code: Self.errorStoreReadFailed,
+                        message: "Could not read the watch inbox",
+                        details: nil
+                    ))
+                }
+            }
+        case "discardAllHandoffs":
+            let bridge = bridge
+            Task {
+                switch await Self.discardAllInBackground(bridge) {
+                case .success:
+                    result(nil)
                 case .failure:
                     result(FlutterError(
                         code: Self.errorStoreReadFailed,
@@ -140,6 +156,28 @@ final class WatchTransportChannel: NSObject, @preconcurrency FlutterStreamHandle
         sessionId: String
     ) async {
         bridge.acknowledge(sessionId: sessionId)
+    }
+
+    @concurrent
+    nonisolated private static func discardAllInBackground(
+        _ bridge: WatchConnectivityBridge
+    ) async -> sending Result<Void, Error> {
+        return discardAll(bridge)
+    }
+
+    nonisolated static func discardAll(
+        _ bridge: WatchConnectivityBridge
+    ) -> Result<Void, Error> {
+        let entries: [HandoffFileStore.Entry]
+        do {
+            entries = try bridge.inbox.entries()
+        } catch {
+            return .failure(error)
+        }
+        for entry in entries {
+            bridge.acknowledge(sessionId: entry.sessionId)
+        }
+        return .success(())
     }
 
     @concurrent

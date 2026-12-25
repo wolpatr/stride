@@ -216,4 +216,10 @@ final class InterruptedWorkoutTests: XCTestCase {
         XCTAssertEqual(walk.map(\.quantityType), [HKQuantityType(.distanceWalkingRunning)])
         XCTAssertEqual(swim.map(\.quantityType), [HKQuantityType(.distanceSwimming)])
     }
+
+    func testASportWithoutADistanceTypeSavesNoDistance() {
+        let points = [point(at: 0, latitude: 41), point(at: 30, latitude: 41.001)]
+
+        XCTAssertTrue(InterruptedWorkout.distanceSamples(of: makeRecording(.sailing), points: points).isEmpty)
+    }
 }
