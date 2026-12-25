@@ -23,6 +23,7 @@ function sample(lat: number, lng: number, distance: number | null = null): MapSa
     lng,
     offsetMs: 0,
     distance,
+    chartDistance: distance,
     elevation: null,
     speed: null,
     pace: null,

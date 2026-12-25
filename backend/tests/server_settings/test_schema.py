@@ -388,6 +388,9 @@ class TestServerSettingsEdit:
             "http://styles.example.org/style.json",
             "ftp://styles.example.org/style.json",
             "https://styles.example.org:notaport/style.json",
+            "https://evil.example;upgrade-insecure-requests/style.json",
+            'https://evil.example"/style.json',
+            "https://{s}.styles.example.org/style.json",
         ],
     )
     def test_edit_rejects_a_vector_style_url_without_a_valid_host(self, url):
@@ -399,6 +402,7 @@ class TestServerSettingsEdit:
         "url",
         [
             "https://styles.example.org/style.json",
+            "https://styles.example.org/{s}/style.json",
             "http://localhost:8080/style.json",
             "http://127.0.0.1/style.json",
         ],

@@ -33,6 +33,8 @@ const props = withDefaults(
     units?: Units
     /** Controlled selected route sample index, or `null`. */
     selectedIndex?: number | null
+    /** One-based number of the selected split, or `null`. */
+    selectedSplitNumber?: number | null
   }>(),
   {
     interactive: true,
@@ -40,12 +42,15 @@ const props = withDefaults(
     activity: null,
     units: 'metric',
     selectedIndex: null,
+    selectedSplitNumber: null,
   },
 )
 
 const emit = defineEmits<{
   /** The user selected a route sample, or `null` when cleared. */
   'select-index': [index: number | null]
+  /** The user selected a split marker, or `null` when cleared. */
+  'select-split': [splitNumber: number | null]
 }>()
 
 const { t } = useI18n()
@@ -147,10 +152,12 @@ function mapOptions(): MapRenderOptions {
     route: props.route,
     metric: selectedMetric.value,
     selectedIndex: internalSelected,
+    selectedSplitIndex: props.selectedSplitNumber,
     onSelectIndex: (index) => {
       internalSelected = index
       emit('select-index', index)
     },
+    onSelectSplit: (splitNumber) => emit('select-split', splitNumber),
     renderTooltip: props.route && props.activity ? renderSampleTooltip : undefined,
     renderSplitTooltip:
       props.route && props.activity && props.route.splits.length > 0
@@ -267,6 +274,12 @@ watch(
   (index) => {
     internalSelected = index ?? null
     instance?.setSelection?.(internalSelected)
+  },
+)
+watch(
+  () => props.selectedSplitNumber,
+  (splitNumber) => {
+    instance?.setSplitSelection?.(splitNumber ?? null)
   },
 )
 watch(

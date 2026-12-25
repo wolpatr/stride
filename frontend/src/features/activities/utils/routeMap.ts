@@ -459,15 +459,26 @@ export function buildRouteMapModel(
     if (isFirst || originalGap || timeGap) {
       breaks.push(samples.length)
     }
-    const distance = showDistance
-      ? (finiteAt(streams.distance, i) ?? fallbackDistances[i] ?? null)
-      : null
+    const rawDistance = finiteAt(streams.distance, i)
+    const fallbackDistance = showDistance ? (fallbackDistances[i] ?? null) : null
+    const distance = showDistance ? (rawDistance ?? fallbackDistance) : null
+    const chartDistance = rawDistance ?? fallbackDistance
     const elevation = showElevation ? finiteAt(streams.elevation, i) : null
     const speed = showSpeed ? finiteAt(streams.speed, i) : null
     const rawPace = showPace ? finiteAt(streams.pace, i) : null
     const pace = rawPace !== null && rawPace > 0 ? rawPace : null
     const heartRate = showHr ? finiteAt(streams.heartRate, i) : null
-    samples.push({ lat, lng, offsetMs, distance, elevation, speed, pace, heartRate })
+    samples.push({
+      lat,
+      lng,
+      offsetMs,
+      distance,
+      chartDistance,
+      elevation,
+      speed,
+      pace,
+      heartRate,
+    })
     previousOriginalIndex = i
     previousOffset = offsetMs
   }
@@ -706,7 +717,8 @@ export function nearestSampleForChartX(
   route.samples.forEach((sample, index) => {
     let sampleX: number | null = null
     if (basis === 'distance') {
-      sampleX = sample.distance === null ? null : distanceToDisplay(sample.distance, type, units)
+      sampleX =
+        sample.chartDistance === null ? null : distanceToDisplay(sample.chartDistance, type, units)
     } else {
       sampleX = sample.offsetMs / 60_000
     }
@@ -730,7 +742,7 @@ export function nearestSampleForChartX(
  * @param basis - Whether the chart x axis is distance or time.
  * @param activity - The activity (type and swimming conversion).
  * @param units - The viewer's unit system.
- * @returns The chart x value, or `null` when the sample or its distance is missing.
+ * @returns The chart x value, or `null` when the sample or its chart distance is missing.
  */
 export function chartXForSample(
   route: MapActivityRoute,
@@ -747,9 +759,9 @@ export function chartXForSample(
     return null
   }
   if (basis === 'distance') {
-    return sample.distance === null
+    return sample.chartDistance === null
       ? null
-      : distanceToDisplay(sample.distance, activity.activityType, units)
+      : distanceToDisplay(sample.chartDistance, activity.activityType, units)
   }
   return sample.offsetMs / 60_000
 }

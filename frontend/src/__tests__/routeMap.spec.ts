@@ -161,6 +161,15 @@ describe('buildRouteMapModel', () => {
     },
   )
 
+  it('keeps chart alignment on the supplied distance when pace and speed are withheld', () => {
+    const activity = makeActivity({ privacy: { ...NO_PRIVACY, hidePace: true } })
+    const route = buildRouteMapModel(routeStreams(), activity, null, 'metric', null, unitLabel)
+
+    expect(route.samples.every((sample) => sample.distance === null)).toBe(true)
+    expect(chartXForSample(route, 1, 'distance', activity, 'metric')).toBe(1.5)
+    expect(nearestSampleForChartX(route, 1.4, 'distance', activity, 'metric')).toBe(1)
+  })
+
   it('synthesizes distance from GPS only when pace and speed are visible', () => {
     const streams = routeStreams({ distance: null })
     const activity = makeActivity()

@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { flushPromises, mount } from '@vue/test-utils'
 import { QueryClient, VueQueryPlugin } from '@tanstack/vue-query'
-import { ref } from 'vue'
+import { nextTick, ref } from 'vue'
 
 import type { ActivityDetail } from '@/features/activities/types'
 import { fetchActivityDetail, fetchActivityLegs } from '@/features/activities/services/activities'
@@ -11,6 +11,8 @@ import { makeActivity, makeActivitySummary, activityUuid } from './fixtures/acti
 import { fetchComments } from '@/features/activitySocial/services/activitySocial'
 import { apiFetch } from '@/services/http'
 import i18n from '@/i18n'
+import ActivityGallery from '@/features/activities/components/ActivityGallery.vue'
+import ActivityStreamChart from '@/features/activities/components/ActivityStreamChart.vue'
 import ActivityDetailView from '@/features/activities/views/ActivityDetailView.vue'
 
 const { route } = vi.hoisted(() => ({
@@ -151,6 +153,71 @@ describe('ActivityDetailView', () => {
 
       expect(wrapper.text()).toContain(i18n.global.t('activities.streams.heartRate'))
       expect(wrapper.find('[data-testid="chart-basis"]').exists()).toBe(false)
+    })
+  })
+
+  describe('split selection', () => {
+    async function mountWithRoute() {
+      const id = activityUuid(1)
+      vi.mocked(fetchActivityDetail).mockResolvedValue({
+        activity: makeActivity({ id }),
+        laps: [],
+        sets: [],
+        workoutSteps: [],
+        legs: null,
+        owner: null,
+        originalFileFormat: null,
+      })
+      vi.mocked(apiFetch).mockImplementation((async (path: string) =>
+        path.split('?')[0]?.endsWith('/streams')
+          ? {
+              offsets_ms: [0, 900_000, 1_800_000],
+              latitude: [38.7, 38.71, 38.72],
+              longitude: [-9.1, -9.1, -9.1],
+              elevation: [100, 120, 140],
+              heart_rate: [120, 140, 160],
+              power: null,
+              cadence: null,
+              speed: [3, 3.2, 3.4],
+              pace: [0.333, 0.3125, 0.294],
+              temperature: null,
+              distance: [0, 1500, 3000],
+              heart_rate_zones: null,
+            }
+          : []) as never)
+      route.params = { id }
+      return mountView()
+    }
+
+    beforeEach(() => {
+      localStorage.clear()
+    })
+
+    it('tracks the selected split by identity even when splits share a sample index', async () => {
+      const wrapper = await mountWithRoute()
+      const charts = wrapper.findAllComponents(ActivityStreamChart)
+      const splitsChart = charts.find((chart) => chart.props('render')?.kind === 'bar')
+      expect(splitsChart).toBeDefined()
+      const gallery = wrapper.findComponent(ActivityGallery)
+
+      splitsChart!.vm.$emit('select-index', 2)
+      await nextTick()
+
+      expect(splitsChart!.props('selectedIndex')).toBe(2)
+      expect(gallery.props('selectedSplitNumber')).toBe(3)
+      expect(gallery.props('selectedIndex')).toBe(2)
+
+      gallery.vm.$emit('select-split', 1)
+      await nextTick()
+
+      expect(splitsChart!.props('selectedIndex')).toBe(0)
+      expect(gallery.props('selectedSplitNumber')).toBe(1)
+
+      gallery.vm.$emit('select-index', 2)
+      await nextTick()
+
+      expect(splitsChart!.props('selectedIndex')).toBeNull()
+      expect(gallery.props('selectedSplitNumber')).toBeNull()
     })
   })
 

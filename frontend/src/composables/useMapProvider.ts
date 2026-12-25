@@ -42,6 +42,8 @@ export interface MapSample {
   offsetMs: number
   /** Cumulative distance from the start, in metres, or `null` when unknown. */
   distance: number | null
+  /** Cumulative distance for chart alignment, or `null` when the distance stream has none. */
+  chartDistance: number | null
   /** Elevation in metres, or `null` when hidden or unknown. */
   elevation: number | null
   /** Speed in metres per second, or `null` when hidden or unknown. */
@@ -128,8 +130,12 @@ export interface MapRenderOptions {
   metric?: MapGradientMetric | null
   /** Selected route sample index, or `null` when nothing is selected. */
   selectedIndex?: number | null
+  /** One-based number of the selected split, or `null` when no split is selected. */
+  selectedSplitIndex?: number | null
   /** Called when the user selects a route sample, or `null` on deselect. */
   onSelectIndex?: (index: number | null) => void
+  /** Called when the user selects a split marker, with its one-based number, or `null`. */
+  onSelectSplit?: (splitIndex: number | null) => void
   /** Builds the tooltip content for a selected route sample. */
   renderTooltip?: (index: number) => HTMLElement | null
   /** Builds the tooltip content for a split marker. */
@@ -159,6 +165,8 @@ export interface MapInstance {
   recenter(): void
   /** Updates the selected sample without treating it as a user selection. */
   setSelection?(index: number | null): void
+  /** Updates the selected split without treating it as a user selection. */
+  setSplitSelection?(splitIndex: number | null): void
   /** Tells the renderer its container changed size (e.g. entering fullscreen). */
   resize?(): void
   /** Tears down the map and releases resources. */
@@ -234,6 +242,7 @@ const noopMapProvider: MapProvider = {
       update() {},
       recenter() {},
       setSelection() {},
+      setSplitSelection() {},
       resize() {},
       destroy() {},
     }
