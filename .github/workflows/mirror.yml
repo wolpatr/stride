@@ -20,6 +20,10 @@ jobs:
           GITLAB_TOKEN: ${{ secrets.GITLAB_TOKEN }}
         run: |
           set -euo pipefail
+          if [ -z "${GITLAB_TOKEN:-}" ]; then
+            echo "::notice::GITLAB_TOKEN secret is not configured; skipping mirror to GitLab."
+            exit 0
+          fi
           mirror_dir="$RUNNER_TEMP/stride.git"
           git clone --mirror \
             "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" \

@@ -33,12 +33,22 @@ jobs:
           ref: ${{ github.event.pull_request.base.sha }}
           fetch-depth: 0
 
+      - name: Check for trusted commit-message validator
+        id: validator
+        run: |
+          if [ -f .github/scripts/check_conventional_commits.py ]; then
+            echo "available=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "available=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Trusted base ref has no .github/scripts/check_conventional_commits.py; skipping conventional-commit validation."
+          fi
+
       - name: Validate PR title
         # The title only changes on opened/edited/reopened. Skipping it on
         # `synchronize` keeps a push to a branch shared with another open PR
         # (for example a WIP umbrella PR) from failing on that PR's title
         # before the commit-range check below can run.
-        if: github.event.action != 'synchronize'
+        if: github.event.action != 'synchronize' && steps.validator.outputs.available == 'true'
         # The PR title is untrusted data: passed through an environment variable
         # (never interpolated into the shell) to the trusted base-ref checker.
         env:
@@ -50,6 +60,7 @@ jobs:
         # Reads only commit metadata (%s subjects) for the base..head range; the
         # PR tree is never checked out or executed. Base/head SHAs come from the
         # event payload, and the checker is the trusted base-ref copy above.
+        if: steps.validator.outputs.available == 'true'
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
