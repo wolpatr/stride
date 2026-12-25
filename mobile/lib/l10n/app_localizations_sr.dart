@@ -1,0 +1,1951 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Serbian (`sr`).
+class AppLocalizationsSr extends AppLocalizations {
+  AppLocalizationsSr([String locale = 'sr']) : super(locale);
+
+  @override
+  String get error => 'Грешка';
+
+  @override
+  String get ok => 'OK';
+
+  @override
+  String get cancel => 'Откажи';
+
+  @override
+  String get save => 'Сачувај';
+
+  @override
+  String get back => 'Назад';
+
+  @override
+  String get requiredField => 'Ово поље је обавезно';
+
+  @override
+  String get invalidUrl => 'Унесите важећи URL';
+
+  @override
+  String get errorActivityUploadFailed => 'Није могуће отпремити активност';
+
+  @override
+  String errorActivityUploadFailedWithDetails(String details) {
+    return 'Није могуће отпремити активност: $details';
+  }
+
+  @override
+  String get errorActivityIngestionUnsupportedFormat =>
+      'Формат датотеке није подржан';
+
+  @override
+  String get errorActivityIngestionInvalidFile =>
+      'Датотека је оштећена или није могла да се прочита';
+
+  @override
+  String get errorActivityIngestionNoActivitiesFound =>
+      'У датотеци нису пронађене активности';
+
+  @override
+  String get errorActivityIngestionProcessingFailed =>
+      'Дошло је до грешке при увозу активности. Покушајте поново.';
+
+  @override
+  String get errorActivityIngestionProviderUnavailable =>
+      'Пружалац активности тренутно није доступан. Покушајте поново касније.';
+
+  @override
+  String get errorActivityUploadNotConfigured =>
+      'Отпремање активности још није подешено';
+
+  @override
+  String get errorActivityGpxCleanupFailed =>
+      'Није могуће избрисати привремену датотеку активности';
+
+  @override
+  String get errorActivityGpxFileWriteFailed =>
+      'Није могуће припремити датотеку за отпремање активности';
+
+  @override
+  String get errorActivityLocalActivityNotFound =>
+      'Ову локалну активност није могуће пронаћи';
+
+  @override
+  String get errorActivityLocalDeleteFailed =>
+      'Није могуће избрисати локалну активност';
+
+  @override
+  String get errorLocalDataDeleteFailed =>
+      'Одјављени сте, али неке локалне податке није било могуће избрисати';
+
+  @override
+  String get errorLocalDataDeleteRecordingInProgress =>
+      'Завршите или одбаците тренутно снимање пре брисања локалних података';
+
+  @override
+  String get errorLocalDataFromNewerAppVersion =>
+      'Ове податке је сачувала новија верзија апликације Stride. Ажурирајте апликацију да бисте их отворили.';
+
+  @override
+  String get errorAccountDeletionAlreadyPending => 'Овај налог се већ брише';
+
+  @override
+  String get errorAccountDeletionFailed =>
+      'Налог није било могуће избрисати. Покушајте поново';
+
+  @override
+  String get errorAccountDeletionLastAdministrator =>
+      'Ви сте једини администратор овог сервера. Поставите другог корисника за администратора пре брисања налога';
+
+  @override
+  String get errorAccountDeletionLoadFailed =>
+      'Податке о вашем налогу није било могуће учитати. Покушајте поново';
+
+  @override
+  String get errorAccountDeletionStepUpFailed =>
+      'Лозинка или кôд нису исправни';
+
+  @override
+  String get errorActivityLocalGpxMissing =>
+      'Локална датотека активности није доступна';
+
+  @override
+  String get errorActivityLocalLoadFailed =>
+      'Није могуће учитати локалне активности';
+
+  @override
+  String get errorActivityLocalRecordInvalid =>
+      'Ову активност није могуће сачувати';
+
+  @override
+  String get errorActivityLocalSaveFailed =>
+      'Није могуће локално сачувати активност';
+
+  @override
+  String get errorFetchProvidersFailed =>
+      'Није могуће учитати добављаче пријаве';
+
+  @override
+  String errorFetchProvidersFailedWithDetails(String details) {
+    return 'Није могуће учитати добављаче пријаве: $details';
+  }
+
+  @override
+  String get errorFetchServerSettingsFailed =>
+      'Није могуће учитати подешавања сервера';
+
+  @override
+  String errorFetchServerSettingsFailedWithDetails(String details) {
+    return 'Није могуће учитати подешавања сервера: $details';
+  }
+
+  @override
+  String get errorHealthGpxBuildFailed =>
+      'Није могуће конвертовати тренинг у датотеку активности';
+
+  @override
+  String get errorHealthImportFailed => 'Није могуће увести тренинг';
+
+  @override
+  String errorHealthImportFailedWithDetails(String details) {
+    return 'Није могуће увести тренинг: $details';
+  }
+
+  @override
+  String get errorHealthPermissionDenied =>
+      'Приступ здравственим подацима је одбијен';
+
+  @override
+  String get errorHealthUnavailable =>
+      'Здравствени подаци нису доступни на овом уређају';
+
+  @override
+  String get errorHealthReadFailed =>
+      'Није могуће прочитати здравствене податке';
+
+  @override
+  String get errorHealthSaveFailed =>
+      'Тренинг није могуће сачувати у здравствене податке';
+
+  @override
+  String get errorLoginError => 'Пријава није успела';
+
+  @override
+  String errorLoginErrorWithDetails(String details) {
+    return 'Пријава није успела: $details';
+  }
+
+  @override
+  String get errorLoginFailed => 'Неуспела пријава';
+
+  @override
+  String errorLoginFailedWithDetails(String details) {
+    return 'Неуспела пријава: $details';
+  }
+
+  @override
+  String get errorMfaVerificationError => 'Није могуће верификовати MFA кôд';
+
+  @override
+  String errorMfaVerificationErrorWithDetails(String details) {
+    return 'Није могуће верификовати MFA кôд: $details';
+  }
+
+  @override
+  String get errorMfaVerificationFailed => 'Верификација MFA није успела';
+
+  @override
+  String errorMfaVerificationFailedWithDetails(String details) {
+    return 'Верификација MFA није успела: $details';
+  }
+
+  @override
+  String get errorNoSessionIdReceived => 'Са сервера није примљен ИД сесије';
+
+  @override
+  String get errorMfaSessionMissing =>
+      'Ваша сесија пријаве је изгубљена. Пријавите се поново.';
+
+  @override
+  String get errorSsoCallbackFailed =>
+      'Јединствену пријаву (SSO) није било могуће завршити. Покушајте поново.';
+
+  @override
+  String get errorNotAuthenticated => 'Нисте пријављени';
+
+  @override
+  String get errorPkceVerifierMissingRestartLogin =>
+      'Верификатор пријаве није пронађен. Поново започните пријаву.';
+
+  @override
+  String get errorServerUrlNotConfigured => 'URL сервера није подешен';
+
+  @override
+  String get errorInsecureTransportNotAllowed =>
+      'Овај сервер захтева безбедну (HTTPS) везу';
+
+  @override
+  String get errorSessionExpired =>
+      'Ваша сесија је истекла. Пријавите се поново.';
+
+  @override
+  String get errorSsoTokenExchangeError => 'Није могуће завршити SSO пријаву';
+
+  @override
+  String errorSsoTokenExchangeErrorWithDetails(String details) {
+    return 'Није могуће завршити SSO пријаву: $details';
+  }
+
+  @override
+  String get errorTokenExchangeFailed => 'Размена токена није успела';
+
+  @override
+  String errorTokenExchangeFailedWithDetails(String details) {
+    return 'Размена токена није успела: $details';
+  }
+
+  @override
+  String get errorRequestTimeout =>
+      'Захтев је истекао. Проверите везу и покушајте поново.';
+
+  @override
+  String get errorNetworkUnavailable =>
+      'Сервер није доступан. Проверите везу и адресу сервера';
+
+  @override
+  String get errorSecureConnectionFailed =>
+      'Није могуће успоставити безбедну везу са сервером. Проверите да ли је његов сертификат важећи и поуздан на овом уређају и да ли су датум и време уређаја тачни.';
+
+  @override
+  String get errorServerUpgradeInProgress =>
+      'Сервер се надограђује. Покушајте поново касније.';
+
+  @override
+  String errorServerVersionUnsupported(String minimumVersion) {
+    return 'Овај сервер користи старију верзију Stride-а. Апликацији је потребан Stride $minimumVersion или новији.';
+  }
+
+  @override
+  String get errorSecureStorageDeleteFailed =>
+      'Није могуће брисати из безбедног складишта. Складиште уређаја можда није доступно.';
+
+  @override
+  String get errorSecureStorageReadFailed =>
+      'Није могуће читати из безбедног складишта. Складиште уређаја можда није доступно.';
+
+  @override
+  String get errorSecureStorageWriteFailed =>
+      'Није могуће уписивати у безбедно складиште. Складиште уређаја можда није доступно.';
+
+  @override
+  String get errorUnexpectedResponseFormat =>
+      'Сервер је вратио неочекивани одговор';
+
+  @override
+  String get errorUnsupportedHttpMethod => 'Неподржана HTTP метода';
+
+  @override
+  String errorUnsupportedHttpMethodWithDetails(String details) {
+    return 'Неподржана HTTP метода: $details';
+  }
+
+  @override
+  String get errorSignUpFailed => 'Налог није могуће направити';
+
+  @override
+  String errorSignUpFailedWithDetails(String details) {
+    return 'Налог није могуће направити: $details';
+  }
+
+  @override
+  String get errorSignUpResendFailed =>
+      'Имејл за потврду није могуће поново послати. Покушајте поново касније.';
+
+  @override
+  String get errorSignUpUsernameTaken => 'То корисничко име је већ заузето';
+
+  @override
+  String get errorSignUpDisabled => 'Овај сервер не прима нове налоге';
+
+  @override
+  String get errorSignUpStepUnsupported =>
+      'Сервер је на регистрацију одговорио кораком који ова верзија апликације не подржава. Ажурирајте апликацију и покушајте поново.';
+
+  @override
+  String get errorLoginInvalidCredentials =>
+      'Погрешно корисничко име или лозинка. Ако сте се недавно регистровали, ваш налог можда још чека потврду имејла или одобрење администратора.';
+
+  @override
+  String get loginTitle => 'Пријава';
+
+  @override
+  String get login => 'Пријава';
+
+  @override
+  String get logout => 'Одјава';
+
+  @override
+  String get logoutConfirmTitle => 'Одјава';
+
+  @override
+  String get logoutConfirmMessage =>
+      'Да ли сте сигурни да желите да се одјавите?';
+
+  @override
+  String get legacyDataTitle => 'Активности од пре ажурирања сервера';
+
+  @override
+  String legacyDataMessageWithUsername(String username) {
+    return 'На овом уређају постоје активности сачуване за налог на овом серверу од пре његовог ажурирања. Да ли су ваше, $username? Ако јесу, оне које још чекају биће отпремљене на ваш налог.';
+  }
+
+  @override
+  String get legacyDataMessage =>
+      'На овом уређају постоје активности сачуване за налог на овом серверу од пре његовог ажурирања. Да ли припадају налогу са којим сте се управо пријавили? Ако да, оне које још чекају биће отпремљене на њега.';
+
+  @override
+  String get legacyDataConfirm => 'Моје су';
+
+  @override
+  String get legacyDataDecline => 'Нису моје';
+
+  @override
+  String get errorActivityUploadLimit =>
+      'Сервер има превише ваших отпремања у току. Апликација ће покушати поново касније.';
+
+  @override
+  String get errorPasswordChangeFailed => 'Лозинка није могла да се промени';
+
+  @override
+  String errorPasswordChangeFailedWithDetails(String details) {
+    return 'Лозинка није могла да се промени: $details';
+  }
+
+  @override
+  String get errorSignInStepUnsupported =>
+      'Сервер је затражио корак пријаве који ова верзија апликације не подржава. Ажурирајте апликацију и покушајте поново.';
+
+  @override
+  String get errorSsoEmailMissing =>
+      'Ваш добављач идентитета није поделио адресу е-поште, која је потребна за прављење налога.';
+
+  @override
+  String get errorSsoEmailUnverified =>
+      'Ваш добављач идентитета није потврдио вашу адресу е-поште. Потврдите је тамо и покушајте поново.';
+
+  @override
+  String get errorSsoAutoCreateDisabled =>
+      'Ниједан налог не одговара овој пријави, а овај сервер не прави налоге аутоматски. Обратите се администратору.';
+
+  @override
+  String get errorSsoLinkByEmailDisabled =>
+      'Налог већ користи ову адресу е-поште, али овај добављач не може да се пријави на њега. Пријавите се на други начин или се обратите администратору.';
+
+  @override
+  String get errorSsoApprovalPending =>
+      'Ваш налог чека одобрење администратора.';
+
+  @override
+  String get errorSsoAccountDisabled =>
+      'Овај налог је онемогућен. Обратите се администратору.';
+
+  @override
+  String get errorSsoRedirectNotAllowed =>
+      'Овај сервер не дозвољава јединствену пријаву из ове апликације. Замолите администратора да дода com.stride.stride:/auth/sso/callback у ALLOWED_REDIRECT_URIS.';
+
+  @override
+  String get errorActivityMfaEnrolmentRequired =>
+      'Ваш администратор захтева верификацију у два корака. Подесите је у веб апликацији Stride и покушајте поново.';
+
+  @override
+  String get errorActivityFileTooLarge =>
+      'Датотека активности је превелика за овај сервер';
+
+  @override
+  String get errorActivityUnsupportedFileType =>
+      'Овај сервер не прихвата ову врсту датотеке активности';
+
+  @override
+  String get errorTooManyRequests =>
+      'Превише покушаја. Сачекајте тренутак и покушајте поново.';
+
+  @override
+  String get passwordChangeTitle => 'Изаберите нову лозинку';
+
+  @override
+  String get passwordChangeMessage =>
+      'Администратор вам је поставио лозинку. Изаберите нову да бисте довршили пријаву.';
+
+  @override
+  String get newPassword => 'Нова лозинка';
+
+  @override
+  String get confirmNewPassword => 'Потврдите нову лозинку';
+
+  @override
+  String get passwordsDoNotMatch => 'Лозинке се не подударају';
+
+  @override
+  String get changePassword => 'Промени лозинку';
+
+  @override
+  String get logoutServerFailedWarning =>
+      'Одјава са сервера није успела, али сте одјављени локално';
+
+  @override
+  String get logoutAndDeleteLocalData => 'Одјава и брисање локалних података';
+
+  @override
+  String get logoutAndDeleteLocalDataConfirmMessage =>
+      'Активности, руте, увезени здравствени подаци и сесије са сата сачувани на овом уређају биће избрисани, укључујући активности које још нису отпремљене. Ово се не може опозвати.';
+
+  @override
+  String get deleteAccount => 'Избриши налог';
+
+  @override
+  String get deleteAccountWarning =>
+      'Ово трајно брише ваш Stride налог и све што сервер чува о њему: активности, здравствене податке, опрему и подешавања. Бришу се и активности и здравствени увози сачувани на овом уређају.';
+
+  @override
+  String get deleteAccountInWebApp =>
+      'Ваш налог се пријављује преко провајдера идентитета, па се брисање потврђује новом пријавом у Stride веб апликацији. Отворите веб апликацију и избришите налог у њеним безбедносним подешавањима. Затим овде користите „Одјава и брисање локалних података“ да уклоните оно што овај уређај чува.';
+
+  @override
+  String get deleteAccountOpenWebApp => 'Отвори веб апликацију';
+
+  @override
+  String get deleteAccountConfirmTitle => 'Избрисати ваш налог?';
+
+  @override
+  String get deleteAccountConfirmMessage =>
+      'Ваш налог и сви његови подаци биће трајно избрисани. Ово се не може опозвати.';
+
+  @override
+  String get deleteAccountDone => 'Ваш налог је избрисан.';
+
+  @override
+  String get ssoBrowserLaunchFailed =>
+      'Није могуће отворити SSO пријаву у системском прегледачу';
+
+  @override
+  String ssoSignInWith(String provider) {
+    return 'Пријава преко $provider';
+  }
+
+  @override
+  String get ssoOrDivider => 'ИЛИ';
+
+  @override
+  String get next => 'Даље';
+
+  @override
+  String get username => 'Корисничко име';
+
+  @override
+  String get usernameHint => 'Унесите своје корисничко име';
+
+  @override
+  String get password => 'Лозинка';
+
+  @override
+  String get passwordHint => 'Унесите своју лозинку';
+
+  @override
+  String get showPassword => 'Прикажи лозинку';
+
+  @override
+  String get mfaTitle => 'Двофакторска аутентификација';
+
+  @override
+  String get mfaCode => 'MFA кôд';
+
+  @override
+  String get mfaCodeHint => 'Унесите шестоцифрени кôд';
+
+  @override
+  String get mfaCodeRequired => 'Унесите MFA кôд';
+
+  @override
+  String get mfaBackupCode => 'Резервни кôд';
+
+  @override
+  String get mfaBackupCodeHint =>
+      'Унесите један од својих резервних кôдова од 8 знакова';
+
+  @override
+  String get mfaUseBackupCode => 'Користи резервни кôд';
+
+  @override
+  String get mfaUseAuthenticatorCode =>
+      'Користи кôд из апликације за аутентификацију';
+
+  @override
+  String get verify => 'Верификуј';
+
+  @override
+  String get signUpLink => 'Немате налог? Региструјте се';
+
+  @override
+  String get signUpCreateAccount => 'Направи налог';
+
+  @override
+  String get signUpName => 'Име';
+
+  @override
+  String get signUpEmail => 'Имејл';
+
+  @override
+  String get signUpConfirmPassword => 'Потврдите лозинку';
+
+  @override
+  String get signUpPasswordFromEmail =>
+      'Лозинку ћете изабрати преко везе коју ћемо вам послати имејлом.';
+
+  @override
+  String get signUpInvalidUsername =>
+      'Користите само латинична слова a–z без дијакритика, бројеве, тачке, цртице и доње црте';
+
+  @override
+  String get signUpInvalidEmail => 'Унесите исправну имејл адресу';
+
+  @override
+  String signUpPasswordTooShort(int min) {
+    return 'Користите најмање $min знакова';
+  }
+
+  @override
+  String signUpCheckEmail(String email) {
+    return 'Проверите имејл. Отворите везу коју смо послали на $email да бисте потврдили адресу и изабрали лозинку.';
+  }
+
+  @override
+  String get signUpAwaitApproval =>
+      'Налог је направљен. Администратор мора да га одобри пре него што се пријавите.';
+
+  @override
+  String get signUpReady => 'Налог је направљен. Сада можете да се пријавите.';
+
+  @override
+  String get signUpBackToLogin => 'Назад на пријаву';
+
+  @override
+  String get signUpResendVerification => 'Поново пошаљи имејл за потврду';
+
+  @override
+  String get signUpResendSent =>
+      'Ако ова адреса чека потврду, нова порука је на путу.';
+
+  @override
+  String get activityDiscard => 'Одбаци';
+
+  @override
+  String get activityDiscardConfirmMessage =>
+      'Ово ће избрисати забележене тачке ове активности.';
+
+  @override
+  String get activityDiscardConfirmTitle => 'Одбацити активност?';
+
+  @override
+  String get activityLocationPermissionDenied =>
+      'За снимање активности потребна је дозвола за локацију.';
+
+  @override
+  String get activityLocationPermissionDeniedForever =>
+      'Дозвола за локацију је блокирана. Отворите подешавања да бисте дозволили приступ локацији.';
+
+  @override
+  String get activityLocationPrecisionRequired =>
+      'За снимање је потребна прецизна локација. Отворите подешавања да бисте дозволили прецизну локацију.';
+
+  @override
+  String get activityLocationServiceDisabled =>
+      'Услуге локације су онемогућене.';
+
+  @override
+  String get activityLocationStreamFailed =>
+      'Ажурирања локације су се неочекивано зауставила.';
+
+  @override
+  String get activityGpxGenerationFailed =>
+      'Није могуће креирати GPX датотеку активности.';
+
+  @override
+  String get activityLocalSaveFailed =>
+      'Није могуће сачувати ову активност на овом уређају.';
+
+  @override
+  String get activityOpenSettings => 'Отвори подешавања';
+
+  @override
+  String get activityPause => 'Паузирај';
+
+  @override
+  String get activityRecordingEmpty => 'Није забележена ниједна GPS тачка.';
+
+  @override
+  String get activityRecordingFailed => 'Снимање није успело.';
+
+  @override
+  String get activityResume => 'Настави';
+
+  @override
+  String get activityRetryUpload => 'Покушај отпремање поново';
+
+  @override
+  String get activityDone => 'Готово';
+
+  @override
+  String get activityViewHistory => 'Прикажи историју';
+
+  @override
+  String get activityDeleteLocal => 'Избриши локалну копију';
+
+  @override
+  String get activityExportFile => 'Дели датотеку активности';
+
+  @override
+  String get activityExportFileSubject => 'Активност Stride';
+
+  @override
+  String get activityDeleteLocalConfirmTitle => 'Избрисати локалну активност?';
+
+  @override
+  String get activityDeleteLocalConfirmMessage =>
+      'Ово уклања запис локалне активности и датотеку активности са овог уређаја.';
+
+  @override
+  String get activityStart => 'Започни';
+
+  @override
+  String get activityTrackingNotificationTitle => 'Снимање активности';
+
+  @override
+  String get activityTrackingNotificationText =>
+      'Stride прати вашу локацију да би снимио ову активност.';
+
+  @override
+  String get activityStatDistance => 'Раздаљина';
+
+  @override
+  String get activityStatDuration => 'Време';
+
+  @override
+  String get activityStatElapsedTime => 'Proteklo vreme';
+
+  @override
+  String get activityStatSpeed => 'Брзина';
+
+  @override
+  String get activityStatPace => 'Темпо';
+
+  @override
+  String get activityStatMaxSpeed => 'Макс. брзина';
+
+  @override
+  String get activityStatElevationGain => 'Успон';
+
+  @override
+  String get activityStatHeartRate => 'Пулс';
+
+  @override
+  String get activityStatAvgHeartRate => 'Прос. пулс';
+
+  @override
+  String get activityStatPower => 'Снага';
+
+  @override
+  String get activityStatAvgPower => 'Прос. снага';
+
+  @override
+  String get activityStatCadence => 'Каденца';
+
+  @override
+  String get activityStatAvgCadence => 'Прос. каденца';
+
+  @override
+  String get activityStop => 'Заустави';
+
+  @override
+  String get activityStopAndSave => 'Заустави и сачувај';
+
+  @override
+  String get activityStopConfirmMessage =>
+      'Изаберите да ли желите да задржите ово снимање или да га одбаците.';
+
+  @override
+  String get activityStopConfirmTitle => 'Завршити активност?';
+
+  @override
+  String get activityStopping => 'Заустављање';
+
+  @override
+  String get activityTypeHike => 'Планинарење';
+
+  @override
+  String get activityTypeLabel => 'Тип активности';
+
+  @override
+  String get activityTypeOther => 'Друго';
+
+  @override
+  String get activityTypeRide => 'Бициклизам';
+
+  @override
+  String get activityTypeRun => 'Трчање';
+
+  @override
+  String get activityTypeWalk => 'Ходање';
+
+  @override
+  String get activityTypeTrailRun => 'Трејл трчање';
+
+  @override
+  String get activityTypeTrackRun => 'Трчање на стази';
+
+  @override
+  String get activityTypeGravelRide => 'Гравел бициклизам';
+
+  @override
+  String get activityTypeMtbRide => 'Брдски бициклизам';
+
+  @override
+  String get activityTypeCommutingRide => 'Вожња до посла бициклом';
+
+  @override
+  String get activityTypeEbikeRide => 'Електрични бицикл';
+
+  @override
+  String get activityTypeEbikeMountainRide => 'Електрични брдски бицикл';
+
+  @override
+  String get activityTypeSnowShoeing => 'Ходање на крпљама';
+
+  @override
+  String get activityTypeSailing => 'Једрење';
+
+  @override
+  String get activityTypeRowing => 'Веслање';
+
+  @override
+  String get activityTypeKayaking => 'Кајак';
+
+  @override
+  String get activityTypeStandUpPaddling => 'Стенд-ап падлинг';
+
+  @override
+  String get activityTypeSurf => 'Сурфовање';
+
+  @override
+  String get activityTypeWindsurf => 'Виндсурфинг';
+
+  @override
+  String get activityTypeOpenWaterSwimming => 'Пливање на отвореним водама';
+
+  @override
+  String get activityTypeAlpineSki => 'Алпско скијање';
+
+  @override
+  String get activityTypeNordicSki => 'Нордијско скијање';
+
+  @override
+  String get activityTypeSnowboard => 'Сноуборд';
+
+  @override
+  String get activityTypeIceSkate => 'Клизање';
+
+  @override
+  String get activityTypeInlineSkating => 'Ролање';
+
+  @override
+  String get activityTypeGroupRunning => 'Трчање';
+
+  @override
+  String get activityTypeGroupCycling => 'Бициклизам';
+
+  @override
+  String get activityTypeGroupWalking => 'Ходање и планинарење';
+
+  @override
+  String get activityTypeGroupWater => 'Водени спортови';
+
+  @override
+  String get activityTypeGroupWinter => 'Зимски спортови';
+
+  @override
+  String get activityTypeMore => 'Више активности';
+
+  @override
+  String get activityUploadFailed => 'Отпремање није успело';
+
+  @override
+  String get activityUploadCleanupFailed =>
+      'Отпремљено, али чишћење није успело';
+
+  @override
+  String get activityUploadReady => 'Спремно за отпремање';
+
+  @override
+  String get activityUploadAwaitingSignIn =>
+      'Сачувано на овом уређају. Биће отпремљено када се пријавите.';
+
+  @override
+  String get activityUploaded => 'Отпремљено';
+
+  @override
+  String get activityUploading => 'Отпремање';
+
+  @override
+  String get activityUploadStatusPending => 'На чекању';
+
+  @override
+  String get activityUploadStatusUploaded => 'Отпремљено';
+
+  @override
+  String get activityUploadStatusFailed => 'Неуспело';
+
+  @override
+  String get activityHistoryTitle => 'Историја активности';
+
+  @override
+  String get activityHistorySettingsSubtitle =>
+      'Завршене активности сачуване на овом уређају';
+
+  @override
+  String get activityRetainUploadedFiles =>
+      'Задржи отпремљене датотеке активности';
+
+  @override
+  String get activityRetainUploadedFilesSubtitle =>
+      'Чува завршене датотеке активности у приватном складишту апликације након отпремања.';
+
+  @override
+  String get activityAutoPauseTitle => 'Аутоматска пауза';
+
+  @override
+  String get activityAutoPauseSubtitle =>
+      'Аутоматски паузира када престанете да се крећете';
+
+  @override
+  String get activityAutoPauseToggleLabel => 'Аутоматски паузирај';
+
+  @override
+  String get activityAutoPauseToggleDescription =>
+      'Снимање се аутоматски паузира када престанете да се крећете и наставља чим поново почнете да се крећете.';
+
+  @override
+  String get activityAutoPauseDelayHelperText =>
+      'Изаберите колико дуго без покрета треба сачекати пре паузирања.';
+
+  @override
+  String get activityAutoPauseWearOsNote =>
+      'Апликација за Wear OS такође користи ово подешавање. Паузира чим станете, без одлагања.';
+
+  @override
+  String get activityAutoPauseAppleWatchNote =>
+      'Апликација за Apple Watch такође користи ова подешавања.';
+
+  @override
+  String activityAutoPauseDelayOptionLabel(int seconds) {
+    String _temp0 = intl.Intl.pluralLogic(
+      seconds,
+      locale: localeName,
+      other: '$seconds секунди',
+      few: '$seconds секунде',
+      one: '$seconds секунда',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get activityAutoPausedIndicator => 'Аутоматски паузирано';
+
+  @override
+  String get activityPausedIndicator => 'Паузирано';
+
+  @override
+  String get activityLiveActivityStale =>
+      'Отворите Stride да бисте наставили снимање';
+
+  @override
+  String get startCountdownSettingsTitle => 'Одбројавање пре почетка';
+
+  @override
+  String get startCountdownSettingsSubtitle => 'Одбројавај пре почетка снимања';
+
+  @override
+  String get startCountdownToggleLabel => 'Одбројавај пре почетка';
+
+  @override
+  String get startCountdownToggleDescription =>
+      'Даје вам времена да склоните телефон пре него што снимање почне.';
+
+  @override
+  String get startCountdownDurationHelperText =>
+      'Изаберите колико дуго траје одбројавање.';
+
+  @override
+  String startCountdownDurationOptionLabel(int seconds) {
+    String _temp0 = intl.Intl.pluralLogic(
+      seconds,
+      locale: localeName,
+      other: '$seconds секунди',
+      few: '$seconds секунде',
+      one: '$seconds секунда',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get startCountdownVoiceLabel => 'Одбројавај наглас';
+
+  @override
+  String get startCountdownVoiceDescription =>
+      'Наглас чита последње секунде и јавља када је снимање почело.';
+
+  @override
+  String get activityStartCountdownTitle => 'Снимање почиње за';
+
+  @override
+  String activityStartCountdownRemaining(int seconds) {
+    return 'Преостало секунди: $seconds';
+  }
+
+  @override
+  String get activityStartCountdownStartNow => 'Почни одмах';
+
+  @override
+  String activityStartCountdownAddSeconds(int seconds) {
+    return '+$seconds с';
+  }
+
+  @override
+  String get audioAnnouncementsRecordingStarted => 'Снимање је почело';
+
+  @override
+  String get audioAnnouncementsAutoPaused => 'Снимање паузирано';
+
+  @override
+  String get audioAnnouncementsAutoResumed => 'Снимање настављено';
+
+  @override
+  String get activityHistoryEmpty =>
+      'Нема завршених активности сачуваних на овом уређају.';
+
+  @override
+  String get activityHistoryLoadFailed =>
+      'Није могуће учитати локалне активности.';
+
+  @override
+  String get activityHistoryRefresh => 'Освежи';
+
+  @override
+  String get activityHistoryLocalActivities => 'Локалне активности';
+
+  @override
+  String activityHistoryEntryTitle(String activityType, String endedAt) {
+    return '$activityType • $endedAt';
+  }
+
+  @override
+  String activityHistoryDuration(String duration) {
+    return 'Трајање: $duration';
+  }
+
+  @override
+  String activityHistoryDistance(String distance) {
+    return 'Раздаљина: $distance';
+  }
+
+  @override
+  String activityHistoryUploadStatus(String status) {
+    return 'Отпремање: $status';
+  }
+
+  @override
+  String get activityHistoryLoadMore => 'Учитај још';
+
+  @override
+  String get activityHistoryDetailsTitle => 'Детаљи активности';
+
+  @override
+  String get activityHistoryDetailsMissing =>
+      'Ова локална активност више није доступна.';
+
+  @override
+  String get activityHistorySummary => 'Резиме';
+
+  @override
+  String get activityHistoryActions => 'Радње';
+
+  @override
+  String get activityHistoryType => 'Тип';
+
+  @override
+  String get activityHistoryStartedAt => 'Почетак';
+
+  @override
+  String get activityHistoryEndedAt => 'Крај';
+
+  @override
+  String get activityHistoryDurationLabel => 'Трајање';
+
+  @override
+  String get activityHistoryDistanceLabel => 'Раздаљина';
+
+  @override
+  String get activityHistoryAverageSpeed => 'Просечна брзина';
+
+  @override
+  String get activityHistoryPointCount => 'GPS тачке';
+
+  @override
+  String get activityHistoryUploadStatusLabel => 'Отпремање';
+
+  @override
+  String get activityHistoryFileStatus => 'Датотека активности';
+
+  @override
+  String get activityRouteMapSemanticsLabel => 'Мапа руте активности';
+
+  @override
+  String get activityHistoryFileAvailable => 'Сачувано на овом уређају';
+
+  @override
+  String get activityHistoryFileMissing => 'Није доступно на овом уређају';
+
+  @override
+  String get recordTab => 'Снимање';
+
+  @override
+  String get myLocation => 'Моја локација';
+
+  @override
+  String get mapSemanticsLabel => 'Мапа ваше локације и снимљене руте';
+
+  @override
+  String get settingsTab => 'Подешавања';
+
+  @override
+  String get settingsScreen => 'Подешавања';
+
+  @override
+  String get settingsSectionAccount => 'Налог';
+
+  @override
+  String get settingsSectionGeneral => 'Опште';
+
+  @override
+  String get settingsSectionRecording => 'Снимање';
+
+  @override
+  String get settingsSectionDevices => 'Уређаји и интеграције';
+
+  @override
+  String get settingsSectionData => 'Подаци';
+
+  @override
+  String get settingsSectionPrivacySupport => 'Приватност и подршка';
+
+  @override
+  String get deviceAccessTitle => 'Приступ уређају';
+
+  @override
+  String get deviceAccessSubtitle =>
+      'Управљајте приступом локацији и здравственим подацима';
+
+  @override
+  String get deviceAccessLocationSection => 'Локација';
+
+  @override
+  String get deviceAccessHealthSection => 'Здравствени подаци';
+
+  @override
+  String get deviceAccessLocationTitle => 'Приступ локацији';
+
+  @override
+  String get deviceAccessBluetoothSection => 'Bluetooth';
+
+  @override
+  String get deviceAccessBluetoothTitle => 'Приступ Bluetooth-у';
+
+  @override
+  String get deviceAccessBluetoothAllowed => 'Дозвољено';
+
+  @override
+  String get deviceAccessBluetoothOff => 'Bluetooth је искључен';
+
+  @override
+  String get deviceAccessBluetoothBlocked =>
+      'Блокирано у системским подешавањима';
+
+  @override
+  String get deviceAccessBluetoothNotAllowed => 'Није дозвољено';
+
+  @override
+  String get deviceAccessBluetoothUnavailable =>
+      'Није доступно на овом уређају';
+
+  @override
+  String get deviceAccessChecking => 'Провера приступа…';
+
+  @override
+  String get deviceAccessLocationServicesOff => 'Услуге локације су искључене';
+
+  @override
+  String get deviceAccessLocationAlways => 'Дозвољено све време';
+
+  @override
+  String get deviceAccessLocationWhileUsing =>
+      'Дозвољено док користите апликацију';
+
+  @override
+  String get deviceAccessLocationApproximate =>
+      'Дозвољено, само приближна локација';
+
+  @override
+  String get deviceAccessLocationBlocked =>
+      'Блокирано у системским подешавањима';
+
+  @override
+  String get deviceAccessLocationNotAllowed => 'Није дозвољено';
+
+  @override
+  String get deviceAccessHealthUnavailable => 'Није доступно на овом уређају';
+
+  @override
+  String get deviceAccessHealthRequired => 'Потребан је Health Connect';
+
+  @override
+  String get deviceAccessHealthSetUp => 'Приступ здравственим подацима подешен';
+
+  @override
+  String get deviceAccessHealthNeedsAttention => 'Приступ захтева пажњу';
+
+  @override
+  String get deviceAccessHealthNotAllowed => 'Није дозвољено';
+
+  @override
+  String get language => 'Језик';
+
+  @override
+  String get languageSystemDefault => 'Подразумевано за систем';
+
+  @override
+  String get serverSettings => 'Сервер';
+
+  @override
+  String get signInConnectServer => 'Пријава';
+
+  @override
+  String get signInConnectServerSubtitle =>
+      'Снимајте офлајн сада и синхронизујте активности касније';
+
+  @override
+  String get serverSettingsTitle => 'Подешавања сервера';
+
+  @override
+  String connectedToServer(String server) {
+    return 'Повезано са $server';
+  }
+
+  @override
+  String get loggedIn => 'Пријављени';
+
+  @override
+  String get serverNotSecure => 'Није безбедно (HTTP)';
+
+  @override
+  String serverVersionUnsupportedBanner(String minimumVersion) {
+    return 'Ваш Stride сервер треба ажурирати на верзију $minimumVersion или новију. До тада активности остају на овом телефону и биће отпремљене након ажурирања.';
+  }
+
+  @override
+  String get serverSignInHintBanner =>
+      'Активности се чувају на овом телефону. Пријавите се на свој Stride сервер да бисте их отпремили.';
+
+  @override
+  String get serverSignInHintDismiss => 'Сакриј';
+
+  @override
+  String get notConfigured => 'Није подешено';
+
+  @override
+  String get notLoggedIn => 'Нисте пријављени';
+
+  @override
+  String get serverUrl => 'URL сервера';
+
+  @override
+  String get serverProtocol => 'Протокол';
+
+  @override
+  String get serverUrlHint => 'https://primer.com';
+
+  @override
+  String loginDiscoveredServer(String url) {
+    return 'Пријављивање на $url';
+  }
+
+  @override
+  String get warnHttpServerUrlTitle => 'Небезбедна веза';
+
+  @override
+  String get warnHttpServerUrlMessage =>
+      'Овај URL сервера користи обичан HTTP. Ваши подаци за пријаву и подаци биће пренети без шифровања. Наставите само ако разумете и прихватате ризик.';
+
+  @override
+  String get warnHttpServerUrlConfirm => 'Ипак настави';
+
+  @override
+  String get tileServerUrl => 'URL сервера плочица мапе';
+
+  @override
+  String get mapTilesSettingsTitle => 'Плочице мапе';
+
+  @override
+  String get mapTilesSettingsSubtitle => 'Сервер плочица за цртање мапа';
+
+  @override
+  String get mapTilesSettingsNote =>
+      'Важи док сте повезани са овим сервером. Поновном пријавом замењује се подешавањем плочица вашег сервера, ако га има.';
+
+  @override
+  String get mapTilesSettingsLoadFailed =>
+      'Подешавање плочица мапе није могло да се учита.';
+
+  @override
+  String get tryAgain => 'Покушај поново';
+
+  @override
+  String get tileServerUrlHint => 'https://tile.openstreetmap.org/...';
+
+  @override
+  String get tileServerHostWarningTitle => 'Другачији хост сервера плочица';
+
+  @override
+  String get tileServerHostWarningMessage =>
+      'Хост сервера плочица разликује се од хоста вашег Stride сервера. Плочице ће се учитати са сервера треће стране. Желите ли да наставите?';
+
+  @override
+  String get savedSuccessfully => 'Подешавања су успешно сачувана';
+
+  @override
+  String get diagnostics => 'Дијагностика';
+
+  @override
+  String get diagnosticsSubtitle => 'Локални контекст падова';
+
+  @override
+  String get sourceCode => 'GitHub';
+
+  @override
+  String get sourceCodeSubtitle => 'github.com/wolpatr/stride';
+
+  @override
+  String get privacyPolicy => 'Политика приватности';
+
+  @override
+  String get privacyPolicySubtitle => 'Како Stride поступа са вашим подацима';
+
+  @override
+  String get openLinkFailed => 'Није могуће отворити везу';
+
+  @override
+  String get diagnosticsTitle => 'Дијагностика';
+
+  @override
+  String get diagnosticsCollection => 'Прикупљање';
+
+  @override
+  String get diagnosticsEnable => 'Прикупљај дијагностику';
+
+  @override
+  String get diagnosticsEnableSubtitle =>
+      'Чувај недавне догађаје и грешке апликације на овом уређају';
+
+  @override
+  String get diagnosticsDisabled =>
+      'Прикупљање дијагностике је искључено. Укључите га да бисте почели да бележите догађаје и грешке апликације на овом уређају.';
+
+  @override
+  String get diagnosticsEmpty =>
+      'Још увек нису прикупљени дијагностички подаци.';
+
+  @override
+  String get diagnosticsCopy => 'Копирај';
+
+  @override
+  String get diagnosticsCopied => 'Дијагностика је копирана';
+
+  @override
+  String get diagnosticsClear => 'Обриши';
+
+  @override
+  String get diagnosticsCleared => 'Дијагностика је обрисана';
+
+  @override
+  String get diagnosticsSummary => 'Резиме';
+
+  @override
+  String get diagnosticsLastUpdated => 'Последње ажурирање';
+
+  @override
+  String diagnosticsEventsCount(int count) {
+    return 'Догађаји: $count';
+  }
+
+  @override
+  String diagnosticsErrorsCount(int count) {
+    return 'Грешке: $count';
+  }
+
+  @override
+  String get diagnosticsEvents => 'Догађаји';
+
+  @override
+  String get diagnosticsNoEvents => 'Нема забележених догађаја';
+
+  @override
+  String diagnosticsEventTitle(String event) {
+    return 'Догађај: $event';
+  }
+
+  @override
+  String get diagnosticsErrors => 'Грешке';
+
+  @override
+  String diagnosticsErrorTitle(String type) {
+    return 'Грешка: $type';
+  }
+
+  @override
+  String get diagnosticsActions => 'Радње';
+
+  @override
+  String get diagnosticsRawReport => 'Необрађени извештај';
+
+  @override
+  String get healthSyncSettingsTitle => 'Синхронизација здравствених података';
+
+  @override
+  String get healthSyncSettingsSubtitle =>
+      'Увезите тренинге са своје здравствене платформе';
+
+  @override
+  String get healthSyncScreenTitle => 'Синхронизација здравствених података';
+
+  @override
+  String get healthAccessScreenTitle => 'Приступ здравственим подацима';
+
+  @override
+  String get healthAccessSettingsSubtitle => 'Чување снимака и увоз тренинга';
+
+  @override
+  String get healthAccessSaveSection => 'Чување';
+
+  @override
+  String get healthAccessImportSection => 'Увоз';
+
+  @override
+  String get healthAccessImportSignedOut =>
+      'Пријавите се на Stride сервер да бисте увезли тренинге.';
+
+  @override
+  String get healthAccessReadNoticeIos =>
+      'iOS не говори апликацијама да ли смеју да читају податке из Здравља. Ако при увозу недостају тренинзи, проверите Stride приступ за читање у апликацији Здравље.';
+
+  @override
+  String get healthAccessHowToChange => 'Како променити приступ';
+
+  @override
+  String get healthAccessHowToChangeIos =>
+      'Отворите апликацију Здравље, додирните своју слику профила, затим Апликације и услуге и изаберите Stride. Укључите шта Stride сме да дели да би чувао ваше снимке и шта сме да чита да би увезао ваше тренинге.';
+
+  @override
+  String get healthAccessAllow => 'Дозволи приступ';
+
+  @override
+  String get healthAccessWorkouts => 'Тренинзи';
+
+  @override
+  String get healthAccessWorkoutRoutes => 'Руте тренинга';
+
+  @override
+  String get healthAccessHeartRate => 'Откуцаји срца';
+
+  @override
+  String get healthAccessDistance => 'Раздаљина';
+
+  @override
+  String get healthAccessEnergy => 'Потрошена енергија';
+
+  @override
+  String get healthAccessAllowed => 'Дозвољено';
+
+  @override
+  String get healthAccessNeedsAttention => 'Потребна је пажња';
+
+  @override
+  String get healthAccessManagedBySystem =>
+      'Управља се у системским подешавањима';
+
+  @override
+  String get healthAccessBlockedTitle => 'Дозволите приступ у Health Connect-у';
+
+  @override
+  String get healthAccessBlockedMessage =>
+      'Health Connect престаје да пита након што је приступ два пута одбијен. Отворите Health Connect да бисте дозволили Stride-у да чува и чита тренинге, руте, удаљеност и откуцаје срца.';
+
+  @override
+  String get healthAccessOpenHealthConnect => 'Отвори Health Connect';
+
+  @override
+  String get healthSyncAuthorize => 'Започни увоз';
+
+  @override
+  String get healthSyncInstallProvider => 'Инсталирај Health Connect';
+
+  @override
+  String get healthSyncInstallProviderDescription =>
+      'Health Connect је неопходан за синхронизацију тренинга. Инсталирајте га да бисте наставили.';
+
+  @override
+  String get healthSyncUnsupported =>
+      'Синхронизација здравствених података није доступна на овом уређају.';
+
+  @override
+  String get healthSyncSelectAll => 'Изабери све';
+
+  @override
+  String get healthSyncClearSelection => 'Поништи избор';
+
+  @override
+  String healthSyncImportSelected(int count) {
+    return 'Увези изабране ($count)';
+  }
+
+  @override
+  String healthSyncImportedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Увезено је $count тренинга.',
+      few: 'Увезена су $count тренинга.',
+      one: 'Увезен је $count тренинг.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get healthSyncNoRouteLabel => 'Без GPS руте';
+
+  @override
+  String get healthSyncRouteWithheldLabel => 'Потребан је приступ рути';
+
+  @override
+  String get healthSyncEmptyState =>
+      'Није пронађен ниједан тренинг у изабраном периоду.';
+
+  @override
+  String get healthSyncEmptyAccessHintIos =>
+      'Ако неки тренинг недостаје, проверите у апликацији Здравље да ли Stride има дозволу да чита тренинге. iOS не обавештава Stride када је овај приступ искључен.';
+
+  @override
+  String get healthSyncRouteConsentGuidance =>
+      'Неки тренинзи се не могу увести док се не одобри приступ рутама вежбања. Отворите Health Connect → Дозволе и дозволите руте вежбања за Stride.';
+
+  @override
+  String get healthSyncNoRouteHintIos =>
+      'Тренинзи на отвореном без GPS руте шаљу се без мапе. Ако апликација Здравље приказује руту за неки од њих, у апликацији Здравље отворите свој профил, затим Апликације и услуге, изаберите Stride и укључите Руте тренинга.';
+
+  @override
+  String get healthSyncHistoryAccessGuidance =>
+      'Старији тренинзи се не приказују јер у Health Connect-у није одобрен приступ претходним подацима. Да бисте их увезли, дозволите „Приступ претходним подацима” за Stride у Health Connect-у.';
+
+  @override
+  String get healthSyncHistoryAccessGuidanceIos =>
+      'Старији тренинзи се не приказују јер Stride сме да чита само вашу недавну историју у апликацији Здравље. Да бисте их увезли, отворите апликацију Здравље, додирните своју слику профила, затим Апликације и услуге, изаберите Stride и дозволите му да чита целу историју.';
+
+  @override
+  String get healthSyncReviewAccess => 'Прегледај приступ';
+
+  @override
+  String get healthSyncAutoSyncTitle => 'Аутоматски увоз';
+
+  @override
+  String get healthSyncAutoSyncSubtitle =>
+      'Нове тренинге, када се апликација отвори и, ако је дозвољено, у позадини.';
+
+  @override
+  String get healthSyncStopImporting => 'Заустави увоз';
+
+  @override
+  String get healthSyncStopImportingTitle => 'Зауставити увоз тренинга?';
+
+  @override
+  String get healthSyncStopImportingMessage =>
+      'Аутоматски увоз се искључује и овај телефон заборавља које је тренинге увезао за овај сервер. Увезене активности остају у вашој историји, а Stride задржава приступ здравственим подацима.';
+
+  @override
+  String get healthSyncBadgeNonImportable => 'Није могуће увести';
+
+  @override
+  String get healthSaveToggleLabel => 'Чувај снимке';
+
+  @override
+  String get healthSaveToggleDescriptionIos =>
+      'Сваки тренинг снимљен на овом iPhone уређају додаје се у Apple Health, са рутом, раздаљином и пулсом. Apple Watch сам чува своје тренинге.';
+
+  @override
+  String get healthSaveToggleDescriptionAndroid =>
+      'Сваки тренинг снимљен на овом телефону или на Wear OS сату додаје се у Health Connect, са рутом, раздаљином и пулсом.';
+
+  @override
+  String get healthSaveAccessMissing => 'Stride нема дозволу да чува тренинге.';
+
+  @override
+  String get healthSyncViewAvailable => 'Доступно';
+
+  @override
+  String get healthSyncViewImported => 'Увезено';
+
+  @override
+  String get healthSyncDateRange => 'Период тренинга';
+
+  @override
+  String get healthSyncRange30Days => 'Последњих 30 дана';
+
+  @override
+  String get healthSyncRange3Months => 'Последња 3 месеца';
+
+  @override
+  String get healthSyncRange6Months => 'Последњих 6 месеци';
+
+  @override
+  String get healthSyncRangeYear => 'Последња година';
+
+  @override
+  String get healthSyncRangeAll => 'Цела историја';
+
+  @override
+  String get healthSyncRangeCustom => 'Прилагођени период';
+
+  @override
+  String get healthSyncImportedEmpty => 'Нема увезених тренинга за ову везу.';
+
+  @override
+  String healthSyncImportedAt(String dateTime) {
+    return 'Увезено: $dateTime';
+  }
+
+  @override
+  String get healthSyncRestore => 'Врати';
+
+  @override
+  String get sensorsTitle => 'Сензори';
+
+  @override
+  String get sensorsSettingsSubtitle => 'Мерачи пулса и други спољни сензори';
+
+  @override
+  String get sensorsHeartRateSection => 'Пулс';
+
+  @override
+  String get sensorsHeartRateHelp =>
+      'Упарите Bluetooth мерач пулса да бисте видели свој пулс уживо.';
+
+  @override
+  String get sensorsBluetoothOff =>
+      'Bluetooth је искључен. Укључите га да бисте повезали сензор.';
+
+  @override
+  String get sensorsBluetoothUnauthorized =>
+      'Дозволите приступ Bluetooth-у да бисте повезали сензор.';
+
+  @override
+  String get sensorsBluetoothUnsupported =>
+      'Овај уређај не подржава Bluetooth Low Energy.';
+
+  @override
+  String get sensorsScan => 'Тражи сензоре';
+
+  @override
+  String get sensorsScanning => 'Тражење…';
+
+  @override
+  String get sensorsStopScan => 'Заустави';
+
+  @override
+  String get sensorsNoDevices => 'Још нема пронађених сензора пулса.';
+
+  @override
+  String get sensorsAvailableSection => 'Доступни сензори';
+
+  @override
+  String get sensorsSavedSection => 'Сачувани сензор';
+
+  @override
+  String get sensorsConnect => 'Повежи';
+
+  @override
+  String get sensorsConnecting => 'Повезивање…';
+
+  @override
+  String get sensorsConnected => 'Повезано';
+
+  @override
+  String get sensorsDisconnect => 'Прекини везу';
+
+  @override
+  String get sensorsForget => 'Заборави';
+
+  @override
+  String get sensorsConnectionFailed =>
+      'Повезивање није успело. Покушајте поново.';
+
+  @override
+  String get sensorsPermissionRequired =>
+      'За проналажење сензора потребна је дозвола за Bluetooth.';
+
+  @override
+  String get sensorsUnknownDevice => 'Непознат сензор';
+
+  @override
+  String sensorsBpm(String bpm) {
+    return '$bpm bpm';
+  }
+
+  @override
+  String get sensorsPowerSection => 'Снага';
+
+  @override
+  String get sensorsPowerHelp =>
+      'Упарите Bluetooth мерач снаге да бисте видели своју снагу уживо.';
+
+  @override
+  String get sensorsNoPowerDevices => 'Још нема пронађених мерача снаге.';
+
+  @override
+  String sensorsWatts(String watts) {
+    return '$watts W';
+  }
+
+  @override
+  String get sensorsCadenceSection => 'Каденца';
+
+  @override
+  String get sensorsCadenceHelp =>
+      'Упарите Bluetooth сензор каденце да бисте видели своју каденцу уживо.';
+
+  @override
+  String get sensorsNoCadenceDevices => 'Још нема пронађених сензора каденце.';
+
+  @override
+  String sensorsRpm(String rpm) {
+    return '$rpm rpm';
+  }
+
+  @override
+  String get diagnosticsRemoteTitle => 'Удаљено пријављивање падова';
+
+  @override
+  String get diagnosticsRemoteEnable => 'Шаљи извештаје о падовима';
+
+  @override
+  String get diagnosticsRemoteEnableSubtitle =>
+      'Шаљи извештаје о падовима и грешкама на дијагностички сервер. Независно је од локалне дијагностике; можеш укључити обоје, једно или ништа.';
+
+  @override
+  String get diagnosticsRemoteActive => 'Извештаји о падовима се шаљу';
+
+  @override
+  String get diagnosticsRemoteNeedsServer =>
+      'Удаљено пријављивање падова није доступно у овој верзији.';
+
+  @override
+  String unitMeter(String value) {
+    return '$value м';
+  }
+
+  @override
+  String unitKilometer(String value) {
+    return '$value км';
+  }
+
+  @override
+  String unitFoot(String value) {
+    return '$value ст';
+  }
+
+  @override
+  String unitMile(String value) {
+    return '$value ми';
+  }
+
+  @override
+  String unitKilometersPerHour(String value) {
+    return '$value км/ч';
+  }
+
+  @override
+  String unitMilesPerHour(String value) {
+    return '$value ми/ч';
+  }
+
+  @override
+  String unitMinutesPerKilometer(String value) {
+    return '$value мин/км';
+  }
+
+  @override
+  String unitMinutesPerMile(String value) {
+    return '$value мин/ми';
+  }
+
+  @override
+  String unitBpm(String value) {
+    return '$value bpm';
+  }
+
+  @override
+  String unitWatt(String value) {
+    return '$value W';
+  }
+
+  @override
+  String unitRpm(String value) {
+    return '$value rpm';
+  }
+
+  @override
+  String get unitsTitle => 'Јединице';
+
+  @override
+  String get unitsSubtitle =>
+      'Јединице за раздаљину, брзину и надморску висину';
+
+  @override
+  String get unitsSystemDefault => 'Према региону уређаја';
+
+  @override
+  String get unitsMetric => 'Метричке (км)';
+
+  @override
+  String get unitsImperial => 'Империјалне (ми)';
+
+  @override
+  String get errorInsecureRedirectRejected =>
+      'Сервер је покушао да преусмери на небезбедну везу. Захтев је блокиран ради заштите ваших акредитива.';
+
+  @override
+  String get errorTooManyRedirects =>
+      'Сервер је преусмеравао превише пута. Проверите адресу сервера.';
+
+  @override
+  String get audioAnnouncementsTitle => 'Гласовна обавештења';
+
+  @override
+  String get audioAnnouncementsSubtitle =>
+      'Гласовна ажурирања о раздаљини, времену, темпу или брзини';
+
+  @override
+  String get audioAnnouncementsMasterSwitch => 'Најави напредак активности';
+
+  @override
+  String get audioAnnouncementsMasterSwitchSubtitle =>
+      'Изговара вашу раздаљину, време, темпо или брзину током снимања';
+
+  @override
+  String get audioAnnouncementsDuckSwitch => 'Стишај други звук током говора';
+
+  @override
+  String get audioAnnouncementsDuckSwitchSubtitle =>
+      'Привремено смањује јачину другог звука током сваког обавештења';
+
+  @override
+  String get audioAnnouncementsActivitiesHeader =>
+      'Обавештавај током ових активности';
+
+  @override
+  String get audioAnnouncementsByDistance => 'Раздаљина';
+
+  @override
+  String get audioAnnouncementsByTime => 'Време';
+
+  @override
+  String audioAnnouncementsIntervalDistance(String value, String unit) {
+    return 'Сваких $value $unit';
+  }
+
+  @override
+  String audioAnnouncementsIntervalTime(String minutes) {
+    return 'Сваких $minutes мин';
+  }
+
+  @override
+  String get audioAnnouncementsDecreaseInterval => 'Смањи интервал';
+
+  @override
+  String get audioAnnouncementsIncreaseInterval => 'Повећај интервал';
+
+  @override
+  String get audioAnnouncementsPreview => 'Пусти пример';
+
+  @override
+  String get audioAnnouncementsPreviewUnavailable =>
+      'Преглед најаве није доступан на овом уређају';
+
+  @override
+  String get audioAnnouncementsAppliesNextRecording =>
+      'Промене важе за следеће снимање.';
+
+  @override
+  String get recordingViewStats => 'Статистика';
+
+  @override
+  String get activitySplitCurrent => 'Тренутна деоница';
+
+  @override
+  String get activitySplitLast => 'Последња деоница';
+
+  @override
+  String get activityLap => 'Круг';
+
+  @override
+  String activityLapNumber(int number) {
+    return 'Круг $number';
+  }
+
+  @override
+  String get activityLapLast => 'Последњи круг';
+
+  @override
+  String activityLapProgress(String duration, String distance) {
+    return '$duration · $distance';
+  }
+
+  @override
+  String activityLapSummary(
+    String duration,
+    String distance,
+    String paceOrSpeed,
+  ) {
+    return '$duration · $distance · $paceOrSpeed';
+  }
+
+  @override
+  String get activityLapsHeading => 'Кругови';
+
+  @override
+  String get recordingScreenSettingsTitle => 'Екран снимања';
+
+  @override
+  String get recordingScreenSettingsSubtitle =>
+      'Шта снимање приказује при покретању';
+
+  @override
+  String get recordingScreenSettingsDescription =>
+      'Изаберите приказ којим почиње ново снимање. У сваком тренутку можете да пребацујете између статистике и мапе; пребацивање не мења ово подешавање.';
+
+  @override
+  String get splitSettingsTitle => 'Деонице';
+
+  @override
+  String get splitSettingsSubtitle => 'Дужина деонице за сваку активност';
+
+  @override
+  String get splitSettingsDescription =>
+      'Деонице се приказују током снимања, а обавештења се изговарају на крају сваке деонице.';
+
+  @override
+  String get favoriteActivitiesSettingsTitle => 'Омиљене активности';
+
+  @override
+  String get favoriteActivitiesSettingsSubtitle => 'Активности приказане прве';
+
+  @override
+  String get favoriteActivitiesSettingsDescription =>
+      'Ове четири активности приказују се прве када бирате активност, у апликацији и на сату. Остале су под Више активности.';
+
+  @override
+  String favoriteActivitiesSlot(int position) {
+    return 'Омиљена $position';
+  }
+
+  @override
+  String get audioAnnouncementsSplitNote =>
+      'Обавештења се изговарају на крају сваке деонице. Дужину деонице подесите у Деонице.';
+
+  @override
+  String get recordingViewMap => 'Мапа';
+
+  @override
+  String audioAnnouncementsSpokenMessage(
+    String distance,
+    String duration,
+    String lapMetric,
+    String overallMetric,
+  ) {
+    return 'Раздаљина $distance. Време $duration. Круг: $lapMetric. Укупно: $overallMetric.';
+  }
+
+  @override
+  String get audioAnnouncementsNoPace => 'Нема темпа';
+
+  @override
+  String audioAnnouncementsSpokenLap(
+    String lap,
+    String duration,
+    String distance,
+    String lapMetric,
+  ) {
+    return 'Круг $lap. Време $duration. Раздаљина $distance. $lapMetric.';
+  }
+
+  @override
+  String get errorSyncFailed => 'Синхронизација са сервером није успела';
+}

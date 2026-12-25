@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="activity_recording_notification_text">Aktivität wird aufgezeichnet</string>
+    <string name="activity_recording_notification_starting">Aufzeichnung wird gestartet</string>
+    <string name="activity_recording_channel_name">Aktivitätsaufzeichnung</string>
+    <string name="activity_recording_channel_description">Dauerhafte Benachrichtigung, die während der Aufzeichnung einer Aktivität angezeigt wird.</string>
+    <string name="activity_recording_interrupted_title">Aufzeichnung unterbrochen</string>
+    <string name="activity_recording_interrupted_text">Zum Fortsetzen tippen</string>
+    <string name="activity_recording_alert_channel_name">Aufzeichnungswarnungen</string>
+    <string name="activity_recording_alert_channel_description">Wird angezeigt, wenn eine Aufzeichnung stoppt, während Stride im Hintergrund läuft.</string>
+    <string name="health_rationale_title">Gesundheitsdaten in Stride</string>
+    <string name="health_rationale_usage">Stride liest Trainingseinheiten, Routen, Herzfrequenz und Distanz nur, um Aktivitäten zu importieren: ausgewählte und, bei aktiviertem automatischem Import, neue im Hintergrund.</string>
+    <string name="health_rationale_write">Stride schreibt deine aufgezeichneten Trainings mit Route, Distanz und Herzfrequenz außerdem in Health Connect. Du kannst das in den Einstellungen der App ausschalten.</string>
+    <string name="health_rationale_storage">Ausgewählte Routendaten werden auf diesem Gerät gespeichert und nur auf den Stride-Server hochgeladen, mit dem du dich verbindest.</string>
+    <string name="health_rationale_privacy_policy">Datenschutzerklärung</string>
+</resources>

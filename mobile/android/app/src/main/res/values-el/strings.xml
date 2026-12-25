@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="activity_recording_notification_text">Καταγραφή δραστηριότητας</string>
+    <string name="activity_recording_notification_starting">Έναρξη καταγραφής</string>
+    <string name="activity_recording_channel_name">Καταγραφή δραστηριότητας</string>
+    <string name="activity_recording_channel_description">Μόνιμη ειδοποίηση που εμφανίζεται κατά την καταγραφή μιας δραστηριότητας.</string>
+    <string name="activity_recording_interrupted_title">Η καταγραφή διακόπηκε</string>
+    <string name="activity_recording_interrupted_text">Πατήστε για συνέχεια</string>
+    <string name="activity_recording_alert_channel_name">Ειδοποιήσεις καταγραφής</string>
+    <string name="activity_recording_alert_channel_description">Εμφανίζεται όταν μια καταγραφή σταματά ενώ το Stride εκτελείται στο παρασκήνιο.</string>
+    <string name="health_rationale_title">Δεδομένα υγείας του Stride</string>
+    <string name="health_rationale_usage">Το Stride διαβάζει προπονήσεις, διαδρομές, καρδιακό ρυθμό και απόσταση μόνο για την εισαγωγή δραστηριοτήτων: επιλεγμένων και, με ενεργή την αυτόματη εισαγωγή, νέων στο παρασκήνιο.</string>
+    <string name="health_rationale_write">Το Stride γράφει επίσης στο Health Connect τις προπονήσεις που καταγράφετε, με τη διαδρομή, την απόσταση και τον καρδιακό ρυθμό. Μπορείτε να το απενεργοποιήσετε στις ρυθμίσεις της εφαρμογής.</string>
+    <string name="health_rationale_storage">Τα δεδομένα των επιλεγμένων διαδρομών αποθηκεύονται σε αυτήν τη συσκευή και μεταφορτώνονται μόνο στον διακομιστή Stride στον οποίο συνδέεστε.</string>
+    <string name="health_rationale_privacy_policy">Πολιτική απορρήτου</string>
+</resources>

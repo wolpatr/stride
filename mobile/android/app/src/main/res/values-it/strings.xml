@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="activity_recording_notification_text">Registrazione dell\'attività</string>
+    <string name="activity_recording_notification_starting">Avvio di una registrazione</string>
+    <string name="activity_recording_channel_name">Registrazione attività</string>
+    <string name="activity_recording_channel_description">Notifica persistente mostrata durante la registrazione di un\'attività.</string>
+    <string name="activity_recording_interrupted_title">Registrazione interrotta</string>
+    <string name="activity_recording_interrupted_text">Tocca per riprendere</string>
+    <string name="activity_recording_alert_channel_name">Avvisi di registrazione</string>
+    <string name="activity_recording_alert_channel_description">Mostrato quando una registrazione si interrompe mentre Stride è in background.</string>
+    <string name="health_rationale_title">Dati sanitari di Stride</string>
+    <string name="health_rationale_usage">Stride legge allenamenti, percorsi, frequenza cardiaca e distanza solo per importare attività: quelle selezionate e, con l\'importazione automatica attiva, quelle nuove in background.</string>
+    <string name="health_rationale_write">Stride scrive anche in Health Connect gli allenamenti che registri, con percorso, distanza e frequenza cardiaca. Puoi disattivarlo nelle impostazioni dell\'app.</string>
+    <string name="health_rationale_storage">I dati dei percorsi selezionati vengono memorizzati su questo dispositivo e caricati solo sul server Stride a cui ti connetti.</string>
+    <string name="health_rationale_privacy_policy">Informativa sulla privacy</string>
+</resources>

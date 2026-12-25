@@ -1,0 +1,1509 @@
+{
+  "description": "Shared AnnouncementScheduler vectors (onFix / onElapsedTime). Loaded by the Kotlin and Swift tests. 'config' plus optional 'initial' use the field names of AnnouncementStateData ('initial.filter' is the AnnouncementDistanceFilter progress); the state carries across steps and is checked after every step ('expectState', 1e-6 tolerance on doubles). A fix step's 'timeMillis' is the fix's own time, which the filter judges speed by; 'maxSpeedMetersPerSecond' is the run cap from track_outlier_filter_vectors.json. Announcement text uses literal templates so only structured values are compared. Distance is geodesic (geodesic_distance_vectors.json): latitude steps of 0.0027 degrees near 38.7 N are ~299.73 m. Expected values were produced by the Kotlin AnnouncementScheduler from the filter and distance the other two fixtures pin, and checked by hand: a segment's first fix is held until the next fix settles it, and a fix faster than the cap adds nothing.",
+  "cases": [
+    {
+      "name": "distance interval announces each kilometre once",
+      "config": {
+        "enabled": true,
+        "intervalUnit": "distance",
+        "distanceIntervalMeters": 1000.0,
+        "timeIntervalSeconds": 300,
+        "useImperialUnits": false,
+        "metric": "pace",
+        "languageTag": "en-US",
+        "distanceUnitTemplate": "{value} km",
+        "metricUnitTemplate": "{value} min/km",
+        "metricLabel": "Pace",
+        "messageTemplate": "D[{distance}] T[{duration}] L[{lapMetric}] O[{overallMetric}]",
+        "maxSpeedMetersPerSecond": 12.0
+      },
+      "steps": [
+        {
+          "type": "fix",
+          "latitude": 38.7,
+          "longitude": -9.1,
+          "timeMillis": 1767225600000,
+          "elapsedSeconds": 0,
+          "isNewSegment": false,
+          "expectAnnouncements": [],
+          "expectState": {
+            "cumulativeDistanceMeters": 0.0,
+            "lastAnnouncedDistanceIndex": 0,
+            "lastAnnouncedTimeIndex": 0,
+            "lastElapsedSeconds": 0,
+            "lastAnnouncementDistanceMeters": 0.0,
+            "lastAnnouncementElapsedSeconds": 0
+          }
+        },
+        {
+          "type": "fix",
+          "latitude": 38.7027,
+          "longitude": -9.1,
+          "timeMillis": 1767225690000,
+          "elapsedSeconds": 90,
+          "isNewSegment": false,
+          "expectAnnouncements": [],
+          "expectState": {
+            "cumulativeDistanceMeters": 299.72643,
+            "lastAnnouncedDistanceIndex": 0,
+            "lastAnnouncedTimeIndex": 0,
+            "lastElapsedSeconds": 90,
+            "lastAnnouncementDistanceMeters": 0.0,
+            "lastAnnouncementElapsedSeconds": 0
+          }
+        },
+        {
+          "type": "fix",
+          "latitude": 38.7054,
+          "longitude": -9.1,
+          "timeMillis": 1767225780000,
+          "elapsedSeconds": 180,
+          "isNewSegment": false,
+          "expectAnnouncements": [],
+          "expectState": {
+            "cumulativeDistanceMeters": 599.452999,
+            "lastAnnouncedDistanceIndex": 0,
+            "lastAnnouncedTimeIndex": 0,
+            "lastElapsedSeconds": 180,
+            "lastAnnouncementDistanceMeters": 0.0,
+            "lastAnnouncementElapsedSeconds": 0
+          }
+        },
+        {
+          "type": "fix",
+          "latitude": 38.7081,
+          "longitude": -9.1,
+          "timeMillis": 1767225870000,
+          "elapsedSeconds": 270,
+          "isNewSegment": false,
+          "expectAnnouncements": [],
+          "expectState": {
+            "cumulativeDistanceMeters": 899.179707,
+            "lastAnnouncedDistanceIndex": 0,
+            "lastAnnouncedTimeIndex": 0,
+            "lastElapsedSeconds": 270,
+            "lastAnnouncementDistanceMeters": 0.0,
+            "lastAnnouncementElapsedSeconds": 0
+          }
+        },
+        {
+          "type": "fix",
+          "latitude": 38.7108,
+          "longitude": -9.1,
+          "timeMillis": 1767225960000,
+          "elapsedSeconds": 360,
+          "isNewSegment": false,
+          "expectAnnouncements": [
+            "D[1.0 km] T[5:00] L[Pace 5:00 min/km] O[Pace 5:00 min/km]"
+          ],
+          "expectState": {
+            "cumulativeDistanceMeters": 1198.906554,
+            "lastAnnouncedDistanceIndex": 1,
+            "lastAnnouncedTimeIndex": 0,
+            "lastElapsedSeconds": 360,
+            "lastAnnouncementDistanceMeters": 1000.0,
+            "lastAnnouncementElapsedSeconds": 300
+          }
+        },
+        {
+          "type": "fix",
+          "latitude": 38.71107,
+          "longitude": -9.1,
+          "timeMillis": 1767225965000,
+          "elapsedSeconds": 365,
+          "isNewSegment": false,
+          "expectAnnouncements": [],
+          "expectState": {
+            "cumulativeDistanceMeters": 1228.879246,
+            "lastAnnouncedDistanceIndex": 1,
+            "lastAnnouncedTimeIndex": 0,
+            "lastElapsedSeconds": 365,
+            "lastAnnouncementDistanceMeters": 1000.0,
+            "lastAnnouncementElapsedSeconds": 300
+          }
+        },
+        {
+          "type": "fix",
+          "latitude": 38.7189,
+          "longitude": -9.1,
+          "timeMillis": 1767226230000,
+          "elapsedSeconds": 630,
+          "isNewSegment": false,
+          "expectAnnouncements": [
+            "D[2.0 km] T[10:00] L[Pace 5:00 min/km] O[Pace 5:00 min/km]"
+          ],
+          "expectState": {
+            "cumulativeDistanceMeters": 2098.087926,
+            "lastAnnouncedDistanceIndex": 2,
+            "lastAnnouncedTimeIndex": 0,
+            "lastElapsedSeconds": 630,
+            "lastAnnouncementDistanceMeters": 2000.0,
+            "lastAnnouncementElapsedSeconds": 600
+          }
+        },
+        {
+          "type": "fix",
+          "latitude": 38.7216,
+          "longitude": -9.1,
+          "timeMillis": 1767226320000,
+          "elapsedSeconds": 720,
+          "isNewSegment": false,
+          "expectAnnouncements": [],
+          "expectState": {
+            "cumulativeDistanceMeters": 2397.815328,
+            "lastAnnouncedDistanceIndex": 2,
+            "lastAnnouncedTimeIndex": 0,
+            "lastElapsedSeconds": 720,
+            "lastAnnouncementDistanceMeters": 2000.0,
+            "lastAnnouncementElapsedSeconds": 600
+          }
+        }
+      ]
+    },
+    {
+      "name": "gap skipping two kilometres announces only the latest",
+      "config": {
+        "enabled": true,
+        "intervalUnit": "distance",
+        "distanceIntervalMeters": 1000.0,
+        "timeIntervalSeconds": 300,
+        "useImperialUnits": false,
+        "metric": "pace",
+        "languageTag": "en-US",
+        "distanceUnitTemplate": "{value} km",
+        "metricUnitTemplate": "{value} min/km",
+        "metricLabel": "Pace",
+        "messageTemplate": "D[{distance}] T[{duration}] L[{lapMetric}] O[{overallMetric}]",
+        "maxSpeedMetersPerSecond": 12.0
+      },
+      "steps": [
+        {
+          "type": "fix",
+          "latitude": 38.7,
+          "longitude": -9.1,
+          "timeMillis": 1767225600000,
+          "elapsedSeconds": 0,
+          "isNewSegment": false,
+          "expectAnnouncements": [],
+          "expectState": {
+            "cumulativeDistanceMeters": 0.0,
+            "lastAnnouncedDistanceIndex": 0,
+            "lastAnnouncedTimeIndex": 0,
+            "lastElapsedSeconds": 0,
+            "lastAnnouncementDistanceMeters": 0.0,
+            "lastAnnouncementElapsedSeconds": 0
+          }
+        },
+        {
+          "type": "fix",
+          "latitude": 38.7027,
+          "longitude": -9.1,
+          "timeMillis": 1767225660000,
+          "elapsedSeconds": 60,
+          "isNewSegment": false,
+          "expectAnnouncements": [],
+          "expectState": {
+            "cumulativeDistanceMeters": 299.72643,
+            "lastAnnouncedDistanceIndex": 0,
+            "lastAnnouncedTimeIndex": 0,
+            "lastElapsedSeconds": 60,
+            "lastAnnouncementDistanceMeters": 0.0,
+            "lastAnnouncementElapsedSeconds": 0
+          }
+        },
+        {
+          "type": "fix",
+          "latitude": 38.7272,
+          "longitude": -9.1,
+          "timeMillis": 1767226300000,
+          "elapsedSeconds": 700,
+          "isNewSegment": false,
+          "expectAnnouncements": [
+            "D[3.0 km] T[11:35] L[Pace 3:52 min/km] O[Pace 3:52 min/km]"
+          ],
+          "expectState": {
+            "cumulativeDistanceMeters": 3019.472603,
+            "lastAnnouncedDistanceIndex": 3,
+            "lastAnnouncedTimeIndex": 0,
+            "lastElapsedSeconds": 700,
+            "lastAnnouncementDistanceMeters": 3000.0,
+            "lastAnnouncementElapsedSeconds": 695
+          }
+        }
+      ]
+    },
+    {
+      "name": "new segment never counts as distance",
+      "config": {
+        "enabled": true,
+        "intervalUnit": "distance",
+        "distanceIntervalMeters": 1000.0,
+        "timeIntervalSeconds": 300,
+        "useImperialUnits": false,
+        "metric": "pace",
+        "languageTag": "en-US",
+        "distanceUnitTemplate": "{value} km",
+        "metricUnitTemplate": "{value} min/km",
+        "metricLabel": "Pace",
+        "messageTemplate": "D[{distance}] T[{duration}] L[{lapMetric}] O[{overallMetric}]",
+        "maxSpeedMetersPerSecond": 12.0
+      },
+      "steps": [
+        {
+          "type": "fix",
+          "latitude": 38.7,
+          "longitude": -9.1,
+          "timeMillis": 1767225600000,
+          "elapsedSeconds": 0,
+          "isNewSegment": false,
+          "expectAnnouncements": [],
+          "expectState": {
+            "cumulativeDistanceMeters": 0.0,
+            "lastAnnouncedDistanceIndex": 0,
+            "lastAnnouncedTimeIndex": 0,
+            "lastElapsedSeconds": 0,
+            "lastAnnouncementDistanceMeters": 0.0,
+            "lastAnnouncementElapsedSeconds": 0
+          }
+        },
+        {
+          "type": "fix",
+          "latitude": 38.7027,
+          "longitude": -9.1,
+          "timeMillis": 1767225660000,
+          "elapsedSeconds": 60,
+          "isNewSegment": false,
+          "expectAnnouncements": [],
+          "expectState": {
+            "cumulativeDistanceMeters": 299.72643,
+            "lastAnnouncedDistanceIndex": 0,
+            "lastAnnouncedTimeIndex": 0,
+            "lastElapsedSeconds": 60,
+            "lastAnnouncementDistanceMeters": 0.0,
+            "lastAnnouncementElapsedSeconds": 0
+          }
+        },
+        {
+          "type": "fix",
+          "latitude": 38.781,
+          "longitude": -9.1,
+          "timeMillis": 1767226500000,
+          "elapsedSeconds": 900,
+          "isNewSegment": true,
+          "expectAnnouncements": [],
+          "expectState": {
+            "cumulativeDistanceMeters": 299.72643,
+            "lastAnnouncedDistanceIndex": 0,
+            "lastAnnouncedTimeIndex": 0,
+            "lastElapsedSeconds": 60,
+            "lastAnnouncementDistanceMeters": 0.0,
+            "lastAnnouncementElapsedSeconds": 0
+          }
+        },
+        {
+          "type": "fix",
+          "latitude": 38.7837,
+          "longitude": -9.1,
+          "timeMillis": 1767226560000,
+          "elapsedSeconds": 960,
+          "isNewSegment": false,
+          "expectAnnouncements": [],
+          "expectState": {
+            "cumulativeDistanceMeters": 599.457025,
+            "lastAnnouncedDistanceIndex": 0,
+            "lastAnnouncedTimeIndex": 0,
+            "lastElapsedSeconds": 960,
+            "lastAnnouncementDistanceMeters": 0.0,
+            "lastAnnouncementElapsedSeconds": 0
+          }
+        },
+        {
+          "type": "fix",
+          "latitude": 38.7864,
+          "longitude": -9.1,
+          "timeMillis": 1767226620000,
+          "elapsedSeconds": 1020,
+          "isNewSegment": false,
+          "expectAnnouncements": [],
+          "expectState": {
+            "cumulativeDistanceMeters": 899.187759,
+            "lastAnnouncedDistanceIndex": 0,
+            "lastAnnouncedTimeIndex": 0,
+            "lastElapsedSeconds": 1020,
+            "lastAnnouncementDistanceMeters": 0.0,
+            "lastAnnouncementElapsedSeconds": 0
+          }
+        },
+        {
+          "type": "fix",
+          "latitude": 38.7891,
+          "longitude": -9.1,
+          "timeMillis": 1767226680000,
+          "elapsedSeconds": 1080,
+          "isNewSegment": false,
+          "expectAnnouncements": [
+            "D[1.0 km] T[17:20] L[Pace 17:20 min/km] O[Pace 17:20 min/km]"
+          ],
+          "expectState": {
+            "cumulativeDistanceMeters": 1198.918632,
+            "lastAnnouncedDistanceIndex": 1,
+            "lastAnnouncedTimeIndex": 0,
+            "lastElapsedSeconds": 1080,
+            "lastAnnouncementDistanceMeters": 1000.0,
+            "lastAnnouncementElapsedSeconds": 1040
+          }
+        },
+        {
+          "type": "fix",
+          "latitude": 38.7918,
+          "longitude": -9.1,
+          "timeMillis": 1767226740000,
+          "elapsedSeconds": 1140,
+          "isNewSegment": false,
+          "expectAnnouncements": [],
+          "expectState": {
+            "cumulativeDistanceMeters": 1498.649643,
+            "lastAnnouncedDistanceIndex": 1,
+            "lastAnnouncedTimeIndex": 0,
+            "lastElapsedSeconds": 1140,
+            "lastAnnouncementDistanceMeters": 1000.0,
+            "lastAnnouncementElapsedSeconds": 1040
+          }
+        }
+      ]
+    },
+    {
+      "name": "disabled schedule never accumulates",
+      "config": {
+        "enabled": false,
+        "intervalUnit": "distance",
+        "distanceIntervalMeters": 1000.0,
+        "timeIntervalSeconds": 300,
+        "useImperialUnits": false,
+        "metric": "pace",
+        "languageTag": "en-US",
+        "distanceUnitTemplate": "{value} km",
+        "metricUnitTemplate": "{value} min/km",
+        "metricLabel": "Pace",
+        "messageTemplate": "D[{distance}] T[{duration}] L[{lapMetric}] O[{overallMetric}]",
+        "maxSpeedMetersPerSecond": 12.0
+      },
+      "steps": [
+        {
+          "type": "fix",
+          "latitude": 38.7,
+          "longitude": -9.1,
+          "timeMillis": 1767225600000,
+          "elapsedSeconds": 0,
+          "isNewSegment": false,
+          "expectAnnouncements": [],
+          "expectState": {
+            "cumulativeDistanceMeters": 0.0,
+            "lastAnnouncedDistanceIndex": 0,
+            "lastAnnouncedTimeIndex": 0,
+            "lastElapsedSeconds": 0,
+            "lastAnnouncementDistanceMeters": 0.0,
+            "lastAnnouncementElapsedSeconds": 0
+          }
+        },
+        {
+          "type": "fix",
+          "latitude": 38.727,
+          "longitude": -9.1,
+          "timeMillis": 1767225700000,
+          "elapsedSeconds": 100,
+          "isNewSegment": false,
+          "expectAnnouncements": [],
+          "expectState": {
+            "cumulativeDistanceMeters": 0.0,
+            "lastAnnouncedDistanceIndex": 0,
+            "lastAnnouncedTimeIndex": 0,
+            "lastElapsedSeconds": 0,
+            "lastAnnouncementDistanceMeters": 0.0,
+            "lastAnnouncementElapsedSeconds": 0
+          }
+        },
+        {
+          "type": "elapsed",
+          "elapsedSeconds": 900,
+          "expectAnnouncements": [],
+          "expectState": {
+            "cumulativeDistanceMeters": 0.0,
+            "lastAnnouncedDistanceIndex": 0,
+            "lastAnnouncedTimeIndex": 0,
+            "lastElapsedSeconds": 0,
+            "lastAnnouncementDistanceMeters": 0.0,
+            "lastAnnouncementElapsedSeconds": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "distance schedule ignores elapsed callbacks",
+      "config": {
+        "enabled": true,
+        "intervalUnit": "distance",
+        "distanceIntervalMeters": 1000.0,
+        "timeIntervalSeconds": 300,
+        "useImperialUnits": false,
+        "metric": "pace",
+        "languageTag": "en-US",
+        "distanceUnitTemplate": "{value} km",
+        "metricUnitTemplate": "{value} min/km",
+        "metricLabel": "Pace",
+        "messageTemplate": "D[{distance}] T[{duration}] L[{lapMetric}] O[{overallMetric}]",
+        "maxSpeedMetersPerSecond": 12.0
+      },
+      "steps": [
+        {
+          "type": "fix",
+          "latitude": 38.7,
+          "longitude": -9.1,
+          "timeMillis": 1767225600000,
+          "elapsedSeconds": 0,
+          "isNewSegment": false,
+          "expectAnnouncements": [],
+          "expectState": {
+            "cumulativeDistanceMeters": 0.0,
+            "lastAnnouncedDistanceIndex": 0,
+            "lastAnnouncedTimeIndex": 0,
+            "lastElapsedSeconds": 0,
+            "lastAnnouncementDistanceMeters": 0.0,
+            "lastAnnouncementElapsedSeconds": 0
+          }
+        },
+        {
+          "type": "elapsed",
+          "elapsedSeconds": 5000,
+          "expectAnnouncements": [],
+          "expectState": {
+            "cumulativeDistanceMeters": 0.0,
+            "lastAnnouncedDistanceIndex": 0,
+            "lastAnnouncedTimeIndex": 0,
+            "lastElapsedSeconds": 0,
+            "lastAnnouncementDistanceMeters": 0.0,
+            "lastAnnouncementElapsedSeconds": 0
+          }
+        },
+        {
+          "type": "fix",
+          "latitude": 38.7054,
+          "longitude": -9.1,
+          "timeMillis": 1767225700000,
+          "elapsedSeconds": 100,
+          "isNewSegment": false,
+          "expectAnnouncements": [],
+          "expectState": {
+            "cumulativeDistanceMeters": 599.452999,
+            "lastAnnouncedDistanceIndex": 0,
+            "lastAnnouncedTimeIndex": 0,
+            "lastElapsedSeconds": 100,
+            "lastAnnouncementDistanceMeters": 0.0,
+            "lastAnnouncementElapsedSeconds": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "time interval announces from elapsed callbacks while stationary",
+      "config": {
+        "enabled": true,
+        "intervalUnit": "time",
+        "distanceIntervalMeters": 1000.0,
+        "timeIntervalSeconds": 300,
+        "useImperialUnits": false,
+        "metric": "pace",
+        "languageTag": "en-US",
+        "distanceUnitTemplate": "{value} km",
+        "metricUnitTemplate": "{value} min/km",
+        "metricLabel": "Pace",
+        "messageTemplate": "D[{distance}] T[{duration}] L[{lapMetric}] O[{overallMetric}]",
+        "maxSpeedMetersPerSecond": 12.0
+      },
+      "steps": [
+        {
+          "type": "fix",
+          "latitude": 38.7,
+          "longitude": -9.1,
+          "timeMillis": 1767225600000,
+          "elapsedSeconds": 0,
+          "isNewSegment": false,
+          "expectAnnouncements": [],
+          "expectState": {
+            "cumulativeDistanceMeters": 0.0,
+            "lastAnnouncedDistanceIndex": 0,
+            "lastAnnouncedTimeIndex": 0,
+            "lastElapsedSeconds": 0,
+            "lastAnnouncementDistanceMeters": 0.0,
+            "lastAnnouncementElapsedSeconds": 0
+          }
+        },
+        {
+          "type": "fix",
+          "latitude": 38.7027,
+          "longitude": -9.1,
+          "timeMillis": 1767225700000,
+          "elapsedSeconds": 100,
+          "isNewSegment": false,
+          "expectAnnouncements": [],
+          "expectState": {
+            "cumulativeDistanceMeters": 299.72643,
+            "lastAnnouncedDistanceIndex": 0,
+            "lastAnnouncedTimeIndex": 0,
+            "lastElapsedSeconds": 100,
+            "lastAnnouncementDistanceMeters": 0.0,
+            "lastAnnouncementElapsedSeconds": 0
+          }
+        },
+        {
+          "type": "elapsed",
+          "elapsedSeconds": 299,
+          "expectAnnouncements": [],
+          "expectState": {
+            "cumulativeDistanceMeters": 299.72643,
+            "lastAnnouncedDistanceIndex": 0,
+            "lastAnnouncedTimeIndex": 0,
+            "lastElapsedSeconds": 299,
+            "lastAnnouncementDistanceMeters": 0.0,
+            "lastAnnouncementElapsedSeconds": 0
+          }
+        },
+        {
+          "type": "elapsed",
+          "elapsedSeconds": 300,
+          "expectAnnouncements": [
+            "D[0.3 km] T[5:00] L[Pace 16:41 min/km] O[Pace 16:41 min/km]"
+          ],
+          "expectState": {
+            "cumulativeDistanceMeters": 299.72643,
+            "lastAnnouncedDistanceIndex": 0,
+            "lastAnnouncedTimeIndex": 1,
+            "lastElapsedSeconds": 300,
+            "lastAnnouncementDistanceMeters": 299.72643,
+            "lastAnnouncementElapsedSeconds": 300
+          }
+        },
+        {
+          "type": "elapsed",
+          "elapsedSeconds": 301,
+          "expectAnnouncements": [],
+          "expectState": {
+            "cumulativeDistanceMeters": 299.72643,
+            "lastAnnouncedDistanceIndex": 0,
+            "lastAnnouncedTimeIndex": 1,
+            "lastElapsedSeconds": 301,
+            "lastAnnouncementDistanceMeters": 299.72643,
+            "lastAnnouncementElapsedSeconds": 300
+          }
+        },
+        {
+          "type": "elapsed",
+          "elapsedSeconds": 650,
+          "expectAnnouncements": [
+            "D[0.3 km] T[10:00] L[Pace] O[Pace 33:22 min/km]"
+          ],
+          "expectState": {
+            "cumulativeDistanceMeters": 299.72643,
+            "lastAnnouncedDistanceIndex": 0,
+            "lastAnnouncedTimeIndex": 2,
+            "lastElapsedSeconds": 650,
+            "lastAnnouncementDistanceMeters": 299.72643,
+            "lastAnnouncementElapsedSeconds": 600
+          }
+        },
+        {
+          "type": "elapsed",
+          "elapsedSeconds": 900,
+          "expectAnnouncements": [
+            "D[0.3 km] T[15:00] L[Pace] O[Pace 50:03 min/km]"
+          ],
+          "expectState": {
+            "cumulativeDistanceMeters": 299.72643,
+            "lastAnnouncedDistanceIndex": 0,
+            "lastAnnouncedTimeIndex": 3,
+            "lastElapsedSeconds": 900,
+            "lastAnnouncementDistanceMeters": 299.72643,
+            "lastAnnouncementElapsedSeconds": 900
+          }
+        },
+        {
+          "type": "elapsed",
+          "elapsedSeconds": 905,
+          "expectAnnouncements": [],
+          "expectState": {
+            "cumulativeDistanceMeters": 299.72643,
+            "lastAnnouncedDistanceIndex": 0,
+            "lastAnnouncedTimeIndex": 3,
+            "lastElapsedSeconds": 905,
+            "lastAnnouncementDistanceMeters": 299.72643,
+            "lastAnnouncementElapsedSeconds": 900
+          }
+        }
+      ]
+    },
+    {
+      "name": "time interval interpolates distance at a fix",
+      "config": {
+        "enabled": true,
+        "intervalUnit": "time",
+        "distanceIntervalMeters": 1000.0,
+        "timeIntervalSeconds": 300,
+        "useImperialUnits": false,
+        "metric": "pace",
+        "languageTag": "en-US",
+        "distanceUnitTemplate": "{value} km",
+        "metricUnitTemplate": "{value} min/km",
+        "metricLabel": "Pace",
+        "messageTemplate": "D[{distance}] T[{duration}] L[{lapMetric}] O[{overallMetric}]",
+        "maxSpeedMetersPerSecond": 12.0
+      },
+      "steps": [
+        {
+          "type": "fix",
+          "latitude": 38.7,
+          "longitude": -9.1,
+          "timeMillis": 1767225600000,
+          "elapsedSeconds": 0,
+          "isNewSegment": false,
+          "expectAnnouncements": [],
+          "expectState": {
+            "cumulativeDistanceMeters": 0.0,
+            "lastAnnouncedDistanceIndex": 0,
+            "lastAnnouncedTimeIndex": 0,
+            "lastElapsedSeconds": 0,
+            "lastAnnouncementDistanceMeters": 0.0,
+            "lastAnnouncementElapsedSeconds": 0
+          }
+        },
+        {
+          "type": "fix",
+          "latitude": 38.7054,
+          "longitude": -9.1,
+          "timeMillis": 1767225850000,
+          "elapsedSeconds": 250,
+          "isNewSegment": false,
+          "expectAnnouncements": [],
+          "expectState": {
+            "cumulativeDistanceMeters": 599.452999,
+            "lastAnnouncedDistanceIndex": 0,
+            "lastAnnouncedTimeIndex": 0,
+            "lastElapsedSeconds": 250,
+            "lastAnnouncementDistanceMeters": 0.0,
+            "lastAnnouncementElapsedSeconds": 0
+          }
+        },
+        {
+          "type": "fix",
+          "latitude": 38.7108,
+          "longitude": -9.1,
+          "timeMillis": 1767225950000,
+          "elapsedSeconds": 350,
+          "isNewSegment": false,
+          "expectAnnouncements": [
+            "D[0.9 km] T[5:00] L[Pace 5:34 min/km] O[Pace 5:34 min/km]"
+          ],
+          "expectState": {
+            "cumulativeDistanceMeters": 1198.906554,
+            "lastAnnouncedDistanceIndex": 0,
+            "lastAnnouncedTimeIndex": 1,
+            "lastElapsedSeconds": 350,
+            "lastAnnouncementDistanceMeters": 899.179776,
+            "lastAnnouncementElapsedSeconds": 300
+          }
+        },
+        {
+          "type": "fix",
+          "latitude": 38.7162,
+          "longitude": -9.1,
+          "timeMillis": 1767226190000,
+          "elapsedSeconds": 590,
+          "isNewSegment": false,
+          "expectAnnouncements": [],
+          "expectState": {
+            "cumulativeDistanceMeters": 1798.360663,
+            "lastAnnouncedDistanceIndex": 0,
+            "lastAnnouncedTimeIndex": 1,
+            "lastElapsedSeconds": 590,
+            "lastAnnouncementDistanceMeters": 899.179776,
+            "lastAnnouncementElapsedSeconds": 300
+          }
+        },
+        {
+          "type": "fix",
+          "latitude": 38.7189,
+          "longitude": -9.1,
+          "timeMillis": 1767226220000,
+          "elapsedSeconds": 620,
+          "isNewSegment": false,
+          "expectAnnouncements": [
+            "D[1.9 km] T[10:00] L[Pace 5:00 min/km] O[Pace 5:16 min/km]"
+          ],
+          "expectState": {
+            "cumulativeDistanceMeters": 2098.087926,
+            "lastAnnouncedDistanceIndex": 0,
+            "lastAnnouncedTimeIndex": 2,
+            "lastElapsedSeconds": 620,
+            "lastAnnouncementDistanceMeters": 1898.269751,
+            "lastAnnouncementElapsedSeconds": 600
+          }
+        }
+      ]
+    },
+    {
+      "name": "elapsed time never moves backwards",
+      "config": {
+        "enabled": true,
+        "intervalUnit": "time",
+        "distanceIntervalMeters": 1000.0,
+        "timeIntervalSeconds": 300,
+        "useImperialUnits": false,
+        "metric": "pace",
+        "languageTag": "en-US",
+        "distanceUnitTemplate": "{value} km",
+        "metricUnitTemplate": "{value} min/km",
+        "metricLabel": "Pace",
+        "messageTemplate": "D[{distance}] T[{duration}] L[{lapMetric}] O[{overallMetric}]",
+        "maxSpeedMetersPerSecond": 12.0
+      },
+      "steps": [
+        {
+          "type": "fix",
+          "latitude": 38.7,
+          "longitude": -9.1,
+          "timeMillis": 1767225600000,
+          "elapsedSeconds": 0,
+          "isNewSegment": false,
+          "expectAnnouncements": [],
+          "expectState": {
+            "cumulativeDistanceMeters": 0.0,
+            "lastAnnouncedDistanceIndex": 0,
+            "lastAnnouncedTimeIndex": 0,
+            "lastElapsedSeconds": 0,
+            "lastAnnouncementDistanceMeters": 0.0,
+            "lastAnnouncementElapsedSeconds": 0
+          }
+        },
+        {
+          "type": "fix",
+          "latitude": 38.7027,
+          "longitude": -9.1,
+          "timeMillis": 1767226000000,
+          "elapsedSeconds": 400,
+          "isNewSegment": false,
+          "expectAnnouncements": [
+            "D[0.2 km] T[5:00] L[Pace 22:15 min/km] O[Pace 22:15 min/km]"
+          ],
+          "expectState": {
+            "cumulativeDistanceMeters": 299.72643,
+            "lastAnnouncedDistanceIndex": 0,
+            "lastAnnouncedTimeIndex": 1,
+            "lastElapsedSeconds": 400,
+            "lastAnnouncementDistanceMeters": 224.794823,
+            "lastAnnouncementElapsedSeconds": 300
+          }
+        },
+        {
+          "type": "fix",
+          "latitude": 38.7054,
+          "longitude": -9.1,
+          "timeMillis": 1767225800000,
+          "elapsedSeconds": 200,
+          "isNewSegment": false,
+          "expectAnnouncements": [],
+          "expectState": {
+            "cumulativeDistanceMeters": 599.452999,
+            "lastAnnouncedDistanceIndex": 0,
+            "lastAnnouncedTimeIndex": 1,
+            "lastElapsedSeconds": 400,
+            "lastAnnouncementDistanceMeters": 224.794823,
+            "lastAnnouncementElapsedSeconds": 300
+          }
+        },
+        {
+          "type": "elapsed",
+          "elapsedSeconds": 250,
+          "expectAnnouncements": [],
+          "expectState": {
+            "cumulativeDistanceMeters": 599.452999,
+            "lastAnnouncedDistanceIndex": 0,
+            "lastAnnouncedTimeIndex": 1,
+            "lastElapsedSeconds": 400,
+            "lastAnnouncementDistanceMeters": 224.794823,
+            "lastAnnouncementElapsedSeconds": 300
+          }
+        },
+        {
+          "type": "elapsed",
+          "elapsedSeconds": 600,
+          "expectAnnouncements": [
+            "D[0.6 km] T[10:00] L[Pace 13:21 min/km] O[Pace 16:41 min/km]"
+          ],
+          "expectState": {
+            "cumulativeDistanceMeters": 599.452999,
+            "lastAnnouncedDistanceIndex": 0,
+            "lastAnnouncedTimeIndex": 2,
+            "lastElapsedSeconds": 600,
+            "lastAnnouncementDistanceMeters": 599.452999,
+            "lastAnnouncementElapsedSeconds": 600
+          }
+        }
+      ]
+    },
+    {
+      "name": "imperial speed announcements every mile",
+      "config": {
+        "enabled": true,
+        "intervalUnit": "distance",
+        "distanceIntervalMeters": 1609.344,
+        "timeIntervalSeconds": 300,
+        "useImperialUnits": true,
+        "metric": "speed",
+        "languageTag": "en-US",
+        "distanceUnitTemplate": "{value} mi",
+        "metricUnitTemplate": "{value} mph",
+        "metricLabel": "Pace",
+        "messageTemplate": "D[{distance}] T[{duration}] L[{lapMetric}] O[{overallMetric}]",
+        "maxSpeedMetersPerSecond": 12.0
+      },
+      "steps": [
+        {
+          "type": "fix",
+          "latitude": 38.7,
+          "longitude": -9.1,
+          "timeMillis": 1767225600000,
+          "elapsedSeconds": 0,
+          "isNewSegment": false,
+          "expectAnnouncements": [],
+          "expectState": {
+            "cumulativeDistanceMeters": 0.0,
+            "lastAnnouncedDistanceIndex": 0,
+            "lastAnnouncedTimeIndex": 0,
+            "lastElapsedSeconds": 0,
+            "lastAnnouncementDistanceMeters": 0.0,
+            "lastAnnouncementElapsedSeconds": 0
+          }
+        },
+        {
+          "type": "fix",
+          "latitude": 38.7135,
+          "longitude": -9.1,
+          "timeMillis": 1767225900000,
+          "elapsedSeconds": 300,
+          "isNewSegment": false,
+          "expectAnnouncements": [],
+          "expectState": {
+            "cumulativeDistanceMeters": 1498.633539,
+            "lastAnnouncedDistanceIndex": 0,
+            "lastAnnouncedTimeIndex": 0,
+            "lastElapsedSeconds": 300,
+            "lastAnnouncementDistanceMeters": 0.0,
+            "lastAnnouncementElapsedSeconds": 0
+          }
+        },
+        {
+          "type": "fix",
+          "latitude": 38.7162,
+          "longitude": -9.1,
+          "timeMillis": 1767225960000,
+          "elapsedSeconds": 360,
+          "isNewSegment": false,
+          "expectAnnouncements": [
+            "D[1.0 mi] T[5:22] L[Pace 11.2 mph] O[Pace 11.2 mph]"
+          ],
+          "expectState": {
+            "cumulativeDistanceMeters": 1798.360663,
+            "lastAnnouncedDistanceIndex": 1,
+            "lastAnnouncedTimeIndex": 0,
+            "lastElapsedSeconds": 360,
+            "lastAnnouncementDistanceMeters": 1609.344,
+            "lastAnnouncementElapsedSeconds": 322
+          }
+        },
+        {
+          "type": "fix",
+          "latitude": 38.7297,
+          "longitude": -9.1,
+          "timeMillis": 1767226300000,
+          "elapsedSeconds": 700,
+          "isNewSegment": false,
+          "expectAnnouncements": [
+            "D[2.0 mi] T[11:22] L[Pace 10.0 mph] O[Pace 10.6 mph]"
+          ],
+          "expectState": {
+            "cumulativeDistanceMeters": 3296.998366,
+            "lastAnnouncedDistanceIndex": 2,
+            "lastAnnouncedTimeIndex": 0,
+            "lastElapsedSeconds": 700,
+            "lastAnnouncementDistanceMeters": 3218.688,
+            "lastAnnouncementElapsedSeconds": 682
+          }
+        },
+        {
+          "type": "fix",
+          "latitude": 38.7324,
+          "longitude": -9.1,
+          "timeMillis": 1767226380000,
+          "elapsedSeconds": 780,
+          "isNewSegment": false,
+          "expectAnnouncements": [],
+          "expectState": {
+            "cumulativeDistanceMeters": 3596.726323,
+            "lastAnnouncedDistanceIndex": 2,
+            "lastAnnouncedTimeIndex": 0,
+            "lastElapsedSeconds": 780,
+            "lastAnnouncementDistanceMeters": 3218.688,
+            "lastAnnouncementElapsedSeconds": 682
+          }
+        }
+      ]
+    },
+    {
+      "name": "German decimals in announcements",
+      "config": {
+        "enabled": true,
+        "intervalUnit": "distance",
+        "distanceIntervalMeters": 500.0,
+        "timeIntervalSeconds": 300,
+        "useImperialUnits": false,
+        "metric": "pace",
+        "languageTag": "de-DE",
+        "distanceUnitTemplate": "{value} km",
+        "metricUnitTemplate": "{value} min/km",
+        "metricLabel": "Pace",
+        "messageTemplate": "D[{distance}] T[{duration}] L[{lapMetric}] O[{overallMetric}]",
+        "maxSpeedMetersPerSecond": 12.0
+      },
+      "steps": [
+        {
+          "type": "fix",
+          "latitude": 38.7,
+          "longitude": -9.1,
+          "timeMillis": 1767225600000,
+          "elapsedSeconds": 0,
+          "isNewSegment": false,
+          "expectAnnouncements": [],
+          "expectState": {
+            "cumulativeDistanceMeters": 0.0,
+            "lastAnnouncedDistanceIndex": 0,
+            "lastAnnouncedTimeIndex": 0,
+            "lastElapsedSeconds": 0,
+            "lastAnnouncementDistanceMeters": 0.0,
+            "lastAnnouncementElapsedSeconds": 0
+          }
+        },
+        {
+          "type": "fix",
+          "latitude": 38.7027,
+          "longitude": -9.1,
+          "timeMillis": 1767225670000,
+          "elapsedSeconds": 70,
+          "isNewSegment": false,
+          "expectAnnouncements": [],
+          "expectState": {
+            "cumulativeDistanceMeters": 299.72643,
+            "lastAnnouncedDistanceIndex": 0,
+            "lastAnnouncedTimeIndex": 0,
+            "lastElapsedSeconds": 70,
+            "lastAnnouncementDistanceMeters": 0.0,
+            "lastAnnouncementElapsedSeconds": 0
+          }
+        },
+        {
+          "type": "fix",
+          "latitude": 38.7054,
+          "longitude": -9.1,
+          "timeMillis": 1767225740000,
+          "elapsedSeconds": 140,
+          "isNewSegment": false,
+          "expectAnnouncements": [
+            "D[0,5 km] T[1:57] L[Pace 3:54 min/km] O[Pace 3:54 min/km]"
+          ],
+          "expectState": {
+            "cumulativeDistanceMeters": 599.452999,
+            "lastAnnouncedDistanceIndex": 1,
+            "lastAnnouncedTimeIndex": 0,
+            "lastElapsedSeconds": 140,
+            "lastAnnouncementDistanceMeters": 500.0,
+            "lastAnnouncementElapsedSeconds": 117
+          }
+        },
+        {
+          "type": "fix",
+          "latitude": 38.7081,
+          "longitude": -9.1,
+          "timeMillis": 1767225810000,
+          "elapsedSeconds": 210,
+          "isNewSegment": false,
+          "expectAnnouncements": [],
+          "expectState": {
+            "cumulativeDistanceMeters": 899.179707,
+            "lastAnnouncedDistanceIndex": 1,
+            "lastAnnouncedTimeIndex": 0,
+            "lastElapsedSeconds": 210,
+            "lastAnnouncementDistanceMeters": 500.0,
+            "lastAnnouncementElapsedSeconds": 117
+          }
+        }
+      ]
+    },
+    {
+      "name": "restored state does not repeat announced thresholds",
+      "config": {
+        "enabled": true,
+        "intervalUnit": "distance",
+        "distanceIntervalMeters": 1000.0,
+        "timeIntervalSeconds": 300,
+        "useImperialUnits": false,
+        "metric": "pace",
+        "languageTag": "en-US",
+        "distanceUnitTemplate": "{value} km",
+        "metricUnitTemplate": "{value} min/km",
+        "metricLabel": "Pace",
+        "messageTemplate": "D[{distance}] T[{duration}] L[{lapMetric}] O[{overallMetric}]",
+        "maxSpeedMetersPerSecond": 12.0
+      },
+      "steps": [
+        {
+          "type": "fix",
+          "latitude": 38.7054,
+          "longitude": -9.1,
+          "timeMillis": 1767226200000,
+          "elapsedSeconds": 600,
+          "isNewSegment": false,
+          "expectAnnouncements": [],
+          "expectState": {
+            "cumulativeDistanceMeters": 2409.726569,
+            "lastAnnouncedDistanceIndex": 2,
+            "lastAnnouncedTimeIndex": 0,
+            "lastElapsedSeconds": 600,
+            "lastAnnouncementDistanceMeters": 2000.0,
+            "lastAnnouncementElapsedSeconds": 480
+          }
+        },
+        {
+          "type": "fix",
+          "latitude": 38.7108,
+          "longitude": -9.1,
+          "timeMillis": 1767226320000,
+          "elapsedSeconds": 720,
+          "isNewSegment": false,
+          "expectAnnouncements": [
+            "D[3.0 km] T[11:58] L[Pace 3:58 min/km] O[Pace 3:59 min/km]"
+          ],
+          "expectState": {
+            "cumulativeDistanceMeters": 3009.180123,
+            "lastAnnouncedDistanceIndex": 3,
+            "lastAnnouncedTimeIndex": 0,
+            "lastElapsedSeconds": 720,
+            "lastAnnouncementDistanceMeters": 3000.0,
+            "lastAnnouncementElapsedSeconds": 718
+          }
+        },
+        {
+          "type": "fix",
+          "latitude": 38.7135,
+          "longitude": -9.1,
+          "timeMillis": 1767226390000,
+          "elapsedSeconds": 790,
+          "isNewSegment": false,
+          "expectAnnouncements": [],
+          "expectState": {
+            "cumulativeDistanceMeters": 3308.907109,
+            "lastAnnouncedDistanceIndex": 3,
+            "lastAnnouncedTimeIndex": 0,
+            "lastElapsedSeconds": 790,
+            "lastAnnouncementDistanceMeters": 3000.0,
+            "lastAnnouncementElapsedSeconds": 718
+          }
+        }
+      ],
+      "initial": {
+        "cumulativeDistanceMeters": 2110.0,
+        "lastAnnouncedDistanceIndex": 2,
+        "lastLatitude": 38.7027,
+        "lastLongitude": -9.1,
+        "lastElapsedSeconds": 500,
+        "lastAnnouncementDistanceMeters": 2000.0,
+        "lastAnnouncementElapsedSeconds": 480,
+        "filter": {
+          "inSegment": true,
+          "headSettled": true,
+          "lastKept": {
+            "latitude": 38.7027,
+            "longitude": -9.1,
+            "timeMillis": 1767226100000,
+            "elapsedSeconds": 500
+          }
+        }
+      }
+    },
+    {
+      "name": "restored time state announces the missed threshold once",
+      "config": {
+        "enabled": true,
+        "intervalUnit": "time",
+        "distanceIntervalMeters": 1000.0,
+        "timeIntervalSeconds": 300,
+        "useImperialUnits": false,
+        "metric": "pace",
+        "languageTag": "en-US",
+        "distanceUnitTemplate": "{value} km",
+        "metricUnitTemplate": "{value} min/km",
+        "metricLabel": "Pace",
+        "messageTemplate": "D[{distance}] T[{duration}] L[{lapMetric}] O[{overallMetric}]",
+        "maxSpeedMetersPerSecond": 12.0
+      },
+      "steps": [
+        {
+          "type": "elapsed",
+          "elapsedSeconds": 1000,
+          "expectAnnouncements": [
+            "D[3.5 km] T[15:00] L[Pace 4:00 min/km] O[Pace 4:17 min/km]"
+          ],
+          "expectState": {
+            "cumulativeDistanceMeters": 3500.0,
+            "lastAnnouncedDistanceIndex": 0,
+            "lastAnnouncedTimeIndex": 3,
+            "lastElapsedSeconds": 1000,
+            "lastAnnouncementDistanceMeters": 3500.0,
+            "lastAnnouncementElapsedSeconds": 900
+          }
+        },
+        {
+          "type": "elapsed",
+          "elapsedSeconds": 1001,
+          "expectAnnouncements": [],
+          "expectState": {
+            "cumulativeDistanceMeters": 3500.0,
+            "lastAnnouncedDistanceIndex": 0,
+            "lastAnnouncedTimeIndex": 3,
+            "lastElapsedSeconds": 1001,
+            "lastAnnouncementDistanceMeters": 3500.0,
+            "lastAnnouncementElapsedSeconds": 900
+          }
+        },
+        {
+          "type": "elapsed",
+          "elapsedSeconds": 1200,
+          "expectAnnouncements": [
+            "D[3.5 km] T[20:00] L[Pace] O[Pace 5:43 min/km]"
+          ],
+          "expectState": {
+            "cumulativeDistanceMeters": 3500.0,
+            "lastAnnouncedDistanceIndex": 0,
+            "lastAnnouncedTimeIndex": 4,
+            "lastElapsedSeconds": 1200,
+            "lastAnnouncementDistanceMeters": 3500.0,
+            "lastAnnouncementElapsedSeconds": 1200
+          }
+        }
+      ],
+      "initial": {
+        "cumulativeDistanceMeters": 3500.0,
+        "lastAnnouncedTimeIndex": 1,
+        "lastElapsedSeconds": 700,
+        "lastAnnouncementDistanceMeters": 1000.0,
+        "lastAnnouncementElapsedSeconds": 300
+      }
+    },
+    {
+      "name": "zero distance interval never announces",
+      "config": {
+        "enabled": true,
+        "intervalUnit": "distance",
+        "distanceIntervalMeters": 0.0,
+        "timeIntervalSeconds": 300,
+        "useImperialUnits": false,
+        "metric": "pace",
+        "languageTag": "en-US",
+        "distanceUnitTemplate": "{value} km",
+        "metricUnitTemplate": "{value} min/km",
+        "metricLabel": "Pace",
+        "messageTemplate": "D[{distance}] T[{duration}] L[{lapMetric}] O[{overallMetric}]",
+        "maxSpeedMetersPerSecond": 12.0
+      },
+      "steps": [
+        {
+          "type": "fix",
+          "latitude": 38.7,
+          "longitude": -9.1,
+          "timeMillis": 1767225600000,
+          "elapsedSeconds": 0,
+          "isNewSegment": false,
+          "expectAnnouncements": [],
+          "expectState": {
+            "cumulativeDistanceMeters": 0.0,
+            "lastAnnouncedDistanceIndex": 0,
+            "lastAnnouncedTimeIndex": 0,
+            "lastElapsedSeconds": 0,
+            "lastAnnouncementDistanceMeters": 0.0,
+            "lastAnnouncementElapsedSeconds": 0
+          }
+        },
+        {
+          "type": "fix",
+          "latitude": 38.7135,
+          "longitude": -9.1,
+          "timeMillis": 1767225800000,
+          "elapsedSeconds": 200,
+          "isNewSegment": false,
+          "expectAnnouncements": [],
+          "expectState": {
+            "cumulativeDistanceMeters": 1498.633539,
+            "lastAnnouncedDistanceIndex": 0,
+            "lastAnnouncedTimeIndex": 0,
+            "lastElapsedSeconds": 200,
+            "lastAnnouncementDistanceMeters": 0.0,
+            "lastAnnouncementElapsedSeconds": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "a fix too fast for the activity never counts",
+      "config": {
+        "enabled": true,
+        "intervalUnit": "distance",
+        "distanceIntervalMeters": 1000.0,
+        "timeIntervalSeconds": 300,
+        "useImperialUnits": false,
+        "metric": "pace",
+        "languageTag": "en-US",
+        "distanceUnitTemplate": "{value} km",
+        "metricUnitTemplate": "{value} min/km",
+        "metricLabel": "Pace",
+        "messageTemplate": "D[{distance}] T[{duration}] L[{lapMetric}] O[{overallMetric}]",
+        "maxSpeedMetersPerSecond": 12.0
+      },
+      "steps": [
+        {
+          "type": "fix",
+          "latitude": 38.7,
+          "longitude": -9.1,
+          "timeMillis": 1767225600000,
+          "elapsedSeconds": 0,
+          "isNewSegment": false,
+          "expectAnnouncements": [],
+          "expectState": {
+            "cumulativeDistanceMeters": 0.0,
+            "lastAnnouncedDistanceIndex": 0,
+            "lastAnnouncedTimeIndex": 0,
+            "lastElapsedSeconds": 0,
+            "lastAnnouncementDistanceMeters": 0.0,
+            "lastAnnouncementElapsedSeconds": 0
+          }
+        },
+        {
+          "type": "fix",
+          "latitude": 38.7001,
+          "longitude": -9.1,
+          "timeMillis": 1767225610000,
+          "elapsedSeconds": 10,
+          "isNewSegment": false,
+          "expectAnnouncements": [],
+          "expectState": {
+            "cumulativeDistanceMeters": 11.100976,
+            "lastAnnouncedDistanceIndex": 0,
+            "lastAnnouncedTimeIndex": 0,
+            "lastElapsedSeconds": 10,
+            "lastAnnouncementDistanceMeters": 0.0,
+            "lastAnnouncementElapsedSeconds": 0
+          }
+        },
+        {
+          "type": "fix",
+          "latitude": 38.7019,
+          "longitude": -9.1,
+          "timeMillis": 1767225611000,
+          "elapsedSeconds": 11,
+          "isNewSegment": false,
+          "expectAnnouncements": [],
+          "expectState": {
+            "cumulativeDistanceMeters": 11.100976,
+            "lastAnnouncedDistanceIndex": 0,
+            "lastAnnouncedTimeIndex": 0,
+            "lastElapsedSeconds": 10,
+            "lastAnnouncementDistanceMeters": 0.0,
+            "lastAnnouncementElapsedSeconds": 0
+          }
+        },
+        {
+          "type": "fix",
+          "latitude": 38.7002,
+          "longitude": -9.1,
+          "timeMillis": 1767225620000,
+          "elapsedSeconds": 20,
+          "isNewSegment": false,
+          "expectAnnouncements": [],
+          "expectState": {
+            "cumulativeDistanceMeters": 22.201953,
+            "lastAnnouncedDistanceIndex": 0,
+            "lastAnnouncedTimeIndex": 0,
+            "lastElapsedSeconds": 20,
+            "lastAnnouncementDistanceMeters": 0.0,
+            "lastAnnouncementElapsedSeconds": 0
+          }
+        },
+        {
+          "type": "fix",
+          "latitude": 38.7091,
+          "longitude": -9.1,
+          "timeMillis": 1767225900000,
+          "elapsedSeconds": 300,
+          "isNewSegment": false,
+          "expectAnnouncements": [
+            "D[1.0 km] T[4:57] L[Pace 4:57 min/km] O[Pace 4:57 min/km]"
+          ],
+          "expectState": {
+            "cumulativeDistanceMeters": 1010.189634,
+            "lastAnnouncedDistanceIndex": 1,
+            "lastAnnouncedTimeIndex": 0,
+            "lastElapsedSeconds": 300,
+            "lastAnnouncementDistanceMeters": 1000.0,
+            "lastAnnouncementElapsedSeconds": 297
+          }
+        },
+        {
+          "type": "fix",
+          "latitude": 38.7093,
+          "longitude": -9.1,
+          "timeMillis": 1767225901000,
+          "elapsedSeconds": 301,
+          "isNewSegment": false,
+          "expectAnnouncements": [],
+          "expectState": {
+            "cumulativeDistanceMeters": 1010.189634,
+            "lastAnnouncedDistanceIndex": 1,
+            "lastAnnouncedTimeIndex": 0,
+            "lastElapsedSeconds": 300,
+            "lastAnnouncementDistanceMeters": 1000.0,
+            "lastAnnouncementElapsedSeconds": 297
+          }
+        }
+      ]
+    },
+    {
+      "name": "a bad first fix of a segment is dropped once the next fixes arrive",
+      "config": {
+        "enabled": true,
+        "intervalUnit": "distance",
+        "distanceIntervalMeters": 1000.0,
+        "timeIntervalSeconds": 300,
+        "useImperialUnits": false,
+        "metric": "pace",
+        "languageTag": "en-US",
+        "distanceUnitTemplate": "{value} km",
+        "metricUnitTemplate": "{value} min/km",
+        "metricLabel": "Pace",
+        "messageTemplate": "D[{distance}] T[{duration}] L[{lapMetric}] O[{overallMetric}]",
+        "maxSpeedMetersPerSecond": 12.0
+      },
+      "steps": [
+        {
+          "type": "fix",
+          "latitude": 38.7,
+          "longitude": -9.1,
+          "timeMillis": 1767225600000,
+          "elapsedSeconds": 0,
+          "isNewSegment": false,
+          "expectAnnouncements": [],
+          "expectState": {
+            "cumulativeDistanceMeters": 0.0,
+            "lastAnnouncedDistanceIndex": 0,
+            "lastAnnouncedTimeIndex": 0,
+            "lastElapsedSeconds": 0,
+            "lastAnnouncementDistanceMeters": 0.0,
+            "lastAnnouncementElapsedSeconds": 0
+          }
+        },
+        {
+          "type": "fix",
+          "latitude": 38.7001,
+          "longitude": -9.1,
+          "timeMillis": 1767225610000,
+          "elapsedSeconds": 10,
+          "isNewSegment": false,
+          "expectAnnouncements": [],
+          "expectState": {
+            "cumulativeDistanceMeters": 11.100976,
+            "lastAnnouncedDistanceIndex": 0,
+            "lastAnnouncedTimeIndex": 0,
+            "lastElapsedSeconds": 10,
+            "lastAnnouncementDistanceMeters": 0.0,
+            "lastAnnouncementElapsedSeconds": 0
+          }
+        },
+        {
+          "type": "fix",
+          "latitude": 38.71,
+          "longitude": -9.1,
+          "timeMillis": 1767226100000,
+          "elapsedSeconds": 500,
+          "isNewSegment": true,
+          "expectAnnouncements": [],
+          "expectState": {
+            "cumulativeDistanceMeters": 11.100976,
+            "lastAnnouncedDistanceIndex": 0,
+            "lastAnnouncedTimeIndex": 0,
+            "lastElapsedSeconds": 10,
+            "lastAnnouncementDistanceMeters": 0.0,
+            "lastAnnouncementElapsedSeconds": 0
+          }
+        },
+        {
+          "type": "fix",
+          "latitude": 38.7091,
+          "longitude": -9.1,
+          "timeMillis": 1767226101000,
+          "elapsedSeconds": 501,
+          "isNewSegment": false,
+          "expectAnnouncements": [],
+          "expectState": {
+            "cumulativeDistanceMeters": 11.100976,
+            "lastAnnouncedDistanceIndex": 0,
+            "lastAnnouncedTimeIndex": 0,
+            "lastElapsedSeconds": 10,
+            "lastAnnouncementDistanceMeters": 0.0,
+            "lastAnnouncementElapsedSeconds": 0
+          }
+        },
+        {
+          "type": "fix",
+          "latitude": 38.70913,
+          "longitude": -9.1,
+          "timeMillis": 1767226102000,
+          "elapsedSeconds": 502,
+          "isNewSegment": false,
+          "expectAnnouncements": [],
+          "expectState": {
+            "cumulativeDistanceMeters": 14.431275,
+            "lastAnnouncedDistanceIndex": 0,
+            "lastAnnouncedTimeIndex": 0,
+            "lastElapsedSeconds": 502,
+            "lastAnnouncementDistanceMeters": 0.0,
+            "lastAnnouncementElapsedSeconds": 0
+          }
+        },
+        {
+          "type": "fix",
+          "latitude": 38.7,
+          "longitude": -9.1,
+          "timeMillis": 1767226600000,
+          "elapsedSeconds": 1000,
+          "isNewSegment": false,
+          "expectAnnouncements": [
+            "D[1.0 km] T[16:26] L[Pace 16:26 min/km] O[Pace 16:26 min/km]"
+          ],
+          "expectState": {
+            "cumulativeDistanceMeters": 1027.951207,
+            "lastAnnouncedDistanceIndex": 1,
+            "lastAnnouncedTimeIndex": 0,
+            "lastElapsedSeconds": 1000,
+            "lastAnnouncementDistanceMeters": 1000.0,
+            "lastAnnouncementElapsedSeconds": 986
+          }
+        }
+      ]
+    }
+  ]
+}

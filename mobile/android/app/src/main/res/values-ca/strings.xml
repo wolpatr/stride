@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="activity_recording_notification_text">Enregistrant activitat</string>
+    <string name="activity_recording_notification_starting">Iniciant un enregistrament</string>
+    <string name="activity_recording_channel_name">Enregistrament d\'activitat</string>
+    <string name="activity_recording_channel_description">Notificació permanent que es mostra mentre s\'enregistra una activitat.</string>
+    <string name="activity_recording_interrupted_title">Enregistrament interromput</string>
+    <string name="activity_recording_interrupted_text">Toqueu per reprendre</string>
+    <string name="activity_recording_alert_channel_name">Alertes d\'enregistrament</string>
+    <string name="activity_recording_alert_channel_description">Es mostra quan un enregistrament s\'atura mentre Stride és en segon pla.</string>
+    <string name="health_rationale_title">Dades de salut d\'Stride</string>
+    <string name="health_rationale_usage">Stride llegeix entrenaments, rutes, freqüència cardíaca i distància només per importar activitats: les seleccionades i, amb la importació automàtica activada, les noves en segon pla.</string>
+    <string name="health_rationale_write">Stride també escriu a Health Connect els entrenaments que enregistres, amb la ruta, la distància i la freqüència cardíaca. Pots desactivar-ho a la configuració de l\'app.</string>
+    <string name="health_rationale_storage">Les dades de les rutes seleccionades es desen en aquest dispositiu i només es pugen al servidor d\'Stride que connecteu.</string>
+    <string name="health_rationale_privacy_policy">Política de privadesa</string>
+</resources>

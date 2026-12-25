@@ -1,0 +1,112 @@
+import 'dart:async';
+
+import 'package:stride/core/models/app_exception.dart';
+import 'package:stride/core/models/auth_session.dart';
+import 'package:stride/features/sync/models/sync_page.dart';
+import 'package:stride/features/sync/models/synced_record.dart';
+import 'package:stride/features/sync/repositories/sync_store.dart';
+import 'package:stride/features/sync/services/sync_service.dart';
+
+/// Keeps the local offline copy of the signed-in account in step with
+/// `GET /sync`.
+///
+/// The walk applies each page atomically with its `next_cursor`, so an
+/// interrupted sync resumes from the last completed page. A `410 sync-expired`
+/// discards the profile's copy and starts again without a cursor.
+class SyncRepository {
+  SyncRepository({
+    required SyncService service,
+    required SyncStore store,
+    required Future<ConnectionProfile?> Function() activeConnectionProfile,
+    DateTime Function()? now,
+  }) : _service = service,
+       _store = store,
+       _activeConnectionProfile = activeConnectionProfile,
+       _now = now ?? DateTime.now;
+
+  final SyncService _service;
+  final SyncStore _store;
+  final Future<ConnectionProfile?> Function() _activeConnectionProfile;
+  final DateTime Function() _now;
+
+  final Map<String, Future<void>> _inFlight = {};
+
+  /// Syncs the active connection's offline copy.
+  ///
+  /// Does nothing when no account is signed in. Concurrent calls for the same
+  /// profile share one walk. Throws [AppException] when the sync fails; the
+  /// pages already applied stay stored with their cursor.
+  Future<void> syncNow() async {
+    final profile = await _activeConnectionProfile();
+    if (profile == null) {
+      return;
+    }
+    final existing = _inFlight[profile.id];
+    if (existing != null) {
+      return existing;
+    }
+    final future = _syncProfile(profile).whenComplete(() {
+      unawaited(_inFlight.remove(profile.id));
+    });
+    _inFlight[profile.id] = future;
+    return future;
+  }
+
+  Future<void> _syncProfile(ConnectionProfile profile) async {
+    var cursor = await _store.readCursor(profileId: profile.id);
+    var restartedAfterExpiry = false;
+
+    while (true) {
+      final SyncPage page;
+      try {
+        page = await _service.fetchPage(
+          cursor: cursor,
+          expectedOrigin: profile.origin,
+          expectedProfileId: profile.id,
+        );
+      } on AppException catch (error) {
+        if (error.problemType == SyncService.syncExpiredType &&
+            !restartedAfterExpiry) {
+          await _store.clearProfile(profile.id);
+          cursor = null;
+          restartedAfterExpiry = true;
+          continue;
+        }
+        rethrow;
+      }
+
+      // The account or server may have changed while the request was in
+      // flight. Data is scoped to [profile], but do not keep writing after
+      // signing out or switching accounts.
+      final active = await _activeConnectionProfile();
+      if (active?.id != profile.id) {
+        return;
+      }
+
+      await _store.applyPage(
+        profileId: profile.id,
+        changes: page.changes,
+        nextCursor: page.nextCursor,
+        updatedAt: _now().toUtc(),
+      );
+      cursor = page.nextCursor;
+      if (!page.hasMore) {
+        return;
+      }
+    }
+  }
+
+  /// Returns the offline copy for [profileId], optionally limited to one
+  /// record [type].
+  Future<List<SyncedRecord>> listRecords({
+    required String profileId,
+    String? type,
+  }) => _store.listRecords(profileId: profileId, type: type);
+
+  /// Returns the stored sync cursor for [profileId].
+  Future<String?> readCursor({required String profileId}) =>
+      _store.readCursor(profileId: profileId);
+
+  /// Discards the offline copy of every profile.
+  Future<void> clearAll() => _store.clearAll();
+}

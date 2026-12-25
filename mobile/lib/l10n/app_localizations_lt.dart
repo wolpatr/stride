@@ -1,0 +1,1927 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Lithuanian (`lt`).
+class AppLocalizationsLt extends AppLocalizations {
+  AppLocalizationsLt([String locale = 'lt']) : super(locale);
+
+  @override
+  String get error => 'Klaida';
+
+  @override
+  String get ok => 'Gerai';
+
+  @override
+  String get cancel => 'Atšaukti';
+
+  @override
+  String get save => 'Įrašyti';
+
+  @override
+  String get back => 'Atgal';
+
+  @override
+  String get requiredField => 'Šis laukas privalomas';
+
+  @override
+  String get invalidUrl => 'Įveskite galiojantį URL';
+
+  @override
+  String get errorActivityUploadFailed => 'Nepavyko įkelti veiklos';
+
+  @override
+  String errorActivityUploadFailedWithDetails(String details) {
+    return 'Nepavyko įkelti veiklos: $details';
+  }
+
+  @override
+  String get errorActivityIngestionUnsupportedFormat =>
+      'Failo formatas nepalaikomas';
+
+  @override
+  String get errorActivityIngestionInvalidFile =>
+      'Failas sugadintas arba jo nepavyko perskaityti';
+
+  @override
+  String get errorActivityIngestionNoActivitiesFound =>
+      'Faile nerasta jokių veiklų';
+
+  @override
+  String get errorActivityIngestionProcessingFailed =>
+      'Importuojant veiklą įvyko klaida. Bandykite dar kartą.';
+
+  @override
+  String get errorActivityIngestionProviderUnavailable =>
+      'Veiklų teikėjas šiuo metu nepasiekiamas. Bandykite vėliau.';
+
+  @override
+  String get errorActivityUploadNotConfigured =>
+      'Veiklų įkėlimas dar nesukonfigūruotas';
+
+  @override
+  String get errorActivityGpxCleanupFailed =>
+      'Nepavyko ištrinti laikinojo veiklos failo';
+
+  @override
+  String get errorActivityGpxFileWriteFailed =>
+      'Nepavyko paruošti veiklos įkėlimo failo';
+
+  @override
+  String get errorActivityLocalActivityNotFound =>
+      'Nepavyko rasti šios vietinės veiklos';
+
+  @override
+  String get errorActivityLocalDeleteFailed =>
+      'Nepavyko ištrinti vietinės veiklos';
+
+  @override
+  String get errorLocalDataDeleteFailed =>
+      'Atsijungta, bet kai kurių vietinių duomenų nepavyko ištrinti';
+
+  @override
+  String get errorLocalDataDeleteRecordingInProgress =>
+      'Prieš ištrindami vietinius duomenis užbaikite arba atmeskite dabartinį įrašą';
+
+  @override
+  String get errorLocalDataFromNewerAppVersion =>
+      'Šiuos duomenis išsaugojo naujesnė Stride versija. Atnaujinkite programą, kad juos atidarytumėte.';
+
+  @override
+  String get errorAccountDeletionAlreadyPending => 'Ši paskyra jau trinama';
+
+  @override
+  String get errorAccountDeletionFailed =>
+      'Paskyros ištrinti nepavyko. Bandykite dar kartą';
+
+  @override
+  String get errorAccountDeletionLastAdministrator =>
+      'Esate vienintelis šio serverio administratorius. Prieš ištrindami paskyrą paskirkite administratoriumi kitą naudotoją';
+
+  @override
+  String get errorAccountDeletionLoadFailed =>
+      'Paskyros informacijos įkelti nepavyko. Bandykite dar kartą';
+
+  @override
+  String get errorAccountDeletionStepUpFailed =>
+      'Slaptažodis arba kodas neteisingas';
+
+  @override
+  String get errorActivityLocalGpxMissing =>
+      'Vietinis veiklos failas nepasiekiamas';
+
+  @override
+  String get errorActivityLocalLoadFailed => 'Nepavyko įkelti vietinių veiklų';
+
+  @override
+  String get errorActivityLocalRecordInvalid => 'Nepavyko įrašyti šios veiklos';
+
+  @override
+  String get errorActivityLocalSaveFailed => 'Nepavyko įrašyti veiklos vietoje';
+
+  @override
+  String get errorFetchProvidersFailed =>
+      'Nepavyko įkelti prisijungimo tiekėjų';
+
+  @override
+  String errorFetchProvidersFailedWithDetails(String details) {
+    return 'Nepavyko įkelti prisijungimo tiekėjų: $details';
+  }
+
+  @override
+  String get errorFetchServerSettingsFailed =>
+      'Nepavyko įkelti serverio nustatymų';
+
+  @override
+  String errorFetchServerSettingsFailedWithDetails(String details) {
+    return 'Nepavyko įkelti serverio nustatymų: $details';
+  }
+
+  @override
+  String get errorHealthGpxBuildFailed =>
+      'Nepavyko konvertuoti treniruotės į veiklos failą';
+
+  @override
+  String get errorHealthImportFailed => 'Nepavyko importuoti treniruotės';
+
+  @override
+  String errorHealthImportFailedWithDetails(String details) {
+    return 'Nepavyko importuoti treniruotės: $details';
+  }
+
+  @override
+  String get errorHealthPermissionDenied =>
+      'Prieiga prie sveikatos duomenų buvo uždrausta';
+
+  @override
+  String get errorHealthUnavailable =>
+      'Sveikatos duomenys šiame įrenginyje nepasiekiami';
+
+  @override
+  String get errorHealthReadFailed => 'Nepavyko perskaityti sveikatos duomenų';
+
+  @override
+  String get errorHealthSaveFailed =>
+      'Nepavyko įrašyti treniruotės į sveikatos duomenis';
+
+  @override
+  String get errorLoginError => 'Nepavyko prisijungti';
+
+  @override
+  String errorLoginErrorWithDetails(String details) {
+    return 'Nepavyko prisijungti: $details';
+  }
+
+  @override
+  String get errorLoginFailed => 'Prisijungti nepavyko';
+
+  @override
+  String errorLoginFailedWithDetails(String details) {
+    return 'Prisijungti nepavyko: $details';
+  }
+
+  @override
+  String get errorMfaVerificationError => 'Nepavyko patvirtinti MFA kodo';
+
+  @override
+  String errorMfaVerificationErrorWithDetails(String details) {
+    return 'Nepavyko patvirtinti MFA kodo: $details';
+  }
+
+  @override
+  String get errorMfaVerificationFailed => 'MFA patvirtinimas nepavyko';
+
+  @override
+  String errorMfaVerificationFailedWithDetails(String details) {
+    return 'MFA patvirtinimas nepavyko: $details';
+  }
+
+  @override
+  String get errorNoSessionIdReceived => 'Iš serverio negautas seanso ID';
+
+  @override
+  String get errorMfaSessionMissing =>
+      'Jūsų prisijungimo sesija prarasta. Prisijunkite iš naujo.';
+
+  @override
+  String get errorSsoCallbackFailed =>
+      'Nepavyko užbaigti vieningo prisijungimo (SSO). Bandykite dar kartą.';
+
+  @override
+  String get errorNotAuthenticated => 'Nesate prisijungę';
+
+  @override
+  String get errorPkceVerifierMissingRestartLogin =>
+      'Prisijungimo tikrintuvas nerastas. Pradėkite prisijungimą iš naujo.';
+
+  @override
+  String get errorServerUrlNotConfigured => 'Serverio URL nesukonfigūruotas';
+
+  @override
+  String get errorInsecureTransportNotAllowed =>
+      'Šis serveris reikalauja saugaus (HTTPS) ryšio';
+
+  @override
+  String get errorSessionExpired =>
+      'Jūsų seansas baigėsi. Prisijunkite iš naujo.';
+
+  @override
+  String get errorSsoTokenExchangeError => 'Nepavyko užbaigti SSO prisijungimo';
+
+  @override
+  String errorSsoTokenExchangeErrorWithDetails(String details) {
+    return 'Nepavyko užbaigti SSO prisijungimo: $details';
+  }
+
+  @override
+  String get errorTokenExchangeFailed => 'Prieigos raktų mainai nepavyko';
+
+  @override
+  String errorTokenExchangeFailedWithDetails(String details) {
+    return 'Prieigos raktų mainai nepavyko: $details';
+  }
+
+  @override
+  String get errorRequestTimeout =>
+      'Baigėsi užklausos laikas. Patikrinkite ryšį ir bandykite dar kartą.';
+
+  @override
+  String get errorNetworkUnavailable =>
+      'Nepavyko pasiekti serverio. Patikrinkite ryšį ir serverio adresą';
+
+  @override
+  String get errorSecureConnectionFailed =>
+      'Nepavyko užmegzti saugaus ryšio su serveriu. Patikrinkite, ar jo sertifikatas galioja ir yra patikimas šiame įrenginyje, ir ar įrenginio data bei laikas teisingi.';
+
+  @override
+  String get errorServerUpgradeInProgress =>
+      'Serveris naujinamas. Bandykite dar kartą vėliau.';
+
+  @override
+  String errorServerVersionUnsupported(String minimumVersion) {
+    return 'Šiame serveryje veikia senesnė Stride versija. Programėlei reikia Stride $minimumVersion arba naujesnės versijos.';
+  }
+
+  @override
+  String get errorSecureStorageDeleteFailed =>
+      'Nepavyksta ištrinti iš saugios saugyklos. Įrenginio saugykla gali būti nepasiekiama.';
+
+  @override
+  String get errorSecureStorageReadFailed =>
+      'Nepavyksta nuskaityti iš saugios saugyklos. Įrenginio saugykla gali būti nepasiekiama.';
+
+  @override
+  String get errorSecureStorageWriteFailed =>
+      'Nepavyksta įrašyti į saugią saugyklą. Įrenginio saugykla gali būti nepasiekiama.';
+
+  @override
+  String get errorUnexpectedResponseFormat =>
+      'Serveris grąžino netikėtą atsakymą';
+
+  @override
+  String get errorUnsupportedHttpMethod => 'Nepalaikomas HTTP metodas';
+
+  @override
+  String errorUnsupportedHttpMethodWithDetails(String details) {
+    return 'Nepalaikomas HTTP metodas: $details';
+  }
+
+  @override
+  String get errorSignUpFailed => 'Nepavyko sukurti paskyros';
+
+  @override
+  String errorSignUpFailedWithDetails(String details) {
+    return 'Nepavyko sukurti paskyros: $details';
+  }
+
+  @override
+  String get errorSignUpResendFailed =>
+      'Nepavyko iš naujo išsiųsti patvirtinimo laiško. Bandykite vėliau.';
+
+  @override
+  String get errorSignUpUsernameTaken => 'Šis naudotojo vardas jau užimtas';
+
+  @override
+  String get errorSignUpDisabled => 'Šis serveris nepriima naujų paskyrų';
+
+  @override
+  String get errorSignUpStepUnsupported =>
+      'Serveris į registraciją atsakė žingsniu, kurio ši programėlės versija nepalaiko. Atnaujinkite programėlę ir bandykite dar kartą.';
+
+  @override
+  String get errorLoginInvalidCredentials =>
+      'Neteisingas naudotojo vardas arba slaptažodis. Jei neseniai užsiregistravote, jūsų paskyra gali vis dar laukti el. pašto patvirtinimo arba administratoriaus pritarimo.';
+
+  @override
+  String get loginTitle => 'Prisijungimas';
+
+  @override
+  String get login => 'Prisijungti';
+
+  @override
+  String get logout => 'Atsijungti';
+
+  @override
+  String get logoutConfirmTitle => 'Atsijungti';
+
+  @override
+  String get logoutConfirmMessage => 'Ar tikrai norite atsijungti?';
+
+  @override
+  String get legacyDataTitle =>
+      'Veiklos iš laikotarpio prieš serverio atnaujinimą';
+
+  @override
+  String legacyDataMessageWithUsername(String username) {
+    return 'Šiame įrenginyje yra veiklų, išsaugotų šio serverio paskyrai prieš jį atnaujinant. Ar jos jūsų, $username? Jei taip, dar laukiančios bus įkeltos į jūsų paskyrą.';
+  }
+
+  @override
+  String get legacyDataMessage =>
+      'Šiame įrenginyje yra veiklų, išsaugotų šio serverio paskyrai prieš jį atnaujinant. Ar jos priklauso paskyrai, prie kurios ką tik prisijungėte? Jei taip, dar laukiančios bus įkeltos į ją.';
+
+  @override
+  String get legacyDataConfirm => 'Jos mano';
+
+  @override
+  String get legacyDataDecline => 'Ne mano';
+
+  @override
+  String get errorActivityUploadLimit =>
+      'Serveryje vykdoma per daug jūsų įkėlimų. Programa bandys dar kartą vėliau.';
+
+  @override
+  String get errorPasswordChangeFailed => 'Nepavyko pakeisti slaptažodžio';
+
+  @override
+  String errorPasswordChangeFailedWithDetails(String details) {
+    return 'Nepavyko pakeisti slaptažodžio: $details';
+  }
+
+  @override
+  String get errorSignInStepUnsupported =>
+      'Serveris paprašė prisijungimo žingsnio, kurio ši programos versija nepalaiko. Atnaujinkite programą ir bandykite dar kartą.';
+
+  @override
+  String get errorSsoEmailMissing =>
+      'Jūsų tapatybės teikėjas nepateikė el. pašto adreso, kurio reikia paskyrai sukurti.';
+
+  @override
+  String get errorSsoEmailUnverified =>
+      'Jūsų tapatybės teikėjas nepatvirtino jūsų el. pašto adreso. Patvirtinkite jį ten ir bandykite dar kartą.';
+
+  @override
+  String get errorSsoAutoCreateDisabled =>
+      'Šį prisijungimą atitinkančios paskyros nėra, o šis serveris paskyrų automatiškai nekuria. Kreipkitės į administratorių.';
+
+  @override
+  String get errorSsoLinkByEmailDisabled =>
+      'Šį el. pašto adresą jau naudoja paskyra, bet šis teikėjas negali prie jos prisijungti. Prisijunkite kitu būdu arba kreipkitės į administratorių.';
+
+  @override
+  String get errorSsoApprovalPending =>
+      'Jūsų paskyra laukia administratoriaus patvirtinimo.';
+
+  @override
+  String get errorSsoAccountDisabled =>
+      'Ši paskyra išjungta. Kreipkitės į administratorių.';
+
+  @override
+  String get errorSsoRedirectNotAllowed =>
+      'Šis serveris neleidžia vieningo prisijungimo iš šios programos. Paprašykite administratoriaus įtraukti com.stride.stride:/auth/sso/callback į ALLOWED_REDIRECT_URIS.';
+
+  @override
+  String get errorActivityMfaEnrolmentRequired =>
+      'Jūsų administratorius reikalauja dviejų žingsnių patvirtinimo. Nustatykite jį „Stride“ žiniatinklio programoje ir bandykite dar kartą.';
+
+  @override
+  String get errorActivityFileTooLarge =>
+      'Veiklos failas per didelis šiam serveriui';
+
+  @override
+  String get errorActivityUnsupportedFileType =>
+      'Šis serveris nepriima tokio tipo veiklos failo';
+
+  @override
+  String get errorTooManyRequests =>
+      'Per daug bandymų. Šiek tiek palaukite ir bandykite dar kartą.';
+
+  @override
+  String get passwordChangeTitle => 'Pasirinkite naują slaptažodį';
+
+  @override
+  String get passwordChangeMessage =>
+      'Administratorius nustatė jūsų slaptažodį. Norėdami baigti prisijungimą, pasirinkite naują.';
+
+  @override
+  String get newPassword => 'Naujas slaptažodis';
+
+  @override
+  String get confirmNewPassword => 'Patvirtinkite naują slaptažodį';
+
+  @override
+  String get passwordsDoNotMatch => 'Slaptažodžiai nesutampa';
+
+  @override
+  String get changePassword => 'Keisti slaptažodį';
+
+  @override
+  String get logoutServerFailedWarning =>
+      'Nepavyko atsijungti nuo serverio, bet atsijungta vietoje';
+
+  @override
+  String get logoutAndDeleteLocalData =>
+      'Atsijungti ir ištrinti vietinius duomenis';
+
+  @override
+  String get logoutAndDeleteLocalDataConfirmMessage =>
+      'Šiame įrenginyje saugomos veiklos, maršrutai, sveikatos duomenų importai ir laikrodžio sesijos bus ištrinti, įskaitant dar neįkeltas veiklas. Šio veiksmo atšaukti negalima.';
+
+  @override
+  String get deleteAccount => 'Ištrinti paskyrą';
+
+  @override
+  String get deleteAccountWarning =>
+      'Tai visam laikui ištrina jūsų Stride paskyrą ir viską, ką serveris apie ją saugo: veiklas, sveikatos duomenis, įrangą ir nustatymus. Taip pat ištrinamos šiame įrenginyje saugomos veiklos ir sveikatos importai.';
+
+  @override
+  String get deleteAccountInWebApp =>
+      'Jūsų paskyra prisijungia per tapatybės teikėją, todėl ištrynimas patvirtinamas naujai prisijungus Stride žiniatinklio programoje. Atidarykite žiniatinklio programą ir ištrinkite paskyrą jos saugos nustatymuose. Tada čia naudokite „Atsijungti ir ištrinti vietinius duomenis“, kad pašalintumėte tai, ką saugo šis įrenginys.';
+
+  @override
+  String get deleteAccountOpenWebApp => 'Atidaryti žiniatinklio programą';
+
+  @override
+  String get deleteAccountConfirmTitle => 'Ištrinti paskyrą?';
+
+  @override
+  String get deleteAccountConfirmMessage =>
+      'Jūsų paskyra ir visi jos duomenys bus ištrinti visam laikui. Šio veiksmo atšaukti negalima.';
+
+  @override
+  String get deleteAccountDone => 'Jūsų paskyra ištrinta.';
+
+  @override
+  String get ssoBrowserLaunchFailed =>
+      'Nepavyko atidaryti SSO prisijungimo sistemos naršyklėje';
+
+  @override
+  String ssoSignInWith(String provider) {
+    return 'Prisijungti naudojant $provider';
+  }
+
+  @override
+  String get ssoOrDivider => 'ARBA';
+
+  @override
+  String get next => 'Toliau';
+
+  @override
+  String get username => 'Naudotojo vardas';
+
+  @override
+  String get usernameHint => 'Įveskite naudotojo vardą';
+
+  @override
+  String get password => 'Slaptažodis';
+
+  @override
+  String get passwordHint => 'Įveskite slaptažodį';
+
+  @override
+  String get showPassword => 'Rodyti slaptažodį';
+
+  @override
+  String get mfaTitle => 'Dviejų veiksnių autentifikavimas';
+
+  @override
+  String get mfaCode => 'MFA kodas';
+
+  @override
+  String get mfaCodeHint => 'Įveskite 6 skaitmenų kodą';
+
+  @override
+  String get mfaCodeRequired => 'Įveskite MFA kodą';
+
+  @override
+  String get mfaBackupCode => 'Atsarginis kodas';
+
+  @override
+  String get mfaBackupCodeHint =>
+      'Įveskite vieną iš savo 8 simbolių atsarginių kodų';
+
+  @override
+  String get mfaUseBackupCode => 'Naudoti atsarginį kodą';
+
+  @override
+  String get mfaUseAuthenticatorCode =>
+      'Naudoti autentifikavimo programėlės kodą';
+
+  @override
+  String get verify => 'Patvirtinti';
+
+  @override
+  String get signUpLink => 'Neturite paskyros? Užsiregistruokite';
+
+  @override
+  String get signUpCreateAccount => 'Sukurti paskyrą';
+
+  @override
+  String get signUpName => 'Vardas';
+
+  @override
+  String get signUpEmail => 'El. paštas';
+
+  @override
+  String get signUpConfirmPassword => 'Patvirtinkite slaptažodį';
+
+  @override
+  String get signUpPasswordFromEmail =>
+      'Slaptažodį pasirinksite per nuorodą, kurią atsiųsime el. paštu.';
+
+  @override
+  String get signUpInvalidUsername =>
+      'Naudokite tik raides a–z be diakritinių ženklų, skaitmenis, taškus, brūkšnelius ir pabraukimus';
+
+  @override
+  String get signUpInvalidEmail => 'Įveskite galiojantį el. pašto adresą';
+
+  @override
+  String signUpPasswordTooShort(int min) {
+    return 'Naudokite bent $min simbolius';
+  }
+
+  @override
+  String signUpCheckEmail(String email) {
+    return 'Patikrinkite el. paštą. Atidarykite nuorodą, kurią išsiuntėme adresu $email, kad patvirtintumėte adresą ir pasirinktumėte slaptažodį.';
+  }
+
+  @override
+  String get signUpAwaitApproval =>
+      'Paskyra sukurta. Administratorius turi ją patvirtinti, kad galėtumėte prisijungti.';
+
+  @override
+  String get signUpReady => 'Paskyra sukurta. Dabar galite prisijungti.';
+
+  @override
+  String get signUpBackToLogin => 'Grįžti į prisijungimą';
+
+  @override
+  String get signUpResendVerification => 'Iš naujo siųsti patvirtinimo laišką';
+
+  @override
+  String get signUpResendSent =>
+      'Jei šis adresas laukia patvirtinimo, naujas laiškas jau keliauja.';
+
+  @override
+  String get activityDiscard => 'Atmesti';
+
+  @override
+  String get activityDiscardConfirmMessage =>
+      'Bus ištrinti šios veiklos įrašyti taškai.';
+
+  @override
+  String get activityDiscardConfirmTitle => 'Atmesti veiklą?';
+
+  @override
+  String get activityLocationPermissionDenied =>
+      'Norint įrašyti veiklą, reikia vietos nustatymo leidimo.';
+
+  @override
+  String get activityLocationPermissionDeniedForever =>
+      'Vietos nustatymo leidimas užblokuotas. Atidarykite nustatymus, kad leistumėte prieigą prie vietos.';
+
+  @override
+  String get activityLocationPrecisionRequired =>
+      'Įrašymui reikia tikslios vietos. Atidarykite nustatymus, kad leistumėte tikslią vietą.';
+
+  @override
+  String get activityLocationServiceDisabled =>
+      'Vietos nustatymo paslaugos išjungtos.';
+
+  @override
+  String get activityLocationStreamFailed =>
+      'Vietos naujinimai netikėtai sustojo.';
+
+  @override
+  String get activityGpxGenerationFailed =>
+      'Nepavyko sukurti veiklos GPX failo.';
+
+  @override
+  String get activityLocalSaveFailed =>
+      'Nepavyko įrašyti šios veiklos šiame įrenginyje.';
+
+  @override
+  String get activityOpenSettings => 'Atidaryti nustatymus';
+
+  @override
+  String get activityPause => 'Pristabdyti';
+
+  @override
+  String get activityRecordingEmpty => 'Neįrašyta nė vieno GPS taško.';
+
+  @override
+  String get activityRecordingFailed => 'Įrašymas nepavyko.';
+
+  @override
+  String get activityResume => 'Tęsti';
+
+  @override
+  String get activityRetryUpload => 'Bandyti įkelti dar kartą';
+
+  @override
+  String get activityDone => 'Atlikta';
+
+  @override
+  String get activityViewHistory => 'Peržiūrėti istoriją';
+
+  @override
+  String get activityDeleteLocal => 'Ištrinti vietinę kopiją';
+
+  @override
+  String get activityExportFile => 'Bendrinti veiklos failą';
+
+  @override
+  String get activityExportFileSubject => 'Stride veikla';
+
+  @override
+  String get activityDeleteLocalConfirmTitle => 'Ištrinti vietinę veiklą?';
+
+  @override
+  String get activityDeleteLocalConfirmMessage =>
+      'Iš šio įrenginio bus pašalintas vietinės veiklos įrašas ir veiklos failas.';
+
+  @override
+  String get activityStart => 'Pradėti';
+
+  @override
+  String get activityTrackingNotificationTitle => 'Įrašoma veikla';
+
+  @override
+  String get activityTrackingNotificationText =>
+      'Stride stebi jūsų vietą, kad įrašytų šią veiklą.';
+
+  @override
+  String get activityStatDistance => 'Atstumas';
+
+  @override
+  String get activityStatDuration => 'Laikas';
+
+  @override
+  String get activityStatElapsedTime => 'Praėjęs laikas';
+
+  @override
+  String get activityStatSpeed => 'Greitis';
+
+  @override
+  String get activityStatPace => 'Tempas';
+
+  @override
+  String get activityStatMaxSpeed => 'Didž. greitis';
+
+  @override
+  String get activityStatElevationGain => 'Pakilimas';
+
+  @override
+  String get activityStatHeartRate => 'Pulsas';
+
+  @override
+  String get activityStatAvgHeartRate => 'Vid. pulsas';
+
+  @override
+  String get activityStatPower => 'Galia';
+
+  @override
+  String get activityStatAvgPower => 'Vid. galia';
+
+  @override
+  String get activityStatCadence => 'Kadencija';
+
+  @override
+  String get activityStatAvgCadence => 'Vid. kadencija';
+
+  @override
+  String get activityStop => 'Sustabdyti';
+
+  @override
+  String get activityStopAndSave => 'Sustabdyti ir įrašyti';
+
+  @override
+  String get activityStopConfirmMessage =>
+      'Pasirinkite, ar norite išsaugoti šį įrašą, ar jį atmesti.';
+
+  @override
+  String get activityStopConfirmTitle => 'Baigti veiklą?';
+
+  @override
+  String get activityStopping => 'Stabdoma';
+
+  @override
+  String get activityTypeHike => 'Žygis';
+
+  @override
+  String get activityTypeLabel => 'Veiklos tipas';
+
+  @override
+  String get activityTypeOther => 'Kita';
+
+  @override
+  String get activityTypeRide => 'Dviratis';
+
+  @override
+  String get activityTypeRun => 'Bėgimas';
+
+  @override
+  String get activityTypeWalk => 'Ėjimas';
+
+  @override
+  String get activityTypeTrailRun => 'Bėgimas takais';
+
+  @override
+  String get activityTypeTrackRun => 'Bėgimas stadione';
+
+  @override
+  String get activityTypeGravelRide => 'Gravel dviratis';
+
+  @override
+  String get activityTypeMtbRide => 'Kalnų dviratis';
+
+  @override
+  String get activityTypeCommutingRide => 'Važiavimas į darbą dviračiu';
+
+  @override
+  String get activityTypeEbikeRide => 'Elektrinis dviratis';
+
+  @override
+  String get activityTypeEbikeMountainRide => 'Elektrinis kalnų dviratis';
+
+  @override
+  String get activityTypeSnowShoeing => 'Žygis sniegbačiais';
+
+  @override
+  String get activityTypeSailing => 'Buriavimas';
+
+  @override
+  String get activityTypeRowing => 'Irklavimas';
+
+  @override
+  String get activityTypeKayaking => 'Baidarių plaukimas';
+
+  @override
+  String get activityTypeStandUpPaddling => 'Irklavimas stovint (SUP)';
+
+  @override
+  String get activityTypeSurf => 'Banglenčių sportas';
+
+  @override
+  String get activityTypeWindsurf => 'Burlenčių sportas';
+
+  @override
+  String get activityTypeOpenWaterSwimming => 'Plaukimas atvirame vandenyje';
+
+  @override
+  String get activityTypeAlpineSki => 'Kalnų slidinėjimas';
+
+  @override
+  String get activityTypeNordicSki => 'Distancinis slidinėjimas';
+
+  @override
+  String get activityTypeSnowboard => 'Snieglenčių sportas';
+
+  @override
+  String get activityTypeIceSkate => 'Čiuožimas ledu';
+
+  @override
+  String get activityTypeInlineSkating => 'Riedučių čiuožimas';
+
+  @override
+  String get activityTypeGroupRunning => 'Bėgimas';
+
+  @override
+  String get activityTypeGroupCycling => 'Dviračių sportas';
+
+  @override
+  String get activityTypeGroupWalking => 'Ėjimas ir žygiai';
+
+  @override
+  String get activityTypeGroupWater => 'Vandens sportas';
+
+  @override
+  String get activityTypeGroupWinter => 'Žiemos sportas';
+
+  @override
+  String get activityTypeMore => 'Daugiau veiklų';
+
+  @override
+  String get activityUploadFailed => 'Įkelti nepavyko';
+
+  @override
+  String get activityUploadCleanupFailed => 'Įkelta, bet valymas nepavyko';
+
+  @override
+  String get activityUploadReady => 'Paruošta įkelti';
+
+  @override
+  String get activityUploadAwaitingSignIn =>
+      'Išsaugota šiame įrenginyje. Bus įkelta, kai prisijungsite.';
+
+  @override
+  String get activityUploaded => 'Įkelta';
+
+  @override
+  String get activityUploading => 'Įkeliama';
+
+  @override
+  String get activityUploadStatusPending => 'Laukiama';
+
+  @override
+  String get activityUploadStatusUploaded => 'Įkelta';
+
+  @override
+  String get activityUploadStatusFailed => 'Nepavyko';
+
+  @override
+  String get activityHistoryTitle => 'Veiklos istorija';
+
+  @override
+  String get activityHistorySettingsSubtitle =>
+      'Užbaigtos veiklos, įrašytos šiame įrenginyje';
+
+  @override
+  String get activityRetainUploadedFiles => 'Išsaugoti įkeltus veiklos failus';
+
+  @override
+  String get activityRetainUploadedFilesSubtitle =>
+      'Po įkėlimo užbaigtus veiklos failus saugo privačioje programos saugykloje.';
+
+  @override
+  String get activityAutoPauseTitle => 'Automatinė pauzė';
+
+  @override
+  String get activityAutoPauseSubtitle =>
+      'Automatiškai pristabdo, kai nustojate judėti';
+
+  @override
+  String get activityAutoPauseToggleLabel => 'Automatiškai pristabdyti';
+
+  @override
+  String get activityAutoPauseToggleDescription =>
+      'Įrašymas automatiškai pristabdomas, kai nustojate judėti, ir tęsiamas, kai vėl pradedate judėti.';
+
+  @override
+  String get activityAutoPauseDelayHelperText =>
+      'Pasirinkite, kiek laiko be judėjimo laukti prieš pristabdant.';
+
+  @override
+  String get activityAutoPauseWearOsNote =>
+      'Wear OS programa taip pat naudoja šį nustatymą. Ji pristabdo vos sustojus, be delsos.';
+
+  @override
+  String get activityAutoPauseAppleWatchNote =>
+      'Apple Watch programa taip pat naudoja šiuos nustatymus.';
+
+  @override
+  String activityAutoPauseDelayOptionLabel(int seconds) {
+    return '$seconds sek.';
+  }
+
+  @override
+  String get activityAutoPausedIndicator => 'Automatiškai pristabdyta';
+
+  @override
+  String get activityPausedIndicator => 'Pristabdyta';
+
+  @override
+  String get activityLiveActivityStale =>
+      'Atidarykite Stride, kad tęstumėte įrašymą';
+
+  @override
+  String get startCountdownSettingsTitle => 'Pradžios atgalinis skaičiavimas';
+
+  @override
+  String get startCountdownSettingsSubtitle =>
+      'Atgalinis skaičiavimas prieš pradedant įrašymą';
+
+  @override
+  String get startCountdownToggleLabel => 'Skaičiuoti atgal prieš pradedant';
+
+  @override
+  String get startCountdownToggleDescription =>
+      'Suteikia laiko pasidėti telefoną prieš prasidedant įrašymui.';
+
+  @override
+  String get startCountdownDurationHelperText =>
+      'Pasirinkite, kiek truks atgalinis skaičiavimas.';
+
+  @override
+  String startCountdownDurationOptionLabel(int seconds) {
+    return '$seconds sek.';
+  }
+
+  @override
+  String get startCountdownVoiceLabel => 'Garsiai skaičiuoti atgal';
+
+  @override
+  String get startCountdownVoiceDescription =>
+      'Garsiai perskaito paskutines sekundes ir praneša, kai įrašymas prasidėjo.';
+
+  @override
+  String get activityStartCountdownTitle => 'Iki įrašymo pradžios';
+
+  @override
+  String activityStartCountdownRemaining(int seconds) {
+    return 'Liko sekundžių: $seconds';
+  }
+
+  @override
+  String get activityStartCountdownStartNow => 'Pradėti dabar';
+
+  @override
+  String activityStartCountdownAddSeconds(int seconds) {
+    return '+$seconds s';
+  }
+
+  @override
+  String get audioAnnouncementsRecordingStarted => 'Įrašymas pradėtas';
+
+  @override
+  String get audioAnnouncementsAutoPaused => 'Įrašymas pristabdytas';
+
+  @override
+  String get audioAnnouncementsAutoResumed => 'Įrašymas atnaujintas';
+
+  @override
+  String get activityHistoryEmpty =>
+      'Šiame įrenginyje nėra įrašytų užbaigtų veiklų.';
+
+  @override
+  String get activityHistoryLoadFailed => 'Nepavyko įkelti vietinių veiklų.';
+
+  @override
+  String get activityHistoryRefresh => 'Atnaujinti';
+
+  @override
+  String get activityHistoryLocalActivities => 'Vietinės veiklos';
+
+  @override
+  String activityHistoryEntryTitle(String activityType, String endedAt) {
+    return '$activityType • $endedAt';
+  }
+
+  @override
+  String activityHistoryDuration(String duration) {
+    return 'Trukmė: $duration';
+  }
+
+  @override
+  String activityHistoryDistance(String distance) {
+    return 'Atstumas: $distance';
+  }
+
+  @override
+  String activityHistoryUploadStatus(String status) {
+    return 'Įkėlimas: $status';
+  }
+
+  @override
+  String get activityHistoryLoadMore => 'Įkelti daugiau';
+
+  @override
+  String get activityHistoryDetailsTitle => 'Veiklos informacija';
+
+  @override
+  String get activityHistoryDetailsMissing =>
+      'Ši vietinė veikla nebepasiekiama.';
+
+  @override
+  String get activityHistorySummary => 'Santrauka';
+
+  @override
+  String get activityHistoryActions => 'Veiksmai';
+
+  @override
+  String get activityHistoryType => 'Tipas';
+
+  @override
+  String get activityHistoryStartedAt => 'Pradėta';
+
+  @override
+  String get activityHistoryEndedAt => 'Baigta';
+
+  @override
+  String get activityHistoryDurationLabel => 'Trukmė';
+
+  @override
+  String get activityHistoryDistanceLabel => 'Atstumas';
+
+  @override
+  String get activityHistoryAverageSpeed => 'Vidutinis greitis';
+
+  @override
+  String get activityHistoryPointCount => 'GPS taškai';
+
+  @override
+  String get activityHistoryUploadStatusLabel => 'Įkėlimas';
+
+  @override
+  String get activityHistoryFileStatus => 'Veiklos failas';
+
+  @override
+  String get activityRouteMapSemanticsLabel => 'Veiklos maršruto žemėlapis';
+
+  @override
+  String get activityHistoryFileAvailable => 'Įrašyta šiame įrenginyje';
+
+  @override
+  String get activityHistoryFileMissing => 'Nepasiekiama šiame įrenginyje';
+
+  @override
+  String get recordTab => 'Įrašyti';
+
+  @override
+  String get myLocation => 'Mano vieta';
+
+  @override
+  String get mapSemanticsLabel => 'Jūsų vietos ir įrašyto maršruto žemėlapis';
+
+  @override
+  String get settingsTab => 'Nustatymai';
+
+  @override
+  String get settingsScreen => 'Nustatymai';
+
+  @override
+  String get settingsSectionAccount => 'Paskyra';
+
+  @override
+  String get settingsSectionGeneral => 'Bendrieji';
+
+  @override
+  String get settingsSectionRecording => 'Įrašymas';
+
+  @override
+  String get settingsSectionDevices => 'Įrenginiai ir integracijos';
+
+  @override
+  String get settingsSectionData => 'Duomenys';
+
+  @override
+  String get settingsSectionPrivacySupport => 'Privatumas ir pagalba';
+
+  @override
+  String get deviceAccessTitle => 'Prieiga prie įrenginio';
+
+  @override
+  String get deviceAccessSubtitle =>
+      'Tvarkykite prieigą prie vietos ir sveikatos duomenų';
+
+  @override
+  String get deviceAccessLocationSection => 'Vieta';
+
+  @override
+  String get deviceAccessHealthSection => 'Sveikatos duomenys';
+
+  @override
+  String get deviceAccessLocationTitle => 'Prieiga prie vietos';
+
+  @override
+  String get deviceAccessBluetoothSection => 'Bluetooth';
+
+  @override
+  String get deviceAccessBluetoothTitle => 'Prieiga prie Bluetooth';
+
+  @override
+  String get deviceAccessBluetoothAllowed => 'Leidžiama';
+
+  @override
+  String get deviceAccessBluetoothOff => 'Bluetooth išjungtas';
+
+  @override
+  String get deviceAccessBluetoothBlocked => 'Užblokuota sistemos nustatymuose';
+
+  @override
+  String get deviceAccessBluetoothNotAllowed => 'Neleidžiama';
+
+  @override
+  String get deviceAccessBluetoothUnavailable =>
+      'Šiame įrenginyje nepasiekiama';
+
+  @override
+  String get deviceAccessChecking => 'Tikrinama prieiga…';
+
+  @override
+  String get deviceAccessLocationServicesOff =>
+      'Vietos nustatymo paslaugos išjungtos';
+
+  @override
+  String get deviceAccessLocationAlways => 'Leidžiama visada';
+
+  @override
+  String get deviceAccessLocationWhileUsing => 'Leidžiama naudojant programą';
+
+  @override
+  String get deviceAccessLocationApproximate =>
+      'Leidžiama, tik apytikslė vieta';
+
+  @override
+  String get deviceAccessLocationBlocked => 'Užblokuota sistemos nustatymuose';
+
+  @override
+  String get deviceAccessLocationNotAllowed => 'Neleidžiama';
+
+  @override
+  String get deviceAccessHealthUnavailable => 'Šiame įrenginyje nepasiekiama';
+
+  @override
+  String get deviceAccessHealthRequired => 'Reikalinga „Health Connect“';
+
+  @override
+  String get deviceAccessHealthSetUp =>
+      'Prieiga prie sveikatos duomenų nustatyta';
+
+  @override
+  String get deviceAccessHealthNeedsAttention => 'Prieigai reikia dėmesio';
+
+  @override
+  String get deviceAccessHealthNotAllowed => 'Neleidžiama';
+
+  @override
+  String get language => 'Kalba';
+
+  @override
+  String get languageSystemDefault => 'Sistemos numatytoji';
+
+  @override
+  String get serverSettings => 'Serveris';
+
+  @override
+  String get signInConnectServer => 'Prisijungti';
+
+  @override
+  String get signInConnectServerSubtitle =>
+      'Įrašykite neprisijungę dabar ir sinchronizuokite veiklas vėliau';
+
+  @override
+  String get serverSettingsTitle => 'Serverio nustatymai';
+
+  @override
+  String connectedToServer(String server) {
+    return 'Prisijungta prie $server';
+  }
+
+  @override
+  String get loggedIn => 'Prisijungta';
+
+  @override
+  String get serverNotSecure => 'Nesaugu (HTTP)';
+
+  @override
+  String serverVersionUnsupportedBanner(String minimumVersion) {
+    return 'Jūsų Stride serverį reikia atnaujinti į $minimumVersion arba naujesnę versiją. Iki tol veiklos lieka šiame telefone ir bus įkeltos po atnaujinimo.';
+  }
+
+  @override
+  String get serverSignInHintBanner =>
+      'Veiklos išsaugomos šiame telefone. Prisijunkite prie savo Stride serverio, kad jas įkeltumėte.';
+
+  @override
+  String get serverSignInHintDismiss => 'Slėpti';
+
+  @override
+  String get notConfigured => 'Nesukonfigūruota';
+
+  @override
+  String get notLoggedIn => 'Neprisijungta';
+
+  @override
+  String get serverUrl => 'Serverio URL';
+
+  @override
+  String get serverProtocol => 'Protokolas';
+
+  @override
+  String get serverUrlHint => 'https://pavyzdys.com';
+
+  @override
+  String loginDiscoveredServer(String url) {
+    return 'Jungiamasi prie $url';
+  }
+
+  @override
+  String get warnHttpServerUrlTitle => 'Nesaugus ryšys';
+
+  @override
+  String get warnHttpServerUrlMessage =>
+      'Šis serverio URL naudoja paprastą HTTP. Jūsų prisijungimo duomenys ir duomenys bus perduodami be šifravimo. Tęskite tik jei suprantate ir sutinkate su rizika.';
+
+  @override
+  String get warnHttpServerUrlConfirm => 'Vis tiek tęsti';
+
+  @override
+  String get tileServerUrl => 'Žemėlapio išklotinės serverio URL';
+
+  @override
+  String get mapTilesSettingsTitle => 'Žemėlapio išklotinės';
+
+  @override
+  String get mapTilesSettingsSubtitle =>
+      'Išklotinių serveris žemėlapiams piešti';
+
+  @override
+  String get mapTilesSettingsNote =>
+      'Galioja, kol esate prisijungę prie šio serverio. Prisijungus iš naujo, jis pakeičiamas jūsų serverio išklotinių nustatymu, jei serveris jį turi.';
+
+  @override
+  String get mapTilesSettingsLoadFailed =>
+      'Nepavyko įkelti žemėlapio išklotinių nustatymo.';
+
+  @override
+  String get tryAgain => 'Bandyti dar kartą';
+
+  @override
+  String get tileServerUrlHint => 'https://tile.openstreetmap.org/...';
+
+  @override
+  String get tileServerHostWarningTitle =>
+      'Kitas išklotinės serverio prieglobis';
+
+  @override
+  String get tileServerHostWarningMessage =>
+      'Išklotinės serverio prieglobis skiriasi nuo jūsų Stride serverio prieglobio. Išklotinės bus įkeltos iš trečiosios šalies serverio. Ar norite tęsti?';
+
+  @override
+  String get savedSuccessfully => 'Nustatymai sėkmingai įrašyti';
+
+  @override
+  String get diagnostics => 'Diagnostika';
+
+  @override
+  String get diagnosticsSubtitle => 'Vietinis strigčių kontekstas';
+
+  @override
+  String get sourceCode => 'GitHub';
+
+  @override
+  String get sourceCodeSubtitle => 'github.com/wolpatr/stride';
+
+  @override
+  String get privacyPolicy => 'Privatumo politika';
+
+  @override
+  String get privacyPolicySubtitle => 'Kaip Stride tvarko jūsų duomenis';
+
+  @override
+  String get openLinkFailed => 'Nepavyko atidaryti nuorodos';
+
+  @override
+  String get diagnosticsTitle => 'Diagnostika';
+
+  @override
+  String get diagnosticsCollection => 'Rinkimas';
+
+  @override
+  String get diagnosticsEnable => 'Rinkti diagnostiką';
+
+  @override
+  String get diagnosticsEnableSubtitle =>
+      'Saugoti naujausius programos įvykius ir klaidas šiame įrenginyje';
+
+  @override
+  String get diagnosticsDisabled =>
+      'Diagnostikos rinkimas išjungtas. Įjunkite jį, kad pradėtumėte fiksuoti programos įvykius ir klaidas šiame įrenginyje.';
+
+  @override
+  String get diagnosticsEmpty => 'Diagnostikos duomenų dar neužfiksuota.';
+
+  @override
+  String get diagnosticsCopy => 'Kopijuoti';
+
+  @override
+  String get diagnosticsCopied => 'Diagnostika nukopijuota';
+
+  @override
+  String get diagnosticsClear => 'Išvalyti';
+
+  @override
+  String get diagnosticsCleared => 'Diagnostika išvalyta';
+
+  @override
+  String get diagnosticsSummary => 'Santrauka';
+
+  @override
+  String get diagnosticsLastUpdated => 'Paskutinį kartą atnaujinta';
+
+  @override
+  String diagnosticsEventsCount(int count) {
+    return 'Įvykiai: $count';
+  }
+
+  @override
+  String diagnosticsErrorsCount(int count) {
+    return 'Klaidos: $count';
+  }
+
+  @override
+  String get diagnosticsEvents => 'Įvykiai';
+
+  @override
+  String get diagnosticsNoEvents => 'Įvykių neužfiksuota';
+
+  @override
+  String diagnosticsEventTitle(String event) {
+    return 'Įvykis: $event';
+  }
+
+  @override
+  String get diagnosticsErrors => 'Klaidos';
+
+  @override
+  String diagnosticsErrorTitle(String type) {
+    return 'Klaida: $type';
+  }
+
+  @override
+  String get diagnosticsActions => 'Veiksmai';
+
+  @override
+  String get diagnosticsRawReport => 'Neapdorota ataskaita';
+
+  @override
+  String get healthSyncSettingsTitle => 'Sveikatos sinchronizavimas';
+
+  @override
+  String get healthSyncSettingsSubtitle =>
+      'Importuokite treniruotes iš savo sveikatos platformos';
+
+  @override
+  String get healthSyncScreenTitle => 'Sveikatos sinchronizavimas';
+
+  @override
+  String get healthAccessScreenTitle => 'Prieiga prie sveikatos duomenų';
+
+  @override
+  String get healthAccessSettingsSubtitle =>
+      'Įrašyti treniruotes ir importuoti treniruotes';
+
+  @override
+  String get healthAccessSaveSection => 'Įrašymas';
+
+  @override
+  String get healthAccessImportSection => 'Importavimas';
+
+  @override
+  String get healthAccessImportSignedOut =>
+      'Norėdami importuoti treniruotes, prisijunkite prie Stride serverio.';
+
+  @override
+  String get healthAccessReadNoticeIos =>
+      '„iOS“ nepraneša programoms, ar jos gali skaityti „Sveikatos“ duomenis. Jei importuojant trūksta treniruočių, patikrinkite Stride skaitymo prieigą programoje „Sveikata“.';
+
+  @override
+  String get healthAccessHowToChange => 'Kaip pakeisti prieigą';
+
+  @override
+  String get healthAccessHowToChangeIos =>
+      'Atidarykite programą „Sveikata“, bakstelėkite savo profilio nuotrauką, tada „Programos ir paslaugos“ ir pasirinkite Stride. Įjunkite, ką Stride gali bendrinti, kad įrašytų jūsų treniruotes, ir ką gali skaityti, kad importuotų jūsų treniruotes.';
+
+  @override
+  String get healthAccessAllow => 'Leisti prieigą';
+
+  @override
+  String get healthAccessWorkouts => 'Treniruotės';
+
+  @override
+  String get healthAccessWorkoutRoutes => 'Treniruočių maršrutai';
+
+  @override
+  String get healthAccessHeartRate => 'Pulsas';
+
+  @override
+  String get healthAccessDistance => 'Atstumas';
+
+  @override
+  String get healthAccessEnergy => 'Sudeginta energija';
+
+  @override
+  String get healthAccessAllowed => 'Leidžiama';
+
+  @override
+  String get healthAccessNeedsAttention => 'Reikia dėmesio';
+
+  @override
+  String get healthAccessManagedBySystem => 'Tvarkoma sistemos nustatymuose';
+
+  @override
+  String get healthAccessBlockedTitle => 'Leiskite prieigą „Health Connect“';
+
+  @override
+  String get healthAccessBlockedMessage =>
+      '„Health Connect“ nustoja klausti, kai prieiga atmetama du kartus. Atidarykite „Health Connect“ ir leiskite Stride įrašyti bei skaityti treniruotes, maršrutus, atstumą ir pulsą.';
+
+  @override
+  String get healthAccessOpenHealthConnect => 'Atidaryti „Health Connect“';
+
+  @override
+  String get healthSyncAuthorize => 'Pradėti importuoti';
+
+  @override
+  String get healthSyncInstallProvider => 'Įdiegti „Health Connect“';
+
+  @override
+  String get healthSyncInstallProviderDescription =>
+      'Treniruotėms sinchronizuoti reikalinga „Health Connect“. Norėdami tęsti, ją įdiekite.';
+
+  @override
+  String get healthSyncUnsupported =>
+      'Sveikatos sinchronizavimas šiame įrenginyje nepasiekiamas.';
+
+  @override
+  String get healthSyncSelectAll => 'Pasirinkti viską';
+
+  @override
+  String get healthSyncClearSelection => 'Išvalyti';
+
+  @override
+  String healthSyncImportSelected(int count) {
+    return 'Importuoti pasirinktus ($count)';
+  }
+
+  @override
+  String healthSyncImportedCount(int count) {
+    return 'Importuota treniruočių: $count.';
+  }
+
+  @override
+  String get healthSyncNoRouteLabel => 'Nėra GPS maršruto';
+
+  @override
+  String get healthSyncRouteWithheldLabel => 'Reikalinga prieiga prie maršruto';
+
+  @override
+  String get healthSyncEmptyState =>
+      'Pasirinktu laikotarpiu treniruočių nerasta.';
+
+  @override
+  String get healthSyncEmptyAccessHintIos =>
+      'Jei trūksta treniruotės, programoje „Sveikata“ patikrinkite, ar Stride leidžiama skaityti treniruotes. „iOS“ nepraneša Stride, kai ši prieiga išjungta.';
+
+  @override
+  String get healthSyncRouteConsentGuidance =>
+      'Kai kurių treniruočių negalima importuoti, kol nesuteikta prieiga prie treniruočių maršrutų. Atidarykite „Health Connect“ → „Leidimai“ ir leiskite Stride pasiekti treniruočių maršrutus.';
+
+  @override
+  String get healthSyncNoRouteHintIos =>
+      'Lauke atliktos treniruotės be GPS maršruto įkeliamos be žemėlapio. Jei programa „Sveikata“ rodo kurios nors maršrutą, programoje „Sveikata“ atidarykite savo profilį, tada „Programos ir paslaugos“, pasirinkite Stride ir įjunkite „Treniruočių maršrutai“.';
+
+  @override
+  String get healthSyncHistoryAccessGuidance =>
+      'Senesnės treniruotės nerodomos, nes „Health Connect“ nesuteikta prieiga prie ankstesnių duomenų. Kad jas importuotumėte, „Health Connect“ įjunkite Stride leidimą „Prieiga prie ankstesnių duomenų“.';
+
+  @override
+  String get healthSyncHistoryAccessGuidanceIos =>
+      'Senesnės treniruotės nerodomos, nes Stride gali skaityti tik naujausią jūsų „Sveikatos“ istoriją. Norėdami jas importuoti, atidarykite programą „Sveikata“, bakstelėkite savo profilio nuotrauką, tada „Programos ir paslaugos“, pasirinkite Stride ir leiskite jam skaityti visą jūsų istoriją.';
+
+  @override
+  String get healthSyncReviewAccess => 'Peržiūrėti prieigą';
+
+  @override
+  String get healthSyncAutoSyncTitle => 'Importuoti automatiškai';
+
+  @override
+  String get healthSyncAutoSyncSubtitle =>
+      'Naujas treniruotes atidarius programą ir, jei leidžiama, fone.';
+
+  @override
+  String get healthSyncStopImporting => 'Sustabdyti importavimą';
+
+  @override
+  String get healthSyncStopImportingTitle =>
+      'Sustabdyti treniruočių importavimą?';
+
+  @override
+  String get healthSyncStopImportingMessage =>
+      'Automatinis importavimas išjungiamas, o šis telefonas pamiršta, kurias treniruotes importavo šiam serveriui. Importuotos veiklos lieka jūsų istorijoje, o Stride išlaiko prieigą prie sveikatos duomenų.';
+
+  @override
+  String get healthSyncBadgeNonImportable => 'Negalima importuoti';
+
+  @override
+  String get healthSaveToggleLabel => 'Įrašyti treniruotes';
+
+  @override
+  String get healthSaveToggleDescriptionIos =>
+      'Kiekviena šiuo iPhone įrašyta treniruotė pridedama į Apple Health su maršrutu, atstumu ir pulsu. Apple Watch savo treniruotes įrašo pats.';
+
+  @override
+  String get healthSaveToggleDescriptionAndroid =>
+      'Kiekviena šiuo telefonu ar Wear OS laikrodžiu įrašyta treniruotė pridedama į Health Connect su maršrutu, atstumu ir pulsu.';
+
+  @override
+  String get healthSaveAccessMissing =>
+      'Stride neleidžiama įrašyti treniruočių.';
+
+  @override
+  String get healthSyncViewAvailable => 'Galimos';
+
+  @override
+  String get healthSyncViewImported => 'Importuotos';
+
+  @override
+  String get healthSyncDateRange => 'Treniruočių laikotarpis';
+
+  @override
+  String get healthSyncRange30Days => 'Paskutinės 30 dienų';
+
+  @override
+  String get healthSyncRange3Months => 'Paskutiniai 3 mėnesiai';
+
+  @override
+  String get healthSyncRange6Months => 'Paskutiniai 6 mėnesiai';
+
+  @override
+  String get healthSyncRangeYear => 'Paskutiniai metai';
+
+  @override
+  String get healthSyncRangeAll => 'Visa istorija';
+
+  @override
+  String get healthSyncRangeCustom => 'Pasirinktinis laikotarpis';
+
+  @override
+  String get healthSyncImportedEmpty =>
+      'Šiam ryšiui nėra importuotų treniruočių.';
+
+  @override
+  String healthSyncImportedAt(String dateTime) {
+    return 'Importuota: $dateTime';
+  }
+
+  @override
+  String get healthSyncRestore => 'Atkurti';
+
+  @override
+  String get sensorsTitle => 'Jutikliai';
+
+  @override
+  String get sensorsSettingsSubtitle =>
+      'Pulso matuokliai ir kiti išoriniai jutikliai';
+
+  @override
+  String get sensorsHeartRateSection => 'Pulsas';
+
+  @override
+  String get sensorsHeartRateHelp =>
+      'Susiekite Bluetooth pulso matuoklį, kad matytumėte savo pulsą tiesiogiai.';
+
+  @override
+  String get sensorsBluetoothOff =>
+      'Bluetooth išjungtas. Įjunkite jį, kad prijungtumėte jutiklį.';
+
+  @override
+  String get sensorsBluetoothUnauthorized =>
+      'Leiskite prieigą prie Bluetooth, kad prijungtumėte jutiklį.';
+
+  @override
+  String get sensorsBluetoothUnsupported =>
+      'Šis įrenginys nepalaiko Bluetooth Low Energy.';
+
+  @override
+  String get sensorsScan => 'Ieškoti jutiklių';
+
+  @override
+  String get sensorsScanning => 'Ieškoma…';
+
+  @override
+  String get sensorsStopScan => 'Stabdyti';
+
+  @override
+  String get sensorsNoDevices => 'Pulso jutiklių dar nerasta.';
+
+  @override
+  String get sensorsAvailableSection => 'Pasiekiami jutikliai';
+
+  @override
+  String get sensorsSavedSection => 'Išsaugotas jutiklis';
+
+  @override
+  String get sensorsConnect => 'Prijungti';
+
+  @override
+  String get sensorsConnecting => 'Jungiamasi…';
+
+  @override
+  String get sensorsConnected => 'Prijungta';
+
+  @override
+  String get sensorsDisconnect => 'Atjungti';
+
+  @override
+  String get sensorsForget => 'Pamiršti';
+
+  @override
+  String get sensorsConnectionFailed =>
+      'Nepavyko prisijungti. Bandykite dar kartą.';
+
+  @override
+  String get sensorsPermissionRequired =>
+      'Norint rasti jutiklius, reikalingas Bluetooth leidimas.';
+
+  @override
+  String get sensorsUnknownDevice => 'Nežinomas jutiklis';
+
+  @override
+  String sensorsBpm(String bpm) {
+    return '$bpm bpm';
+  }
+
+  @override
+  String get sensorsPowerSection => 'Galia';
+
+  @override
+  String get sensorsPowerHelp =>
+      'Susiekite Bluetooth galios matuoklį, kad matytumėte savo galią tiesiogiai.';
+
+  @override
+  String get sensorsNoPowerDevices => 'Galios matuoklių dar nerasta.';
+
+  @override
+  String sensorsWatts(String watts) {
+    return '$watts W';
+  }
+
+  @override
+  String get sensorsCadenceSection => 'Kadencija';
+
+  @override
+  String get sensorsCadenceHelp =>
+      'Susiekite Bluetooth kadencijos jutiklį, kad matytumėte savo kadenciją tiesiogiai.';
+
+  @override
+  String get sensorsNoCadenceDevices => 'Kadencijos jutiklių dar nerasta.';
+
+  @override
+  String sensorsRpm(String rpm) {
+    return '$rpm rpm';
+  }
+
+  @override
+  String get diagnosticsRemoteTitle => 'Nuotolinis strigčių pranešimas';
+
+  @override
+  String get diagnosticsRemoteEnable => 'Siųsti strigčių ataskaitas';
+
+  @override
+  String get diagnosticsRemoteEnableSubtitle =>
+      'Siųskite strigčių ir klaidų ataskaitas į diagnostikos serverį. Tai nepriklauso nuo vietinės diagnostikos; galite įjungti abu, vieną arba nė vieno.';
+
+  @override
+  String get diagnosticsRemoteActive => 'Strigčių ataskaitos siunčiamos';
+
+  @override
+  String get diagnosticsRemoteNeedsServer =>
+      'Nuotolinis strigčių pranešimas šioje versijoje nepasiekiamas.';
+
+  @override
+  String unitMeter(String value) {
+    return '$value m';
+  }
+
+  @override
+  String unitKilometer(String value) {
+    return '$value km';
+  }
+
+  @override
+  String unitFoot(String value) {
+    return '$value ft';
+  }
+
+  @override
+  String unitMile(String value) {
+    return '$value mi';
+  }
+
+  @override
+  String unitKilometersPerHour(String value) {
+    return '$value km/h';
+  }
+
+  @override
+  String unitMilesPerHour(String value) {
+    return '$value mph';
+  }
+
+  @override
+  String unitMinutesPerKilometer(String value) {
+    return '$value min/km';
+  }
+
+  @override
+  String unitMinutesPerMile(String value) {
+    return '$value min/mi';
+  }
+
+  @override
+  String unitBpm(String value) {
+    return '$value bpm';
+  }
+
+  @override
+  String unitWatt(String value) {
+    return '$value W';
+  }
+
+  @override
+  String unitRpm(String value) {
+    return '$value rpm';
+  }
+
+  @override
+  String get unitsTitle => 'Matavimo vienetai';
+
+  @override
+  String get unitsSubtitle => 'Atstumo, greičio ir aukščio vienetai';
+
+  @override
+  String get unitsSystemDefault => 'Sekti įrenginio regioną';
+
+  @override
+  String get unitsMetric => 'Metrinė (km)';
+
+  @override
+  String get unitsImperial => 'Imperinė (mi)';
+
+  @override
+  String get errorInsecureRedirectRejected =>
+      'Serveris bandė nukreipti į nesaugų ryšį. Užklausa užblokuota siekiant apsaugoti jūsų prisijungimo duomenis.';
+
+  @override
+  String get errorTooManyRedirects =>
+      'Serveris nukreipė per daug kartų. Patikrinkite serverio adresą.';
+
+  @override
+  String get audioAnnouncementsTitle => 'Balso pranešimai';
+
+  @override
+  String get audioAnnouncementsSubtitle =>
+      'Balso pranešimai apie atstumą, laiką, tempą arba greitį';
+
+  @override
+  String get audioAnnouncementsMasterSwitch => 'Skelbti veiklos eigą';
+
+  @override
+  String get audioAnnouncementsMasterSwitchSubtitle =>
+      'Įrašymo metu balsu praneša atstumą, laiką, tempą arba greitį';
+
+  @override
+  String get audioAnnouncementsDuckSwitch =>
+      'Pritildyti kitą garsą kalbėjimo metu';
+
+  @override
+  String get audioAnnouncementsDuckSwitchSubtitle =>
+      'Laikinai sumažina kito garso garsumą kiekvieno pranešimo metu';
+
+  @override
+  String get audioAnnouncementsActivitiesHeader => 'Pranešti per šias veiklas';
+
+  @override
+  String get audioAnnouncementsByDistance => 'Atstumas';
+
+  @override
+  String get audioAnnouncementsByTime => 'Laikas';
+
+  @override
+  String audioAnnouncementsIntervalDistance(String value, String unit) {
+    return 'Kas $value $unit';
+  }
+
+  @override
+  String audioAnnouncementsIntervalTime(String minutes) {
+    return 'Kas $minutes min';
+  }
+
+  @override
+  String get audioAnnouncementsDecreaseInterval => 'Sumažinti intervalą';
+
+  @override
+  String get audioAnnouncementsIncreaseInterval => 'Padidinti intervalą';
+
+  @override
+  String get audioAnnouncementsPreview => 'Klausytis pavyzdžio';
+
+  @override
+  String get audioAnnouncementsPreviewUnavailable =>
+      'Pranešimo pavyzdys šiame įrenginyje negalimas';
+
+  @override
+  String get audioAnnouncementsAppliesNextRecording =>
+      'Pakeitimai bus taikomi kitam įrašui.';
+
+  @override
+  String get recordingViewStats => 'Statistika';
+
+  @override
+  String get activitySplitCurrent => 'Dabartinis tarpas';
+
+  @override
+  String get activitySplitLast => 'Paskutinis tarpas';
+
+  @override
+  String get activityLap => 'Ratas';
+
+  @override
+  String activityLapNumber(int number) {
+    return 'Ratas $number';
+  }
+
+  @override
+  String get activityLapLast => 'Paskutinis ratas';
+
+  @override
+  String activityLapProgress(String duration, String distance) {
+    return '$duration · $distance';
+  }
+
+  @override
+  String activityLapSummary(
+    String duration,
+    String distance,
+    String paceOrSpeed,
+  ) {
+    return '$duration · $distance · $paceOrSpeed';
+  }
+
+  @override
+  String get activityLapsHeading => 'Ratai';
+
+  @override
+  String get recordingScreenSettingsTitle => 'Įrašymo ekranas';
+
+  @override
+  String get recordingScreenSettingsSubtitle => 'Ką rodo įrašymas pradėjus';
+
+  @override
+  String get recordingScreenSettingsDescription =>
+      'Pasirinkite rodinį, kuriuo prasideda naujas įrašas. Bet kada galite perjungti statistiką ir žemėlapį; perjungimas šio nustatymo nekeičia.';
+
+  @override
+  String get splitSettingsTitle => 'Tarpai';
+
+  @override
+  String get splitSettingsSubtitle => 'Tarpo ilgis kiekvienai veiklai';
+
+  @override
+  String get splitSettingsDescription =>
+      'Tarpai rodomi įrašymo metu, o pranešimai ištariami kiekvieno tarpo pabaigoje.';
+
+  @override
+  String get favoriteActivitiesSettingsTitle => 'Mėgstamos veiklos';
+
+  @override
+  String get favoriteActivitiesSettingsSubtitle => 'Pirmiausia rodomos veiklos';
+
+  @override
+  String get favoriteActivitiesSettingsDescription =>
+      'Šios keturios veiklos rodomos pirmiausia, kai renkatės veiklą, programėlėje ir laikrodyje. Kitos yra skiltyje Daugiau veiklų.';
+
+  @override
+  String favoriteActivitiesSlot(int position) {
+    return 'Mėgstama $position';
+  }
+
+  @override
+  String get audioAnnouncementsSplitNote =>
+      'Pranešimai ištariami kiekvieno tarpo pabaigoje. Tarpo ilgį nustatykite skiltyje Tarpai.';
+
+  @override
+  String get recordingViewMap => 'Žemėlapis';
+
+  @override
+  String audioAnnouncementsSpokenMessage(
+    String distance,
+    String duration,
+    String lapMetric,
+    String overallMetric,
+  ) {
+    return 'Atstumas $distance. Laikas $duration. Ratas: $lapMetric. Iš viso: $overallMetric.';
+  }
+
+  @override
+  String get audioAnnouncementsNoPace => 'Nėra tempo';
+
+  @override
+  String audioAnnouncementsSpokenLap(
+    String lap,
+    String duration,
+    String distance,
+    String lapMetric,
+  ) {
+    return 'Ratas $lap. Laikas $duration. Atstumas $distance. $lapMetric.';
+  }
+
+  @override
+  String get errorSyncFailed => 'Nepavyko sinchronizuoti su serveriu';
+}

@@ -1,0 +1,1939 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Latvian (`lv`).
+class AppLocalizationsLv extends AppLocalizations {
+  AppLocalizationsLv([String locale = 'lv']) : super(locale);
+
+  @override
+  String get error => 'Kļūda';
+
+  @override
+  String get ok => 'Labi';
+
+  @override
+  String get cancel => 'Atcelt';
+
+  @override
+  String get save => 'Saglabāt';
+
+  @override
+  String get back => 'Atpakaļ';
+
+  @override
+  String get requiredField => 'Šis lauks ir obligāts';
+
+  @override
+  String get invalidUrl => 'Ievadiet derīgu URL';
+
+  @override
+  String get errorActivityUploadFailed => 'Neizdevās augšupielādēt aktivitāti';
+
+  @override
+  String errorActivityUploadFailedWithDetails(String details) {
+    return 'Neizdevās augšupielādēt aktivitāti: $details';
+  }
+
+  @override
+  String get errorActivityIngestionUnsupportedFormat =>
+      'Faila formāts netiek atbalstīts';
+
+  @override
+  String get errorActivityIngestionInvalidFile =>
+      'Fails ir bojāts vai to nevarēja nolasīt';
+
+  @override
+  String get errorActivityIngestionNoActivitiesFound =>
+      'Failā netika atrastas aktivitātes';
+
+  @override
+  String get errorActivityIngestionProcessingFailed =>
+      'Importējot aktivitāti, radās kļūda. Mēģiniet vēlreiz.';
+
+  @override
+  String get errorActivityIngestionProviderUnavailable =>
+      'Aktivitāšu sniedzējs pašlaik nav pieejams. Mēģiniet vēlāk.';
+
+  @override
+  String get errorActivityUploadNotConfigured =>
+      'Aktivitāšu augšupielāde vēl nav konfigurēta';
+
+  @override
+  String get errorActivityGpxCleanupFailed =>
+      'Neizdevās izdzēst pagaidu aktivitātes failu';
+
+  @override
+  String get errorActivityGpxFileWriteFailed =>
+      'Neizdevās sagatavot aktivitātes augšupielādes failu';
+
+  @override
+  String get errorActivityLocalActivityNotFound =>
+      'Neizdevās atrast šo lokālo aktivitāti';
+
+  @override
+  String get errorActivityLocalDeleteFailed =>
+      'Neizdevās izdzēst lokālo aktivitāti';
+
+  @override
+  String get errorLocalDataDeleteFailed =>
+      'Atteikšanās veikta, bet dažus lokālos datus neizdevās dzēst';
+
+  @override
+  String get errorLocalDataDeleteRecordingInProgress =>
+      'Pirms lokālo datu dzēšanas pabeidziet vai atmetiet pašreizējo ierakstu';
+
+  @override
+  String get errorLocalDataFromNewerAppVersion =>
+      'Šos datus saglabāja jaunāka Stride versija. Atjauniniet lietotni, lai tos atvērtu.';
+
+  @override
+  String get errorAccountDeletionAlreadyPending => 'Šis konts jau tiek dzēsts';
+
+  @override
+  String get errorAccountDeletionFailed =>
+      'Kontu neizdevās izdzēst. Mēģiniet vēlreiz';
+
+  @override
+  String get errorAccountDeletionLastAdministrator =>
+      'Jūs esat šī servera vienīgais administrators. Pirms konta dzēšanas iestatiet citu lietotāju par administratoru';
+
+  @override
+  String get errorAccountDeletionLoadFailed =>
+      'Neizdevās ielādēt jūsu konta informāciju. Mēģiniet vēlreiz';
+
+  @override
+  String get errorAccountDeletionStepUpFailed => 'Parole vai kods nav pareizs';
+
+  @override
+  String get errorActivityLocalGpxMissing =>
+      'Lokālais aktivitātes fails nav pieejams';
+
+  @override
+  String get errorActivityLocalLoadFailed =>
+      'Neizdevās ielādēt lokālās aktivitātes';
+
+  @override
+  String get errorActivityLocalRecordInvalid =>
+      'Neizdevās saglabāt šo aktivitāti';
+
+  @override
+  String get errorActivityLocalSaveFailed =>
+      'Neizdevās saglabāt aktivitāti lokāli';
+
+  @override
+  String get errorFetchProvidersFailed =>
+      'Neizdevās ielādēt pieteikšanās nodrošinātājus';
+
+  @override
+  String errorFetchProvidersFailedWithDetails(String details) {
+    return 'Neizdevās ielādēt pieteikšanās nodrošinātājus: $details';
+  }
+
+  @override
+  String get errorFetchServerSettingsFailed =>
+      'Neizdevās ielādēt servera iestatījumus';
+
+  @override
+  String errorFetchServerSettingsFailedWithDetails(String details) {
+    return 'Neizdevās ielādēt servera iestatījumus: $details';
+  }
+
+  @override
+  String get errorHealthGpxBuildFailed =>
+      'Nevarēja konvertēt treniņu uz aktivitātes failu';
+
+  @override
+  String get errorHealthImportFailed => 'Nevarēja importēt treniņu';
+
+  @override
+  String errorHealthImportFailedWithDetails(String details) {
+    return 'Nevarēja importēt treniņu: $details';
+  }
+
+  @override
+  String get errorHealthPermissionDenied =>
+      'Piekļuve veselības datiem tika liegta';
+
+  @override
+  String get errorHealthUnavailable =>
+      'Veselības dati šajā ierīcē nav pieejami';
+
+  @override
+  String get errorHealthReadFailed => 'Nevarēja nolasīt veselības datus';
+
+  @override
+  String get errorHealthSaveFailed =>
+      'Neizdevās saglabāt treniņu veselības datos';
+
+  @override
+  String get errorLoginError => 'Neizdevās pieteikties';
+
+  @override
+  String errorLoginErrorWithDetails(String details) {
+    return 'Neizdevās pieteikties: $details';
+  }
+
+  @override
+  String get errorLoginFailed => 'Pieteikšanās neizdevās';
+
+  @override
+  String errorLoginFailedWithDetails(String details) {
+    return 'Pieteikšanās neizdevās: $details';
+  }
+
+  @override
+  String get errorMfaVerificationError => 'Neizdevās pārbaudīt MFA kodu';
+
+  @override
+  String errorMfaVerificationErrorWithDetails(String details) {
+    return 'Neizdevās pārbaudīt MFA kodu: $details';
+  }
+
+  @override
+  String get errorMfaVerificationFailed => 'MFA pārbaude neizdevās';
+
+  @override
+  String errorMfaVerificationFailedWithDetails(String details) {
+    return 'MFA pārbaude neizdevās: $details';
+  }
+
+  @override
+  String get errorNoSessionIdReceived => 'No servera netika saņemts sesijas ID';
+
+  @override
+  String get errorMfaSessionMissing =>
+      'Jūsu pieteikšanās sesija tika zaudēta. Lūdzu, piesakieties vēlreiz.';
+
+  @override
+  String get errorSsoCallbackFailed =>
+      'Vienotās pierakstīšanās (SSO) process netika pabeigts. Lūdzu, mēģiniet vēlreiz.';
+
+  @override
+  String get errorNotAuthenticated => 'Jūs neesat pieteicies';
+
+  @override
+  String get errorPkceVerifierMissingRestartLogin =>
+      'Pieteikšanās verificētājs netika atrasts. Sāciet pieteikšanos no jauna.';
+
+  @override
+  String get errorServerUrlNotConfigured => 'Servera URL nav konfigurēts';
+
+  @override
+  String get errorInsecureTransportNotAllowed =>
+      'Šim serverim nepieciešams drošs (HTTPS) savienojums';
+
+  @override
+  String get errorSessionExpired =>
+      'Jūsu sesija ir beigusies. Piesakieties vēlreiz.';
+
+  @override
+  String get errorSsoTokenExchangeError => 'Neizdevās pabeigt SSO pieteikšanos';
+
+  @override
+  String errorSsoTokenExchangeErrorWithDetails(String details) {
+    return 'Neizdevās pabeigt SSO pieteikšanos: $details';
+  }
+
+  @override
+  String get errorTokenExchangeFailed => 'Pilnvaru apmaiņa neizdevās';
+
+  @override
+  String errorTokenExchangeFailedWithDetails(String details) {
+    return 'Pilnvaru apmaiņa neizdevās: $details';
+  }
+
+  @override
+  String get errorRequestTimeout =>
+      'Pieprasījuma noildze. Pārbaudiet savienojumu un mēģiniet vēlreiz.';
+
+  @override
+  String get errorNetworkUnavailable =>
+      'Neizdevās sasniegt serveri. Pārbaudiet savienojumu un servera adresi';
+
+  @override
+  String get errorSecureConnectionFailed =>
+      'Neizdevās izveidot drošu savienojumu ar serveri. Pārbaudiet, vai tā sertifikāts ir derīgs un šajā ierīcē uzticams un vai ierīces datums un laiks ir pareizi.';
+
+  @override
+  String get errorServerUpgradeInProgress =>
+      'Serveris tiek jaunināts. Mēģiniet vēlreiz vēlāk.';
+
+  @override
+  String errorServerVersionUnsupported(String minimumVersion) {
+    return 'Šajā serverī darbojas vecāka Stride versija. Lietotnei nepieciešama Stride $minimumVersion vai jaunāka versija.';
+  }
+
+  @override
+  String get errorSecureStorageDeleteFailed =>
+      'Nevar izdzēst no drošās krātuves. Ierīces krātuve, iespējams, nav pieejama.';
+
+  @override
+  String get errorSecureStorageReadFailed =>
+      'Nevar nolasīt no drošās krātuves. Ierīces krātuve, iespējams, nav pieejama.';
+
+  @override
+  String get errorSecureStorageWriteFailed =>
+      'Nevar ierakstīt drošajā krātuvē. Ierīces krātuve, iespējams, nav pieejama.';
+
+  @override
+  String get errorUnexpectedResponseFormat =>
+      'Serveris atgrieza negaidītu atbildi';
+
+  @override
+  String get errorUnsupportedHttpMethod => 'Neatbalstīta HTTP metode';
+
+  @override
+  String errorUnsupportedHttpMethodWithDetails(String details) {
+    return 'Neatbalstīta HTTP metode: $details';
+  }
+
+  @override
+  String get errorSignUpFailed => 'Neizdevās izveidot kontu';
+
+  @override
+  String errorSignUpFailedWithDetails(String details) {
+    return 'Neizdevās izveidot kontu: $details';
+  }
+
+  @override
+  String get errorSignUpResendFailed =>
+      'Neizdevās atkārtoti nosūtīt apstiprinājuma e-pastu. Mēģiniet vēlāk vēlreiz.';
+
+  @override
+  String get errorSignUpUsernameTaken => 'Šis lietotājvārds jau ir aizņemts';
+
+  @override
+  String get errorSignUpDisabled => 'Šis serveris nepieņem jaunus kontus';
+
+  @override
+  String get errorSignUpStepUnsupported =>
+      'Serveris atbildēja uz reģistrāciju ar soli, ko šī lietotnes versija neatbalsta. Atjauniniet lietotni un mēģiniet vēlreiz.';
+
+  @override
+  String get errorLoginInvalidCredentials =>
+      'Nepareizs lietotājvārds vai parole. Ja nesen reģistrējāties, jūsu konts, iespējams, vēl gaida e-pasta apstiprināšanu vai administratora apstiprinājumu.';
+
+  @override
+  String get loginTitle => 'Pieteikšanās';
+
+  @override
+  String get login => 'Pieteikties';
+
+  @override
+  String get logout => 'Atteikties';
+
+  @override
+  String get logoutConfirmTitle => 'Atteikties';
+
+  @override
+  String get logoutConfirmMessage => 'Vai tiešām vēlaties atteikties?';
+
+  @override
+  String get legacyDataTitle =>
+      'Aktivitātes no laika pirms servera atjaunināšanas';
+
+  @override
+  String legacyDataMessageWithUsername(String username) {
+    return 'Šajā ierīcē ir aktivitātes, kas saglabātas šī servera kontam pirms servera atjaunināšanas. Vai tās ir jūsu, $username? Ja jā, vēl gaidošās tiks augšupielādētas jūsu kontā.';
+  }
+
+  @override
+  String get legacyDataMessage =>
+      'Šajā ierīcē ir aktivitātes, kas saglabātas šī servera kontam pirms servera atjaunināšanas. Vai tās pieder kontam, kurā tikko pierakstījāties? Ja jā, vēl gaidošās tiks augšupielādētas tajā.';
+
+  @override
+  String get legacyDataConfirm => 'Tās ir manas';
+
+  @override
+  String get legacyDataDecline => 'Nav manas';
+
+  @override
+  String get errorActivityUploadLimit =>
+      'Serverī notiek pārāk daudz jūsu augšupielāžu. Lietotne mēģinās vēlreiz vēlāk.';
+
+  @override
+  String get errorPasswordChangeFailed => 'Paroli neizdevās nomainīt';
+
+  @override
+  String errorPasswordChangeFailedWithDetails(String details) {
+    return 'Paroli neizdevās nomainīt: $details';
+  }
+
+  @override
+  String get errorSignInStepUnsupported =>
+      'Serveris pieprasīja pierakstīšanās soli, ko šī lietotnes versija neatbalsta. Atjauniniet lietotni un mēģiniet vēlreiz.';
+
+  @override
+  String get errorSsoEmailMissing =>
+      'Jūsu identitātes nodrošinātājs nekopīgoja e-pasta adresi, kas nepieciešama konta izveidei.';
+
+  @override
+  String get errorSsoEmailUnverified =>
+      'Jūsu identitātes nodrošinātājs nav apstiprinājis jūsu e-pasta adresi. Apstipriniet to tur un mēģiniet vēlreiz.';
+
+  @override
+  String get errorSsoAutoCreateDisabled =>
+      'Neviens konts neatbilst šai pierakstīšanās reizei, un šis serveris kontus automātiski neveido. Jautājiet administratoram.';
+
+  @override
+  String get errorSsoLinkByEmailDisabled =>
+      'Šo e-pasta adresi jau izmanto kāds konts, bet šis nodrošinātājs nevar tajā pierakstīties. Pierakstieties citā veidā vai jautājiet administratoram.';
+
+  @override
+  String get errorSsoApprovalPending =>
+      'Jūsu konts gaida administratora apstiprinājumu.';
+
+  @override
+  String get errorSsoAccountDisabled =>
+      'Šis konts ir atspējots. Sazinieties ar administratoru.';
+
+  @override
+  String get errorSsoRedirectNotAllowed =>
+      'Šis serveris neatļauj vienoto pierakstīšanos no šīs lietotnes. Lūdziet administratoram pievienot com.stride.stride:/auth/sso/callback sarakstam ALLOWED_REDIRECT_URIS.';
+
+  @override
+  String get errorActivityMfaEnrolmentRequired =>
+      'Jūsu administrators pieprasa divpakāpju verifikāciju. Iestatiet to Stride tīmekļa lietotnē un mēģiniet vēlreiz.';
+
+  @override
+  String get errorActivityFileTooLarge =>
+      'Aktivitātes fails ir pārāk liels šim serverim';
+
+  @override
+  String get errorActivityUnsupportedFileType =>
+      'Šis serveris nepieņem šāda veida aktivitātes failu';
+
+  @override
+  String get errorTooManyRequests =>
+      'Pārāk daudz mēģinājumu. Uzgaidiet brīdi un mēģiniet vēlreiz.';
+
+  @override
+  String get passwordChangeTitle => 'Izvēlieties jaunu paroli';
+
+  @override
+  String get passwordChangeMessage =>
+      'Administrators iestatīja jūsu paroli. Lai pabeigtu pierakstīšanos, izvēlieties jaunu.';
+
+  @override
+  String get newPassword => 'Jaunā parole';
+
+  @override
+  String get confirmNewPassword => 'Apstipriniet jauno paroli';
+
+  @override
+  String get passwordsDoNotMatch => 'Paroles nesakrīt';
+
+  @override
+  String get changePassword => 'Mainīt paroli';
+
+  @override
+  String get logoutServerFailedWarning =>
+      'Neizdevās atteikties no servera, bet atteikšanās veikta lokāli';
+
+  @override
+  String get logoutAndDeleteLocalData => 'Atteikties un dzēst lokālos datus';
+
+  @override
+  String get logoutAndDeleteLocalDataConfirmMessage =>
+      'Šajā ierīcē saglabātās aktivitātes, maršruti, veselības datu importi un pulksteņa sesijas tiks dzēstas, ieskaitot vēl neaugšupielādētās aktivitātes. Šo darbību nevar atsaukt.';
+
+  @override
+  String get deleteAccount => 'Dzēst kontu';
+
+  @override
+  String get deleteAccountWarning =>
+      'Tas neatgriezeniski izdzēš jūsu Stride kontu un visu, ko serveris par to glabā: aktivitātes, veselības datus, aprīkojumu un iestatījumus. Tiek izdzēstas arī šajā ierīcē saglabātās aktivitātes un veselības importi.';
+
+  @override
+  String get deleteAccountInWebApp =>
+      'Jūsu konts piesakās, izmantojot identitātes pakalpojumu sniedzēju, tāpēc dzēšana tiek apstiprināta ar jaunu pieteikšanos Stride tīmekļa lietotnē. Atveriet tīmekļa lietotni un izdzēsiet kontu tās drošības iestatījumos. Pēc tam šeit izmantojiet „Atteikties un dzēst lokālos datus“, lai noņemtu to, ko glabā šī ierīce.';
+
+  @override
+  String get deleteAccountOpenWebApp => 'Atvērt tīmekļa lietotni';
+
+  @override
+  String get deleteAccountConfirmTitle => 'Vai dzēst jūsu kontu?';
+
+  @override
+  String get deleteAccountConfirmMessage =>
+      'Jūsu konts un visi tā dati tiks neatgriezeniski izdzēsti. Šo darbību nevar atsaukt.';
+
+  @override
+  String get deleteAccountDone => 'Jūsu konts tika izdzēsts.';
+
+  @override
+  String get ssoBrowserLaunchFailed =>
+      'Neizdevās atvērt SSO pieteikšanos sistēmas pārlūkā';
+
+  @override
+  String ssoSignInWith(String provider) {
+    return 'Pieteikties ar $provider';
+  }
+
+  @override
+  String get ssoOrDivider => 'VAI';
+
+  @override
+  String get next => 'Tālāk';
+
+  @override
+  String get username => 'Lietotājvārds';
+
+  @override
+  String get usernameHint => 'Ievadiet savu lietotājvārdu';
+
+  @override
+  String get password => 'Parole';
+
+  @override
+  String get passwordHint => 'Ievadiet savu paroli';
+
+  @override
+  String get showPassword => 'Rādīt paroli';
+
+  @override
+  String get mfaTitle => 'Divfaktoru autentifikācija';
+
+  @override
+  String get mfaCode => 'MFA kods';
+
+  @override
+  String get mfaCodeHint => 'Ievadiet 6 ciparu kodu';
+
+  @override
+  String get mfaCodeRequired => 'Ievadiet MFA kodu';
+
+  @override
+  String get mfaBackupCode => 'Rezerves kods';
+
+  @override
+  String get mfaBackupCodeHint =>
+      'Ievadiet vienu no saviem 8 rakstzīmju rezerves kodiem';
+
+  @override
+  String get mfaUseBackupCode => 'Izmantot rezerves kodu';
+
+  @override
+  String get mfaUseAuthenticatorCode =>
+      'Izmantot autentifikācijas lietotnes kodu';
+
+  @override
+  String get verify => 'Pārbaudīt';
+
+  @override
+  String get signUpLink => 'Nav konta? Reģistrējieties';
+
+  @override
+  String get signUpCreateAccount => 'Izveidot kontu';
+
+  @override
+  String get signUpName => 'Vārds';
+
+  @override
+  String get signUpEmail => 'E-pasts';
+
+  @override
+  String get signUpConfirmPassword => 'Apstipriniet paroli';
+
+  @override
+  String get signUpPasswordFromEmail =>
+      'Paroli izvēlēsieties, izmantojot saiti, ko nosūtīsim jums e-pastā.';
+
+  @override
+  String get signUpInvalidUsername =>
+      'Izmantojiet tikai burtus a–z bez diakritiskajām zīmēm, ciparus, punktus, defises un pasvītras';
+
+  @override
+  String get signUpInvalidEmail => 'Ievadiet derīgu e-pasta adresi';
+
+  @override
+  String signUpPasswordTooShort(int min) {
+    return 'Izmantojiet vismaz $min rakstzīmes';
+  }
+
+  @override
+  String signUpCheckEmail(String email) {
+    return 'Pārbaudiet e-pastu. Atveriet saiti, ko nosūtījām uz $email, lai apstiprinātu adresi un izvēlētos paroli.';
+  }
+
+  @override
+  String get signUpAwaitApproval =>
+      'Konts ir izveidots. Administratoram tas jāapstiprina, pirms varat pieteikties.';
+
+  @override
+  String get signUpReady => 'Konts ir izveidots. Tagad varat pieteikties.';
+
+  @override
+  String get signUpBackToLogin => 'Atpakaļ uz pieteikšanos';
+
+  @override
+  String get signUpResendVerification =>
+      'Atkārtoti sūtīt apstiprinājuma e-pastu';
+
+  @override
+  String get signUpResendSent =>
+      'Ja šī adrese gaida apstiprinājumu, jauns e-pasts jau ir ceļā.';
+
+  @override
+  String get activityDiscard => 'Atmest';
+
+  @override
+  String get activityDiscardConfirmMessage =>
+      'Tādējādi tiks izdzēsti šīs aktivitātes ierakstītie punkti.';
+
+  @override
+  String get activityDiscardConfirmTitle => 'Atmest aktivitāti?';
+
+  @override
+  String get activityLocationPermissionDenied =>
+      'Lai ierakstītu aktivitāti, nepieciešama atrašanās vietas atļauja.';
+
+  @override
+  String get activityLocationPermissionDeniedForever =>
+      'Atrašanās vietas atļauja ir bloķēta. Atveriet iestatījumus, lai atļautu piekļuvi atrašanās vietai.';
+
+  @override
+  String get activityLocationPrecisionRequired =>
+      'Ierakstīšanai nepieciešama precīza atrašanās vieta. Atveriet iestatījumus, lai atļautu precīzu atrašanās vietu.';
+
+  @override
+  String get activityLocationServiceDisabled =>
+      'Atrašanās vietas pakalpojumi ir atspējoti.';
+
+  @override
+  String get activityLocationStreamFailed =>
+      'Atrašanās vietas atjauninājumi negaidīti apstājās.';
+
+  @override
+  String get activityGpxGenerationFailed =>
+      'Neizdevās izveidot aktivitātes GPX failu.';
+
+  @override
+  String get activityLocalSaveFailed =>
+      'Neizdevās saglabāt šo aktivitāti šajā ierīcē.';
+
+  @override
+  String get activityOpenSettings => 'Atvērt iestatījumus';
+
+  @override
+  String get activityPause => 'Pauze';
+
+  @override
+  String get activityRecordingEmpty => 'Netika ierakstīts neviens GPS punkts.';
+
+  @override
+  String get activityRecordingFailed => 'Ierakstīšana neizdevās.';
+
+  @override
+  String get activityResume => 'Turpināt';
+
+  @override
+  String get activityRetryUpload => 'Mēģināt augšupielādēt vēlreiz';
+
+  @override
+  String get activityDone => 'Gatavs';
+
+  @override
+  String get activityViewHistory => 'Skatīt vēsturi';
+
+  @override
+  String get activityDeleteLocal => 'Dzēst lokālo kopiju';
+
+  @override
+  String get activityExportFile => 'Kopīgot aktivitātes failu';
+
+  @override
+  String get activityExportFileSubject => 'Stride aktivitāte';
+
+  @override
+  String get activityDeleteLocalConfirmTitle => 'Dzēst lokālo aktivitāti?';
+
+  @override
+  String get activityDeleteLocalConfirmMessage =>
+      'Tādējādi no šīs ierīces tiek noņemts lokālās aktivitātes ieraksts un aktivitātes fails.';
+
+  @override
+  String get activityStart => 'Sākt';
+
+  @override
+  String get activityTrackingNotificationTitle =>
+      'Notiek aktivitātes ierakstīšana';
+
+  @override
+  String get activityTrackingNotificationText =>
+      'Stride izseko jūsu atrašanās vietu, lai ierakstītu šo aktivitāti.';
+
+  @override
+  String get activityStatDistance => 'Attālums';
+
+  @override
+  String get activityStatDuration => 'Laiks';
+
+  @override
+  String get activityStatElapsedTime => 'Pagājušais laiks';
+
+  @override
+  String get activityStatSpeed => 'Ātrums';
+
+  @override
+  String get activityStatPace => 'Temps';
+
+  @override
+  String get activityStatMaxSpeed => 'Maks. ātrums';
+
+  @override
+  String get activityStatElevationGain => 'Kāpums';
+
+  @override
+  String get activityStatHeartRate => 'Pulss';
+
+  @override
+  String get activityStatAvgHeartRate => 'Vid. pulss';
+
+  @override
+  String get activityStatPower => 'Jauda';
+
+  @override
+  String get activityStatAvgPower => 'Vid. jauda';
+
+  @override
+  String get activityStatCadence => 'Kadence';
+
+  @override
+  String get activityStatAvgCadence => 'Vid. kadence';
+
+  @override
+  String get activityStop => 'Apturēt';
+
+  @override
+  String get activityStopAndSave => 'Apturēt un saglabāt';
+
+  @override
+  String get activityStopConfirmMessage =>
+      'Izvēlieties, vai saglabāt šo ierakstu vai to atmest.';
+
+  @override
+  String get activityStopConfirmTitle => 'Beigt aktivitāti?';
+
+  @override
+  String get activityStopping => 'Notiek apturēšana';
+
+  @override
+  String get activityTypeHike => 'Pārgājiens';
+
+  @override
+  String get activityTypeLabel => 'Aktivitātes veids';
+
+  @override
+  String get activityTypeOther => 'Cits';
+
+  @override
+  String get activityTypeRide => 'Riteņbraukšana';
+
+  @override
+  String get activityTypeRun => 'Skriešana';
+
+  @override
+  String get activityTypeWalk => 'Pastaiga';
+
+  @override
+  String get activityTypeTrailRun => 'Skriešana pa takām';
+
+  @override
+  String get activityTypeTrackRun => 'Skriešana stadionā';
+
+  @override
+  String get activityTypeGravelRide => 'Gravel riteņbraukšana';
+
+  @override
+  String get activityTypeMtbRide => 'Kalnu riteņbraukšana';
+
+  @override
+  String get activityTypeCommutingRide => 'Braukšana uz darbu';
+
+  @override
+  String get activityTypeEbikeRide => 'Elektrovelosipēds';
+
+  @override
+  String get activityTypeEbikeMountainRide => 'Elektriskais kalnu velosipēds';
+
+  @override
+  String get activityTypeSnowShoeing => 'Pārgājiens ar sniega kurpēm';
+
+  @override
+  String get activityTypeSailing => 'Burāšana';
+
+  @override
+  String get activityTypeRowing => 'Airēšana';
+
+  @override
+  String get activityTypeKayaking => 'Kajakošana';
+
+  @override
+  String get activityTypeStandUpPaddling => 'SUP dēļa airēšana';
+
+  @override
+  String get activityTypeSurf => 'Sērfošana';
+
+  @override
+  String get activityTypeWindsurf => 'Vindsērfings';
+
+  @override
+  String get activityTypeOpenWaterSwimming => 'Peldēšana atklātā ūdenī';
+
+  @override
+  String get activityTypeAlpineSki => 'Kalnu slēpošana';
+
+  @override
+  String get activityTypeNordicSki => 'Distanču slēpošana';
+
+  @override
+  String get activityTypeSnowboard => 'Snovbords';
+
+  @override
+  String get activityTypeIceSkate => 'Slidošana';
+
+  @override
+  String get activityTypeInlineSkating => 'Skrituļslidošana';
+
+  @override
+  String get activityTypeGroupRunning => 'Skriešana';
+
+  @override
+  String get activityTypeGroupCycling => 'Riteņbraukšana';
+
+  @override
+  String get activityTypeGroupWalking => 'Pastaigas un pārgājieni';
+
+  @override
+  String get activityTypeGroupWater => 'Ūdens sports';
+
+  @override
+  String get activityTypeGroupWinter => 'Ziemas sports';
+
+  @override
+  String get activityTypeMore => 'Vairāk aktivitāšu';
+
+  @override
+  String get activityUploadFailed => 'Augšupielāde neizdevās';
+
+  @override
+  String get activityUploadCleanupFailed =>
+      'Augšupielādēts, bet tīrīšana neizdevās';
+
+  @override
+  String get activityUploadReady => 'Gatavs augšupielādei';
+
+  @override
+  String get activityUploadAwaitingSignIn =>
+      'Saglabāts šajā ierīcē. Tas tiks augšupielādēts pēc pierakstīšanās.';
+
+  @override
+  String get activityUploaded => 'Augšupielādēts';
+
+  @override
+  String get activityUploading => 'Notiek augšupielāde';
+
+  @override
+  String get activityUploadStatusPending => 'Gaida';
+
+  @override
+  String get activityUploadStatusUploaded => 'Augšupielādēts';
+
+  @override
+  String get activityUploadStatusFailed => 'Neizdevās';
+
+  @override
+  String get activityHistoryTitle => 'Aktivitāšu vēsture';
+
+  @override
+  String get activityHistorySettingsSubtitle =>
+      'Šajā ierīcē saglabātās pabeigtās aktivitātes';
+
+  @override
+  String get activityRetainUploadedFiles =>
+      'Saglabāt augšupielādētos aktivitāšu failus';
+
+  @override
+  String get activityRetainUploadedFilesSubtitle =>
+      'Pēc augšupielādes saglabā pabeigtos aktivitāšu failus lietotnes privātajā krātuvē.';
+
+  @override
+  String get activityAutoPauseTitle => 'Automātiska pauze';
+
+  @override
+  String get activityAutoPauseSubtitle =>
+      'Automātiski aptur, kad pārstājat kustēties';
+
+  @override
+  String get activityAutoPauseToggleLabel => 'Automātiski pauzēt';
+
+  @override
+  String get activityAutoPauseToggleDescription =>
+      'Ierakstīšana automātiski tiek apturēta, kad pārstājat kustēties, un atsākta, tiklīdz atkal sākat kustēties.';
+
+  @override
+  String get activityAutoPauseDelayHelperText =>
+      'Izvēlieties, cik ilgi bez kustības gaidīt pirms pauzes.';
+
+  @override
+  String get activityAutoPauseWearOsNote =>
+      'Arī Wear OS lietotne izmanto šo iestatījumu. Tā pauzē, tiklīdz apstājaties, bez aizkaves.';
+
+  @override
+  String get activityAutoPauseAppleWatchNote =>
+      'Arī Apple Watch lietotne izmanto šos iestatījumus.';
+
+  @override
+  String activityAutoPauseDelayOptionLabel(int seconds) {
+    return '$seconds sekundes';
+  }
+
+  @override
+  String get activityAutoPausedIndicator => 'Automātiski pauzēts';
+
+  @override
+  String get activityPausedIndicator => 'Pauzēts';
+
+  @override
+  String get activityLiveActivityStale =>
+      'Atveriet Stride, lai turpinātu ierakstīšanu';
+
+  @override
+  String get startCountdownSettingsTitle => 'Sākuma atpakaļskaitīšana';
+
+  @override
+  String get startCountdownSettingsSubtitle =>
+      'Atpakaļskaitīšana pirms ierakstīšanas sākuma';
+
+  @override
+  String get startCountdownToggleLabel => 'Skaitīt atpakaļ pirms sākuma';
+
+  @override
+  String get startCountdownToggleDescription =>
+      'Dod laiku nolikt tālruni malā, pirms sākas ierakstīšana.';
+
+  @override
+  String get startCountdownDurationHelperText =>
+      'Izvēlieties, cik ilgi ilgst atpakaļskaitīšana.';
+
+  @override
+  String startCountdownDurationOptionLabel(int seconds) {
+    return '$seconds sekundes';
+  }
+
+  @override
+  String get startCountdownVoiceLabel => 'Nolasīt atpakaļskaitīšanu';
+
+  @override
+  String get startCountdownVoiceDescription =>
+      'Nolasa pēdējās sekundes un paziņo, kad ierakstīšana ir sākusies.';
+
+  @override
+  String get activityStartCountdownTitle => 'Līdz ierakstīšanas sākumam';
+
+  @override
+  String activityStartCountdownRemaining(int seconds) {
+    return 'Atlikušās sekundes: $seconds';
+  }
+
+  @override
+  String get activityStartCountdownStartNow => 'Sākt tagad';
+
+  @override
+  String activityStartCountdownAddSeconds(int seconds) {
+    return '+$seconds s';
+  }
+
+  @override
+  String get audioAnnouncementsRecordingStarted => 'Ierakstīšana sākta';
+
+  @override
+  String get audioAnnouncementsAutoPaused => 'Ierakstīšana pauzēta';
+
+  @override
+  String get audioAnnouncementsAutoResumed => 'Ierakstīšana atsākta';
+
+  @override
+  String get activityHistoryEmpty =>
+      'Šajā ierīcē nav saglabātu pabeigtu aktivitāšu.';
+
+  @override
+  String get activityHistoryLoadFailed =>
+      'Neizdevās ielādēt lokālās aktivitātes.';
+
+  @override
+  String get activityHistoryRefresh => 'Atsvaidzināt';
+
+  @override
+  String get activityHistoryLocalActivities => 'Lokālās aktivitātes';
+
+  @override
+  String activityHistoryEntryTitle(String activityType, String endedAt) {
+    return '$activityType • $endedAt';
+  }
+
+  @override
+  String activityHistoryDuration(String duration) {
+    return 'Ilgums: $duration';
+  }
+
+  @override
+  String activityHistoryDistance(String distance) {
+    return 'Attālums: $distance';
+  }
+
+  @override
+  String activityHistoryUploadStatus(String status) {
+    return 'Augšupielāde: $status';
+  }
+
+  @override
+  String get activityHistoryLoadMore => 'Ielādēt vairāk';
+
+  @override
+  String get activityHistoryDetailsTitle => 'Aktivitātes informācija';
+
+  @override
+  String get activityHistoryDetailsMissing =>
+      'Šī lokālā aktivitāte vairs nav pieejama.';
+
+  @override
+  String get activityHistorySummary => 'Kopsavilkums';
+
+  @override
+  String get activityHistoryActions => 'Darbības';
+
+  @override
+  String get activityHistoryType => 'Veids';
+
+  @override
+  String get activityHistoryStartedAt => 'Sākts';
+
+  @override
+  String get activityHistoryEndedAt => 'Beidzies';
+
+  @override
+  String get activityHistoryDurationLabel => 'Ilgums';
+
+  @override
+  String get activityHistoryDistanceLabel => 'Attālums';
+
+  @override
+  String get activityHistoryAverageSpeed => 'Vidējais ātrums';
+
+  @override
+  String get activityHistoryPointCount => 'GPS punkti';
+
+  @override
+  String get activityHistoryUploadStatusLabel => 'Augšupielāde';
+
+  @override
+  String get activityHistoryFileStatus => 'Aktivitātes fails';
+
+  @override
+  String get activityRouteMapSemanticsLabel => 'Aktivitātes maršruta karte';
+
+  @override
+  String get activityHistoryFileAvailable => 'Saglabāts šajā ierīcē';
+
+  @override
+  String get activityHistoryFileMissing => 'Nav pieejams šajā ierīcē';
+
+  @override
+  String get recordTab => 'Ierakstīt';
+
+  @override
+  String get myLocation => 'Mana atrašanās vieta';
+
+  @override
+  String get mapSemanticsLabel =>
+      'Jūsu atrašanās vietas un ierakstītā maršruta karte';
+
+  @override
+  String get settingsTab => 'Iestatījumi';
+
+  @override
+  String get settingsScreen => 'Iestatījumi';
+
+  @override
+  String get settingsSectionAccount => 'Konts';
+
+  @override
+  String get settingsSectionGeneral => 'Vispārīgi';
+
+  @override
+  String get settingsSectionRecording => 'Ierakstīšana';
+
+  @override
+  String get settingsSectionDevices => 'Ierīces un integrācijas';
+
+  @override
+  String get settingsSectionData => 'Dati';
+
+  @override
+  String get settingsSectionPrivacySupport => 'Privātums un atbalsts';
+
+  @override
+  String get deviceAccessTitle => 'Ierīces piekļuve';
+
+  @override
+  String get deviceAccessSubtitle =>
+      'Pārvaldiet piekļuvi atrašanās vietas un veselības datiem';
+
+  @override
+  String get deviceAccessLocationSection => 'Atrašanās vieta';
+
+  @override
+  String get deviceAccessHealthSection => 'Veselības dati';
+
+  @override
+  String get deviceAccessLocationTitle => 'Piekļuve atrašanās vietai';
+
+  @override
+  String get deviceAccessBluetoothSection => 'Bluetooth';
+
+  @override
+  String get deviceAccessBluetoothTitle => 'Piekļuve Bluetooth';
+
+  @override
+  String get deviceAccessBluetoothAllowed => 'Atļauts';
+
+  @override
+  String get deviceAccessBluetoothOff => 'Bluetooth ir izslēgts';
+
+  @override
+  String get deviceAccessBluetoothBlocked => 'Bloķēts sistēmas iestatījumos';
+
+  @override
+  String get deviceAccessBluetoothNotAllowed => 'Nav atļauts';
+
+  @override
+  String get deviceAccessBluetoothUnavailable => 'Nav pieejams šajā ierīcē';
+
+  @override
+  String get deviceAccessChecking => 'Notiek piekļuves pārbaude…';
+
+  @override
+  String get deviceAccessLocationServicesOff =>
+      'Atrašanās vietas pakalpojumi ir izslēgti';
+
+  @override
+  String get deviceAccessLocationAlways => 'Atļauts vienmēr';
+
+  @override
+  String get deviceAccessLocationWhileUsing =>
+      'Atļauts lietotnes lietošanas laikā';
+
+  @override
+  String get deviceAccessLocationApproximate =>
+      'Atļauts, tikai aptuvena atrašanās vieta';
+
+  @override
+  String get deviceAccessLocationBlocked => 'Bloķēts sistēmas iestatījumos';
+
+  @override
+  String get deviceAccessLocationNotAllowed => 'Nav atļauts';
+
+  @override
+  String get deviceAccessHealthUnavailable => 'Nav pieejams šajā ierīcē';
+
+  @override
+  String get deviceAccessHealthRequired => 'Nepieciešams Health Connect';
+
+  @override
+  String get deviceAccessHealthSetUp => 'Piekļuve veselības datiem iestatīta';
+
+  @override
+  String get deviceAccessHealthNeedsAttention => 'Piekļuvei jāpievērš uzmanība';
+
+  @override
+  String get deviceAccessHealthNotAllowed => 'Nav atļauts';
+
+  @override
+  String get language => 'Valoda';
+
+  @override
+  String get languageSystemDefault => 'Sistēmas noklusējums';
+
+  @override
+  String get serverSettings => 'Serveris';
+
+  @override
+  String get signInConnectServer => 'Pieteikties';
+
+  @override
+  String get signInConnectServerSubtitle =>
+      'Ierakstiet bezsaistē tagad un sinhronizējiet aktivitātes vēlāk';
+
+  @override
+  String get serverSettingsTitle => 'Servera iestatījumi';
+
+  @override
+  String connectedToServer(String server) {
+    return 'Izveidots savienojums ar $server';
+  }
+
+  @override
+  String get loggedIn => 'Pieteicies';
+
+  @override
+  String get serverNotSecure => 'Nav drošs (HTTP)';
+
+  @override
+  String serverVersionUnsupportedBanner(String minimumVersion) {
+    return 'Jūsu Stride serveris ir jāatjaunina uz versiju $minimumVersion vai jaunāku. Līdz tam aktivitātes paliek šajā tālrunī un tiks augšupielādētas pēc atjaunināšanas.';
+  }
+
+  @override
+  String get serverSignInHintBanner =>
+      'Aktivitātes tiek saglabātas šajā tālrunī. Piesakieties savā Stride serverī, lai tās augšupielādētu.';
+
+  @override
+  String get serverSignInHintDismiss => 'Paslēpt';
+
+  @override
+  String get notConfigured => 'Nav konfigurēts';
+
+  @override
+  String get notLoggedIn => 'Neesat pieteicies';
+
+  @override
+  String get serverUrl => 'Servera URL';
+
+  @override
+  String get serverProtocol => 'Protokols';
+
+  @override
+  String get serverUrlHint => 'https://piemers.com';
+
+  @override
+  String loginDiscoveredServer(String url) {
+    return 'Pierakstīšanās: $url';
+  }
+
+  @override
+  String get warnHttpServerUrlTitle => 'Nedrošs savienojums';
+
+  @override
+  String get warnHttpServerUrlMessage =>
+      'Šis servera URL izmanto vienkāršu HTTP. Jūsu pieteikšanās akreditācijas dati un dati tiks pārsūtīti bez šifrēšanas. Turpiniet tikai tad, ja saprotat un pieņemat risku.';
+
+  @override
+  String get warnHttpServerUrlConfirm => 'Tomēr turpināt';
+
+  @override
+  String get tileServerUrl => 'Kartes elementu servera URL';
+
+  @override
+  String get mapTilesSettingsTitle => 'Kartes elementi';
+
+  @override
+  String get mapTilesSettingsSubtitle => 'Elementu serveris karšu zīmēšanai';
+
+  @override
+  String get mapTilesSettingsNote =>
+      'Attiecas, kamēr esat savienots ar šo serveri. Atkārtoti piesakoties, to aizstāj jūsu servera elementu iestatījums, ja tāds ir.';
+
+  @override
+  String get mapTilesSettingsLoadFailed =>
+      'Neizdevās ielādēt kartes elementu iestatījumu.';
+
+  @override
+  String get tryAgain => 'Mēģināt vēlreiz';
+
+  @override
+  String get tileServerUrlHint => 'https://tile.openstreetmap.org/...';
+
+  @override
+  String get tileServerHostWarningTitle => 'Cits elementu servera resursdators';
+
+  @override
+  String get tileServerHostWarningMessage =>
+      'Elementu servera resursdators atšķiras no jūsu Stride servera resursdatora. Elementi tiks ielādēti no trešās puses servera. Vai vēlaties turpināt?';
+
+  @override
+  String get savedSuccessfully => 'Iestatījumi veiksmīgi saglabāti';
+
+  @override
+  String get diagnostics => 'Diagnostika';
+
+  @override
+  String get diagnosticsSubtitle => 'Lokālais avāriju konteksts';
+
+  @override
+  String get sourceCode => 'GitHub';
+
+  @override
+  String get sourceCodeSubtitle => 'github.com/wolpatr/stride';
+
+  @override
+  String get privacyPolicy => 'Privātuma politika';
+
+  @override
+  String get privacyPolicySubtitle => 'Kā Stride apstrādā jūsu datus';
+
+  @override
+  String get openLinkFailed => 'Neizdevās atvērt saiti';
+
+  @override
+  String get diagnosticsTitle => 'Diagnostika';
+
+  @override
+  String get diagnosticsCollection => 'Vākšana';
+
+  @override
+  String get diagnosticsEnable => 'Vākt diagnostiku';
+
+  @override
+  String get diagnosticsEnableSubtitle =>
+      'Saglabāt jaunākos lietotnes notikumus un kļūdas šajā ierīcē';
+
+  @override
+  String get diagnosticsDisabled =>
+      'Diagnostikas vākšana ir izslēgta. Ieslēdziet to, lai sāktu reģistrēt lietotnes notikumus un kļūdas šajā ierīcē.';
+
+  @override
+  String get diagnosticsEmpty => 'Vēl nav tverti diagnostikas dati.';
+
+  @override
+  String get diagnosticsCopy => 'Kopēt';
+
+  @override
+  String get diagnosticsCopied => 'Diagnostika nokopēta';
+
+  @override
+  String get diagnosticsClear => 'Notīrīt';
+
+  @override
+  String get diagnosticsCleared => 'Diagnostika notīrīta';
+
+  @override
+  String get diagnosticsSummary => 'Kopsavilkums';
+
+  @override
+  String get diagnosticsLastUpdated => 'Pēdējoreiz atjaunināts';
+
+  @override
+  String diagnosticsEventsCount(int count) {
+    return 'Notikumi: $count';
+  }
+
+  @override
+  String diagnosticsErrorsCount(int count) {
+    return 'Kļūdas: $count';
+  }
+
+  @override
+  String get diagnosticsEvents => 'Notikumi';
+
+  @override
+  String get diagnosticsNoEvents => 'Nav tvertu notikumu';
+
+  @override
+  String diagnosticsEventTitle(String event) {
+    return 'Notikums: $event';
+  }
+
+  @override
+  String get diagnosticsErrors => 'Kļūdas';
+
+  @override
+  String diagnosticsErrorTitle(String type) {
+    return 'Kļūda: $type';
+  }
+
+  @override
+  String get diagnosticsActions => 'Darbības';
+
+  @override
+  String get diagnosticsRawReport => 'Neapstrādāts pārskats';
+
+  @override
+  String get healthSyncSettingsTitle => 'Veselības sinhronizācija';
+
+  @override
+  String get healthSyncSettingsSubtitle =>
+      'Importējiet treniņus no savas veselības platformas';
+
+  @override
+  String get healthSyncScreenTitle => 'Veselības sinhronizācija';
+
+  @override
+  String get healthAccessScreenTitle => 'Piekļuve veselības datiem';
+
+  @override
+  String get healthAccessSettingsSubtitle =>
+      'Saglabāt ierakstus un importēt treniņus';
+
+  @override
+  String get healthAccessSaveSection => 'Saglabāšana';
+
+  @override
+  String get healthAccessImportSection => 'Importēšana';
+
+  @override
+  String get healthAccessImportSignedOut =>
+      'Lai importētu treniņus, pierakstieties Stride serverī.';
+
+  @override
+  String get healthAccessReadNoticeIos =>
+      'iOS nepasaka lietotnēm, vai tās drīkst lasīt Veselības datus. Ja importējot trūkst treniņu, pārbaudiet Stride lasīšanas piekļuvi lietotnē Veselība.';
+
+  @override
+  String get healthAccessHowToChange => 'Kā mainīt piekļuvi';
+
+  @override
+  String get healthAccessHowToChangeIos =>
+      'Atveriet lietotni Veselība, pieskarieties savam profila attēlam, pēc tam vienumam Lietotnes un pakalpojumi, un atlasiet Stride. Ieslēdziet, ko Stride drīkst kopīgot, lai saglabātu jūsu ierakstus, un ko drīkst lasīt, lai importētu jūsu treniņus.';
+
+  @override
+  String get healthAccessAllow => 'Atļaut piekļuvi';
+
+  @override
+  String get healthAccessWorkouts => 'Treniņi';
+
+  @override
+  String get healthAccessWorkoutRoutes => 'Treniņu maršruti';
+
+  @override
+  String get healthAccessHeartRate => 'Pulss';
+
+  @override
+  String get healthAccessDistance => 'Attālums';
+
+  @override
+  String get healthAccessEnergy => 'Sadedzinātā enerģija';
+
+  @override
+  String get healthAccessAllowed => 'Atļauts';
+
+  @override
+  String get healthAccessNeedsAttention => 'Nepieciešama uzmanība';
+
+  @override
+  String get healthAccessManagedBySystem =>
+      'Tiek pārvaldīts sistēmas iestatījumos';
+
+  @override
+  String get healthAccessBlockedTitle =>
+      'Atļaujiet piekļuvi lietotnē Health Connect';
+
+  @override
+  String get healthAccessBlockedMessage =>
+      'Health Connect pārtrauc jautāt, ja piekļuve divreiz ir noraidīta. Atveriet Health Connect, lai ļautu Stride saglabāt un lasīt treniņus, maršrutus, attālumu un sirdsdarbību.';
+
+  @override
+  String get healthAccessOpenHealthConnect => 'Atvērt Health Connect';
+
+  @override
+  String get healthSyncAuthorize => 'Sākt importēšanu';
+
+  @override
+  String get healthSyncInstallProvider => 'Instalēt Health Connect';
+
+  @override
+  String get healthSyncInstallProviderDescription =>
+      'Lai sinhronizētu treniņus, ir nepieciešams Health Connect. Instalējiet to, lai turpinātu.';
+
+  @override
+  String get healthSyncUnsupported =>
+      'Veselības sinhronizācija šajā ierīcē nav pieejama.';
+
+  @override
+  String get healthSyncSelectAll => 'Atlasīt visu';
+
+  @override
+  String get healthSyncClearSelection => 'Notīrīt';
+
+  @override
+  String healthSyncImportSelected(int count) {
+    return 'Importēt atlasītos ($count)';
+  }
+
+  @override
+  String healthSyncImportedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Importēti $count treniņi.',
+      one: 'Importēts $count treniņš.',
+      zero: 'Importēti $count treniņi.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get healthSyncNoRouteLabel => 'Nav GPS maršruta';
+
+  @override
+  String get healthSyncRouteWithheldLabel => 'Nepieciešama piekļuve maršrutam';
+
+  @override
+  String get healthSyncEmptyState =>
+      'Atlasītajā periodā nav atrasts neviens treniņš.';
+
+  @override
+  String get healthSyncEmptyAccessHintIos =>
+      'Ja trūkst kāda treniņa, lietotnē Veselība pārbaudiet, vai Stride ir atļauts lasīt treniņus. iOS nepaziņo Stride, ja šī piekļuve ir izslēgta.';
+
+  @override
+  String get healthSyncRouteConsentGuidance =>
+      'Dažus treniņus nevar importēt, kamēr nav piešķirta piekļuve treniņu maršrutiem. Atveriet Health Connect → Atļaujas un atļaujiet Stride piekļūt treniņu maršrutiem.';
+
+  @override
+  String get healthSyncNoRouteHintIos =>
+      'Treniņi ārpus telpām bez GPS maršruta tiek augšupielādēti bez kartes. Ja lietotne Veselība kādam no tiem rāda maršrutu, lietotnē Veselība atveriet savu profilu, pēc tam Lietotnes un pakalpojumi, atlasiet Stride un ieslēdziet Treniņu maršrutus.';
+
+  @override
+  String get healthSyncHistoryAccessGuidance =>
+      'Vecāki treniņi netiek rādīti, jo Health Connect nav piešķirta piekļuve iepriekšējiem datiem. Lai tos importētu, Health Connect atļaujiet Stride “Piekļuve iepriekšējiem datiem”.';
+
+  @override
+  String get healthSyncHistoryAccessGuidanceIos =>
+      'Vecāki treniņi netiek rādīti, jo Stride drīkst lasīt tikai jūsu neseno Veselības vēsturi. Lai tos importētu, atveriet lietotni Veselība, pieskarieties savam profila attēlam, pēc tam vienumam Lietotnes un pakalpojumi, atlasiet Stride un ļaujiet tai lasīt visu jūsu vēsturi.';
+
+  @override
+  String get healthSyncReviewAccess => 'Pārskatīt piekļuvi';
+
+  @override
+  String get healthSyncAutoSyncTitle => 'Importēt automātiski';
+
+  @override
+  String get healthSyncAutoSyncSubtitle =>
+      'Jaunus treniņus, atverot lietotni, un, ja atļauts, fonā.';
+
+  @override
+  String get healthSyncStopImporting => 'Pārtraukt importēšanu';
+
+  @override
+  String get healthSyncStopImportingTitle =>
+      'Vai pārtraukt treniņu importēšanu?';
+
+  @override
+  String get healthSyncStopImportingMessage =>
+      'Automātiskā importēšana tiek izslēgta, un šis tālrunis aizmirst, kurus treniņus tas importēja šim serverim. Importētās aktivitātes paliek jūsu vēsturē, un Stride saglabā piekļuvi veselības datiem.';
+
+  @override
+  String get healthSyncBadgeNonImportable => 'Neimportējams';
+
+  @override
+  String get healthSaveToggleLabel => 'Saglabāt ierakstus';
+
+  @override
+  String get healthSaveToggleDescriptionIos =>
+      'Katrs šajā iPhone ierakstītais treniņš tiek pievienots Apple Health ar maršrutu, attālumu un sirdsdarbību. Apple Watch savus treniņus saglabā pats.';
+
+  @override
+  String get healthSaveToggleDescriptionAndroid =>
+      'Katrs šajā tālrunī vai Wear OS pulkstenī ierakstītais treniņš tiek pievienots Health Connect ar maršrutu, attālumu un sirdsdarbību.';
+
+  @override
+  String get healthSaveAccessMissing => 'Stride nav atļauts saglabāt treniņus.';
+
+  @override
+  String get healthSyncViewAvailable => 'Pieejami';
+
+  @override
+  String get healthSyncViewImported => 'Importēti';
+
+  @override
+  String get healthSyncDateRange => 'Treniņu periods';
+
+  @override
+  String get healthSyncRange30Days => 'Pēdējās 30 dienas';
+
+  @override
+  String get healthSyncRange3Months => 'Pēdējie 3 mēneši';
+
+  @override
+  String get healthSyncRange6Months => 'Pēdējie 6 mēneši';
+
+  @override
+  String get healthSyncRangeYear => 'Pēdējais gads';
+
+  @override
+  String get healthSyncRangeAll => 'Visa vēsture';
+
+  @override
+  String get healthSyncRangeCustom => 'Pielāgots periods';
+
+  @override
+  String get healthSyncImportedEmpty =>
+      'Šim savienojumam nav importētu treniņu.';
+
+  @override
+  String healthSyncImportedAt(String dateTime) {
+    return 'Importēts: $dateTime';
+  }
+
+  @override
+  String get healthSyncRestore => 'Atjaunot';
+
+  @override
+  String get sensorsTitle => 'Sensori';
+
+  @override
+  String get sensorsSettingsSubtitle => 'Pulsa mērītāji un citi ārējie sensori';
+
+  @override
+  String get sensorsHeartRateSection => 'Pulss';
+
+  @override
+  String get sensorsHeartRateHelp =>
+      'Savienojiet pārī Bluetooth pulsa mērītāju, lai reāllaikā redzētu savu pulsu.';
+
+  @override
+  String get sensorsBluetoothOff =>
+      'Bluetooth ir izslēgts. Ieslēdziet to, lai savienotu sensoru.';
+
+  @override
+  String get sensorsBluetoothUnauthorized =>
+      'Atļaujiet piekļuvi Bluetooth, lai savienotu sensoru.';
+
+  @override
+  String get sensorsBluetoothUnsupported =>
+      'Šī ierīce neatbalsta Bluetooth Low Energy.';
+
+  @override
+  String get sensorsScan => 'Meklēt sensorus';
+
+  @override
+  String get sensorsScanning => 'Meklē…';
+
+  @override
+  String get sensorsStopScan => 'Apturēt';
+
+  @override
+  String get sensorsNoDevices => 'Pulsa sensori vēl nav atrasti.';
+
+  @override
+  String get sensorsAvailableSection => 'Pieejamie sensori';
+
+  @override
+  String get sensorsSavedSection => 'Saglabātais sensors';
+
+  @override
+  String get sensorsConnect => 'Savienot';
+
+  @override
+  String get sensorsConnecting => 'Savieno…';
+
+  @override
+  String get sensorsConnected => 'Savienots';
+
+  @override
+  String get sensorsDisconnect => 'Atvienot';
+
+  @override
+  String get sensorsForget => 'Aizmirst';
+
+  @override
+  String get sensorsConnectionFailed => 'Neizdevās savienot. Mēģiniet vēlreiz.';
+
+  @override
+  String get sensorsPermissionRequired =>
+      'Lai atrastu sensorus, nepieciešama Bluetooth atļauja.';
+
+  @override
+  String get sensorsUnknownDevice => 'Nezināms sensors';
+
+  @override
+  String sensorsBpm(String bpm) {
+    return '$bpm bpm';
+  }
+
+  @override
+  String get sensorsPowerSection => 'Jauda';
+
+  @override
+  String get sensorsPowerHelp =>
+      'Savienojiet pārī Bluetooth jaudas mērītāju, lai reāllaikā redzētu savu jaudu.';
+
+  @override
+  String get sensorsNoPowerDevices => 'Jaudas mērītāji vēl nav atrasti.';
+
+  @override
+  String sensorsWatts(String watts) {
+    return '$watts W';
+  }
+
+  @override
+  String get sensorsCadenceSection => 'Kadence';
+
+  @override
+  String get sensorsCadenceHelp =>
+      'Savienojiet pārī Bluetooth kadences sensoru, lai reāllaikā redzētu savu kadenci.';
+
+  @override
+  String get sensorsNoCadenceDevices => 'Kadences sensori vēl nav atrasti.';
+
+  @override
+  String sensorsRpm(String rpm) {
+    return '$rpm rpm';
+  }
+
+  @override
+  String get diagnosticsRemoteTitle => 'Attālināta avāriju ziņošana';
+
+  @override
+  String get diagnosticsRemoteEnable => 'Sūtīt avāriju ziņojumus';
+
+  @override
+  String get diagnosticsRemoteEnableSubtitle =>
+      'Sūtiet avāriju un kļūdu ziņojumus uz diagnostikas serveri. Tas ir neatkarīgs no vietējās diagnostikas; varat iespējot abus, vienu vai nevienu.';
+
+  @override
+  String get diagnosticsRemoteActive => 'Avāriju ziņojumi tiek sūtīti';
+
+  @override
+  String get diagnosticsRemoteNeedsServer =>
+      'Attālināta avāriju ziņošana šajā versijā nav pieejama.';
+
+  @override
+  String unitMeter(String value) {
+    return '$value m';
+  }
+
+  @override
+  String unitKilometer(String value) {
+    return '$value km';
+  }
+
+  @override
+  String unitFoot(String value) {
+    return '$value ft';
+  }
+
+  @override
+  String unitMile(String value) {
+    return '$value mi';
+  }
+
+  @override
+  String unitKilometersPerHour(String value) {
+    return '$value km/h';
+  }
+
+  @override
+  String unitMilesPerHour(String value) {
+    return '$value mph';
+  }
+
+  @override
+  String unitMinutesPerKilometer(String value) {
+    return '$value min/km';
+  }
+
+  @override
+  String unitMinutesPerMile(String value) {
+    return '$value min/mi';
+  }
+
+  @override
+  String unitBpm(String value) {
+    return '$value bpm';
+  }
+
+  @override
+  String unitWatt(String value) {
+    return '$value W';
+  }
+
+  @override
+  String unitRpm(String value) {
+    return '$value rpm';
+  }
+
+  @override
+  String get unitsTitle => 'Mērvienības';
+
+  @override
+  String get unitsSubtitle => 'Attāluma, ātruma un augstuma mērvienības';
+
+  @override
+  String get unitsSystemDefault => 'Sekot ierīces reģionam';
+
+  @override
+  String get unitsMetric => 'Metriskā (km)';
+
+  @override
+  String get unitsImperial => 'Imperiālā (mi)';
+
+  @override
+  String get errorInsecureRedirectRejected =>
+      'Serveris mēģināja novirzīt uz nedrošu savienojumu. Pieprasījums tika bloķēts, lai aizsargātu jūsu akreditācijas datus.';
+
+  @override
+  String get errorTooManyRedirects =>
+      'Serveris novirzīja pārāk daudz reižu. Pārbaudiet servera adresi.';
+
+  @override
+  String get audioAnnouncementsTitle => 'Balss paziņojumi';
+
+  @override
+  String get audioAnnouncementsSubtitle =>
+      'Balss atjauninājumi par attālumu, laiku, tempu vai ātrumu';
+
+  @override
+  String get audioAnnouncementsMasterSwitch => 'Paziņot aktivitātes progresu';
+
+  @override
+  String get audioAnnouncementsMasterSwitchSubtitle =>
+      'Ieraksta laikā balsī paziņo attālumu, laiku, tempu vai ātrumu';
+
+  @override
+  String get audioAnnouncementsDuckSwitch =>
+      'Klusināt citu skaņu runāšanas laikā';
+
+  @override
+  String get audioAnnouncementsDuckSwitchSubtitle =>
+      'Īslaicīgi samazina citas skaņas skaļumu katra paziņojuma laikā';
+
+  @override
+  String get audioAnnouncementsActivitiesHeader =>
+      'Paziņot šo aktivitāšu laikā';
+
+  @override
+  String get audioAnnouncementsByDistance => 'Attālums';
+
+  @override
+  String get audioAnnouncementsByTime => 'Laiks';
+
+  @override
+  String audioAnnouncementsIntervalDistance(String value, String unit) {
+    return 'Ik pēc $value $unit';
+  }
+
+  @override
+  String audioAnnouncementsIntervalTime(String minutes) {
+    return 'Ik pēc $minutes min';
+  }
+
+  @override
+  String get audioAnnouncementsDecreaseInterval => 'Samazināt intervālu';
+
+  @override
+  String get audioAnnouncementsIncreaseInterval => 'Palielināt intervālu';
+
+  @override
+  String get audioAnnouncementsPreview => 'Klausīties paraugu';
+
+  @override
+  String get audioAnnouncementsPreviewUnavailable =>
+      'Paziņojuma paraugs šajā ierīcē nav pieejams';
+
+  @override
+  String get audioAnnouncementsAppliesNextRecording =>
+      'Izmaiņas tiks piemērotas nākamajā ierakstā.';
+
+  @override
+  String get recordingViewStats => 'Statistika';
+
+  @override
+  String get activitySplitCurrent => 'Pašreizējais posms';
+
+  @override
+  String get activitySplitLast => 'Pēdējais posms';
+
+  @override
+  String get activityLap => 'Aplis';
+
+  @override
+  String activityLapNumber(int number) {
+    return 'Aplis $number';
+  }
+
+  @override
+  String get activityLapLast => 'Pēdējais aplis';
+
+  @override
+  String activityLapProgress(String duration, String distance) {
+    return '$duration · $distance';
+  }
+
+  @override
+  String activityLapSummary(
+    String duration,
+    String distance,
+    String paceOrSpeed,
+  ) {
+    return '$duration · $distance · $paceOrSpeed';
+  }
+
+  @override
+  String get activityLapsHeading => 'Apļi';
+
+  @override
+  String get recordingScreenSettingsTitle => 'Ieraksta ekrāns';
+
+  @override
+  String get recordingScreenSettingsSubtitle => 'Ko ieraksts rāda sākot';
+
+  @override
+  String get recordingScreenSettingsDescription =>
+      'Izvēlieties skatu, ar kādu sākas jauns ieraksts. Jebkurā brīdī varat pārslēgties starp statistiku un karti; pārslēgšanās šo iestatījumu nemaina.';
+
+  @override
+  String get splitSettingsTitle => 'Posmi';
+
+  @override
+  String get splitSettingsSubtitle => 'Posma garums katrai aktivitātei';
+
+  @override
+  String get splitSettingsDescription =>
+      'Posmi tiek rādīti ieraksta laikā, un paziņojumi tiek izrunāti katra posma beigās.';
+
+  @override
+  String get favoriteActivitiesSettingsTitle => 'Iecienītās aktivitātes';
+
+  @override
+  String get favoriteActivitiesSettingsSubtitle =>
+      'Aktivitātes, kas parādītas vispirms';
+
+  @override
+  String get favoriteActivitiesSettingsDescription =>
+      'Šīs četras aktivitātes tiek parādītas vispirms, kad izvēlaties aktivitāti, lietotnē un pulkstenī. Pārējās ir sadaļā Vairāk aktivitāšu.';
+
+  @override
+  String favoriteActivitiesSlot(int position) {
+    return 'Iecienītā $position';
+  }
+
+  @override
+  String get audioAnnouncementsSplitNote =>
+      'Paziņojumi tiek izrunāti katra posma beigās. Posma garumu iestatiet sadaļā Posmi.';
+
+  @override
+  String get recordingViewMap => 'Karte';
+
+  @override
+  String audioAnnouncementsSpokenMessage(
+    String distance,
+    String duration,
+    String lapMetric,
+    String overallMetric,
+  ) {
+    return 'Attālums $distance. Laiks $duration. Aplis: $lapMetric. Kopā: $overallMetric.';
+  }
+
+  @override
+  String get audioAnnouncementsNoPace => 'Nav tempa';
+
+  @override
+  String audioAnnouncementsSpokenLap(
+    String lap,
+    String duration,
+    String distance,
+    String lapMetric,
+  ) {
+    return 'Aplis $lap. Laiks $duration. Attālums $distance. $lapMetric.';
+  }
+
+  @override
+  String get errorSyncFailed => 'Neizdevās sinhronizēties ar serveri';
+}

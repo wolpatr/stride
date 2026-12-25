@@ -1,0 +1,509 @@
+import 'dart:async';
+
+import 'package:stride/core/diagnostics/diagnostics_service.dart';
+import 'package:stride/core/models/app_exception.dart';
+import 'package:stride/core/models/auth_session.dart';
+import 'package:stride/core/utils/serial_task_queue.dart';
+import 'package:stride/features/activity/repositories/local_activity_repository.dart';
+import 'package:stride/features/activity/services/activity_upload_queue.dart';
+import 'package:stride/features/health/models/health_authorization_status.dart';
+import 'package:stride/features/health/models/health_data_kind.dart';
+import 'package:stride/features/health/models/health_import_range.dart';
+import 'package:stride/features/health/models/health_imported_workout.dart';
+import 'package:stride/features/health/models/health_sdk_status.dart';
+import 'package:stride/features/health/models/health_workout.dart';
+import 'package:stride/features/health/models/health_workout_page.dart';
+import 'package:stride/features/health/repositories/health_import_repository.dart';
+import 'package:stride/features/health/repositories/health_sync_settings_repository.dart';
+import 'package:stride/features/health/services/health_access_adapter.dart';
+import 'package:stride/features/health/services/health_discovery_cursor.dart';
+import 'package:stride/features/health/services/health_platform_adapter.dart';
+import 'package:stride/features/health/services/health_workout_file_builder.dart';
+import 'package:stride/features/health/services/health_workout_importer.dart';
+
+const Duration _discoveryPageWindow = Duration(days: 30);
+const int _defaultImportedPageSize = 20;
+
+/// Orchestrates the health import pipeline.
+///
+/// A health workout becomes a GPX file (TCX without a route) and enters the
+/// existing [LocalActivityRepository] → [ActivityUploadQueue] pipeline like a
+/// GPS recording, with its durable storage, retry and idempotency.
+class HealthSyncService {
+  HealthSyncService({
+    required this._adapter,
+    required this._access,
+    required HealthImportRepository importRepository,
+    required this._localActivities,
+    required this._uploadQueue,
+    required this._fileBuilder,
+    required this._syncSettings,
+    required this._diagnostics,
+    required this._healthSyncEnabled,
+    required Future<ConnectionProfile?> Function() activeConnectionProfile,
+    Future<bool> Function(String sourceId)? isRecordedElsewhere,
+    DateTime Function()? now,
+  }) : _importRepo = importRepository,
+       _activeConnectionProfile = activeConnectionProfile,
+       _isRecordedElsewhere = isRecordedElsewhere ?? _neverRecordedElsewhere,
+       _now = now ?? DateTime.now;
+
+  final HealthPlatformAdapter _adapter;
+  final HealthAccessAdapter _access;
+  final HealthImportRepository _importRepo;
+  final LocalActivityRepository _localActivities;
+  final ActivityUploadQueue _uploadQueue;
+  final HealthWorkoutFileBuilder _fileBuilder;
+  final HealthSyncSettingsRepository _syncSettings;
+  final DiagnosticsRecorder _diagnostics;
+  final bool _healthSyncEnabled;
+  final Future<ConnectionProfile?> Function() _activeConnectionProfile;
+
+  /// Whether another Stride path already stored the health workout with
+  /// this source id (a session handed over by the companion watch, which also
+  /// saves its workout to the health platform). Such workouts are neither
+  /// offered nor imported, so the same session is not uploaded twice.
+  final Future<bool> Function(String sourceId) _isRecordedElsewhere;
+  final DateTime Function() _now;
+
+  static Future<bool> _neverRecordedElsewhere(String _) async => false;
+
+  late final HealthWorkoutImporter _importer = HealthWorkoutImporter(
+    importRepository: _importRepo,
+    localActivities: _localActivities,
+    fileBuilder: _fileBuilder,
+    isRecordedElsewhere: _isRecordedElsewhere,
+    now: _now,
+  );
+
+  final HealthDiscoveryCursor _cursor = HealthDiscoveryCursor();
+  final SerialTaskQueue _queue = SerialTaskQueue();
+
+  /// Number of listed workouts whose route Health Connect withholds.
+  int get routeConsentDeniedCount => _cursor.routeConsentDeniedCount;
+
+  /// Whether the importable list stopped paging back because older workouts
+  /// need history access the user has not granted (Health Connect without
+  /// `READ_HEALTH_DATA_HISTORY`, or iOS 27 access limited to recent history).
+  bool get olderWorkoutsUnavailable => _cursor.historyUnavailable;
+
+  // ── Status ──────────────────────────────────────────────────────────────
+
+  /// Returns the current SDK availability, or [HealthSdkStatus.unsupported]
+  /// when the feature is disabled via the compile-time flag.
+  Future<HealthSdkStatus> status() async {
+    if (!_healthSyncEnabled) return HealthSdkStatus.unsupported;
+    return _adapter.getSdkStatus();
+  }
+
+  // ── Authorization ───────────────────────────────────────────────────────
+
+  /// Returns whether the import is on for the signed-in account, without
+  /// asking the user anything.
+  ///
+  /// The import is on once the user started it ([startImporting]), whatever
+  /// else asked for the platform access. Health Connect then reports a
+  /// refused read of workouts as [HealthAuthorizationStatus.denied];
+  /// HealthKit never tells, so the import is [HealthAuthorizationStatus.granted].
+  Future<HealthAuthorizationStatus> currentAuthorizationStatus() async {
+    if (!_healthSyncEnabled) return HealthAuthorizationStatus.denied;
+    final profile = await _activeConnectionProfile();
+    if (profile == null || !await _syncSettings.isConnected(profile.id)) {
+      return HealthAuthorizationStatus.notDetermined;
+    }
+    final grants = await _access.grants();
+    await _ensureProfileUnchanged(profile);
+    return grants.read.mayBeAllowed(HealthDataKind.workouts)
+        ? HealthAuthorizationStatus.granted
+        : HealthAuthorizationStatus.denied;
+  }
+
+  /// Starts the import for the signed-in account. The platform access is
+  /// asked for separately, through the app's one request.
+  Future<void> startImporting() {
+    return _serialize(() async {
+      final profile = await _requireActiveProfile();
+      await _syncSettings.setConnected(profile.id, true);
+    });
+  }
+
+  /// Stops the import for the signed-in account: turns automatic import off
+  /// and forgets which workouts were imported. The platform access stays,
+  /// since saving recordings uses it too.
+  Future<void> disconnect() {
+    return _serialize(() async {
+      final profile = await _requireActiveProfile();
+      await _syncSettings.clearForProfile(profile.id);
+      await _importRepo.clearForProfile(profile.id);
+      _cursor.reset();
+    });
+  }
+
+  /// Clears the route-scoped discovery cursor and candidate cache.
+  ///
+  /// The owning `HealthSyncController` calls this on dispose so the importable
+  /// list's view state does not linger on this app-lifetime service after the
+  /// user leaves the health-sync route. Serialized against in-flight discovery
+  /// so any concurrent page read completes first.
+  Future<void> clearDiscoveryCache() {
+    return _serialize(() async => _cursor.reset());
+  }
+
+  Future<DateTime?> lastSyncAt() async {
+    final profile = await _requireActiveProfile();
+    return _importRepo.lastSyncAt(profile.id);
+  }
+
+  // ── Preview ─────────────────────────────────────────────────────────────
+
+  Future<HealthWorkoutPage> loadAvailable({
+    HealthImportRange range = HealthImportRange.defaultRange,
+  }) {
+    return _serialize(() async {
+      final profile = await _requireActiveProfile();
+      return _loadAvailableForProfile(
+        profile,
+        cursor: _cursor,
+        range: range,
+        reset: true,
+      );
+    });
+  }
+
+  Future<HealthWorkoutPage> loadMoreAvailable() {
+    return _serialize(() async {
+      final profile = await _requireActiveProfile();
+      return _loadAvailableForProfile(
+        profile,
+        cursor: _cursor,
+        range: _cursor.range ?? HealthImportRange.defaultRange,
+        reset: false,
+      );
+    });
+  }
+
+  /// Reads the next page of importable workouts into [cursor].
+  ///
+  /// The Health Sync screen pages through the service's own cursor; one-shot
+  /// imports ([importAll], [importIncremental]) pass a fresh one so they never
+  /// disturb what the screen is showing.
+  Future<HealthWorkoutPage> _loadAvailableForProfile(
+    ConnectionProfile profile, {
+    required HealthDiscoveryCursor cursor,
+    required HealthImportRange range,
+    required bool reset,
+    HealthImportBounds? bounds,
+  }) async {
+    if (!_healthSyncEnabled) {
+      cursor.reset();
+      return const HealthWorkoutPage(items: [], hasMore: false);
+    }
+
+    if (reset || cursor.profileId != profile.id || cursor.range != range) {
+      cursor.begin(
+        profileId: profile.id,
+        range: range,
+        bounds: bounds ?? range.resolve(_now()),
+      );
+    }
+
+    final cursorBounds = cursor.bounds!;
+    final pageEndExclusive = cursor.nextPageEndExclusive!;
+    if (!cursor.hasMore ||
+        !pageEndExclusive.isAfter(cursorBounds.startInclusive)) {
+      cursor.hasMore = false;
+      return HealthWorkoutPage(
+        items: List.unmodifiable(cursor.candidates),
+        hasMore: false,
+      );
+    }
+
+    final proposedStart = pageEndExclusive.subtract(_discoveryPageWindow);
+    final pageStart = proposedStart.isBefore(cursorBounds.startInclusive)
+        ? cursorBounds.startInclusive
+        : proposedStart;
+    final pageEndInclusive = pageEndExclusive.subtract(
+      const Duration(microseconds: 1),
+    );
+
+    // Already-imported workouts and ones another Stride path recorded are
+    // skipped inside the read, before their heart rate is fetched. Discovery
+    // is read-only: a missing local record stays in Imported history until
+    // the user explicitly restores it (or deletes it through local history,
+    // which removes provenance as part of that workflow).
+    final candidates = await _adapter.readWorkouts(
+      start: pageStart,
+      end: pageEndInclusive,
+      exclude: (sourceId) => _importer.isAlreadyHandled(profile, sourceId),
+    );
+
+    await _ensureProfileUnchanged(profile);
+
+    final mergedById = {
+      for (final workout in cursor.candidates) workout.sourceId: workout,
+      for (final workout in candidates) workout.sourceId: workout,
+    };
+    cursor.candidates = mergedById.values.toList()
+      ..sort((a, b) => b.startedAt.compareTo(a.startedAt));
+    cursor.nextPageEndExclusive = pageStart;
+    // Without history access, every older page would prompt again and come
+    // back empty, so paging stops here.
+    if (_adapter.historyAccessDeclined) cursor.historyUnavailable = true;
+    cursor.hasMore =
+        !cursor.historyUnavailable &&
+        pageStart.isAfter(cursorBounds.startInclusive);
+    cursor.routeConsentDeniedCount += _adapter.routeConsentDeniedCount;
+    _diagnostics.recordBreadcrumbSync(
+      DiagnosticsEvents.healthListImportable,
+      details: {
+        'total': candidates.length,
+        'importable': candidates.where((w) => w.isImportable).length,
+        'no_route': candidates.where((w) => !w.hasRoute).length,
+        'route_withheld': candidates.where((w) => w.routeWithheld).length,
+        'held': candidates.where((w) => w.isHeldBack(_now())).length,
+        'has_more': cursor.hasMore,
+        'history_unavailable': cursor.historyUnavailable,
+      },
+    );
+    return HealthWorkoutPage(
+      items: List.unmodifiable(cursor.candidates),
+      hasMore: cursor.hasMore,
+    );
+  }
+
+  Future<HealthImportedWorkoutPage> listImported({
+    int offset = 0,
+    int limit = _defaultImportedPageSize,
+  }) {
+    return _serialize(() async {
+      final profile = await _requireActiveProfile();
+      final page = await _importer.listImported(
+        profile,
+        offset: offset,
+        limit: limit,
+      );
+      await _ensureProfileUnchanged(profile);
+      return page;
+    });
+  }
+
+  Future<void> restoreMissingImport(HealthImportedWorkout imported) {
+    return _serialize(() async {
+      final profile = await _requireActiveProfile();
+      final activeLocalActivityId = await _importRepo.localActivityIdFor(
+        profileId: profile.id,
+        sourceId: imported.sourceId,
+      );
+      if (activeLocalActivityId != imported.localActivityId) {
+        throw const AppException(AppErrorCode.healthImportFailed);
+      }
+      if (await _localActivities.get(imported.localActivityId) != null) {
+        throw const AppException(AppErrorCode.healthImportFailed);
+      }
+      await _ensureProfileUnchanged(profile);
+      await _importRepo.removeByLocalActivityId(imported.localActivityId);
+    });
+  }
+
+  // ── Selective import ────────────────────────────────────────────────────
+
+  /// Imports the workouts identified by [sourceIds].
+  ///
+  /// Resolves each ID against the most recent [loadAvailable] result. Skips
+  /// IDs that are non-importable (route withheld) or already imported
+  /// (idempotent / safe to call twice). An ID that is in neither the current
+  /// candidate list nor the import history cannot be imported and counts as
+  /// failed.
+  ///
+  /// Returns the number of workouts successfully imported. Per-workout
+  /// failures are counted but do not abort the rest of the batch.
+  Future<({int imported, int failed})> importWorkouts(
+    Iterable<String> sourceIds,
+  ) {
+    if (!_healthSyncEnabled) {
+      return Future.value((imported: 0, failed: 0));
+    }
+
+    final ids = Set<String>.of(sourceIds);
+    return _serialize(() async {
+      final profile = await _requireActiveProfile();
+      if (_cursor.profileId != profile.id) {
+        await _loadAvailableForProfile(
+          profile,
+          cursor: _cursor,
+          range: HealthImportRange.defaultRange,
+          reset: true,
+        );
+      }
+      return _importSelected(profile, ids, _cursor.candidates);
+    });
+  }
+
+  Future<({int imported, int failed})> _importSelected(
+    ConnectionProfile profile,
+    Set<String> sourceIds,
+    List<HealthWorkout> candidates, {
+    bool incremental = false,
+    int held = 0,
+  }) async {
+    final candidateIds = {for (final w in candidates) w.sourceId};
+    final toImport = candidates
+        .where((w) => sourceIds.contains(w.sourceId) && w.isImportable)
+        .toList();
+
+    var imported = 0;
+    var failed = 0;
+
+    // A selected workout missing from the candidates has no data to import
+    // here. Unless it was imported (or recorded elsewhere) meanwhile, report it
+    // as failed instead of dropping it silently.
+    for (final sourceId in sourceIds.difference(candidateIds)) {
+      if (!await _importer.isAlreadyHandled(profile, sourceId)) failed++;
+    }
+
+    for (final workout in toImport) {
+      if (await _importRepo.isImported(
+            profileId: profile.id,
+            sourceId: workout.sourceId,
+          ) ||
+          await _isRecordedElsewhere(workout.sourceId)) {
+        continue;
+      }
+      try {
+        await _ensureProfileUnchanged(profile);
+        await _importer.persist(profile, workout);
+        imported++;
+      } catch (error) {
+        failed++;
+        _diagnostics.recordBreadcrumbSync(
+          DiagnosticsEvents.healthImportWorkoutFailed,
+          details: diagnosticErrorDetails(error),
+        );
+      }
+    }
+
+    // An incremental pass only moves the watermark when nothing failed or is
+    // held back: such a workout must stay inside the next pass's window.
+    final advanceWatermark = incremental
+        ? failed == 0 && held == 0
+        : imported > 0;
+    if (advanceWatermark) {
+      await _importRepo.setLastSyncAt(profile.id, _now());
+    }
+    if (imported > 0) {
+      unawaited(_uploadQueue.drain());
+    }
+
+    _diagnostics.recordBreadcrumbSync(
+      DiagnosticsEvents.healthImportWorkouts,
+      details: {'imported': imported, 'failed': failed, 'held': held},
+    );
+    return (imported: imported, failed: failed);
+  }
+
+  /// Imports **all** importable candidates discovered in the default
+  /// 30-day range.
+  ///
+  /// Ignores any wider range from a prior [loadAvailable] preview and
+  /// re-discovers the default range before importing. Automatic imports go
+  /// through [importIncremental] instead; this is the unconditional entry
+  /// point for one-shot "import everything" flows.
+  Future<({int imported, int failed})> importAll() {
+    if (!_healthSyncEnabled) {
+      return Future.value((imported: 0, failed: 0));
+    }
+    return _serialize(() async {
+      final profile = await _requireActiveProfile();
+      final result = await _importBounds(
+        profile,
+        HealthImportRange.defaultRange.resolve(_now()),
+      );
+      return (imported: result.imported, failed: result.failed);
+    });
+  }
+
+  /// Imports every importable workout in [bounds] for [profile], as one
+  /// automatic pass (see `HealthAutoSyncService`).
+  ///
+  /// A workout whose route may still arrive ([HealthWorkout.isHeldBack]) is
+  /// left out; `heldUntil` is when the first such hold ends. The last-sync
+  /// time only moves when nothing failed or is held, so the next pass reads
+  /// those again. With `null` [bounds] nothing is read and only the sync time
+  /// is recorded.
+  ///
+  /// Throws [AppException] with [AppErrorCode.notAuthenticated] when the
+  /// active profile is no longer [profile].
+  Future<({int imported, int failed, DateTime? heldUntil})> importIncremental(
+    ConnectionProfile profile,
+    HealthImportBounds? bounds,
+  ) {
+    if (!_healthSyncEnabled) {
+      return Future.value((imported: 0, failed: 0, heldUntil: null));
+    }
+    return _serialize(() async {
+      await _ensureProfileUnchanged(profile);
+      return _importBounds(profile, bounds, incremental: true);
+    });
+  }
+
+  /// Discovers and imports [bounds] (nothing when `null`) with its own
+  /// discovery state, leaving the Health Sync screen's list and paging
+  /// untouched. An [incremental] pass holds back the workouts
+  /// [HealthWorkout.isHeldBack] names.
+  Future<({int imported, int failed, DateTime? heldUntil})> _importBounds(
+    ConnectionProfile profile,
+    HealthImportBounds? bounds, {
+    bool incremental = false,
+  }) async {
+    final cursor = HealthDiscoveryCursor();
+    if (bounds != null) {
+      await _loadAvailableForProfile(
+        profile,
+        cursor: cursor,
+        range: HealthImportRange.defaultRange,
+        reset: true,
+        bounds: bounds,
+      );
+    }
+    final now = _now();
+    final held = [
+      if (incremental) ...cursor.candidates.where((w) => w.isHeldBack(now)),
+    ];
+    final ids = {
+      for (final w in cursor.candidates)
+        if (w.isImportable && !held.contains(w)) w.sourceId,
+    };
+    final result = await _importSelected(
+      profile,
+      ids,
+      cursor.candidates,
+      incremental: incremental,
+      held: held.length,
+    );
+    return (
+      imported: result.imported,
+      failed: result.failed,
+      heldUntil: firstHoldEnd(held),
+    );
+  }
+
+  // ── Private ─────────────────────────────────────────────────────────────
+
+  Future<ConnectionProfile> _requireActiveProfile() async {
+    final profile = await _activeConnectionProfile();
+    if (profile == null) {
+      throw const AppException(AppErrorCode.notAuthenticated);
+    }
+    return profile;
+  }
+
+  Future<void> _ensureProfileUnchanged(ConnectionProfile expected) async {
+    final current = await _activeConnectionProfile();
+    if (current?.id != expected.id || current?.origin != expected.origin) {
+      throw const AppException(AppErrorCode.notAuthenticated);
+    }
+  }
+
+  Future<T> _serialize<T>(Future<T> Function() operation) =>
+      _queue.run(operation);
+}

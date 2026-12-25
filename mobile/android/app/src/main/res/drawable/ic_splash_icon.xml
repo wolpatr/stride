@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 12+ splash icon: the Stride route mark on a transparent background.
+     288dp canvas; the glyph stays inside the central 192dp circle (the splash
+     screen's safe zone, 2/3 of the canvas) that the system masks. Mirrors
+     logo/brand_logo_light_theme.svg. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="288dp"
+    android:height="288dp"
+    android:viewportWidth="500"
+    android:viewportHeight="500">
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M356,142 C286,96 168,116 152,194 C136,274 350,220 350,300 C350,380 214,406 144,340"
+        android:strokeColor="@color/splash_icon"
+        android:strokeWidth="42"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:fillColor="@color/splash_accent"
+        android:pathData="M329,142 a27,27 0 1,0 54,0 a27,27 0 1,0 -54,0 Z"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="10" />
+    <path
+        android:fillColor="@color/splash_accent"
+        android:pathData="M117,340 a27,27 0 1,0 54,0 a27,27 0 1,0 -54,0 Z"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="10" />
+</vector>

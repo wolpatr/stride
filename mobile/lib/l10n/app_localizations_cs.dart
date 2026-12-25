@@ -1,0 +1,1948 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Czech (`cs`).
+class AppLocalizationsCs extends AppLocalizations {
+  AppLocalizationsCs([String locale = 'cs']) : super(locale);
+
+  @override
+  String get error => 'Chyba';
+
+  @override
+  String get ok => 'OK';
+
+  @override
+  String get cancel => 'Zrušit';
+
+  @override
+  String get save => 'Uložit';
+
+  @override
+  String get back => 'Zpět';
+
+  @override
+  String get requiredField => 'Toto pole je povinné';
+
+  @override
+  String get invalidUrl => 'Zadejte platnou adresu URL';
+
+  @override
+  String get errorActivityUploadFailed => 'Aktivitu se nepodařilo nahrát';
+
+  @override
+  String errorActivityUploadFailedWithDetails(String details) {
+    return 'Aktivitu se nepodařilo nahrát: $details';
+  }
+
+  @override
+  String get errorActivityIngestionUnsupportedFormat =>
+      'Formát souboru není podporován';
+
+  @override
+  String get errorActivityIngestionInvalidFile =>
+      'Soubor je poškozený nebo ho nelze přečíst';
+
+  @override
+  String get errorActivityIngestionNoActivitiesFound =>
+      'V souboru nebyly nalezeny žádné aktivity';
+
+  @override
+  String get errorActivityIngestionProcessingFailed =>
+      'Při importu aktivity došlo k chybě. Zkuste to znovu.';
+
+  @override
+  String get errorActivityIngestionProviderUnavailable =>
+      'Poskytovatel aktivit je momentálně nedostupný. Zkuste to později.';
+
+  @override
+  String get errorActivityUploadNotConfigured =>
+      'Nahrávání aktivit ještě není nastaveno';
+
+  @override
+  String get errorActivityGpxCleanupFailed =>
+      'Dočasný soubor aktivity se nepodařilo odstranit';
+
+  @override
+  String get errorActivityGpxFileWriteFailed =>
+      'Soubor pro nahrání aktivity se nepodařilo připravit';
+
+  @override
+  String get errorActivityLocalActivityNotFound =>
+      'Tuto místní aktivitu se nepodařilo najít';
+
+  @override
+  String get errorActivityLocalDeleteFailed =>
+      'Místní aktivitu se nepodařilo odstranit';
+
+  @override
+  String get errorLocalDataDeleteFailed =>
+      'Odhlášení proběhlo, ale některá místní data se nepodařilo odstranit';
+
+  @override
+  String get errorLocalDataDeleteRecordingInProgress =>
+      'Před odstraněním místních dat dokončete nebo zahoďte aktuální záznam';
+
+  @override
+  String get errorLocalDataFromNewerAppVersion =>
+      'Tato data uložila novější verze aplikace Stride. Aktualizujte aplikaci, abyste je mohli otevřít.';
+
+  @override
+  String get errorAccountDeletionAlreadyPending =>
+      'Tento účet se již odstraňuje';
+
+  @override
+  String get errorAccountDeletionFailed =>
+      'Účet se nepodařilo odstranit. Zkuste to znovu';
+
+  @override
+  String get errorAccountDeletionLastAdministrator =>
+      'Jste jediným správcem tohoto serveru. Před odstraněním účtu nastavte správcem jiného uživatele';
+
+  @override
+  String get errorAccountDeletionLoadFailed =>
+      'Údaje o vašem účtu se nepodařilo načíst. Zkuste to znovu';
+
+  @override
+  String get errorAccountDeletionStepUpFailed => 'Heslo nebo kód je nesprávné';
+
+  @override
+  String get errorActivityLocalGpxMissing =>
+      'Místní soubor aktivity není k dispozici';
+
+  @override
+  String get errorActivityLocalLoadFailed =>
+      'Místní aktivity se nepodařilo načíst';
+
+  @override
+  String get errorActivityLocalRecordInvalid =>
+      'Tuto aktivitu se nepodařilo uložit';
+
+  @override
+  String get errorActivityLocalSaveFailed =>
+      'Aktivitu se nepodařilo uložit místně';
+
+  @override
+  String get errorFetchProvidersFailed =>
+      'Poskytovatele přihlášení se nepodařilo načíst';
+
+  @override
+  String errorFetchProvidersFailedWithDetails(String details) {
+    return 'Poskytovatele přihlášení se nepodařilo načíst: $details';
+  }
+
+  @override
+  String get errorFetchServerSettingsFailed =>
+      'Nastavení serveru se nepodařilo načíst';
+
+  @override
+  String errorFetchServerSettingsFailedWithDetails(String details) {
+    return 'Nastavení serveru se nepodařilo načíst: $details';
+  }
+
+  @override
+  String get errorHealthGpxBuildFailed =>
+      'Trénink se nepodařilo převést na soubor aktivity';
+
+  @override
+  String get errorHealthImportFailed => 'Trénink nelze importovat';
+
+  @override
+  String errorHealthImportFailedWithDetails(String details) {
+    return 'Trénink nelze importovat: $details';
+  }
+
+  @override
+  String get errorHealthPermissionDenied =>
+      'Přístup ke zdravotním údajům byl odepřen';
+
+  @override
+  String get errorHealthUnavailable =>
+      'Zdravotní data nejsou na tomto zařízení k dispozici';
+
+  @override
+  String get errorHealthReadFailed => 'Nepodařilo se přečíst zdravotní údaje';
+
+  @override
+  String get errorHealthSaveFailed => 'Trénink se nepodařilo uložit do zdraví';
+
+  @override
+  String get errorLoginError => 'Nepodařilo se přihlásit';
+
+  @override
+  String errorLoginErrorWithDetails(String details) {
+    return 'Nepodařilo se přihlásit: $details';
+  }
+
+  @override
+  String get errorLoginFailed => 'Přihlášení se nezdařilo';
+
+  @override
+  String errorLoginFailedWithDetails(String details) {
+    return 'Přihlášení se nezdařilo: $details';
+  }
+
+  @override
+  String get errorMfaVerificationError => 'Kód MFA se nepodařilo ověřit';
+
+  @override
+  String errorMfaVerificationErrorWithDetails(String details) {
+    return 'Kód MFA se nepodařilo ověřit: $details';
+  }
+
+  @override
+  String get errorMfaVerificationFailed => 'Ověření MFA se nezdařilo';
+
+  @override
+  String errorMfaVerificationFailedWithDetails(String details) {
+    return 'Ověření MFA se nezdařilo: $details';
+  }
+
+  @override
+  String get errorNoSessionIdReceived =>
+      'Ze serveru nebylo přijato žádné ID relace';
+
+  @override
+  String get errorMfaSessionMissing =>
+      'Vaše přihlašovací relace byla ztracena. Přihlaste se prosím znovu.';
+
+  @override
+  String get errorSsoCallbackFailed =>
+      'Jednotné přihlášení se nepodařilo dokončit. Zkuste to prosím znovu.';
+
+  @override
+  String get errorNotAuthenticated => 'Nejste přihlášeni';
+
+  @override
+  String get errorPkceVerifierMissingRestartLogin =>
+      'Ověřovač přihlášení nebyl nalezen. Zahajte přihlášení znovu.';
+
+  @override
+  String get errorServerUrlNotConfigured => 'Adresa URL serveru není nastavena';
+
+  @override
+  String get errorInsecureTransportNotAllowed =>
+      'Tento server vyžaduje zabezpečené připojení (HTTPS)';
+
+  @override
+  String get errorSessionExpired =>
+      'Platnost vaší relace vypršela. Přihlaste se znovu.';
+
+  @override
+  String get errorSsoTokenExchangeError =>
+      'Přihlášení přes SSO se nepodařilo dokončit';
+
+  @override
+  String errorSsoTokenExchangeErrorWithDetails(String details) {
+    return 'Přihlášení přes SSO se nepodařilo dokončit: $details';
+  }
+
+  @override
+  String get errorTokenExchangeFailed => 'Výměna tokenů se nezdařila';
+
+  @override
+  String errorTokenExchangeFailedWithDetails(String details) {
+    return 'Výměna tokenů se nezdařila: $details';
+  }
+
+  @override
+  String get errorRequestTimeout =>
+      'Vypršel časový limit požadavku. Zkontrolujte připojení a zkuste to znovu.';
+
+  @override
+  String get errorNetworkUnavailable =>
+      'Server není dostupný. Zkontrolujte připojení a adresu serveru';
+
+  @override
+  String get errorSecureConnectionFailed =>
+      'Nepodařilo se navázat zabezpečené připojení k serveru. Zkontrolujte, že je jeho certifikát platný a důvěryhodný pro toto zařízení a že má zařízení správné datum a čas.';
+
+  @override
+  String get errorServerUpgradeInProgress =>
+      'Server se právě aktualizuje. Zkuste to znovu později.';
+
+  @override
+  String errorServerVersionUnsupported(String minimumVersion) {
+    return 'Tento server používá starší verzi Strideu. Aplikace vyžaduje Stride $minimumVersion nebo novější.';
+  }
+
+  @override
+  String get errorSecureStorageDeleteFailed =>
+      'Ze zabezpečeného úložiště nelze odstranit. Úložiště zařízení nemusí být dostupné.';
+
+  @override
+  String get errorSecureStorageReadFailed =>
+      'Ze zabezpečeného úložiště nelze číst. Úložiště zařízení nemusí být dostupné.';
+
+  @override
+  String get errorSecureStorageWriteFailed =>
+      'Do zabezpečeného úložiště nelze zapisovat. Úložiště zařízení nemusí být dostupné.';
+
+  @override
+  String get errorUnexpectedResponseFormat =>
+      'Server vrátil neočekávanou odpověď';
+
+  @override
+  String get errorUnsupportedHttpMethod => 'Nepodporovaná metoda HTTP';
+
+  @override
+  String errorUnsupportedHttpMethodWithDetails(String details) {
+    return 'Nepodporovaná metoda HTTP: $details';
+  }
+
+  @override
+  String get errorSignUpFailed => 'Účet se nepodařilo vytvořit';
+
+  @override
+  String errorSignUpFailedWithDetails(String details) {
+    return 'Účet se nepodařilo vytvořit: $details';
+  }
+
+  @override
+  String get errorSignUpResendFailed =>
+      'Ověřovací e-mail se nepodařilo znovu odeslat. Zkuste to později.';
+
+  @override
+  String get errorSignUpUsernameTaken =>
+      'Toto uživatelské jméno je už obsazené';
+
+  @override
+  String get errorSignUpDisabled => 'Tento server nepřijímá nové účty';
+
+  @override
+  String get errorSignUpStepUnsupported =>
+      'Server odpověděl na registraci krokem, který tato verze aplikace nepodporuje. Aktualizujte aplikaci a zkuste to znovu.';
+
+  @override
+  String get errorLoginInvalidCredentials =>
+      'Nesprávné uživatelské jméno nebo heslo. Pokud jste se nedávno zaregistrovali, váš účet možná stále čeká na ověření e-mailu nebo na schválení správcem.';
+
+  @override
+  String get loginTitle => 'Přihlášení';
+
+  @override
+  String get login => 'Přihlásit se';
+
+  @override
+  String get logout => 'Odhlásit se';
+
+  @override
+  String get logoutConfirmTitle => 'Odhlásit se';
+
+  @override
+  String get logoutConfirmMessage => 'Opravdu se chcete odhlásit?';
+
+  @override
+  String get legacyDataTitle => 'Aktivity z doby před aktualizací serveru';
+
+  @override
+  String legacyDataMessageWithUsername(String username) {
+    return 'V tomto zařízení jsou aktivity uložené pro účet na tomto serveru z doby před jeho aktualizací. Jsou vaše, $username? Pokud ano, ty, které ještě čekají, se nahrají do vašeho účtu.';
+  }
+
+  @override
+  String get legacyDataMessage =>
+      'V tomto zařízení jsou aktivity uložené pro účet na tomto serveru z doby před jeho aktualizací. Patří k účtu, ke kterému jste se právě přihlásili? Pokud ano, ty, které ještě čekají, se do něj nahrají.';
+
+  @override
+  String get legacyDataConfirm => 'Jsou moje';
+
+  @override
+  String get legacyDataDecline => 'Nejsou moje';
+
+  @override
+  String get errorActivityUploadLimit =>
+      'Server má rozpracováno příliš mnoho vašich nahrávání. Aplikace to zkusí znovu později.';
+
+  @override
+  String get errorPasswordChangeFailed => 'Heslo se nepodařilo změnit';
+
+  @override
+  String errorPasswordChangeFailedWithDetails(String details) {
+    return 'Heslo se nepodařilo změnit: $details';
+  }
+
+  @override
+  String get errorSignInStepUnsupported =>
+      'Server požádal o krok přihlášení, který tato verze aplikace nepodporuje. Aktualizujte aplikaci a zkuste to znovu.';
+
+  @override
+  String get errorSsoEmailMissing =>
+      'Váš poskytovatel identity nesdílel e-mailovou adresu, která je potřeba k vytvoření účtu.';
+
+  @override
+  String get errorSsoEmailUnverified =>
+      'Váš poskytovatel identity neověřil vaši e-mailovou adresu. Ověřte ji tam a zkuste to znovu.';
+
+  @override
+  String get errorSsoAutoCreateDisabled =>
+      'Tomuto přihlášení neodpovídá žádný účet a tento server nevytváří účty automaticky. Obraťte se na správce.';
+
+  @override
+  String get errorSsoLinkByEmailDisabled =>
+      'Tuto e-mailovou adresu už používá jiný účet, ale tento poskytovatel se k němu nemůže přihlásit. Přihlaste se jinak nebo se obraťte na správce.';
+
+  @override
+  String get errorSsoApprovalPending => 'Váš účet čeká na schválení správcem.';
+
+  @override
+  String get errorSsoAccountDisabled =>
+      'Tento účet je zakázán. Obraťte se na správce.';
+
+  @override
+  String get errorSsoRedirectNotAllowed =>
+      'Tento server nepovoluje jednotné přihlášení z této aplikace. Požádejte správce, aby přidal com.stride.stride:/auth/sso/callback do ALLOWED_REDIRECT_URIS.';
+
+  @override
+  String get errorActivityMfaEnrolmentRequired =>
+      'Váš správce vyžaduje dvoufázové ověření. Nastavte ho ve webové aplikaci Stride a zkuste to znovu.';
+
+  @override
+  String get errorActivityFileTooLarge =>
+      'Soubor aktivity je pro tento server příliš velký';
+
+  @override
+  String get errorActivityUnsupportedFileType =>
+      'Tento server tento druh souboru aktivity nepřijímá';
+
+  @override
+  String get errorTooManyRequests =>
+      'Příliš mnoho pokusů. Chvíli počkejte a zkuste to znovu.';
+
+  @override
+  String get passwordChangeTitle => 'Zvolte nové heslo';
+
+  @override
+  String get passwordChangeMessage =>
+      'Správce vám nastavil heslo. Pro dokončení přihlášení zvolte nové.';
+
+  @override
+  String get newPassword => 'Nové heslo';
+
+  @override
+  String get confirmNewPassword => 'Potvrďte nové heslo';
+
+  @override
+  String get passwordsDoNotMatch => 'Hesla se neshodují';
+
+  @override
+  String get changePassword => 'Změnit heslo';
+
+  @override
+  String get logoutServerFailedWarning =>
+      'Odhlášení ze serveru se nezdařilo, ale odhlášení proběhlo místně';
+
+  @override
+  String get logoutAndDeleteLocalData => 'Odhlásit se a odstranit místní data';
+
+  @override
+  String get logoutAndDeleteLocalDataConfirmMessage =>
+      'Aktivity, trasy, importy zdravotních dat a relace z hodinek uložené v tomto zařízení budou odstraněny, včetně aktivit, které ještě nebyly nahrány. Tuto akci nelze vrátit zpět.';
+
+  @override
+  String get deleteAccount => 'Odstranit účet';
+
+  @override
+  String get deleteAccountWarning =>
+      'Tím se natrvalo odstraní váš účet Stride a vše, co o něm server uchovává: aktivity, zdravotní data, vybavení a nastavení. Odstraní se také aktivity a zdravotní importy uložené v tomto zařízení.';
+
+  @override
+  String get deleteAccountInWebApp =>
+      'Váš účet se přihlašuje přes poskytovatele identity, takže odstranění se potvrzuje novým přihlášením ve webové aplikaci Stride. Otevřete webovou aplikaci a účet odstraňte v jejím nastavení zabezpečení. Poté zde pomocí „Odhlásit se a odstranit místní data“ odstraňte data uložená v tomto zařízení.';
+
+  @override
+  String get deleteAccountOpenWebApp => 'Otevřít webovou aplikaci';
+
+  @override
+  String get deleteAccountConfirmTitle => 'Odstranit váš účet?';
+
+  @override
+  String get deleteAccountConfirmMessage =>
+      'Váš účet a všechna jeho data budou natrvalo odstraněna. Tuto akci nelze vrátit zpět.';
+
+  @override
+  String get deleteAccountDone => 'Váš účet byl odstraněn.';
+
+  @override
+  String get ssoBrowserLaunchFailed =>
+      'Přihlášení přes SSO se nepodařilo otevřít v systémovém prohlížeči';
+
+  @override
+  String ssoSignInWith(String provider) {
+    return 'Přihlásit se pomocí $provider';
+  }
+
+  @override
+  String get ssoOrDivider => 'NEBO';
+
+  @override
+  String get next => 'Další';
+
+  @override
+  String get username => 'Uživatelské jméno';
+
+  @override
+  String get usernameHint => 'Zadejte své uživatelské jméno';
+
+  @override
+  String get password => 'Heslo';
+
+  @override
+  String get passwordHint => 'Zadejte své heslo';
+
+  @override
+  String get showPassword => 'Zobrazit heslo';
+
+  @override
+  String get mfaTitle => 'Dvoufaktorové ověření';
+
+  @override
+  String get mfaCode => 'Kód MFA';
+
+  @override
+  String get mfaCodeHint => 'Zadejte 6místný kód';
+
+  @override
+  String get mfaCodeRequired => 'Zadejte kód MFA';
+
+  @override
+  String get mfaBackupCode => 'Záložní kód';
+
+  @override
+  String get mfaBackupCodeHint =>
+      'Zadejte jeden ze svých 8znakových záložních kódů';
+
+  @override
+  String get mfaUseBackupCode => 'Použít záložní kód';
+
+  @override
+  String get mfaUseAuthenticatorCode => 'Použít kód z ověřovací aplikace';
+
+  @override
+  String get verify => 'Ověřit';
+
+  @override
+  String get signUpLink => 'Nemáte účet? Zaregistrujte se';
+
+  @override
+  String get signUpCreateAccount => 'Vytvořit účet';
+
+  @override
+  String get signUpName => 'Jméno';
+
+  @override
+  String get signUpEmail => 'E-mail';
+
+  @override
+  String get signUpConfirmPassword => 'Potvrďte heslo';
+
+  @override
+  String get signUpPasswordFromEmail =>
+      'Heslo si zvolíte pomocí odkazu, který vám pošleme e-mailem.';
+
+  @override
+  String get signUpInvalidUsername =>
+      'Používejte jen písmena a–z bez diakritiky, číslice, tečky, spojovníky a podtržítka';
+
+  @override
+  String get signUpInvalidEmail => 'Zadejte platnou e-mailovou adresu';
+
+  @override
+  String signUpPasswordTooShort(int min) {
+    return 'Použijte alespoň $min znaků';
+  }
+
+  @override
+  String signUpCheckEmail(String email) {
+    return 'Zkontrolujte e-mail. Otevřete odkaz, který jsme poslali na $email, ověřte adresu a zvolte heslo.';
+  }
+
+  @override
+  String get signUpAwaitApproval =>
+      'Účet byl vytvořen. Než se budete moci přihlásit, musí ho schválit správce.';
+
+  @override
+  String get signUpReady => 'Účet byl vytvořen. Nyní se můžete přihlásit.';
+
+  @override
+  String get signUpBackToLogin => 'Zpět na přihlášení';
+
+  @override
+  String get signUpResendVerification => 'Znovu odeslat ověřovací e-mail';
+
+  @override
+  String get signUpResendSent =>
+      'Pokud tato adresa čeká na ověření, je nový e-mail na cestě.';
+
+  @override
+  String get activityDiscard => 'Zahodit';
+
+  @override
+  String get activityDiscardConfirmMessage =>
+      'Tímto odstraníte zaznamenané body této aktivity.';
+
+  @override
+  String get activityDiscardConfirmTitle => 'Zahodit aktivitu?';
+
+  @override
+  String get activityLocationPermissionDenied =>
+      'K zaznamenání aktivity je vyžadováno oprávnění k poloze.';
+
+  @override
+  String get activityLocationPermissionDeniedForever =>
+      'Oprávnění k poloze je blokováno. Otevřete nastavení a povolte přístup k poloze.';
+
+  @override
+  String get activityLocationPrecisionRequired =>
+      'Záznam vyžaduje přesnou polohu. Otevřete nastavení a povolte přesnou polohu.';
+
+  @override
+  String get activityLocationServiceDisabled =>
+      'Služby určování polohy jsou vypnuté.';
+
+  @override
+  String get activityLocationStreamFailed =>
+      'Aktualizace polohy se neočekávaně zastavily.';
+
+  @override
+  String get activityGpxGenerationFailed =>
+      'Soubor GPX aktivity se nepodařilo vytvořit.';
+
+  @override
+  String get activityLocalSaveFailed =>
+      'Tuto aktivitu se nepodařilo uložit do tohoto zařízení.';
+
+  @override
+  String get activityOpenSettings => 'Otevřít nastavení';
+
+  @override
+  String get activityPause => 'Pozastavit';
+
+  @override
+  String get activityRecordingEmpty => 'Nebyly zaznamenány žádné body GPS.';
+
+  @override
+  String get activityRecordingFailed => 'Záznam se nezdařil.';
+
+  @override
+  String get activityResume => 'Pokračovat';
+
+  @override
+  String get activityRetryUpload => 'Zkusit nahrát znovu';
+
+  @override
+  String get activityDone => 'Hotovo';
+
+  @override
+  String get activityViewHistory => 'Zobrazit historii';
+
+  @override
+  String get activityDeleteLocal => 'Odstranit místní kopii';
+
+  @override
+  String get activityExportFile => 'Sdílet soubor aktivity';
+
+  @override
+  String get activityExportFileSubject => 'Aktivita Stride';
+
+  @override
+  String get activityDeleteLocalConfirmTitle => 'Odstranit místní aktivitu?';
+
+  @override
+  String get activityDeleteLocalConfirmMessage =>
+      'Tímto z tohoto zařízení odeberete záznam místní aktivity a soubor aktivity.';
+
+  @override
+  String get activityStart => 'Spustit';
+
+  @override
+  String get activityTrackingNotificationTitle => 'Zaznamenávání aktivity';
+
+  @override
+  String get activityTrackingNotificationText =>
+      'Stride sleduje vaši polohu, aby zaznamenal tuto aktivitu.';
+
+  @override
+  String get activityStatDistance => 'Vzdálenost';
+
+  @override
+  String get activityStatDuration => 'Čas';
+
+  @override
+  String get activityStatElapsedTime => 'Uplynulý čas';
+
+  @override
+  String get activityStatSpeed => 'Rychlost';
+
+  @override
+  String get activityStatPace => 'Tempo';
+
+  @override
+  String get activityStatMaxSpeed => 'Nejvyšší rychlost';
+
+  @override
+  String get activityStatElevationGain => 'Převýšení';
+
+  @override
+  String get activityStatHeartRate => 'Tep';
+
+  @override
+  String get activityStatAvgHeartRate => 'Prům. tep';
+
+  @override
+  String get activityStatPower => 'Výkon';
+
+  @override
+  String get activityStatAvgPower => 'Prům. výkon';
+
+  @override
+  String get activityStatCadence => 'Kadence';
+
+  @override
+  String get activityStatAvgCadence => 'Prům. kadence';
+
+  @override
+  String get activityStop => 'Zastavit';
+
+  @override
+  String get activityStopAndSave => 'Zastavit a uložit';
+
+  @override
+  String get activityStopConfirmMessage =>
+      'Zvolte, zda chcete tento záznam ponechat, nebo zahodit.';
+
+  @override
+  String get activityStopConfirmTitle => 'Ukončit aktivitu?';
+
+  @override
+  String get activityStopping => 'Zastavování';
+
+  @override
+  String get activityTypeHike => 'Turistika';
+
+  @override
+  String get activityTypeLabel => 'Typ aktivity';
+
+  @override
+  String get activityTypeOther => 'Jiné';
+
+  @override
+  String get activityTypeRide => 'Cyklistika';
+
+  @override
+  String get activityTypeRun => 'Běh';
+
+  @override
+  String get activityTypeWalk => 'Chůze';
+
+  @override
+  String get activityTypeTrailRun => 'Trailový běh';
+
+  @override
+  String get activityTypeTrackRun => 'Běh na dráze';
+
+  @override
+  String get activityTypeGravelRide => 'Gravel';
+
+  @override
+  String get activityTypeMtbRide => 'Horské kolo';
+
+  @override
+  String get activityTypeCommutingRide => 'Dojíždění na kole';
+
+  @override
+  String get activityTypeEbikeRide => 'Elektrokolo';
+
+  @override
+  String get activityTypeEbikeMountainRide => 'Elektrické horské kolo';
+
+  @override
+  String get activityTypeSnowShoeing => 'Sněžnice';
+
+  @override
+  String get activityTypeSailing => 'Plachtění';
+
+  @override
+  String get activityTypeRowing => 'Veslování';
+
+  @override
+  String get activityTypeKayaking => 'Kajak';
+
+  @override
+  String get activityTypeStandUpPaddling => 'Stand-up paddleboarding';
+
+  @override
+  String get activityTypeSurf => 'Surfing';
+
+  @override
+  String get activityTypeWindsurf => 'Windsurfing';
+
+  @override
+  String get activityTypeOpenWaterSwimming => 'Plavání ve volné vodě';
+
+  @override
+  String get activityTypeAlpineSki => 'Alpské lyžování';
+
+  @override
+  String get activityTypeNordicSki => 'Běžecké lyžování';
+
+  @override
+  String get activityTypeSnowboard => 'Snowboarding';
+
+  @override
+  String get activityTypeIceSkate => 'Bruslení';
+
+  @override
+  String get activityTypeInlineSkating => 'Inline bruslení';
+
+  @override
+  String get activityTypeGroupRunning => 'Běh';
+
+  @override
+  String get activityTypeGroupCycling => 'Cyklistika';
+
+  @override
+  String get activityTypeGroupWalking => 'Chůze a turistika';
+
+  @override
+  String get activityTypeGroupWater => 'Vodní sporty';
+
+  @override
+  String get activityTypeGroupWinter => 'Zimní sporty';
+
+  @override
+  String get activityTypeMore => 'Další aktivity';
+
+  @override
+  String get activityUploadFailed => 'Nahrání se nezdařilo';
+
+  @override
+  String get activityUploadCleanupFailed =>
+      'Nahráno, ale vyčištění se nezdařilo';
+
+  @override
+  String get activityUploadReady => 'Připraveno k nahrání';
+
+  @override
+  String get activityUploadAwaitingSignIn =>
+      'Uloženo v tomto zařízení. Nahraje se po přihlášení.';
+
+  @override
+  String get activityUploaded => 'Nahráno';
+
+  @override
+  String get activityUploading => 'Nahrávání';
+
+  @override
+  String get activityUploadStatusPending => 'Čeká';
+
+  @override
+  String get activityUploadStatusUploaded => 'Nahráno';
+
+  @override
+  String get activityUploadStatusFailed => 'Nezdařilo se';
+
+  @override
+  String get activityHistoryTitle => 'Historie aktivit';
+
+  @override
+  String get activityHistorySettingsSubtitle =>
+      'Dokončené aktivity uložené v tomto zařízení';
+
+  @override
+  String get activityRetainUploadedFiles => 'Ponechat nahrané soubory aktivit';
+
+  @override
+  String get activityRetainUploadedFilesSubtitle =>
+      'Po nahrání ukládá dokončené soubory aktivit do soukromého úložiště aplikace.';
+
+  @override
+  String get activityAutoPauseTitle => 'Automatická pauza';
+
+  @override
+  String get activityAutoPauseSubtitle =>
+      'Automaticky pozastaví, když se přestanete pohybovat';
+
+  @override
+  String get activityAutoPauseToggleLabel => 'Automaticky pozastavit';
+
+  @override
+  String get activityAutoPauseToggleDescription =>
+      'Nahrávání se pozastaví, když se přestanete pohybovat, a obnoví se, jakmile se znovu začnete pohybovat.';
+
+  @override
+  String get activityAutoPauseDelayHelperText =>
+      'Vyberte, jak dlouho čekat bez pohybu, než dojde k pozastavení.';
+
+  @override
+  String get activityAutoPauseWearOsNote =>
+      'Aplikace pro Wear OS toto nastavení používá také. Pozastaví se hned, jak se zastavíte, bez prodlevy.';
+
+  @override
+  String get activityAutoPauseAppleWatchNote =>
+      'Aplikace pro Apple Watch tato nastavení používá také.';
+
+  @override
+  String activityAutoPauseDelayOptionLabel(int seconds) {
+    String _temp0 = intl.Intl.pluralLogic(
+      seconds,
+      locale: localeName,
+      other: '$seconds sekund',
+      many: '$seconds sekundy',
+      few: '$seconds sekundy',
+      one: '$seconds sekunda',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get activityAutoPausedIndicator => 'Automatická pauza';
+
+  @override
+  String get activityPausedIndicator => 'Pozastaveno';
+
+  @override
+  String get activityLiveActivityStale =>
+      'Otevřete Stride a pokračujte v nahrávání';
+
+  @override
+  String get startCountdownSettingsTitle => 'Odpočet před startem';
+
+  @override
+  String get startCountdownSettingsSubtitle =>
+      'Odpočítávat před zahájením nahrávání';
+
+  @override
+  String get startCountdownToggleLabel => 'Odpočítávat před startem';
+
+  @override
+  String get startCountdownToggleDescription =>
+      'Dá vám čas schovat telefon, než začne nahrávání.';
+
+  @override
+  String get startCountdownDurationHelperText =>
+      'Zvolte, jak dlouho odpočet trvá.';
+
+  @override
+  String startCountdownDurationOptionLabel(int seconds) {
+    String _temp0 = intl.Intl.pluralLogic(
+      seconds,
+      locale: localeName,
+      other: '$seconds sekund',
+      many: '$seconds sekundy',
+      few: '$seconds sekundy',
+      one: '$seconds sekunda',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get startCountdownVoiceLabel => 'Odpočet nahlas';
+
+  @override
+  String get startCountdownVoiceDescription =>
+      'Přečte nahlas poslední sekundy a oznámí, kdy nahrávání začalo.';
+
+  @override
+  String get activityStartCountdownTitle => 'Nahrávání začne za';
+
+  @override
+  String activityStartCountdownRemaining(int seconds) {
+    return 'Zbývá sekund: $seconds';
+  }
+
+  @override
+  String get activityStartCountdownStartNow => 'Spustit hned';
+
+  @override
+  String activityStartCountdownAddSeconds(int seconds) {
+    return '+$seconds s';
+  }
+
+  @override
+  String get audioAnnouncementsRecordingStarted => 'Nahrávání zahájeno';
+
+  @override
+  String get audioAnnouncementsAutoPaused => 'Nahrávání pozastaveno';
+
+  @override
+  String get audioAnnouncementsAutoResumed => 'Nahrávání obnoveno';
+
+  @override
+  String get activityHistoryEmpty =>
+      'V tomto zařízení nejsou uloženy žádné dokončené aktivity.';
+
+  @override
+  String get activityHistoryLoadFailed =>
+      'Místní aktivity se nepodařilo načíst.';
+
+  @override
+  String get activityHistoryRefresh => 'Obnovit';
+
+  @override
+  String get activityHistoryLocalActivities => 'Místní aktivity';
+
+  @override
+  String activityHistoryEntryTitle(String activityType, String endedAt) {
+    return '$activityType • $endedAt';
+  }
+
+  @override
+  String activityHistoryDuration(String duration) {
+    return 'Doba trvání: $duration';
+  }
+
+  @override
+  String activityHistoryDistance(String distance) {
+    return 'Vzdálenost: $distance';
+  }
+
+  @override
+  String activityHistoryUploadStatus(String status) {
+    return 'Nahrání: $status';
+  }
+
+  @override
+  String get activityHistoryLoadMore => 'Načíst více';
+
+  @override
+  String get activityHistoryDetailsTitle => 'Podrobnosti aktivity';
+
+  @override
+  String get activityHistoryDetailsMissing =>
+      'Tato místní aktivita již není k dispozici.';
+
+  @override
+  String get activityHistorySummary => 'Souhrn';
+
+  @override
+  String get activityHistoryActions => 'Akce';
+
+  @override
+  String get activityHistoryType => 'Typ';
+
+  @override
+  String get activityHistoryStartedAt => 'Zahájeno';
+
+  @override
+  String get activityHistoryEndedAt => 'Ukončeno';
+
+  @override
+  String get activityHistoryDurationLabel => 'Doba trvání';
+
+  @override
+  String get activityHistoryDistanceLabel => 'Vzdálenost';
+
+  @override
+  String get activityHistoryAverageSpeed => 'Průměrná rychlost';
+
+  @override
+  String get activityHistoryPointCount => 'Body GPS';
+
+  @override
+  String get activityHistoryUploadStatusLabel => 'Nahrání';
+
+  @override
+  String get activityHistoryFileStatus => 'Soubor aktivity';
+
+  @override
+  String get activityRouteMapSemanticsLabel => 'Mapa trasy aktivity';
+
+  @override
+  String get activityHistoryFileAvailable => 'Uloženo v tomto zařízení';
+
+  @override
+  String get activityHistoryFileMissing => 'Není k dispozici v tomto zařízení';
+
+  @override
+  String get recordTab => 'Záznam';
+
+  @override
+  String get myLocation => 'Moje poloha';
+
+  @override
+  String get mapSemanticsLabel => 'Mapa vaší polohy a zaznamenané trasy';
+
+  @override
+  String get settingsTab => 'Nastavení';
+
+  @override
+  String get settingsScreen => 'Nastavení';
+
+  @override
+  String get settingsSectionAccount => 'Účet';
+
+  @override
+  String get settingsSectionGeneral => 'Obecné';
+
+  @override
+  String get settingsSectionRecording => 'Záznam';
+
+  @override
+  String get settingsSectionDevices => 'Zařízení a integrace';
+
+  @override
+  String get settingsSectionData => 'Data';
+
+  @override
+  String get settingsSectionPrivacySupport => 'Soukromí a podpora';
+
+  @override
+  String get deviceAccessTitle => 'Přístup k zařízení';
+
+  @override
+  String get deviceAccessSubtitle =>
+      'Spravujte přístup k údajům o poloze a zdraví';
+
+  @override
+  String get deviceAccessLocationSection => 'Poloha';
+
+  @override
+  String get deviceAccessHealthSection => 'Zdravotní údaje';
+
+  @override
+  String get deviceAccessLocationTitle => 'Přístup k poloze';
+
+  @override
+  String get deviceAccessBluetoothSection => 'Bluetooth';
+
+  @override
+  String get deviceAccessBluetoothTitle => 'Přístup k Bluetooth';
+
+  @override
+  String get deviceAccessBluetoothAllowed => 'Povoleno';
+
+  @override
+  String get deviceAccessBluetoothOff => 'Bluetooth je vypnutý';
+
+  @override
+  String get deviceAccessBluetoothBlocked => 'Blokováno v nastavení systému';
+
+  @override
+  String get deviceAccessBluetoothNotAllowed => 'Není povoleno';
+
+  @override
+  String get deviceAccessBluetoothUnavailable =>
+      'Není k dispozici na tomto zařízení';
+
+  @override
+  String get deviceAccessChecking => 'Kontrola přístupu…';
+
+  @override
+  String get deviceAccessLocationServicesOff =>
+      'Služby určování polohy jsou vypnuté';
+
+  @override
+  String get deviceAccessLocationAlways => 'Povoleno vždy';
+
+  @override
+  String get deviceAccessLocationWhileUsing =>
+      'Povoleno při používání aplikace';
+
+  @override
+  String get deviceAccessLocationApproximate =>
+      'Povoleno, pouze přibližná poloha';
+
+  @override
+  String get deviceAccessLocationBlocked => 'Blokováno v nastavení systému';
+
+  @override
+  String get deviceAccessLocationNotAllowed => 'Není povoleno';
+
+  @override
+  String get deviceAccessHealthUnavailable =>
+      'Není k dispozici na tomto zařízení';
+
+  @override
+  String get deviceAccessHealthRequired => 'Vyžaduje se Health Connect';
+
+  @override
+  String get deviceAccessHealthSetUp => 'Přístup ke zdravotním údajům nastaven';
+
+  @override
+  String get deviceAccessHealthNeedsAttention => 'Přístup vyžaduje pozornost';
+
+  @override
+  String get deviceAccessHealthNotAllowed => 'Není povoleno';
+
+  @override
+  String get language => 'Jazyk';
+
+  @override
+  String get languageSystemDefault => 'Výchozí podle systému';
+
+  @override
+  String get serverSettings => 'Server';
+
+  @override
+  String get signInConnectServer => 'Přihlásit se';
+
+  @override
+  String get signInConnectServerSubtitle =>
+      'Zaznamenávejte offline nyní a aktivity synchronizujte později';
+
+  @override
+  String get serverSettingsTitle => 'Nastavení serveru';
+
+  @override
+  String connectedToServer(String server) {
+    return 'Připojeno k $server';
+  }
+
+  @override
+  String get loggedIn => 'Přihlášeno';
+
+  @override
+  String get serverNotSecure => 'Nezabezpečeno (HTTP)';
+
+  @override
+  String serverVersionUnsupportedBanner(String minimumVersion) {
+    return 'Váš server Stride je potřeba aktualizovat na verzi $minimumVersion nebo novější. Do té doby zůstanou aktivity v tomto telefonu a nahrají se po aktualizaci.';
+  }
+
+  @override
+  String get serverSignInHintBanner =>
+      'Aktivity se ukládají v tomto telefonu. Přihlaste se ke svému serveru Stride a nahrajte je.';
+
+  @override
+  String get serverSignInHintDismiss => 'Skrýt';
+
+  @override
+  String get notConfigured => 'Nenastaveno';
+
+  @override
+  String get notLoggedIn => 'Nepřihlášeno';
+
+  @override
+  String get serverUrl => 'Adresa URL serveru';
+
+  @override
+  String get serverProtocol => 'Protokol';
+
+  @override
+  String get serverUrlHint => 'https://priklad.com';
+
+  @override
+  String loginDiscoveredServer(String url) {
+    return 'Přihlášení k $url';
+  }
+
+  @override
+  String get warnHttpServerUrlTitle => 'Nezabezpečené připojení';
+
+  @override
+  String get warnHttpServerUrlMessage =>
+      'Tato adresa URL serveru používá nešifrované HTTP. Vaše přihlašovací údaje a data budou přenášeny bez šifrování. Pokračujte pouze v případě, že rozumíte riziku a přijímáte ho.';
+
+  @override
+  String get warnHttpServerUrlConfirm => 'Přesto pokračovat';
+
+  @override
+  String get tileServerUrl => 'Adresa URL serveru mapových dlaždic';
+
+  @override
+  String get mapTilesSettingsTitle => 'Mapové dlaždice';
+
+  @override
+  String get mapTilesSettingsSubtitle => 'Server dlaždic pro vykreslování map';
+
+  @override
+  String get mapTilesSettingsNote =>
+      'Platí, dokud jste připojeni k tomuto serveru. Po opětovném přihlášení se nahradí nastavením dlaždic vašeho serveru, pokud ho server má.';
+
+  @override
+  String get mapTilesSettingsLoadFailed =>
+      'Nastavení mapových dlaždic se nepodařilo načíst.';
+
+  @override
+  String get tryAgain => 'Zkusit znovu';
+
+  @override
+  String get tileServerUrlHint => 'https://tile.openstreetmap.org/...';
+
+  @override
+  String get tileServerHostWarningTitle => 'Jiný hostitel serveru dlaždic';
+
+  @override
+  String get tileServerHostWarningMessage =>
+      'Hostitel serveru dlaždic se liší od hostitele vašeho serveru Stride. Dlaždice budou načteny ze serveru třetí strany. Chcete pokračovat?';
+
+  @override
+  String get savedSuccessfully => 'Nastavení bylo úspěšně uloženo';
+
+  @override
+  String get diagnostics => 'Diagnostika';
+
+  @override
+  String get diagnosticsSubtitle => 'Místní kontext pádů';
+
+  @override
+  String get sourceCode => 'GitHub';
+
+  @override
+  String get sourceCodeSubtitle => 'github.com/wolpatr/stride';
+
+  @override
+  String get privacyPolicy => 'Zásady ochrany osobních údajů';
+
+  @override
+  String get privacyPolicySubtitle => 'Jak Stride nakládá s vašimi daty';
+
+  @override
+  String get openLinkFailed => 'Odkaz se nepodařilo otevřít';
+
+  @override
+  String get diagnosticsTitle => 'Diagnostika';
+
+  @override
+  String get diagnosticsCollection => 'Shromažďování';
+
+  @override
+  String get diagnosticsEnable => 'Shromažďovat diagnostiku';
+
+  @override
+  String get diagnosticsEnableSubtitle =>
+      'Ukládat nedávné události a chyby aplikace v tomto zařízení';
+
+  @override
+  String get diagnosticsDisabled =>
+      'Shromažďování diagnostiky je vypnuto. Zapněte je, chcete-li začít zaznamenávat události a chyby aplikace v tomto zařízení.';
+
+  @override
+  String get diagnosticsEmpty => 'Zatím nebyla zachycena žádná diagnostika.';
+
+  @override
+  String get diagnosticsCopy => 'Kopírovat';
+
+  @override
+  String get diagnosticsCopied => 'Diagnostika zkopírována';
+
+  @override
+  String get diagnosticsClear => 'Vymazat';
+
+  @override
+  String get diagnosticsCleared => 'Diagnostika vymazána';
+
+  @override
+  String get diagnosticsSummary => 'Souhrn';
+
+  @override
+  String get diagnosticsLastUpdated => 'Naposledy aktualizováno';
+
+  @override
+  String diagnosticsEventsCount(int count) {
+    return 'Události: $count';
+  }
+
+  @override
+  String diagnosticsErrorsCount(int count) {
+    return 'Chyby: $count';
+  }
+
+  @override
+  String get diagnosticsEvents => 'Události';
+
+  @override
+  String get diagnosticsNoEvents => 'Nezachyceny žádné události';
+
+  @override
+  String diagnosticsEventTitle(String event) {
+    return 'Událost: $event';
+  }
+
+  @override
+  String get diagnosticsErrors => 'Chyby';
+
+  @override
+  String diagnosticsErrorTitle(String type) {
+    return 'Chyba: $type';
+  }
+
+  @override
+  String get diagnosticsActions => 'Akce';
+
+  @override
+  String get diagnosticsRawReport => 'Nezpracovaná zpráva';
+
+  @override
+  String get healthSyncSettingsTitle => 'Synchronizace zdravotních dat';
+
+  @override
+  String get healthSyncSettingsSubtitle =>
+      'Importujte tréninky z vaší zdravotní platformy';
+
+  @override
+  String get healthSyncScreenTitle => 'Synchronizace zdravotních dat';
+
+  @override
+  String get healthAccessScreenTitle => 'Přístup ke zdravotním údajům';
+
+  @override
+  String get healthAccessSettingsSubtitle =>
+      'Ukládat záznamy a importovat tréninky';
+
+  @override
+  String get healthAccessSaveSection => 'Ukládání';
+
+  @override
+  String get healthAccessImportSection => 'Import';
+
+  @override
+  String get healthAccessImportSignedOut =>
+      'Chcete-li importovat tréninky, přihlaste se k serveru Stride.';
+
+  @override
+  String get healthAccessReadNoticeIos =>
+      'iOS aplikacím neříká, zda mohou číst data ze Zdraví. Pokud při importu chybí tréninky, zkontrolujte přístup Stride ke čtení v aplikaci Zdraví.';
+
+  @override
+  String get healthAccessHowToChange => 'Jak změnit přístup';
+
+  @override
+  String get healthAccessHowToChangeIos =>
+      'Otevřete aplikaci Zdraví, klepněte na svůj profilový obrázek, poté na Aplikace a služby a vyberte Stride. Zapněte, co může Stride sdílet pro ukládání záznamů a co může číst pro import tréninků.';
+
+  @override
+  String get healthAccessAllow => 'Povolit přístup';
+
+  @override
+  String get healthAccessWorkouts => 'Tréninky';
+
+  @override
+  String get healthAccessWorkoutRoutes => 'Tréninkové trasy';
+
+  @override
+  String get healthAccessHeartRate => 'Srdeční frekvence';
+
+  @override
+  String get healthAccessDistance => 'Vzdálenost';
+
+  @override
+  String get healthAccessEnergy => 'Spálená energie';
+
+  @override
+  String get healthAccessAllowed => 'Povoleno';
+
+  @override
+  String get healthAccessNeedsAttention => 'Vyžaduje pozornost';
+
+  @override
+  String get healthAccessManagedBySystem => 'Spravováno v nastavení systému';
+
+  @override
+  String get healthAccessBlockedTitle => 'Povolte přístup v Health Connect';
+
+  @override
+  String get healthAccessBlockedMessage =>
+      'Health Connect se přestane ptát, když je přístup dvakrát odmítnut. Otevřete Health Connect a povolte aplikaci Stride ukládat a číst tréninky, trasy, vzdálenost a tepovou frekvenci.';
+
+  @override
+  String get healthAccessOpenHealthConnect => 'Otevřít Health Connect';
+
+  @override
+  String get healthSyncAuthorize => 'Začít importovat';
+
+  @override
+  String get healthSyncInstallProvider => 'Nainstalovat Health Connect';
+
+  @override
+  String get healthSyncInstallProviderDescription =>
+      'Health Connect je vyžadován pro synchronizaci tréninků. Chcete-li pokračovat, nainstalujte jej.';
+
+  @override
+  String get healthSyncUnsupported =>
+      'Synchronizace zdravotních dat není na tomto zařízení k dispozici.';
+
+  @override
+  String get healthSyncSelectAll => 'Vybrat vše';
+
+  @override
+  String get healthSyncClearSelection => 'Zrušit výběr';
+
+  @override
+  String healthSyncImportSelected(int count) {
+    return 'Importovat vybrané ($count)';
+  }
+
+  @override
+  String healthSyncImportedCount(int count) {
+    return 'Importováno tréninků: $count.';
+  }
+
+  @override
+  String get healthSyncNoRouteLabel => 'Bez trasy GPS';
+
+  @override
+  String get healthSyncRouteWithheldLabel => 'Vyžaduje přístup k trase';
+
+  @override
+  String get healthSyncEmptyState =>
+      'Ve vybraném období nebyly nalezeny žádné tréninky.';
+
+  @override
+  String get healthSyncEmptyAccessHintIos =>
+      'Pokud některý trénink chybí, zkontrolujte v aplikaci Zdraví, že Stride smí číst tréninky. iOS Strideu nesděluje, když je tento přístup vypnutý.';
+
+  @override
+  String get healthSyncRouteConsentGuidance =>
+      'Některé tréninky nelze importovat, dokud nebude udělen přístup k trasám cvičení. Otevřete Health Connect → Oprávnění a povolte pro Stride trasy cvičení.';
+
+  @override
+  String get healthSyncNoRouteHintIos =>
+      'Tréninky venku bez GPS trasy se nahrají bez mapy. Pokud aplikace Zdraví u některého trasu zobrazuje, otevřete v aplikaci Zdraví svůj profil, poté Aplikace a služby, vyberte Stride a zapněte trasy cvičení.';
+
+  @override
+  String get healthSyncHistoryAccessGuidance =>
+      'Starší tréninky se nezobrazují, protože nebyl udělen přístup k minulým datům v Health Connect. Chcete-li je importovat, povolte pro Stride v Health Connect „Přístup k minulým datům“.';
+
+  @override
+  String get healthSyncHistoryAccessGuidanceIos =>
+      'Starší tréninky se nezobrazují, protože Stride smí číst jen vaši nedávnou historii ve Zdraví. Chcete-li je importovat, otevřete aplikaci Zdraví, klepněte na svůj profilový obrázek, poté na Aplikace a služby, vyberte Stride a povolte mu číst celou historii.';
+
+  @override
+  String get healthSyncReviewAccess => 'Zkontrolovat přístup';
+
+  @override
+  String get healthSyncAutoSyncTitle => 'Importovat automaticky';
+
+  @override
+  String get healthSyncAutoSyncSubtitle =>
+      'Nové tréninky, při otevření aplikace a, pokud je to povoleno, na pozadí.';
+
+  @override
+  String get healthSyncStopImporting => 'Ukončit import';
+
+  @override
+  String get healthSyncStopImportingTitle => 'Ukončit import tréninků?';
+
+  @override
+  String get healthSyncStopImportingMessage =>
+      'Automatický import se vypne a tento telefon zapomene, které tréninky pro tento server importoval. Importované aktivity zůstanou v historii a Stride si ponechá přístup ke zdravotním údajům.';
+
+  @override
+  String get healthSyncBadgeNonImportable => 'Nelze importovat';
+
+  @override
+  String get healthSaveToggleLabel => 'Ukládat záznamy';
+
+  @override
+  String get healthSaveToggleDescriptionIos =>
+      'Každý trénink zaznamenaný na tomto iPhonu se přidá do Apple Health i s trasou, vzdáleností a tepovou frekvencí. Apple Watch si své tréninky ukládají samy.';
+
+  @override
+  String get healthSaveToggleDescriptionAndroid =>
+      'Každý trénink zaznamenaný na tomto telefonu nebo na hodinkách s Wear OS se přidá do Health Connect i s trasou, vzdáleností a tepovou frekvencí.';
+
+  @override
+  String get healthSaveAccessMissing =>
+      'Stride nemá povolení ukládat tréninky.';
+
+  @override
+  String get healthSyncViewAvailable => 'Dostupné';
+
+  @override
+  String get healthSyncViewImported => 'Importované';
+
+  @override
+  String get healthSyncDateRange => 'Období tréninků';
+
+  @override
+  String get healthSyncRange30Days => 'Posledních 30 dní';
+
+  @override
+  String get healthSyncRange3Months => 'Poslední 3 měsíce';
+
+  @override
+  String get healthSyncRange6Months => 'Posledních 6 měsíců';
+
+  @override
+  String get healthSyncRangeYear => 'Poslední rok';
+
+  @override
+  String get healthSyncRangeAll => 'Celá historie';
+
+  @override
+  String get healthSyncRangeCustom => 'Vlastní období';
+
+  @override
+  String get healthSyncImportedEmpty =>
+      'Pro toto připojení nejsou importované tréninky.';
+
+  @override
+  String healthSyncImportedAt(String dateTime) {
+    return 'Importováno: $dateTime';
+  }
+
+  @override
+  String get healthSyncRestore => 'Obnovit';
+
+  @override
+  String get sensorsTitle => 'Senzory';
+
+  @override
+  String get sensorsSettingsSubtitle =>
+      'Snímače tepové frekvence a další externí senzory';
+
+  @override
+  String get sensorsHeartRateSection => 'Tep';
+
+  @override
+  String get sensorsHeartRateHelp =>
+      'Spárujte snímač tepové frekvence Bluetooth, abyste viděli svůj tep živě.';
+
+  @override
+  String get sensorsBluetoothOff =>
+      'Bluetooth je vypnuté. Zapněte ho pro připojení senzoru.';
+
+  @override
+  String get sensorsBluetoothUnauthorized =>
+      'Povolte přístup k Bluetooth pro připojení senzoru.';
+
+  @override
+  String get sensorsBluetoothUnsupported =>
+      'Toto zařízení nepodporuje Bluetooth Low Energy.';
+
+  @override
+  String get sensorsScan => 'Hledat senzory';
+
+  @override
+  String get sensorsScanning => 'Hledání…';
+
+  @override
+  String get sensorsStopScan => 'Zastavit';
+
+  @override
+  String get sensorsNoDevices => 'Zatím nebyly nalezeny žádné snímače tepu.';
+
+  @override
+  String get sensorsAvailableSection => 'Dostupné senzory';
+
+  @override
+  String get sensorsSavedSection => 'Uložený senzor';
+
+  @override
+  String get sensorsConnect => 'Připojit';
+
+  @override
+  String get sensorsConnecting => 'Připojování…';
+
+  @override
+  String get sensorsConnected => 'Připojeno';
+
+  @override
+  String get sensorsDisconnect => 'Odpojit';
+
+  @override
+  String get sensorsForget => 'Zapomenout';
+
+  @override
+  String get sensorsConnectionFailed =>
+      'Připojení se nezdařilo. Zkuste to znovu.';
+
+  @override
+  String get sensorsPermissionRequired =>
+      'Pro hledání senzorů je vyžadováno oprávnění Bluetooth.';
+
+  @override
+  String get sensorsUnknownDevice => 'Neznámý senzor';
+
+  @override
+  String sensorsBpm(String bpm) {
+    return '$bpm bpm';
+  }
+
+  @override
+  String get sensorsPowerSection => 'Výkon';
+
+  @override
+  String get sensorsPowerHelp =>
+      'Spárujte měřič výkonu Bluetooth, abyste viděli svůj výkon živě.';
+
+  @override
+  String get sensorsNoPowerDevices =>
+      'Zatím nebyly nalezeny žádné měřiče výkonu.';
+
+  @override
+  String sensorsWatts(String watts) {
+    return '$watts W';
+  }
+
+  @override
+  String get sensorsCadenceSection => 'Kadence';
+
+  @override
+  String get sensorsCadenceHelp =>
+      'Spárujte snímač kadence Bluetooth, abyste viděli svou kadenci živě.';
+
+  @override
+  String get sensorsNoCadenceDevices =>
+      'Zatím nebyly nalezeny žádné snímače kadence.';
+
+  @override
+  String sensorsRpm(String rpm) {
+    return '$rpm rpm';
+  }
+
+  @override
+  String get diagnosticsRemoteTitle => 'Vzdálené hlášení pádů';
+
+  @override
+  String get diagnosticsRemoteEnable => 'Odesílat hlášení o pádech';
+
+  @override
+  String get diagnosticsRemoteEnableSubtitle =>
+      'Odesílejte hlášení o pádech a chybách na diagnostický server. Je to nezávislé na místní diagnostice; můžete zapnout obojí, jedno, nebo nic.';
+
+  @override
+  String get diagnosticsRemoteActive => 'Hlášení o pádech se odesílají';
+
+  @override
+  String get diagnosticsRemoteNeedsServer =>
+      'Vzdálené hlášení pádů není v této verzi dostupné.';
+
+  @override
+  String unitMeter(String value) {
+    return '$value m';
+  }
+
+  @override
+  String unitKilometer(String value) {
+    return '$value km';
+  }
+
+  @override
+  String unitFoot(String value) {
+    return '$value ft';
+  }
+
+  @override
+  String unitMile(String value) {
+    return '$value mi';
+  }
+
+  @override
+  String unitKilometersPerHour(String value) {
+    return '$value km/h';
+  }
+
+  @override
+  String unitMilesPerHour(String value) {
+    return '$value mph';
+  }
+
+  @override
+  String unitMinutesPerKilometer(String value) {
+    return '$value min/km';
+  }
+
+  @override
+  String unitMinutesPerMile(String value) {
+    return '$value min/mi';
+  }
+
+  @override
+  String unitBpm(String value) {
+    return '$value bpm';
+  }
+
+  @override
+  String unitWatt(String value) {
+    return '$value W';
+  }
+
+  @override
+  String unitRpm(String value) {
+    return '$value rpm';
+  }
+
+  @override
+  String get unitsTitle => 'Jednotky';
+
+  @override
+  String get unitsSubtitle => 'Jednotky vzdálenosti, rychlosti a převýšení';
+
+  @override
+  String get unitsSystemDefault => 'Podle regionu zařízení';
+
+  @override
+  String get unitsMetric => 'Metrické (km)';
+
+  @override
+  String get unitsImperial => 'Imperiální (mi)';
+
+  @override
+  String get errorInsecureRedirectRejected =>
+      'Server se pokusil přesměrovat na nezabezpečené připojení. Požadavek byl zablokován na ochranu vašich přihlašovacích údajů.';
+
+  @override
+  String get errorTooManyRedirects =>
+      'Server přesměroval příliš mnohokrát. Zkontrolujte adresu serveru.';
+
+  @override
+  String get audioAnnouncementsTitle => 'Hlasová oznámení';
+
+  @override
+  String get audioAnnouncementsSubtitle =>
+      'Hlasové aktualizace vzdálenosti, času, tempa nebo rychlosti';
+
+  @override
+  String get audioAnnouncementsMasterSwitch => 'Oznamovat průběh aktivity';
+
+  @override
+  String get audioAnnouncementsMasterSwitchSubtitle =>
+      'Během nahrávání nahlas oznamuje vzdálenost, čas, tempo nebo rychlost';
+
+  @override
+  String get audioAnnouncementsDuckSwitch =>
+      'Ztlumit ostatní zvuk během mluvení';
+
+  @override
+  String get audioAnnouncementsDuckSwitchSubtitle =>
+      'Dočasně sníží hlasitost ostatního zvuku během každého oznámení';
+
+  @override
+  String get audioAnnouncementsActivitiesHeader =>
+      'Oznamovat při těchto aktivitách';
+
+  @override
+  String get audioAnnouncementsByDistance => 'Vzdálenost';
+
+  @override
+  String get audioAnnouncementsByTime => 'Čas';
+
+  @override
+  String audioAnnouncementsIntervalDistance(String value, String unit) {
+    return 'Každých $value $unit';
+  }
+
+  @override
+  String audioAnnouncementsIntervalTime(String minutes) {
+    return 'Každých $minutes min';
+  }
+
+  @override
+  String get audioAnnouncementsDecreaseInterval => 'Zmenšit interval';
+
+  @override
+  String get audioAnnouncementsIncreaseInterval => 'Zvětšit interval';
+
+  @override
+  String get audioAnnouncementsPreview => 'Přehrát ukázku';
+
+  @override
+  String get audioAnnouncementsPreviewUnavailable =>
+      'Ukázka hlášení není na tomto zařízení dostupná';
+
+  @override
+  String get audioAnnouncementsAppliesNextRecording =>
+      'Změny se projeví při příštím záznamu.';
+
+  @override
+  String get recordingViewStats => 'Statistiky';
+
+  @override
+  String get activitySplitCurrent => 'Aktuální úsek';
+
+  @override
+  String get activitySplitLast => 'Poslední úsek';
+
+  @override
+  String get activityLap => 'Okruh';
+
+  @override
+  String activityLapNumber(int number) {
+    return 'Okruh $number';
+  }
+
+  @override
+  String get activityLapLast => 'Poslední okruh';
+
+  @override
+  String activityLapProgress(String duration, String distance) {
+    return '$duration · $distance';
+  }
+
+  @override
+  String activityLapSummary(
+    String duration,
+    String distance,
+    String paceOrSpeed,
+  ) {
+    return '$duration · $distance · $paceOrSpeed';
+  }
+
+  @override
+  String get activityLapsHeading => 'Okruhy';
+
+  @override
+  String get recordingScreenSettingsTitle => 'Obrazovka záznamu';
+
+  @override
+  String get recordingScreenSettingsSubtitle => 'Co záznam zobrazí po spuštění';
+
+  @override
+  String get recordingScreenSettingsDescription =>
+      'Vyberte pohled, ve kterém začíná nový záznam. Mezi statistikami a mapou můžete kdykoli přepínat; přepnutí toto nastavení nemění.';
+
+  @override
+  String get splitSettingsTitle => 'Úseky';
+
+  @override
+  String get splitSettingsSubtitle => 'Délka úseku pro každou aktivitu';
+
+  @override
+  String get splitSettingsDescription =>
+      'Úseky se zobrazují během záznamu a hlasová oznámení zazní na konci každého úseku.';
+
+  @override
+  String get favoriteActivitiesSettingsTitle => 'Oblíbené aktivity';
+
+  @override
+  String get favoriteActivitiesSettingsSubtitle =>
+      'Aktivity zobrazené jako první';
+
+  @override
+  String get favoriteActivitiesSettingsDescription =>
+      'Tyto čtyři aktivity se zobrazují jako první, když vybíráte aktivitu, v aplikaci i na hodinkách. Ostatní najdete v části Další aktivity.';
+
+  @override
+  String favoriteActivitiesSlot(int position) {
+    return 'Oblíbená $position';
+  }
+
+  @override
+  String get audioAnnouncementsSplitNote =>
+      'Oznámení zazní na konci každého úseku. Délku úseku nastavíte v části Úseky.';
+
+  @override
+  String get recordingViewMap => 'Mapa';
+
+  @override
+  String audioAnnouncementsSpokenMessage(
+    String distance,
+    String duration,
+    String lapMetric,
+    String overallMetric,
+  ) {
+    return 'Vzdálenost $distance. Čas $duration. Okruh: $lapMetric. Celkem: $overallMetric.';
+  }
+
+  @override
+  String get audioAnnouncementsNoPace => 'Bez tempa';
+
+  @override
+  String audioAnnouncementsSpokenLap(
+    String lap,
+    String duration,
+    String distance,
+    String lapMetric,
+  ) {
+    return 'Okruh $lap. Čas $duration. Vzdálenost $distance. $lapMetric.';
+  }
+
+  @override
+  String get errorSyncFailed => 'Nepodařilo se synchronizovat se serverem';
+}

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="activity_recording_notification_text">Gravando a actividade</string>
+    <string name="activity_recording_notification_starting">Iniciando unha gravación</string>
+    <string name="activity_recording_channel_name">Gravación de actividade</string>
+    <string name="activity_recording_channel_description">Notificación permanente que se mostra mentres se grava unha actividade.</string>
+    <string name="activity_recording_interrupted_title">Gravación interrompida</string>
+    <string name="activity_recording_interrupted_text">Toca para retomar</string>
+    <string name="activity_recording_alert_channel_name">Alertas de gravación</string>
+    <string name="activity_recording_alert_channel_description">Móstrase cando unha gravación se detén mentres Stride está en segundo plano.</string>
+    <string name="health_rationale_title">Datos de saúde de Stride</string>
+    <string name="health_rationale_usage">Stride le adestramentos, rutas, frecuencia cardíaca e distancia só para importar actividades: as seleccionadas e, coa importación automática activada, as novas en segundo plano.</string>
+    <string name="health_rationale_write">Stride tamén escribe en Health Connect os adestramentos que gravas, coa súa ruta, distancia e frecuencia cardíaca. Podes desactivalo na configuración da app.</string>
+    <string name="health_rationale_storage">Os datos das rutas seleccionadas gárdanse neste dispositivo e só se suben ao servidor de Stride ao que te conectes.</string>
+    <string name="health_rationale_privacy_policy">Política de privacidade</string>
+</resources>
