@@ -85,6 +85,7 @@ class WatchTransportChannel(
                 }
             "discardAllHandoffs" ->
                 runInBackground(result) {
+                    link.pullPendingHandoffs(inbox)
                     val sessionIds = inbox.entries().map { it.sessionId }
                     sessionIds.forEach(inbox::remove)
                     sessionIds.forEach(link::acknowledge)

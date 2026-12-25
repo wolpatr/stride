@@ -222,12 +222,13 @@ class WatchTransportChannelTest {
             "newer",
         )
         inbox.save(envelope("readable"), "readable")
+        link.pending = mapOf("pending" to envelope("pending"))
 
         val result = call("discardAllHandoffs", mapOf("version" to WatchProtocol.PAYLOAD_VERSION))
 
         assertTrue(result.succeeded)
         assertTrue(inbox.entries().isEmpty())
-        assertEquals(setOf("broken", "newer", "readable"), link.acknowledged.toSet())
+        assertEquals(setOf("broken", "newer", "readable", "pending"), link.acknowledged.toSet())
     }
 
     @Test
