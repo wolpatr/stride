@@ -415,7 +415,11 @@ export function createMapLibreMapProvider(config: MapLibreMapProviderConfig = {}
             }
           })
           element.addEventListener('mouseleave', () => {
-            splitPopup?.remove()
+            if (selectedSplit !== null) {
+              renderSelection()
+            } else {
+              splitPopup?.remove()
+            }
           })
           element.addEventListener('click', (event) => {
             event.stopPropagation()
@@ -464,8 +468,13 @@ export function createMapLibreMapProvider(config: MapLibreMapProviderConfig = {}
       const handlePointer = (event: {
         point: { x: number; y: number }
         lngLat: { lng: number; lat: number }
+        originalEvent?: { target: EventTarget | null }
       }): void => {
         if (!interactive || !styleReady || !currentRoute || currentRoute.samples.length === 0) {
+          return
+        }
+        const target = event.originalEvent?.target
+        if (target instanceof Element && target.closest('.maplibregl-marker')) {
           return
         }
         if (!isPointOnRoute(map, event.point)) {
