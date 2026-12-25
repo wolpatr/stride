@@ -162,6 +162,9 @@ function mapOptions(): MapRenderOptions {
     onStyleLoadError: () => {
       styleLoadFailed.value = true
     },
+    onStyleLoad: () => {
+      styleLoadFailed.value = false
+    },
     labels: {
       start: t('activities.map.start'),
       finish: t('activities.map.finish'),

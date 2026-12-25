@@ -30,7 +30,8 @@ class ServerSettings(Base):
         sso_auto_redirect: Auto-redirect to SSO.
         tileserver_url: Map tile server URL template.
         tileserver_attribution: Map tile attribution.
-        vector_style_url: External vector style URL for the interactive map.
+        vector_style_url: External vector style URL for the interactive map; its tiles, glyphs and
+            sprites must share its origin.
         vector_style_attribution: Attribution shown for the vector style.
         tileserver_api_key: API key for tile server (encrypted).
         tileserver_regenerate_thumbnails_on_change: Regenerate

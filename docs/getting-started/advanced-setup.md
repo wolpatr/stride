@@ -249,6 +249,8 @@ It is possible to personalize the login image in the login page. To do that, map
 
 Administrators choose the map tiles in the server settings page, under the maps section: a preset, or a custom tile URL with its attribution. A custom URL must use `https://` (`http://` is accepted only for `localhost` and `127.0.0.1`) and contain the `{z}`, `{x}` and `{y}` placeholders.
 
+The interactive activity map loads its external **Vector style URL** directly in the browser. A custom style URL must use `https://` (`http://` is accepted only for `localhost` and `127.0.0.1`), and the style JSON and every tile, glyph and sprite it references must be served from the same origin as that URL, as the default OpenFreeMap style does. The Content Security Policy allows only the configured tile and style origins, so a style whose assets live on another origin does not load; the server never proxies them.
+
 Two parts of Stride request tiles, and they treat the URL and the API key differently:
 
 - **Maps in the browser** use the tile URL as it is saved. The URL is part of the public server settings, which can be read without signing in, and the browser sends it to the tile provider. Anything written in the URL, including a key, is therefore visible to anyone who can reach the server.

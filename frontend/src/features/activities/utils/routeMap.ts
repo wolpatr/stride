@@ -636,7 +636,7 @@ export function buildSplitTooltipRows(
  * @param activity - The activity (type and pace/speed preference).
  * @param units - The viewer's unit system.
  * @param unitLabel - Resolves a unit key to its localized symbol.
- * @returns The bar chart options, or `null` when there are no splits.
+ * @returns The bar chart options, or `null` when there are no splits or no finite values.
  */
 export function buildSplitsChart(
   route: MapActivityRoute,
@@ -658,6 +658,9 @@ export function buildSplitsChart(
     }
     return split.speed === null ? Number.NaN : speedToDisplay(split.speed, type, units)
   })
+  if (!data.some((value) => Number.isFinite(value))) {
+    return null
+  }
   return {
     kind: 'bar',
     labels: route.splits.map((split) => String(split.index)),

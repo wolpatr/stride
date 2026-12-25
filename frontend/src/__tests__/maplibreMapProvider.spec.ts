@@ -164,4 +164,23 @@ describe('MapLibre map provider', () => {
 
     expect(onStyleLoadError).toHaveBeenCalledOnce()
   })
+
+  it('ignores source and tile errors before the style loads', () => {
+    const onStyleLoadError = vi.fn<() => void>()
+    const { map } = mountProvider({ onStyleLoadError })
+
+    map.emit('error', { error: new Error('source failed'), sourceId: 'route' })
+    map.emit('error', { error: new Error('tile failed'), tile: { state: 'errored' } })
+
+    expect(onStyleLoadError).not.toHaveBeenCalled()
+  })
+
+  it('notifies the caller when the style finishes loading', () => {
+    const onStyleLoad = vi.fn<() => void>()
+    const { map } = mountProvider({ onStyleLoad })
+
+    map.emit('load')
+
+    expect(onStyleLoad).toHaveBeenCalledOnce()
+  })
 })

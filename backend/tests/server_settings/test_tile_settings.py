@@ -96,6 +96,15 @@ class TestAllowedTileDomainsForUrl:
         assert "https://tiles.openfreemap.org" in result
         assert len(result) == 3
 
+    def test_only_the_style_origin_is_allowed_not_another_origin_for_its_assets(self):
+        result = server_settings_tile_service.allowed_tile_domains_for_urls(
+            "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+            "https://styles.example.org/style.json",
+        )
+
+        assert "https://styles.example.org" in result
+        assert "https://tiles.example.org" not in result
+
 
 class TestRejectUnsafeTileserver:
     @pytest.mark.parametrize(

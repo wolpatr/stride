@@ -96,7 +96,7 @@ Public links and whether they show the owner. See [Sharing, privacy and follower
 
 ### Maps
 
-The raster tile server used for map thumbnails and the heatmap fallback, its attribution and the map background colour, plus the external vector style URL used by the interactive activity map and its attribution. The activity map loads tiles and the style directly from the external provider; the server never proxies them. Read [Map tile server](../getting-started/advanced-setup.md#map-tile-server) before using a provider that needs an API key, because the URL is public and the key field is write-only.
+The raster tile server used for map thumbnails and the heatmap fallback, its attribution and the map background colour, plus the external vector style URL used by the interactive activity map and its attribution. The activity map loads tiles and the style directly from the external provider; the server never proxies them. Because the Content Security Policy allows only the configured map origins, a custom vector style URL must serve its style JSON and every tile, glyph and sprite it references from the same origin as that URL, as the default OpenFreeMap style does; a style with assets on another origin does not load. Read [Map tile server](../getting-started/advanced-setup.md#map-tile-server) before using a provider that needs an API key, because the URL is public and the key field is write-only.
 
 Changing a tile setting can regenerate every activity thumbnail, and an option next to the tile settings controls whether it does. Regeneration runs in the background and can take a while on a large library. See [Background work and failure handling](../getting-started/background-work-by-module.md#activity-thumbnails).
 
