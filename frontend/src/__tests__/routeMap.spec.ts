@@ -195,6 +195,7 @@ describe('buildRouteMapModel', () => {
     expect(route.splits).toHaveLength(1)
     expect(route.splits[0]?.speed).toBeNull()
     expect(route.splits[0]?.pace).toBeNull()
+    expect(buildSplitsChart(route, activity, 'metric', unitLabel)).toBeNull()
   })
 
   it('starts a new gradient run at a pause break', () => {

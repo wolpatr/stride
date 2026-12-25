@@ -94,6 +94,15 @@ function createChevronImage(): StyleImageSource {
   )
 }
 
+/** Whether a MapLibre error event came from a source or tile request rather than the style. */
+function isSourceErrorEvent(event: unknown): boolean {
+  if (typeof event !== 'object' || event === null) {
+    return false
+  }
+  const { sourceId, tile } = event as { sourceId?: unknown; tile?: unknown }
+  return sourceId !== undefined || tile !== undefined
+}
+
 /** Builds a small DOM marker element with a class and accessible label. */
 function markerElement(className: string, label?: string): HTMLElement {
   const element = document.createElement('div')
@@ -441,6 +450,7 @@ export function createMapLibreMapProvider(config: MapLibreMapProviderConfig = {}
 
       map.on('load', () => {
         styleReady = true
+        current.onStyleLoad?.()
         addLayers()
         draw()
         lastFitKey = fitKey()
@@ -448,7 +458,10 @@ export function createMapLibreMapProvider(config: MapLibreMapProviderConfig = {}
       })
       map.on('click', (event) => handlePointer(event))
       map.on('mousemove', (event) => handlePointer(event))
-      map.on('error', () => {
+      map.on('error', (event) => {
+        if (isSourceErrorEvent(event)) {
+          return
+        }
         if (!styleReady && !styleErrorReported) {
           styleErrorReported = true
           current.onStyleLoadError?.()

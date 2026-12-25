@@ -67,7 +67,8 @@ class ServerSettingsBase(BaseModel):
             enabled and local login is disabled.
         tileserver_url (StrictStr): URL template for map tile server with coordinate placeholders.
         tileserver_attribution (StrictStr): Attribution string for map tile server.
-        vector_style_url (StrictStr): External vector style URL for the interactive map.
+        vector_style_url (StrictStr): External vector style URL for the interactive map; its tiles, glyphs and
+            sprites must be served from the same origin.
         vector_style_attribution (StrictStr): Attribution string for the vector style.
         map_background_color (StrictStr): Hex color code for map background (#RRGGBB format).
         password_length_regular_users (StrictInt): Minimum password length for regular users (8-128).
@@ -76,7 +77,8 @@ class ServerSettingsBase(BaseModel):
     Validators:
         - validate_tileserver_url: Ensures tile server URL is secure, uses proper protocol, contains required
           placeholders, and blocks dangerous patterns.
-        - validate_vector_style_url: Ensures the vector style URL is secure and blocks dangerous patterns.
+        - validate_vector_style_url: Ensures the vector style URL is secure, blocks dangerous patterns and documents
+          the same-origin requirement of the style's tiles, glyphs and sprites.
         - validate_attribution: Sanitizes attribution strings to prevent XSS attacks.
 
     Model Config:
@@ -211,6 +213,9 @@ class ServerSettingsBase(BaseModel):
     @classmethod
     def validate_vector_style_url(cls, value: str) -> str:
         """Validate the external vector style URL for security and correctness.
+
+        The Content Security Policy allows only the configured tile and style origins, so a custom
+        style must serve its style JSON, tiles, glyphs and sprites from the same origin as this URL.
 
         Args:
             value: Vector style URL.

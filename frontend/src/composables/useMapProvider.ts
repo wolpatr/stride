@@ -138,6 +138,8 @@ export interface MapRenderOptions {
   onContextLost?: () => void
   /** Called when the vector style fails to load. */
   onStyleLoadError?: () => void
+  /** Called when the vector style finishes loading. */
+  onStyleLoad?: () => void
   /** Localized accessible labels for the route's start, finish and split markers. */
   labels?: {
     /** Label of the start marker. */
