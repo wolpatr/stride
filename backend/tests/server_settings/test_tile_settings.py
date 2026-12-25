@@ -47,6 +47,29 @@ class TestExtractDomainFromTileUrl:
     def test_a_url_without_a_scheme_or_host_or_with_a_bad_port_has_no_source(self, url):
         assert server_settings_tile_service.extract_domain_from_tile_url(url) is None
 
+    @pytest.mark.parametrize(
+        "url",
+        [
+            "https://evil.example;upgrade-insecure-requests/style.json",
+            'https://evil.example"/style.json',
+            "https://{s}.styles.example.com/style.json",
+        ],
+    )
+    def test_a_style_url_with_an_unsafe_host_has_no_source(self, url):
+        assert server_settings_tile_service.extract_domain_from_style_url(url) is None
+
+    def test_a_tile_placeholder_in_the_path_does_not_widen_the_host_to_subdomains(self):
+        assert (
+            server_settings_tile_service.extract_domain_from_tile_url("https://tiles.example.com/{s}/{z}/{x}/{y}.png")
+            == "https://tiles.example.com"
+        )
+
+    def test_a_style_url_does_not_expand_a_subdomain_placeholder_in_its_path(self):
+        assert (
+            server_settings_tile_service.extract_domain_from_style_url("https://styles.example.com/{s}/style.json")
+            == "https://styles.example.com"
+        )
+
 
 class TestAllowedTileDomainsForUrl:
     def test_a_custom_host_is_added_to_the_builtin_domains(self):
@@ -104,6 +127,23 @@ class TestAllowedTileDomainsForUrl:
 
         assert "https://styles.example.org" in result
         assert "https://tiles.example.org" not in result
+
+    def test_a_style_url_with_an_unsafe_host_adds_nothing(self):
+        result = server_settings_tile_service.allowed_tile_domains_for_urls(
+            "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+            "https://evil.example;upgrade-insecure-requests/style.json",
+        )
+
+        assert result == server_settings_constants.DEFAULT_ALLOWED_TILE_DOMAINS
+
+    def test_a_style_path_placeholder_adds_only_its_exact_host(self):
+        result = server_settings_tile_service.allowed_tile_domains_for_urls(
+            "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+            "https://styles.example.com/{s}/style.json",
+        )
+
+        assert result[-1] == "https://styles.example.com"
+        assert "https://*.example.com" not in result
 
 
 class TestRejectUnsafeTileserver:

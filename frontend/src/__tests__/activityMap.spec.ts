@@ -28,6 +28,7 @@ const route: MapActivityRoute = {
       lng: -9.1,
       offsetMs: 0,
       distance: 0,
+      chartDistance: 0,
       elevation: 100,
       speed: 3,
       pace: 0.333,
@@ -38,6 +39,7 @@ const route: MapActivityRoute = {
       lng: -9.1,
       offsetMs: 600_000,
       distance: 1000,
+      chartDistance: 1000,
       elevation: 120,
       speed: 3.2,
       pace: 0.3125,
@@ -114,6 +116,9 @@ describe('ActivityMap', () => {
 
     options?.onSelectIndex?.(1)
     expect(wrapper.emitted('select-index')).toEqual([[1]])
+    options?.onSelectSplit?.(2)
+    expect(wrapper.emitted('select-split')).toEqual([[2]])
+    expect(options?.selectedSplitIndex).toBeNull()
 
     const hrButton = wrapper
       .findAll('button')

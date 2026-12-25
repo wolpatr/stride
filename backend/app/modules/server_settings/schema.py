@@ -1,5 +1,6 @@
 """Request and response shapes for server settings."""
 
+import ipaddress
 import re
 from enum import Enum
 from urllib.parse import urlsplit
@@ -20,6 +21,30 @@ import core.mail as core_mail
 import core.sanitization as core_sanitization
 import modules.auth.schema as auth_schema
 import modules.server_settings.contracts as server_settings_contracts
+
+#: RFC 1123 hostname: dot-separated labels of 1-63 alphanumeric/hyphen characters, hyphens not at label ends.
+_HOSTNAME_PATTERN = re.compile(
+    r"^(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)"
+    r"(?:\.(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?))*$"
+)
+
+
+def is_valid_host(hostname: str) -> bool:
+    """Return whether ``hostname`` is a valid DNS name or IP literal.
+
+    Args:
+        hostname: Hostname without scheme, port or brackets.
+
+    Returns:
+        True when the value is an IPv4/IPv6 literal or a syntactically valid hostname.
+    """
+    if not hostname:
+        return False
+    try:
+        ipaddress.ip_address(hostname)
+        return True
+    except ValueError:
+        return len(hostname) <= 253 and _HOSTNAME_PATTERN.match(hostname) is not None
 
 
 class Units(Enum):
@@ -236,7 +261,7 @@ class ServerSettingsBase(BaseModel):
             _ = parsed.port
         except ValueError as err:
             raise ValueError("Vector style URL must include a valid host") from err
-        if not hostname or any(character.isspace() for character in hostname):
+        if not hostname or not is_valid_host(hostname):
             raise ValueError("Vector style URL must include a valid host")
         if parsed.scheme.lower() == "http" and hostname.lower() not in ("localhost", "127.0.0.1"):
             raise ValueError("Vector style URL must use https:// (http:// only allowed for localhost)")

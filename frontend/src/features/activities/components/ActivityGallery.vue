@@ -54,6 +54,8 @@ const props = withDefaults(
     units?: Units
     /** Controlled selected route sample index. */
     selectedIndex?: number | null
+    /** One-based number of the selected split, or `null`. */
+    selectedSplitNumber?: number | null
   }>(),
   {
     thumbnailUrl: null,
@@ -65,12 +67,15 @@ const props = withDefaults(
     activity: null,
     units: 'metric',
     selectedIndex: null,
+    selectedSplitNumber: null,
   },
 )
 
 const emit = defineEmits<{
   /** The user selected a route sample on the map, or `null`. */
   'select-index': [index: number | null]
+  /** The user selected a split marker on the map, or `null`. */
+  'select-split': [splitNumber: number | null]
 }>()
 
 const { t } = useI18n()
@@ -212,7 +217,9 @@ async function confirmDelete(): Promise<void> {
           :activity="activity"
           :units="units"
           :selected-index="selectedIndex"
+          :selected-split-number="selectedSplitNumber"
           @select-index="emit('select-index', $event)"
+          @select-split="emit('select-split', $event)"
         />
         <component
           :is="thumbnailTo ? RouterLink : 'div'"

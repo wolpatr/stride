@@ -154,25 +154,16 @@ const routeMap = computed(() =>
     : null,
 )
 const selectedSampleIndex = ref<number | null>(null)
+const selectedSplitIndex = ref<number | null>(null)
 const splitsChart = computed(() =>
   activity.value && routeMap.value
     ? buildSplitsChart(routeMap.value, activity.value, units.value, unitLabel)
     : null,
 )
-const selectedSplitIndex = computed(() => {
+const selectedSplitNumber = computed(() => {
   const route = routeMap.value
-  const sampleIndex = selectedSampleIndex.value
-  if (!route || sampleIndex === null || route.splits.length === 0) {
-    return null
-  }
-  for (let index = 0; index < route.splits.length; index += 1) {
-    const start = index === 0 ? 0 : (route.splits[index - 1]?.sampleIndex ?? 0)
-    const end = route.splits[index]?.sampleIndex ?? 0
-    if (sampleIndex >= start && sampleIndex <= end) {
-      return index
-    }
-  }
-  return route.splits.length - 1
+  const index = selectedSplitIndex.value
+  return route && index !== null ? (route.splits[index]?.index ?? null) : null
 })
 const elevationSelectedX = computed(() =>
   activity.value && routeMap.value
@@ -198,19 +189,47 @@ function onElevationSelectX(x: number | null): void {
     activity.value,
     units.value,
   )
+  selectedSplitIndex.value = null
 }
 
-/** Selects the route sample of a clicked split bar. */
+/** Selects a route sample from the map, clearing any split selection. */
+function onMapSelectIndex(index: number | null): void {
+  selectedSampleIndex.value = index
+  selectedSplitIndex.value = null
+}
+
+/** Selects the split of a clicked split marker. */
+function onMapSelectSplit(splitNumber: number | null): void {
+  const route = routeMap.value
+  if (splitNumber === null || !route) {
+    selectedSplitIndex.value = null
+    return
+  }
+  const index = route.splits.findIndex((split) => split.index === splitNumber)
+  if (index < 0) {
+    selectedSplitIndex.value = null
+    return
+  }
+  selectedSplitIndex.value = index
+  selectedSampleIndex.value = route.splits[index]?.sampleIndex ?? null
+}
+
+/** Selects the split and its route sample of a clicked split bar. */
 function selectSplit(index: number | null): void {
-  if (index === null || !routeMap.value) {
+  const route = routeMap.value
+  if (index === null || !route) {
+    selectedSplitIndex.value = null
     selectedSampleIndex.value = null
     return
   }
-  selectedSampleIndex.value = routeMap.value.splits[index]?.sampleIndex ?? null
+  const split = route.splits[index]
+  selectedSplitIndex.value = split ? index : null
+  selectedSampleIndex.value = split?.sampleIndex ?? null
 }
 
 watch(activityId, () => {
   selectedSampleIndex.value = null
+  selectedSplitIndex.value = null
 })
 watch(routeMap, (route) => {
   if (
@@ -218,6 +237,12 @@ watch(routeMap, (route) => {
     (!route || selectedSampleIndex.value >= route.samples.length)
   ) {
     selectedSampleIndex.value = null
+  }
+  if (
+    selectedSplitIndex.value !== null &&
+    (!route || selectedSplitIndex.value >= route.splits.length)
+  ) {
+    selectedSplitIndex.value = null
   }
 })
 
@@ -476,7 +501,9 @@ const notFound = computed(() => !isLoading.value && !isError.value && !activity.
         :activity="activity"
         :units="units"
         :selected-index="selectedSampleIndex"
-        @select-index="selectedSampleIndex = $event"
+        :selected-split-number="selectedSplitNumber"
+        @select-index="onMapSelectIndex"
+        @select-split="onMapSelectSplit"
       />
 
       <ActivityStreamChart

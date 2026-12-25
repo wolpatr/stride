@@ -63,11 +63,15 @@ vi.mock('maplibre-gl', () => {
   }
 
   class FakeMarker {
+    element: HTMLElement
+
     constructor(options: { element: HTMLElement }) {
+      this.element = options.element
       state.maps.at(-1)?.markers.push(options.element)
     }
 
-    setLngLat(): this {
+    setLngLat(lngLat: [number, number]): this {
+      this.element.dataset.lngLat = lngLat.join(',')
       return this
     }
 
@@ -114,6 +118,7 @@ const route: MapActivityRoute = {
       lng: -9.1,
       offsetMs: 0,
       distance: 0,
+      chartDistance: 0,
       elevation: null,
       speed: null,
       pace: null,
@@ -207,5 +212,56 @@ describe('MapLibre map provider', () => {
     map.emit('load')
 
     expect(onStyleLoad).toHaveBeenCalledOnce()
+  })
+
+  it('selects the clicked split by identity and places the marker on the split point', () => {
+    const onSelectSplit = vi.fn<(splitIndex: number | null) => void>()
+    const onSelectIndex = vi.fn<(index: number | null) => void>()
+    const splitRoute: MapActivityRoute = {
+      ...route,
+      splits: [
+        {
+          index: 1,
+          sampleIndex: 0,
+          point: { lat: 38.7, lng: -9.1 },
+          distance: 1000,
+          elapsedSeconds: 300,
+          pace: null,
+          speed: null,
+          hr: null,
+        },
+        {
+          index: 2,
+          sampleIndex: 0,
+          point: { lat: 38.71, lng: -9.1 },
+          distance: 2000,
+          elapsedSeconds: 600,
+          pace: null,
+          speed: null,
+          hr: null,
+        },
+      ],
+    }
+    const { map } = mountProvider({
+      route: splitRoute,
+      onSelectSplit,
+      onSelectIndex,
+      labels: { split: (index) => `Split ${index}` },
+    })
+
+    map.emit('load')
+    const markers = map.markers.filter((element) =>
+      element.classList.contains('stride-map-split-marker'),
+    )
+    expect(markers).toHaveLength(2)
+
+    markers[1]!.click()
+
+    expect(onSelectSplit).toHaveBeenCalledWith(2)
+    expect(onSelectIndex).not.toHaveBeenCalled()
+    const selected = map.markers.find((element) =>
+      element.classList.contains('stride-map-selected-point'),
+    )
+    expect(selected?.dataset.lngLat).toBe('-9.1,38.71')
   })
 })

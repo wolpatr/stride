@@ -136,6 +136,7 @@ export function createMapLibreMapProvider(config: MapLibreMapProviderConfig = {}
       const interactive = options.interactive ?? true
       let current: MapRenderOptions = options
       let selectedIndex: number | null = options.selectedIndex ?? null
+      let selectedSplit: number | null = options.selectedSplitIndex ?? null
       let styleReady = false
       let styleErrorReported = false
       let currentRoute: MapActivityRoute | null = current.route ?? null
@@ -211,8 +212,28 @@ export function createMapLibreMapProvider(config: MapLibreMapProviderConfig = {}
         return wrapper
       }
 
-      /** Shows the selected sample marker and tooltip. */
+      /** Finds a split by its one-based number. */
+      const splitByIndex = (index: number): MapSplit | undefined =>
+        currentRoute?.splits.find((split) => split.index === index)
+
+      /** Shows the selected split or sample marker and tooltip. */
       const renderSelection = (): void => {
+        const split = selectedSplit === null ? undefined : splitByIndex(selectedSplit)
+        if (split) {
+          selectedMarker?.setLngLat([split.point.lng, split.point.lat]).addTo(map)
+          tooltipPopup?.remove()
+          const content = splitTooltip(split)
+          if (content && splitPopup) {
+            splitPopup
+              .setLngLat([split.point.lng, split.point.lat])
+              .setDOMContent(content)
+              .addTo(map)
+          } else {
+            splitPopup?.remove()
+          }
+          return
+        }
+        splitPopup?.remove()
         const samples = currentRoute?.samples ?? []
         const sample = selectedIndex !== null ? samples[selectedIndex] : undefined
         if (!sample) {
@@ -251,12 +272,27 @@ export function createMapLibreMapProvider(config: MapLibreMapProviderConfig = {}
 
       /** Selects a sample from a map interaction and reports it once when it changed. */
       const selectFromMap = (index: number | null): void => {
+        const clearedSplit = selectedSplit !== null
+        selectedSplit = null
+        if (clearedSplit) {
+          current.onSelectSplit?.(null)
+        }
         if (selectedIndex === index) {
+          if (clearedSplit) {
+            renderSelection()
+          }
           return
         }
         selectedIndex = index
         renderSelection()
         current.onSelectIndex?.(index)
+      }
+
+      /** Selects a split from a map interaction and reports its identity. */
+      const selectSplitFromMap = (splitIndex: number): void => {
+        selectedSplit = splitIndex
+        renderSelection()
+        current.onSelectSplit?.(splitIndex)
       }
 
       /** Adds the route sources, layers and symbol image to the loaded style. */
@@ -383,13 +419,7 @@ export function createMapLibreMapProvider(config: MapLibreMapProviderConfig = {}
           })
           element.addEventListener('click', (event) => {
             event.stopPropagation()
-            if (details && splitPopup) {
-              splitPopup
-                .setLngLat([split.point.lng, split.point.lat])
-                .setDOMContent(details)
-                .addTo(map)
-            }
-            selectFromMap(split.sampleIndex)
+            selectSplitFromMap(split.index)
           })
           const marker = new Marker({ element, anchor: 'center' })
             .setLngLat([split.point.lng, split.point.lat])
@@ -489,6 +519,9 @@ export function createMapLibreMapProvider(config: MapLibreMapProviderConfig = {}
           } else if (previousSelection !== null) {
             selectedIndex = previousSelection
           }
+          if (next.selectedSplitIndex !== undefined) {
+            selectedSplit = next.selectedSplitIndex
+          }
           draw()
           if (styleReady) {
             const nextKey = fitKey()
@@ -503,6 +536,12 @@ export function createMapLibreMapProvider(config: MapLibreMapProviderConfig = {}
         },
         setSelection(index: number | null): void {
           selectedIndex = index
+          if (styleReady) {
+            renderSelection()
+          }
+        },
+        setSplitSelection(splitIndex: number | null): void {
+          selectedSplit = splitIndex
           if (styleReady) {
             renderSelection()
           }
