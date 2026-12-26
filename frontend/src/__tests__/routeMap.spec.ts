@@ -444,7 +444,7 @@ describe('buildRouteMapModel', () => {
     expect(fastestBin.color).toBe(themeColor('--color-hr'))
     expect(slowestBin.color).toBe(themeColor('--color-info'))
     const fastestSegment = gradient.segments.find((segment) => segment.bin === 0)
-    expect(fastestSegment?.points.at(-1)).toEqual({ lat: 38.72, lng: -9.1 })
+    expect(fastestSegment?.points.slice(-1)[0]).toEqual({ lat: 38.72, lng: -9.1 })
   })
 
   it('maps high speed and heart rate to the hot end of the palette', () => {

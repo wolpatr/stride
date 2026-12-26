@@ -22,9 +22,10 @@ Whatever the source, an activity goes through the same steps, so duplicates are 
 | Section | What it shows |
 | ------- | ------------- |
 | Header | Name, type, start time, location, owner and, for you, the actions menu |
-| Map | The route, when the activity has GPS and its map is not hidden |
+| Map | The route, when the activity has GPS and its map is not hidden: start and finish markers, direction chevrons, numbered split markers, and a colour gradient by pace, speed or heart rate when recorded. Select a point or split to see its values, and use the fullscreen control where the browser supports it. Without WebGL2, or if the map fails to load, it falls back to a plain route |
+| Splits chart | A bar chart of pace or speed for each split; selecting a bar or a split marker highlights the same split on the map and elevation chart |
 | Metrics | Distance, time, pace or speed, elevation gain and loss, calories, heart rate, power and cadence when recorded |
-| Charts | One chart per recorded stream: heart rate, power, cadence, elevation, speed, pace and temperature, against distance or time. One switch changes every chart, is remembered on the device and shows when the activity has both; an activity whose distance along the way is not known is charted against time |
+| Charts | One chart per recorded stream: heart rate, power, cadence, elevation, speed, pace and temperature, against distance or time. Selecting a point on the map or elevation chart keeps both on the same position. One switch changes every chart, is remembered on the device and shows when the activity has both; an activity whose distance along the way is not known is charted against time |
 | Heart-rate zones | Time spent in each zone |
 | Laps | A table of laps |
 | Workout sets and steps | Sets, and the steps of a structured workout |
