@@ -313,6 +313,7 @@ describe('MapLibre map provider', () => {
       element.classList.contains('stride-map-split-marker'),
     )
     splitMarkers[1]!.click()
+    expect(onSelectSplit).toHaveBeenLastCalledWith(2)
 
     const markerEvent = {
       point: { x: 10, y: 10 },
@@ -331,8 +332,7 @@ describe('MapLibre map provider', () => {
       originalEvent: { target: startMarker },
     })
 
-    expect(onSelectSplit).toHaveBeenCalledOnce()
-    expect(onSelectSplit).toHaveBeenCalledWith(2)
+    expect(onSelectSplit).toHaveBeenCalledExactlyOnceWith(2)
     expect(onSelectIndex).not.toHaveBeenCalled()
   })
 
@@ -351,14 +351,13 @@ describe('MapLibre map provider', () => {
       element.classList.contains('stride-map-split-marker'),
     )
     splitMarkers[1]!.click()
-    expect(onSelectSplit).toHaveBeenCalledWith(2)
 
     map.emit('mousemove', {
       point: { x: 10, y: 10 },
       lngLat: { lng: -9.1, lat: 38.7 },
     })
 
-    expect(onSelectSplit).toHaveBeenCalledOnce()
+    expect(onSelectSplit).toHaveBeenCalledExactlyOnceWith(2)
     expect(onSelectIndex).not.toHaveBeenCalled()
     const selected = map.markers.find((element) =>
       element.classList.contains('stride-map-selected-point'),
