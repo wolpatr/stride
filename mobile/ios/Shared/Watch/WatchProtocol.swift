@@ -35,8 +35,10 @@ struct WatchSettings: Equatable {
 }
 
 /// The account signed in on the phone (the Dart `ConnectionProfile`), sent
-/// with the settings. A watch workout belongs to the one signed in when it
-/// started, so the phone uploads it there even after a switch.
+/// with the settings. A watch workout keeps the account signed in when it
+/// started, and the phone ingests it only while that same account is signed
+/// in, acknowledging and dropping it otherwise (including a late delivery
+/// after sign-out deleted local data).
 struct WatchAccount: Codable, Equatable {
     /// The server origin (`connectionOrigin`).
     var origin: String
