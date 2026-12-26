@@ -476,7 +476,12 @@
       "apiKeyStored": "Er is een sleutel opgeslagen",
       "apiKeyRemove": "Opgeslagen API-sleutel verwijderen",
       "backgroundColor": "Kaartachtergrondkleur",
-      "regenerateThumbnails": "Activiteitsminiaturen opnieuw genereren wanneer kaartinstellingen wijzigen"
+      "regenerateThumbnails": "Activiteitsminiaturen opnieuw genereren wanneer kaartinstellingen wijzigen",
+      "vectorStyleUrl": "Vector style URL",
+      "vectorStyleUrlHint": "External MapLibre style JSON for the interactive activity map. Its tiles, glyphs and sprites must be served from the same origin as this URL, because the Content Security Policy allows only the configured map origins; the server never proxies them.",
+      "vectorStyleUrlRequired": "Vector style URL is required",
+      "vectorStyleUrlInvalid": "URL must use https (http is allowed only for localhost)",
+      "vectorStyleAttribution": "Vector style attribution"
     },
     "geocoding": {
       "title": "Omgekeerde geocodering",

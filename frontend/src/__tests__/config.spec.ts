@@ -20,6 +20,8 @@ const publicSettings: PublicServerSettings = {
   num_records_per_page: 25,
   tileserver_url: 'https://tiles.test/{z}/{x}/{y}.png',
   tileserver_attribution: '&copy; Test tiles',
+  vector_style_url: 'https://styles.test/style.json',
+  vector_style_attribution: '&copy; Test style',
   allowed_redirect_uris: [],
 }
 
@@ -52,6 +54,8 @@ describe('mapServerSettingsToAppConfig', () => {
     expect(config.map).toEqual({
       tileUrl: publicSettings.tileserver_url,
       attribution: publicSettings.tileserver_attribution,
+      styleUrl: publicSettings.vector_style_url,
+      styleAttribution: publicSettings.vector_style_attribution,
     })
     expect(config.enabledLocales).toBe(DEFAULT_APP_CONFIG.enabledLocales)
   })

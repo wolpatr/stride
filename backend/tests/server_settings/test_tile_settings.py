@@ -4,6 +4,7 @@ import pytest
 from sqlalchemy import delete
 
 import core.exceptions as core_exceptions
+import modules.server_settings.constants as server_settings_constants
 import modules.server_settings.integration_service as server_settings_integration
 import modules.server_settings.models as server_settings_models
 import modules.server_settings.schema as server_settings_schema
@@ -46,20 +47,43 @@ class TestExtractDomainFromTileUrl:
     def test_a_url_without_a_scheme_or_host_or_with_a_bad_port_has_no_source(self, url):
         assert server_settings_tile_service.extract_domain_from_tile_url(url) is None
 
+    @pytest.mark.parametrize(
+        "url",
+        [
+            "https://evil.example;upgrade-insecure-requests/style.json",
+            'https://evil.example"/style.json',
+            "https://{s}.styles.example.com/style.json",
+        ],
+    )
+    def test_a_style_url_with_an_unsafe_host_has_no_source(self, url):
+        assert server_settings_tile_service.extract_domain_from_style_url(url) is None
+
+    def test_a_tile_placeholder_in_the_path_does_not_widen_the_host_to_subdomains(self):
+        assert (
+            server_settings_tile_service.extract_domain_from_tile_url("https://tiles.example.com/{s}/{z}/{x}/{y}.png")
+            == "https://tiles.example.com"
+        )
+
+    def test_a_style_url_does_not_expand_a_subdomain_placeholder_in_its_path(self):
+        assert (
+            server_settings_tile_service.extract_domain_from_style_url("https://styles.example.com/{s}/style.json")
+            == "https://styles.example.com"
+        )
+
 
 class TestAllowedTileDomainsForUrl:
     def test_a_custom_host_is_added_to_the_builtin_domains(self):
         result = server_settings_tile_service.allowed_tile_domains_for_url("https://tiles.example.com/{z}/{x}/{y}.png")
 
         assert result[-1] == "https://tiles.example.com"
-        assert len(result) == 3
+        assert len(result) == 4
 
     def test_a_host_a_builtin_wildcard_covers_adds_nothing(self):
         result = server_settings_tile_service.allowed_tile_domains_for_url(
             "https://tile.openstreetmap.org/{z}/{x}/{y}.png"
         )
 
-        assert len(result) == 2
+        assert len(result) == 3
 
     def test_a_builtin_wildcard_does_not_cover_the_same_host_over_another_scheme(self):
         result = server_settings_tile_service.allowed_tile_domains_for_url(
@@ -69,13 +93,57 @@ class TestAllowedTileDomainsForUrl:
         assert result[-1] == "http://tile.openstreetmap.org"
 
     def test_a_url_with_no_host_adds_nothing(self):
-        assert len(server_settings_tile_service.allowed_tile_domains_for_url("not-a-url")) == 2
+        assert len(server_settings_tile_service.allowed_tile_domains_for_url("not-a-url")) == 3
 
     def test_the_result_is_a_copy_the_caller_may_change(self):
         first = server_settings_tile_service.allowed_tile_domains_for_url("not-a-url")
         first.append("https://changed.example.org")
 
-        assert len(server_settings_tile_service.allowed_tile_domains_for_url("not-a-url")) == 2
+        assert len(server_settings_tile_service.allowed_tile_domains_for_url("not-a-url")) == 3
+
+    def test_a_custom_vector_style_host_is_added_to_either_domains(self):
+        result = server_settings_tile_service.allowed_tile_domains_for_urls(
+            "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+            "https://styles.example.com/style.json",
+        )
+
+        assert result[-1] == "https://styles.example.com"
+        assert len(result) == 4
+
+    def test_the_default_vector_style_is_already_covered(self):
+        result = server_settings_tile_service.allowed_tile_domains_for_urls(
+            "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+            server_settings_constants.DEFAULT_VECTOR_STYLE_URL,
+        )
+
+        assert "https://tiles.openfreemap.org" in result
+        assert len(result) == 3
+
+    def test_only_the_style_origin_is_allowed_not_another_origin_for_its_assets(self):
+        result = server_settings_tile_service.allowed_tile_domains_for_urls(
+            "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+            "https://styles.example.org/style.json",
+        )
+
+        assert "https://styles.example.org" in result
+        assert "https://tiles.example.org" not in result
+
+    def test_a_style_url_with_an_unsafe_host_adds_nothing(self):
+        result = server_settings_tile_service.allowed_tile_domains_for_urls(
+            "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+            "https://evil.example;upgrade-insecure-requests/style.json",
+        )
+
+        assert result == server_settings_constants.DEFAULT_ALLOWED_TILE_DOMAINS
+
+    def test_a_style_path_placeholder_adds_only_its_exact_host(self):
+        result = server_settings_tile_service.allowed_tile_domains_for_urls(
+            "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+            "https://styles.example.com/{s}/style.json",
+        )
+
+        assert result[-1] == "https://styles.example.com"
+        assert "https://*.example.com" not in result
 
 
 class TestRejectUnsafeTileserver:
@@ -112,12 +180,12 @@ class TestAllowedTileDomainsFromSettings:
         domains = server_settings_integration.get_allowed_tile_domains(db)
 
         assert domains[-1] == "https://tiles.example.org"
-        assert len(domains) == 3
+        assert len(domains) == 4
 
     def test_a_builtin_tile_server_adds_nothing(self, db):
-        assert len(server_settings_integration.get_allowed_tile_domains(db)) == 2
+        assert len(server_settings_integration.get_allowed_tile_domains(db)) == 3
 
     def test_a_missing_settings_row_allows_only_the_builtin_domains(self, db):
         db.execute(delete(server_settings_models.ServerSettings))
 
-        assert len(server_settings_integration.get_allowed_tile_domains(db)) == 2
+        assert len(server_settings_integration.get_allowed_tile_domains(db)) == 3

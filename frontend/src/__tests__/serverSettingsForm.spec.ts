@@ -48,6 +48,8 @@ function makeSettings(overrides: Partial<ServerSettingsDto>) {
     sso_auto_redirect: false,
     tileserver_url: 'https://tile.test/{z}/{x}/{y}.png',
     tileserver_attribution: '© Test',
+    vector_style_url: 'https://styles.test/style.json',
+    vector_style_attribution: '© Test style',
     tileserver_api_key_set: false,
     tileserver_regenerate_thumbnails_on_change: false,
     map_background_color: '#dddddd',
@@ -161,6 +163,31 @@ describe('step-up for the geocoding and tile server settings', () => {
 
     expect(form.isStepUpOpen.value).toBe(false)
     expect(mutateAsync).toHaveBeenCalledOnce()
+  })
+})
+
+describe('vector style URL validation', () => {
+  it.each(['https://', 'https:///style.json', 'http://styles.example.org/style.json'])(
+    'refuses a malformed or insecure style URL %s',
+    (value) => {
+      const form = mountForm({})
+      form.setFieldValue('vectorStyleUrl', value)
+
+      expect(form.validateField('vectorStyleUrl')).toBe(
+        i18n.global.t('settings.server.maps.vectorStyleUrlInvalid'),
+      )
+    },
+  )
+
+  it.each([
+    'https://styles.example.org/style.json',
+    'http://localhost:8080/style.json',
+    'http://127.0.0.1/style.json',
+  ])('accepts a style URL with a host %s', (value) => {
+    const form = mountForm({})
+    form.setFieldValue('vectorStyleUrl', value)
+
+    expect(form.validateField('vectorStyleUrl')).toBeNull()
   })
 })
 

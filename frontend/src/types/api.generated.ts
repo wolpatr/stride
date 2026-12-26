@@ -12465,6 +12465,16 @@ export interface components {
             /** @description Units (metric, imperial) */
             units: components["schemas"]["Units"];
             /**
+             * Vector Style Attribution
+             * @description Attribution string for the vector style
+             */
+            vector_style_attribution: string;
+            /**
+             * Vector Style Url
+             * @description External vector style URL for the interactive map
+             */
+            vector_style_url: string;
+            /**
              * Version
              * @description Optimistic-concurrency counter
              */
@@ -12641,6 +12651,16 @@ export interface components {
             tileserver_url: string;
             /** @description Units (metric, imperial) */
             units: components["schemas"]["Units"];
+            /**
+             * Vector Style Attribution
+             * @description Attribution string for the vector style
+             */
+            vector_style_attribution: string;
+            /**
+             * Vector Style Url
+             * @description External vector style URL for the interactive map
+             */
+            vector_style_url: string;
         };
         /**
          * ServerSettingsReadPublic
@@ -12747,6 +12767,16 @@ export interface components {
             tileserver_url: string;
             /** @description Units (metric, imperial) */
             units: components["schemas"]["Units"];
+            /**
+             * Vector Style Attribution
+             * @description Attribution string for the vector style
+             */
+            vector_style_attribution: string;
+            /**
+             * Vector Style Url
+             * @description External vector style URL for the interactive map
+             */
+            vector_style_url: string;
         };
         /**
          * SignUpConfirm

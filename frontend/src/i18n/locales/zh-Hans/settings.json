@@ -476,7 +476,12 @@
       "apiKeyStored": "已存储密钥",
       "apiKeyRemove": "移除已存储的 API 密钥",
       "backgroundColor": "地图背景颜色",
-      "regenerateThumbnails": "地图设置更改时重新生成活动缩略图"
+      "regenerateThumbnails": "地图设置更改时重新生成活动缩略图",
+      "vectorStyleUrl": "Vector style URL",
+      "vectorStyleUrlHint": "External MapLibre style JSON for the interactive activity map. Its tiles, glyphs and sprites must be served from the same origin as this URL, because the Content Security Policy allows only the configured map origins; the server never proxies them.",
+      "vectorStyleUrlRequired": "Vector style URL is required",
+      "vectorStyleUrlInvalid": "URL must use https (http is allowed only for localhost)",
+      "vectorStyleAttribution": "Vector style attribution"
     },
     "geocoding": {
       "title": "反向地理编码",

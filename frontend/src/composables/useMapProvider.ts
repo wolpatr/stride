@@ -29,12 +29,132 @@ export interface MapTrack {
   finish?: GeoPoint
 }
 
+/** A metric that can colour the route gradient. */
+export type MapGradientMetric = 'pace' | 'speed' | 'hr'
+
+/** One route sample with its timeline and privacy-filtered metric values. */
+export interface MapSample {
+  /** Latitude in decimal degrees. */
+  lat: number
+  /** Longitude in decimal degrees. */
+  lng: number
+  /** Elapsed time from the activity start, in milliseconds. */
+  offsetMs: number
+  /** Cumulative distance from the start, in metres, or `null` when unknown. */
+  distance: number | null
+  /** Cumulative distance for chart alignment, or `null` when the distance stream has none. */
+  chartDistance: number | null
+  /** Elevation in metres, or `null` when hidden or unknown. */
+  elevation: number | null
+  /** Speed in metres per second, or `null` when hidden or unknown. */
+  speed: number | null
+  /** Pace in seconds per metre, or `null` when hidden or unknown. */
+  pace: number | null
+  /** Heart rate in bpm, or `null` when hidden or unknown. */
+  heartRate: number | null
+}
+
+/** One numbered split marker on the route. */
+export interface MapSplit {
+  /** One-based split number. */
+  index: number
+  /** Sample index at the split boundary. */
+  sampleIndex: number
+  /** Position on the route. */
+  point: GeoPoint
+  /** Cumulative distance at the split, in metres. */
+  distance: number
+  /** Cumulative elapsed time at the split, in seconds. */
+  elapsedSeconds: number
+  /** Average pace of the split, in seconds per metre, or `null`. */
+  pace: number | null
+  /** Average speed of the split, in metres per second, or `null`. */
+  speed: number | null
+  /** Average heart rate of the split, in bpm, or `null`. */
+  hr: number | null
+}
+
+/** A bin of a metric gradient with its display label and colour. */
+export interface MapGradientBin {
+  /** Lower bound in the metric's raw stream units. */
+  min: number
+  /** Upper bound in the metric's raw stream units. */
+  max: number
+  /** Formatted legend label. */
+  label: string
+  /** Colour of the bin. */
+  color: string
+}
+
+/** A contiguous run of route points sharing one gradient bin. */
+export interface MapGradientSegment {
+  /** Points of the run. */
+  points: GeoPoint[]
+  /** Zero-based bin index. */
+  bin: number
+}
+
+/** A computed route gradient for one metric. */
+export interface MapGradient {
+  /** The metric shown. */
+  metric: MapGradientMetric
+  /** Contiguous runs coloured by bin. */
+  segments: MapGradientSegment[]
+  /** Legend bins, ordered low to high. */
+  bins: MapGradientBin[]
+  /** Display unit of the metric (e.g. `min/km`, `km/h`, `bpm`). */
+  unit: string
+}
+
+/** Route data for the rich activity detail map. */
+export interface MapActivityRoute {
+  /** Privacy-filtered route samples. */
+  samples: MapSample[]
+  /** Sample indices at which a pause gap starts a new line segment. */
+  breaks: number[]
+  /** Split markers derived from laps or automatic distance splits. */
+  splits: MapSplit[]
+  /** Metric gradients computed on demand. */
+  gradients: Partial<Record<MapGradientMetric, MapGradient>>
+}
+
 /** Options controlling a single map render. */
 export interface MapRenderOptions {
   /** The track to display. */
   track: MapTrack
   /** Whether the map responds to pan/zoom. Defaults to provider preference. */
   interactive?: boolean
+  /** Rich activity route data; providers without rich support render {@link MapTrack}. */
+  route?: MapActivityRoute | null
+  /** Active metric gradient, or `null` for the plain brand route. */
+  metric?: MapGradientMetric | null
+  /** Selected route sample index, or `null` when nothing is selected. */
+  selectedIndex?: number | null
+  /** One-based number of the selected split, or `null` when no split is selected. */
+  selectedSplitIndex?: number | null
+  /** Called when the user selects a route sample, or `null` on deselect. */
+  onSelectIndex?: (index: number | null) => void
+  /** Called when the user selects a split marker, with its one-based number, or `null`. */
+  onSelectSplit?: (splitIndex: number | null) => void
+  /** Builds the tooltip content for a selected route sample. */
+  renderTooltip?: (index: number) => HTMLElement | null
+  /** Builds the tooltip content for a split marker. */
+  renderSplitTooltip?: (splitIndex: number) => HTMLElement | null
+  /** Called when the rendering context is lost (e.g. WebGL context loss). */
+  onContextLost?: () => void
+  /** Called when the vector style fails to load. */
+  onStyleLoadError?: () => void
+  /** Called when the vector style finishes loading. */
+  onStyleLoad?: () => void
+  /** Localized accessible labels for the route's start, finish and split markers. */
+  labels?: {
+    /** Label of the start marker. */
+    start?: string
+    /** Label of the finish marker. */
+    finish?: string
+    /** Builds the label and tooltip title of a split marker. */
+    split?: (index: number) => string
+  }
 }
 
 /** Imperative handle to a mounted map, returned by {@link MapProvider.mount}. */
@@ -43,6 +163,12 @@ export interface MapInstance {
   update(options: MapRenderOptions): void
   /** Re-fits the viewport to the current track (e.g. after the user panned). */
   recenter(): void
+  /** Updates the selected sample without treating it as a user selection. */
+  setSelection?(index: number | null): void
+  /** Updates the selected split without treating it as a user selection. */
+  setSplitSelection?(splitIndex: number | null): void
+  /** Tells the renderer its container changed size (e.g. entering fullscreen). */
+  resize?(): void
   /** Tears down the map and releases resources. */
   destroy(): void
 }
@@ -115,6 +241,9 @@ const noopMapProvider: MapProvider = {
     return {
       update() {},
       recenter() {},
+      setSelection() {},
+      setSplitSelection() {},
+      resize() {},
       destroy() {},
     }
   },

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RouterLink, useRoute } from 'vue-router'
 import { ArrowLeft, Route } from '@lucide/vue'
@@ -40,6 +40,13 @@ import {
   useDisplayUnits,
 } from '@/features/activities/composables/useActivityDetail'
 import { activityTypeIsMultisport } from '@/features/activities/utils/activityType'
+import {
+  buildRouteMapModel,
+  buildSplitsChart,
+  chartXForSample,
+  chartXForSplit,
+  nearestSampleForChartX,
+} from '@/features/activities/utils/routeMap'
 import {
   buildMetricVisibility,
   canViewField,
@@ -133,6 +140,122 @@ const trackPoints = computed(() =>
   isMultisport.value ? legsTrackPoints.value : extractTrackPoints(streams.value),
 )
 const showMap = computed(() => canViewMap.value && trackPoints.value.length > 0)
+
+/** Rich route model for the activity detail map, with privacy-hidden fields omitted. */
+const routeMap = computed(() =>
+  activity.value && streams.value && !isMultisport.value
+    ? buildRouteMapModel(
+        streams.value,
+        activity.value,
+        laps.value ?? null,
+        units.value,
+        currentUserId.value,
+        unitLabel,
+      )
+    : null,
+)
+const selectedSampleIndex = ref<number | null>(null)
+const selectedSplitIndex = ref<number | null>(null)
+const splitsChart = computed(() =>
+  activity.value && routeMap.value
+    ? buildSplitsChart(routeMap.value, activity.value, units.value, unitLabel)
+    : null,
+)
+const selectedSplitNumber = computed(() => {
+  const route = routeMap.value
+  const index = selectedSplitIndex.value
+  return route && index !== null ? (route.splits[index]?.index ?? null) : null
+})
+const elevationSelectedX = computed(() => {
+  if (!activity.value || !routeMap.value) {
+    return null
+  }
+  if (selectedSplitIndex.value !== null) {
+    return chartXForSplit(
+      routeMap.value,
+      selectedSplitIndex.value,
+      chartBasis.value,
+      activity.value,
+      units.value,
+    )
+  }
+  return chartXForSample(
+    routeMap.value,
+    selectedSampleIndex.value,
+    chartBasis.value,
+    activity.value,
+    units.value,
+  )
+})
+
+/** Selects the route sample nearest a clicked elevation-chart x value. */
+function onElevationSelectX(x: number | null): void {
+  if (x === null || !routeMap.value || !activity.value) {
+    return
+  }
+  selectedSampleIndex.value = nearestSampleForChartX(
+    routeMap.value,
+    x,
+    chartBasis.value,
+    activity.value,
+    units.value,
+  )
+  selectedSplitIndex.value = null
+}
+
+/** Selects a route sample from the map, clearing any split selection. */
+function onMapSelectIndex(index: number | null): void {
+  selectedSampleIndex.value = index
+  selectedSplitIndex.value = null
+}
+
+/** Selects the split of a clicked split marker. */
+function onMapSelectSplit(splitNumber: number | null): void {
+  const route = routeMap.value
+  if (splitNumber === null || !route) {
+    selectedSplitIndex.value = null
+    return
+  }
+  const index = route.splits.findIndex((split) => split.index === splitNumber)
+  if (index < 0) {
+    selectedSplitIndex.value = null
+    return
+  }
+  selectedSplitIndex.value = index
+  selectedSampleIndex.value = route.splits[index]?.sampleIndex ?? null
+}
+
+/** Selects the split and its route sample of a clicked split bar. */
+function selectSplit(index: number | null): void {
+  const route = routeMap.value
+  if (index === null || !route) {
+    selectedSplitIndex.value = null
+    selectedSampleIndex.value = null
+    return
+  }
+  const split = route.splits[index]
+  selectedSplitIndex.value = split ? index : null
+  selectedSampleIndex.value = split?.sampleIndex ?? null
+}
+
+watch(activityId, () => {
+  selectedSampleIndex.value = null
+  selectedSplitIndex.value = null
+})
+watch(routeMap, (route) => {
+  if (
+    selectedSampleIndex.value !== null &&
+    (!route || selectedSampleIndex.value >= route.samples.length)
+  ) {
+    selectedSampleIndex.value = null
+  }
+  if (
+    selectedSplitIndex.value !== null &&
+    (!route || selectedSplitIndex.value >= route.splits.length)
+  ) {
+    selectedSplitIndex.value = null
+  }
+})
 
 const { data: originalFileFormat } = useActivityOriginalFileQuery(activityId)
 const downloads = computed<ActivityDownloads>(() => ({
@@ -385,6 +508,22 @@ const notFound = computed(() => !isLoading.value && !isError.value && !activity.
         :points="showMap ? trackPoints : []"
         :activity-id="activity.id"
         :is-owner="isOwner"
+        :route="routeMap"
+        :activity="activity"
+        :units="units"
+        :selected-index="selectedSampleIndex"
+        :selected-split-number="selectedSplitNumber"
+        @select-index="onMapSelectIndex"
+        @select-split="onMapSelectSplit"
+      />
+
+      <ActivityStreamChart
+        v-if="splitsChart && activity"
+        :title="t('activities.map.splitsChart')"
+        :render="splitsChart"
+        selectable
+        :selected-index="selectedSplitIndex"
+        @select-index="selectSplit"
       />
 
       <Card v-if="showLegsCard" class="flex flex-col gap-3">
@@ -429,6 +568,13 @@ const notFound = computed(() => !isLoading.value && !isError.value && !activity.
               :title="t(panel.chart.titleKey)"
               :render="panel.chart.render"
               :stats="panel.chart.stats"
+              :selected-x="panel.chart.metric === 'elevation' ? elevationSelectedX : null"
+              :selectable="panel.chart.metric === 'elevation' && Boolean(routeMap)"
+              @select-x="
+                (x) => {
+                  if (panel.chart.metric === 'elevation') onElevationSelectX(x)
+                }
+              "
             />
             <Card v-else class="flex min-w-0 flex-col gap-3">
               <div class="flex items-center gap-2">

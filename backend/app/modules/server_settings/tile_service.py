@@ -82,31 +82,29 @@ def get_tile_maps_templates() -> list[server_settings_schema.TileMapsTemplate]:
     ]
 
 
-def extract_domain_from_tile_url(url: str) -> str | None:
-    """Derive the CSP ``img-src`` source for a custom tile server URL.
-
-    The source is the tile host itself, never a registrable-domain wildcard: without
-    a public-suffix list, ``tiles.example.co.uk`` would widen to ``*.co.uk``. Only the
-    ``{s}`` subdomain placeholder, which stands for a set of sibling hosts, widens
-    the source, and then only to that host's own subdomains.
+def _extract_csp_source(url: str, *, allow_subdomain_placeholder: bool) -> str | None:
+    """Derive a CSP source from a configured map URL.
 
     Args:
-        url: Tile server URL template (e.g., https://tiles.example.com/map/{z}/{x}/{y}.png).
+        url: Configured tile template or style URL.
+        allow_subdomain_placeholder: Whether a ``{s}`` host label widens the source to the host's subdomains.
 
     Returns:
-        ``scheme://host[:port]``, with ``*.`` standing in for the ``{s}`` label; or None
-        if the URL is invalid. For example ``https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png``
-        gives ``https://*.tile.openstreetmap.org`` and ``https://tiles.example.com/{z}/{x}/{y}.png``
-        gives ``https://tiles.example.com``.
+        ``scheme://host[:port]``, or None when the URL or its host is invalid.
     """
-    has_subdomain_placeholder = "{s}" in url.lower()
+    authority = ""
+    if allow_subdomain_placeholder and "://" in url:
+        authority = url.split("://", 1)[1].split("/", 1)[0].split("?", 1)[0].split("#", 1)[0]
+    lowered = authority.lower()
+    has_subdomain_placeholder = allow_subdomain_placeholder and (lowered.startswith("{s}.") or ".{s}." in lowered)
+    candidate = url.replace("{s}", "a").replace("{S}", "a") if allow_subdomain_placeholder else url
     try:
-        parsed = urlparse(url.replace("{s}", "a").replace("{S}", "a"))
+        parsed = urlparse(candidate)
         hostname = parsed.hostname
         port = parsed.port
     except ValueError:
         return None
-    if not parsed.scheme or not hostname:
+    if not parsed.scheme or not hostname or not server_settings_schema.is_valid_host(hostname):
         return None
 
     try:
@@ -121,6 +119,41 @@ def extract_domain_from_tile_url(url: str) -> str | None:
     else:
         host = hostname
     return f"{parsed.scheme}://{host}" + (f":{port}" if port else "")
+
+
+def extract_domain_from_tile_url(url: str) -> str | None:
+    """Derive the CSP ``img-src`` source for a custom tile server URL.
+
+    The source is the tile host itself, never a registrable-domain wildcard: without
+    a public-suffix list, ``tiles.example.co.uk`` would widen to ``*.co.uk``. Only the
+    ``{s}`` host-label placeholder, which stands for a set of sibling hosts, widens
+    the source, and then only to that host's own subdomains.
+
+    Args:
+        url: Tile server URL template (e.g., https://tiles.example.com/map/{z}/{x}/{y}.png).
+
+    Returns:
+        ``scheme://host[:port]``, with ``*.`` standing in for the ``{s}`` label; or None
+        if the URL is invalid. For example ``https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png``
+        gives ``https://*.tile.openstreetmap.org`` and ``https://tiles.example.com/{z}/{x}/{y}.png``
+        gives ``https://tiles.example.com``.
+    """
+    return _extract_csp_source(url, allow_subdomain_placeholder=True)
+
+
+def extract_domain_from_style_url(url: str) -> str | None:
+    """Derive the CSP source for a custom vector style URL.
+
+    The style URL is a plain document URL, not a tile template, so a ``{s}`` in its
+    path never widens the allowed source to subdomains.
+
+    Args:
+        url: Configured vector style URL.
+
+    Returns:
+        ``scheme://host[:port]``, or None when the URL or its host is invalid.
+    """
+    return _extract_csp_source(url, allow_subdomain_placeholder=False)
 
 
 def _is_covered_by(source: str, allowed_sources: list[str]) -> bool:
@@ -144,7 +177,7 @@ def _is_covered_by(source: str, allowed_sources: list[str]) -> bool:
 
 
 def allowed_tile_domains_for_url(tile_url: str) -> list[str]:
-    """Return the tile domains the CSP ``img-src`` directive allows for a tile URL.
+    """Return the tile domains the CSP allows for a tile URL.
 
     Args:
         tile_url: The configured tile server URL template.
@@ -156,4 +189,21 @@ def allowed_tile_domains_for_url(tile_url: str) -> list[str]:
     custom_domain = extract_domain_from_tile_url(tile_url)
     if custom_domain and not _is_covered_by(custom_domain, allowed_domains):
         allowed_domains.append(custom_domain)
+    return allowed_domains
+
+
+def allowed_tile_domains_for_urls(tile_url: str, vector_style_url: str) -> list[str]:
+    """Return the map domains the CSP allows for the raster tile and vector style URLs.
+
+    Args:
+        tile_url: The configured tile server URL template.
+        vector_style_url: The configured external vector style URL.
+
+    Returns:
+        The built-in provider domains plus either configured URL's own domain.
+    """
+    allowed_domains = allowed_tile_domains_for_url(tile_url)
+    style_domain = extract_domain_from_style_url(vector_style_url)
+    if style_domain and not _is_covered_by(style_domain, allowed_domains):
+        allowed_domains.append(style_domain)
     return allowed_domains

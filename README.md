@@ -5,11 +5,10 @@ an interactive route map that shows your progress as you move. The web app is th
 mobile is the next milestone once the foundation is solid.
 
 Stride is a rebranded fork of [Endurain](https://github.com/endurain-project/endurain)
-v0.22.4, imported as the foundation for the Stride product. The application stack is
-unchanged from upstream:
+v0.22.4, imported as the foundation for the Stride product. The application stack:
 
 - **Backend:** Python 3.15, FastAPI, SQLAlchemy 2, Alembic and PostgreSQL
-- **Frontend:** Vue 3, TypeScript, Vite, Tailwind CSS v4, Leaflet, TanStack Query and Pinia
+- **Frontend:** Vue 3, TypeScript, Vite, Tailwind CSS v4, MapLibre GL JS, Leaflet, TanStack Query and Pinia
 - **Deployment:** one multi-stage Docker image and the local Docker Compose profile
   (application + PostgreSQL; no Redis or tile server required)
 

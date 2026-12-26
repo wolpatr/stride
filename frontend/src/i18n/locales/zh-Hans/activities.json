@@ -62,7 +62,28 @@
   },
   "map": {
     "label": "活动路线地图",
-    "recenter": "重新居中地图"
+    "recenter": "重新居中地图",
+    "metricLabel": "Route colour metric",
+    "metricPlain": "Plain",
+    "legendLabel": "Route colour legend",
+    "splitsChart": "Splits",
+    "fullscreen": "Fullscreen",
+    "exitFullscreen": "Exit fullscreen",
+    "fallbackNotice": "WebGL isn’t available, so this map uses the basic route view.",
+    "contextLost": "Map rendering stopped. Reload the page to try again.",
+    "styleError": "The map style failed to load. Check the map style URL in server settings.",
+    "reload": "Reload",
+    "tooltip": {
+      "distance": "Distance",
+      "elapsed": "Elapsed",
+      "pace": "Pace",
+      "speed": "Speed",
+      "elevation": "Elevation",
+      "hr": "Heart rate"
+    },
+    "start": "Start",
+    "finish": "Finish",
+    "split": "Split {index}"
   },
   "heatmap": {
     "mapLabel": "您的活动路线热力图",

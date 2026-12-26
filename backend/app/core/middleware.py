@@ -147,19 +147,24 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
             extra_connect_src = core_config.settings.CSP_ADDITIONAL_CONNECT_SRC
             if extra_connect_src:
                 connect_src = f"{connect_src} {' '.join(extra_connect_src)}"
+            if tile_domains_str:
+                connect_src = f"{connect_src} {tile_domains_str}"
 
             # No inline script or style is allowed; the SPA writes styles through the CSSOM, which style-src does not
             # block.
             response.headers["Content-Security-Policy"] = (
                 "default-src 'self'; "
-                f"img-src 'self' data: {tile_domains_str}{blob_src} "
+                f"img-src 'self' data: blob: {tile_domains_str}{blob_src} "
                 "https://fastapi.tiangolo.com; "
                 "style-src 'self'; "
                 "script-src 'self'; "
                 f"connect-src {connect_src}; "
+                "worker-src 'self' blob:; "
                 f"media-src 'self' data:{blob_src}; "
                 "base-uri 'self'; "
+                "form-action 'self'; "
                 "object-src 'none'; "
+                "frame-src 'none'; "
                 "frame-ancestors 'none'"
             )
 

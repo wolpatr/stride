@@ -47,6 +47,7 @@ const SECRET_FIELDS = ['tileserverApiKey', 'geocodingApiKey'] as const
 /** The fields whose server refusal shows beside them; the form shows an error under each. */
 const FIELD_ERROR_KEYS = [
   'tileserverUrl',
+  'vectorStyleUrl',
   'geocodingRateLimit',
   'readNotificationRetentionDays',
   'activityFileRetentionDays',
@@ -84,6 +85,8 @@ function toFormValues(settings: ServerSettings): ServerSettingsFormValues {
     ssoAutoRedirect: settings.ssoAutoRedirect,
     tileserverUrl: settings.tileserverUrl,
     tileserverAttribution: settings.tileserverAttribution,
+    vectorStyleUrl: settings.vectorStyleUrl,
+    vectorStyleAttribution: settings.vectorStyleAttribution,
     tileserverApiKey: '',
     removeTileserverApiKey: false,
     tileserverRegenerateThumbnailsOnChange: settings.tileserverRegenerateThumbnailsOnChange,
@@ -168,6 +171,39 @@ function tileUrlValidator(requiredMessage: string, placeholderMessage: string): 
     return TILE_PLACEHOLDERS.every((placeholder) => trimmed.includes(placeholder))
       ? null
       : placeholderMessage
+  }
+}
+
+/**
+ * Validates the external vector style URL: a non-empty https (or localhost http) URL.
+ * The backend enforces the full rule set authoritatively.
+ *
+ * @param requiredMessage - Error when the field is empty.
+ * @param invalidMessage - Error when the value is not a valid https URL.
+ * @returns A validator for the vector style URL field.
+ */
+function styleUrlValidator(requiredMessage: string, invalidMessage: string): Validator<string> {
+  return (value) => {
+    const trimmed = value.trim()
+    if (!trimmed) {
+      return requiredMessage
+    }
+    if (!/^https?:\/\/[^/?#\s]/i.test(trimmed)) {
+      return invalidMessage
+    }
+    let url: URL
+    try {
+      url = new URL(trimmed)
+    } catch {
+      return invalidMessage
+    }
+    if (
+      url.protocol === 'https:' ||
+      (url.protocol === 'http:' && (url.hostname === 'localhost' || url.hostname === '127.0.0.1'))
+    ) {
+      return null
+    }
+    return invalidMessage
   }
 }
 
@@ -396,6 +432,10 @@ export function useServerSettingsForm(props: {
       tileserverUrl: tileUrlValidator(
         t('settings.server.maps.urlRequired'),
         t('settings.server.maps.urlInvalid'),
+      ),
+      vectorStyleUrl: styleUrlValidator(
+        t('settings.server.maps.vectorStyleUrlRequired'),
+        t('settings.server.maps.vectorStyleUrlInvalid'),
       ),
       geocodingRateLimit: rateLimitValidator(t('settings.server.geocoding.rateLimitInvalid')),
       sessionIdleTimeoutHours: integerRangeValidator(

@@ -83,8 +83,8 @@ def edit_server_settings(
         if_match=if_match,
     )
     # This process applies the new CSP tile domains at once; the other processes poll for them.
-    request.app.state.allowed_tile_domains = server_settings_tile_service.allowed_tile_domains_for_url(
-        updated.tileserver_url
+    request.app.state.allowed_tile_domains = server_settings_tile_service.allowed_tile_domains_for_urls(
+        updated.tileserver_url, updated.vector_style_url
     )
     core_etag.set_etag(response, updated.version)
     return updated

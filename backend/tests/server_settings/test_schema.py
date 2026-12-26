@@ -60,6 +60,8 @@ class TestServerSettingsBase:
             tileserver_attribution=(
                 '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
             ),
+            vector_style_url="https://tiles.openfreemap.org/styles/liberty",
+            vector_style_attribution="Test",
             map_background_color="#dddddd",
             tileserver_regenerate_thumbnails_on_change=False,
             password_length_regular_users=8,
@@ -84,6 +86,8 @@ class TestServerSettingsBase:
                 sso_auto_redirect=False,
                 tileserver_url="tiles.example.com/{z}/{x}/{y}.png",
                 tileserver_attribution="Test",
+                vector_style_url="https://tiles.openfreemap.org/styles/liberty",
+                vector_style_attribution="Test",
                 map_background_color="#dddddd",
                 tileserver_regenerate_thumbnails_on_change=False,
                 password_length_regular_users=8,
@@ -106,6 +110,8 @@ class TestServerSettingsBase:
                 sso_auto_redirect=False,
                 tileserver_url="http://tiles.example.com/{z}/{x}/{y}.png",
                 tileserver_attribution="Test",
+                vector_style_url="https://tiles.openfreemap.org/styles/liberty",
+                vector_style_attribution="Test",
                 map_background_color="#dddddd",
                 tileserver_regenerate_thumbnails_on_change=False,
                 password_length_regular_users=8,
@@ -127,6 +133,8 @@ class TestServerSettingsBase:
             sso_auto_redirect=False,
             tileserver_url="http://localhost:8080/{z}/{x}/{y}.png",
             tileserver_attribution="Test",
+            vector_style_url="https://tiles.openfreemap.org/styles/liberty",
+            vector_style_attribution="Test",
             map_background_color="#dddddd",
             tileserver_regenerate_thumbnails_on_change=False,
             password_length_regular_users=8,
@@ -148,6 +156,8 @@ class TestServerSettingsBase:
             sso_auto_redirect=False,
             tileserver_url="https://{s}.tiles.example.com/{z}/{x}/{y}.png",
             tileserver_attribution="Test",
+            vector_style_url="https://tiles.openfreemap.org/styles/liberty",
+            vector_style_attribution="Test",
             map_background_color="#dddddd",
             tileserver_regenerate_thumbnails_on_change=False,
             password_length_regular_users=8,
@@ -170,6 +180,8 @@ class TestServerSettingsBase:
                 sso_auto_redirect=False,
                 tileserver_url="https://tiles.example.com/test.png",
                 tileserver_attribution="Test",
+                vector_style_url="https://tiles.openfreemap.org/styles/liberty",
+                vector_style_attribution="Test",
                 map_background_color="#dddddd",
                 tileserver_regenerate_thumbnails_on_change=False,
                 password_length_regular_users=8,
@@ -192,6 +204,8 @@ class TestServerSettingsBase:
                 sso_auto_redirect=False,
                 tileserver_url="javascript:alert(1)/{z}/{x}/{y}",
                 tileserver_attribution="Test",
+                vector_style_url="https://tiles.openfreemap.org/styles/liberty",
+                vector_style_attribution="Test",
                 map_background_color="#dddddd",
                 tileserver_regenerate_thumbnails_on_change=False,
                 password_length_regular_users=8,
@@ -215,6 +229,8 @@ class TestServerSettingsBase:
                 sso_auto_redirect=False,
                 tileserver_url="https://example.com/data:image/{z}/{x}/{y}",
                 tileserver_attribution="Test",
+                vector_style_url="https://tiles.openfreemap.org/styles/liberty",
+                vector_style_attribution="Test",
                 map_background_color="#dddddd",
                 tileserver_regenerate_thumbnails_on_change=False,
                 password_length_regular_users=8,
@@ -236,6 +252,8 @@ class TestServerSettingsBase:
             sso_auto_redirect=False,
             tileserver_url="https://tile.openstreetmap.org/{z}/{x}/{y}.png",
             tileserver_attribution="Test",
+            vector_style_url="https://tiles.openfreemap.org/styles/liberty",
+            vector_style_attribution="Test",
             map_background_color="#FF0000",
             tileserver_regenerate_thumbnails_on_change=False,
             password_length_regular_users=8,
@@ -258,6 +276,8 @@ class TestServerSettingsBase:
                 sso_auto_redirect=False,
                 tileserver_url="https://tile.openstreetmap.org/{z}/{x}/{y}.png",
                 tileserver_attribution="Test",
+                vector_style_url="https://tiles.openfreemap.org/styles/liberty",
+                vector_style_attribution="Test",
                 map_background_color="red",
                 tileserver_regenerate_thumbnails_on_change=False,
                 password_length_regular_users=8,
@@ -279,6 +299,8 @@ class TestServerSettingsBase:
             sso_auto_redirect=False,
             tileserver_url="https://tile.openstreetmap.org/{z}/{x}/{y}.png",
             tileserver_attribution='&copy; <a href="https://example.com">Example</a>',
+            vector_style_url="https://tiles.openfreemap.org/styles/liberty",
+            vector_style_attribution="Test",
             map_background_color="#dddddd",
             tileserver_regenerate_thumbnails_on_change=False,
             password_length_regular_users=8,
@@ -310,6 +332,8 @@ class TestServerSettingsEdit:
             sso_auto_redirect=False,
             tileserver_url="https://tile.openstreetmap.org/{z}/{x}/{y}.png",
             tileserver_attribution="Test",
+            vector_style_url="https://tiles.openfreemap.org/styles/liberty",
+            vector_style_attribution="Test",
             map_background_color="#dddddd",
             tileserver_regenerate_thumbnails_on_change=False,
             password_length_regular_users=8,
@@ -355,6 +379,38 @@ class TestServerSettingsEdit:
         """A plain key over 256 characters would not fit once encrypted."""
         with pytest.raises(ValidationError):
             server_settings_schema.ServerSettingsEdit(**self._values(tileserver_api_key="k" * 257))
+
+    @pytest.mark.parametrize(
+        "url",
+        [
+            "https://",
+            "https:///style.json",
+            "http://styles.example.org/style.json",
+            "ftp://styles.example.org/style.json",
+            "https://styles.example.org:notaport/style.json",
+            "https://evil.example;upgrade-insecure-requests/style.json",
+            'https://evil.example"/style.json',
+            "https://{s}.styles.example.org/style.json",
+        ],
+    )
+    def test_edit_rejects_a_vector_style_url_without_a_valid_host(self, url):
+        """A malformed style URL would persist without yielding a CSP source."""
+        with pytest.raises(ValidationError):
+            server_settings_schema.ServerSettingsEdit(**self._values(vector_style_url=url))
+
+    @pytest.mark.parametrize(
+        "url",
+        [
+            "https://styles.example.org/style.json",
+            "https://styles.example.org/{s}/style.json",
+            "http://localhost:8080/style.json",
+            "http://127.0.0.1/style.json",
+        ],
+    )
+    def test_edit_accepts_a_vector_style_url_with_a_host(self, url):
+        settings = server_settings_schema.ServerSettingsEdit(**self._values(vector_style_url=url))
+
+        assert settings.vector_style_url == url
 
 
 class TestServerSettingsRead:

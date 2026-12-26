@@ -12,6 +12,7 @@
 /** Design-token colours that may be resolved for canvas/JS rendering. */
 export type ThemeColorToken =
   | '--color-brand'
+  | '--color-brand-light'
   | '--color-brand-mid'
   | '--color-effort'
   | '--color-hr'
@@ -27,6 +28,7 @@ export type ThemeColorToken =
  */
 const TOKEN_FALLBACKS: Record<ThemeColorToken, string> = {
   '--color-brand': '#1d9e75',
+  '--color-brand-light': '#e1f5ee',
   '--color-brand-mid': '#0f6e56',
   '--color-effort': '#ef9f27',
   '--color-hr': '#e24b4a',

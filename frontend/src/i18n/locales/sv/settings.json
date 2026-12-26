@@ -476,7 +476,12 @@
       "apiKeyStored": "En nyckel är sparad",
       "apiKeyRemove": "Ta bort den sparade API-nyckeln",
       "backgroundColor": "Kartbakgrundsfärg",
-      "regenerateThumbnails": "Regenerera aktivitetsminiatyrer när kartinställningar ändras"
+      "regenerateThumbnails": "Regenerera aktivitetsminiatyrer när kartinställningar ändras",
+      "vectorStyleUrl": "Vector style URL",
+      "vectorStyleUrlHint": "External MapLibre style JSON for the interactive activity map. Its tiles, glyphs and sprites must be served from the same origin as this URL, because the Content Security Policy allows only the configured map origins; the server never proxies them.",
+      "vectorStyleUrlRequired": "Vector style URL is required",
+      "vectorStyleUrlInvalid": "URL must use https (http is allowed only for localhost)",
+      "vectorStyleAttribution": "Vector style attribution"
     },
     "geocoding": {
       "title": "Omvänd geokodning",

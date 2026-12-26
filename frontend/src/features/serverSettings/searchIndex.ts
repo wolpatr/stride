@@ -102,6 +102,8 @@ export const SETTINGS_SEARCH_ENTRIES: readonly SettingsSearchEntry[] = [
   field('maps', 'maps-template', 'settings.server.maps.template'),
   field('maps', 'maps-url', 'settings.server.maps.url'),
   field('maps', 'maps-attribution', 'settings.server.maps.attribution'),
+  field('maps', 'maps-vector-style-url', 'settings.server.maps.vectorStyleUrl'),
+  field('maps', 'maps-vector-style-attribution', 'settings.server.maps.vectorStyleAttribution'),
   field('maps', 'maps-api-key', 'settings.server.maps.apiKey'),
   field('maps', 'maps-background-color', 'settings.server.maps.backgroundColor'),
   field('maps', 'maps-regenerate-thumbnails', 'settings.server.maps.regenerateThumbnails'),

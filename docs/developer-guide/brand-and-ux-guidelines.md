@@ -23,18 +23,19 @@ hardcode hex values, font sizes, or radii in components, reference the tokens
 !!! note "Stack"
     Vue 3 (`<script setup lang="ts">`) · Tailwind CSS v4 (CSS-first, no
     `tailwind.config.js`) · shadcn-vue / reka-ui primitives · Lucide icons ·
-    Chart.js · Leaflet. Avoid PrimeVue / Vuetify / Quasar, they impose a
-    design system that conflicts with this one.
+    Chart.js · MapLibre GL JS · Leaflet. Avoid PrimeVue / Vuetify / Quasar,
+    they impose a design system that conflicts with this one.
 
 ## Design philosophy
 
 - **Data density is a feature.** Athletes want pace, HR, power, elevation, and
   time visible at once. Lay data out with clear hierarchy instead of hiding it
   in accordions.
-- **Flat and calm.** No gradients, no drop shadows on cards, no decorative
-  effects. Hierarchy comes from spacing, weight, and color, not elevation.
-  The one gradient is the dark scrim over the login photo (and its preview in
-  the server settings), which keeps the taglines legible over any picture.
+- **Flat and calm.** No decorative gradients, no drop shadows on cards, no
+  decorative effects. Hierarchy comes from spacing, weight, and color, not
+  elevation. The one decorative gradient is the dark scrim over the login
+  photo (and its preview in the server settings), which keeps the taglines
+  legible over any picture.
 - **Dark mode first.** Users check stats after a workout, often outdoors or in
   low light. Every color decision must work on dark backgrounds.
 - **Athlete-grade precision.** Numbers are the hero. Units are secondary.
@@ -345,7 +346,7 @@ guidance below applies to any stack (native, Flutter, React Native).
 | ❌ Avoid | ✓ Use instead |
 |---|---|
 | Box shadows on cards | `border border-border` hairline |
-| Gradients (the login photo scrim aside) | Flat fills with opacity variants |
+| Decorative gradients (the login photo scrim aside) | Flat fills with opacity variants |
 | Cool gray neutrals | Warm gray (`surface` / `background` family) |
 | Collapsing stats into accordions | Inline metric rows (`MetricPill`) |
 | Hardcoded hex / `text-[..]` sizes | Tokens + typography utilities |

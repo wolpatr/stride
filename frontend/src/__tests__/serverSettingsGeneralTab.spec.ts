@@ -51,6 +51,8 @@ function makeSettings(overrides: Partial<ServerSettings> = {}): ServerSettings {
     ssoAutoRedirect: false,
     tileserverUrl: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
     tileserverAttribution: '© OpenStreetMap',
+    vectorStyleUrl: 'https://tiles.openfreemap.org/styles/liberty',
+    vectorStyleAttribution: '© OpenStreetMap contributors',
     tileserverApiKeySet: false,
     tileserverRegenerateThumbnailsOnChange: false,
     mapBackgroundColor: '#dddddd',

@@ -476,7 +476,12 @@
       "apiKeyStored": "Klucz jest zapisany",
       "apiKeyRemove": "Usuń zapisany klucz API",
       "backgroundColor": "Kolor tła mapy",
-      "regenerateThumbnails": "Wygeneruj ponownie miniatury aktywności przy zmianie ustawień mapy"
+      "regenerateThumbnails": "Wygeneruj ponownie miniatury aktywności przy zmianie ustawień mapy",
+      "vectorStyleUrl": "Vector style URL",
+      "vectorStyleUrlHint": "External MapLibre style JSON for the interactive activity map. Its tiles, glyphs and sprites must be served from the same origin as this URL, because the Content Security Policy allows only the configured map origins; the server never proxies them.",
+      "vectorStyleUrlRequired": "Vector style URL is required",
+      "vectorStyleUrlInvalid": "URL must use https (http is allowed only for localhost)",
+      "vectorStyleAttribution": "Vector style attribution"
     },
     "geocoding": {
       "title": "Odwrotne geokodowanie",
