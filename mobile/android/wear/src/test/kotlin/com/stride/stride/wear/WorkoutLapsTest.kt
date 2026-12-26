@@ -281,5 +281,31 @@ class WorkoutLapsTest {
             assertEquals(125, recorder.state.value.recording!!.laps.single().elapsedSeconds)
         }
 
+    @Test
+    fun finishProjectsTheLatestCheckpointToTheEnd() =
+        runTest {
+            val recorder = recorder(this, platform())
+            recorder.start(WatchActivityType.RUN)
+            runCurrent()
+            advanceTimeBy(110_000)
+            gateway.registered!!.onUpdate(
+                ExerciseSnapshot(
+                    GatewayExerciseState.ACTIVE,
+                    activeDurationMillis = 100_400,
+                    activeDurationAtMillis = BASE_TIME + 110_000,
+                ),
+            )
+            advanceTimeBy(5_000)
+            recorder.lap()
+            advanceTimeBy(5_000)
+
+            recorder.end()
+            runCurrent()
+
+            val summary = (recorder.state.value.phase as WorkoutPhase.Finished).summary
+            assertEquals(110_400, summary.elapsedMillis)
+            assertEquals(listOf(105, 5), summary.laps.map { it.seconds })
+        }
+
     private fun isoAt(offsetMillis: Long) = com.stride.stride.activity.IsoTime.format(java.util.Date(BASE_TIME + offsetMillis))
 }

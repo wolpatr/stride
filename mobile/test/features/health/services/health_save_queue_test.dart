@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -381,6 +382,36 @@ void main() {
 
     await queue().clear();
 
+    expect(await pendingIds(), isEmpty);
+  });
+
+  test('clear waits for a save in progress before dropping the queue', () async {
+    writable = true;
+    final saveQueue = queue();
+    await saveQueue.enqueue(await storeRecording('a'));
+    final saveStarted = Completer<void>();
+    final releaseSave = Completer<void>();
+    adapter.onSave = () async {
+      saveStarted.complete();
+      await releaseSave.future;
+    };
+
+    final draining = saveQueue.drain();
+    await saveStarted.future;
+    final clearing = saveQueue.clear();
+    var cleared = false;
+    unawaited(clearing.then((_) => cleared = true));
+    await pumpEventQueue();
+
+    expect(cleared, isFalse);
+    expect(await pendingIds(), ['a']);
+
+    releaseSave.complete();
+    await draining;
+    await clearing;
+
+    expect(cleared, isTrue);
+    expect(adapter.saved.single.id, 'a');
     expect(await pendingIds(), isEmpty);
   });
 }

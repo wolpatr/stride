@@ -103,7 +103,7 @@ internal class WorkoutFinisher(
         platform.stopService()
 
         val end = platform.nowMillis()
-        val elapsed = session.activeDurationMillis ?: current.elapsedMillis(end)
+        val elapsed = session.movingMillis(end)
         val recorded = session.track.points()
         val heartRate = session.track.heartRate()
         val distance = session.state.value.distanceMeters

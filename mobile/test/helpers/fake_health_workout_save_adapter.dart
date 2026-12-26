@@ -7,6 +7,7 @@ class FakeHealthWorkoutSaveAdapter implements HealthWorkoutSaveAdapter {
   bool healthHasHeartRate = false;
   bool heartRateReadFails = false;
   AppException? saveError;
+  Future<void> Function()? onSave;
   int attempts = 0;
   (DateTime, DateTime)? heartRateRange;
   final List<HealthWorkoutSave> saved = [];
@@ -27,6 +28,8 @@ class FakeHealthWorkoutSaveAdapter implements HealthWorkoutSaveAdapter {
   @override
   Future<void> save(HealthWorkoutSave workout) async {
     attempts++;
+    final beforeSave = onSave;
+    if (beforeSave != null) await beforeSave();
     final error = saveError;
     if (error != null) throw error;
     saved.add(workout);

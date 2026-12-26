@@ -99,17 +99,23 @@ internal class WorkoutSession(
      * [WorkoutFinisher] takes the total from, so the last lap ends where the
      * total does. Before the first checkpoint it is the recording's own clock.
      */
-    fun movingSeconds(nowMillis: Long): Int {
+    fun movingSeconds(nowMillis: Long): Int = (movingMillis(nowMillis) / 1000).toInt()
+
+    /**
+     * The whole moving milliseconds of the workout at [nowMillis]: the latest
+     * checkpoint's duration plus the time the clock ran since it (a pause
+     * after the checkpoint does not count), or the recording's own clock
+     * before the first checkpoint.
+     */
+    fun movingMillis(nowMillis: Long): Long {
         val current = recording ?: return 0
         val checkpoint = activeDurationMillis
         val checkpointAt = activeDurationAtMillis
-        val millis =
-            if (checkpoint != null && checkpointAt != null) {
-                checkpoint + current.activeMillisBetween(checkpointAt, nowMillis)
-            } else {
-                current.elapsedMillis(nowMillis)
-            }
-        return (millis / 1000).toInt()
+        return if (checkpoint != null && checkpointAt != null) {
+            checkpoint + current.activeMillisBetween(checkpointAt, nowMillis)
+        } else {
+            current.elapsedMillis(nowMillis)
+        }
     }
 
     /**

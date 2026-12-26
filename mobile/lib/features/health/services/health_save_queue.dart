@@ -2,7 +2,7 @@ import 'package:stride/core/diagnostics/diagnostics_service.dart';
 import 'package:stride/core/models/activity_file_format.dart';
 import 'package:stride/core/models/app_exception.dart';
 import 'package:stride/core/utils/retry_backoff.dart';
-import 'package:stride/core/utils/single_flight.dart';
+import 'package:stride/core/utils/serial_task_queue.dart';
 import 'package:stride/core/utils/tcx_document_parser.dart';
 import 'package:stride/features/activity/models/local_activity_record.dart';
 import 'package:stride/features/activity/repositories/local_activity_repository.dart';
@@ -74,7 +74,7 @@ class HealthSaveQueue {
   final DiagnosticsRecorder _diagnostics;
   final DateTime Function() _now;
 
-  late final SingleFlight<void> _flight = SingleFlight(pass: _pass);
+  final SerialTaskQueue _queue = SerialTaskQueue();
 
   /// Queues [record] for saving while saving is on. Never throws: the
   /// recording is stored whether or not it can be queued.
@@ -95,7 +95,7 @@ class HealthSaveQueue {
   Future<bool> isPending(String activityId) => _store.contains(activityId);
 
   /// Saves the pending recordings without asking for access. Never throws.
-  Future<void> drain() => _flight.run();
+  Future<void> drain() => _queue.run(_pass);
 
   /// Saves the pending recordings after a recording finished, asking for
   /// access first when it was never asked for. Never throws.
@@ -116,8 +116,8 @@ class HealthSaveQueue {
     return drain();
   }
 
-  /// Drops every pending save.
-  Future<void> clear() => _store.deleteAll();
+  /// Drops every pending save, after any save pass in progress has finished.
+  Future<void> clear() => _queue.run(_store.deleteAll);
 
   Future<void> _pass() async {
     try {
