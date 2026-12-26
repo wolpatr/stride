@@ -273,6 +273,49 @@ describe('buildRouteMapModel', () => {
     expect(route.splits[1]?.pace).toBeCloseTo(0.3, 6)
   })
 
+  it('anchors a leading rest-lap baseline to the elapsed route offset', () => {
+    const streams = routeStreams({
+      offsetsMs: [60_000, 360_000],
+      latitude: [38.7, 38.71],
+      longitude: [-9.1, -9.1],
+      distance: [0, 1000],
+    })
+    const laps: ActivityLap[] = [
+      {
+        id: 'rest',
+        totalDistance: 0,
+        totalElapsedTime: 60,
+        totalTimerTime: 60,
+        enhancedAvgPace: null,
+        enhancedAvgSpeed: null,
+        totalAscent: null,
+        avgHeartRate: null,
+        avgCadence: null,
+        totalCycles: null,
+        intensity: 'rest',
+      },
+      {
+        id: 'lap-2',
+        totalDistance: 1000,
+        totalElapsedTime: 300,
+        totalTimerTime: 300,
+        enhancedAvgPace: null,
+        enhancedAvgSpeed: null,
+        totalAscent: null,
+        avgHeartRate: null,
+        avgCadence: null,
+        totalCycles: null,
+        intensity: null,
+      },
+    ]
+
+    const route = buildRouteMapModel(streams, makeActivity(), laps, 'metric', null, unitLabel)
+
+    expect(route.splits).toHaveLength(1)
+    expect(route.splits[0]?.speed).toBeCloseTo(1000 / 300, 6)
+    expect(route.splits[0]?.pace).toBeCloseTo(0.3, 6)
+  })
+
   it('advances the fallback baseline for a skipped lap that moved distance', () => {
     const streams = routeStreams({
       offsetsMs: [0, 300_000, 600_000],

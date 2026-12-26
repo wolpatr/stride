@@ -318,7 +318,10 @@ function splitsFromLaps(
           previousOffsetMs = baseline.offsetMs
         }
       } else if (lapElapsed > 0) {
-        previousOffsetMs += lapElapsed * 1000
+        const baseline = locateAtOffset(samples, cumulativeElapsed * 1000)
+        if (baseline) {
+          previousOffsetMs = baseline.offsetMs
+        }
       }
       continue
     }
