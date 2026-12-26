@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:stride/app/local_data_deletion.dart';
 import 'package:stride/core/diagnostics/diagnostics_service.dart';
 import 'package:stride/core/models/auth_session.dart';
 import 'package:stride/core/models/measurement_system.dart';
@@ -111,12 +112,25 @@ void main() {
 
   late Directory supportDirectory;
   late LocalActivityRepository repository;
+  late WatchIngestionLedger ledger;
   late WatchSessionIngestionService ingestion;
+
+  const activeAccount = ConnectionProfile(
+    id: 'https://active.test#me',
+    origin: 'https://active.test',
+    kind: ConnectionKind.selfHosted,
+  );
+  const otherAccount = ConnectionProfile(
+    id: 'https://other.test#someone',
+    origin: 'https://other.test',
+    kind: ConnectionKind.selfHosted,
+  );
 
   WatchSessionHandoff buildHandoff({
     String sessionId = 'watch_session_1',
     bool isComplete = true,
     List<Object?>? points,
+    ConnectionProfile? account,
   }) {
     return WatchSessionHandoff.fromJson({
       'version': WatchSessionHandoff.currentPayloadVersion,
@@ -127,6 +141,8 @@ void main() {
         'status': isComplete ? 'completed' : 'recording',
         'startedAt': '2026-06-03T09:00:00.000Z',
         'endedAt': '2026-06-03T09:00:05.000Z',
+        'connectionOrigin': ?account?.origin,
+        'connectionProfileId': ?account?.id,
       },
       'points':
           points ??
@@ -156,13 +172,15 @@ void main() {
     account: null,
   );
   Future<WatchSettings> readSettings() async => settings;
+  Future<ConnectionProfile?> readAccount() async => activeAccount;
 
   setUp(() async {
     supportDirectory = await Directory.systemTemp.createTemp('watch_companion');
     repository = createTestLocalActivityRepository(supportDirectory);
+    ledger = WatchIngestionLedger(preferences: FakePreferencesStore());
     ingestion = WatchSessionIngestionService(
       repository: repository,
-      ledger: WatchIngestionLedger(preferences: FakePreferencesStore()),
+      ledger: ledger,
       finalizer: createTestFinalizer(repository),
       watchSavesToHealth: false,
     );
@@ -180,6 +198,7 @@ void main() {
       transport: transport,
       ingestionService: ingestion,
       readSettings: readSettings,
+      readAccount: readAccount,
     );
 
     await service.publishSettings();
@@ -195,6 +214,7 @@ void main() {
       transport: transport,
       ingestionService: ingestion,
       readSettings: readSettings,
+      readAccount: readAccount,
       settingsChanges: changes,
     );
 
@@ -236,6 +256,7 @@ void main() {
         }
         return settings;
       },
+      readAccount: readAccount,
     );
 
     final first = service.publishSettings();
@@ -255,6 +276,7 @@ void main() {
       transport: transport,
       ingestionService: ingestion,
       readSettings: readSettings,
+      readAccount: readAccount,
       diagnostics: diagnostics,
     );
 
@@ -271,6 +293,7 @@ void main() {
       transport: transport,
       ingestionService: ingestion,
       readSettings: readSettings,
+      readAccount: readAccount,
       onActivitiesIngested: () async => uploadDrains++,
     );
 
@@ -292,6 +315,7 @@ void main() {
       transport: transport,
       ingestionService: ingestion,
       readSettings: readSettings,
+      readAccount: readAccount,
       onActivitiesIngested: () async => uploadDrains++,
     );
 
@@ -324,6 +348,7 @@ void main() {
         transport: transport,
         ingestionService: ingestion,
         readSettings: readSettings,
+        readAccount: readAccount,
       );
 
       final summary = await service.syncPendingSessions();
@@ -342,6 +367,7 @@ void main() {
       transport: FakeWatchTransport(),
       ingestionService: ingestion,
       readSettings: readSettings,
+      readAccount: readAccount,
       diagnostics: diagnostics,
     );
 
@@ -357,6 +383,7 @@ void main() {
       transport: FakeWatchTransport(handoffs: [buildHandoff()]),
       ingestionService: ingestion,
       readSettings: readSettings,
+      readAccount: readAccount,
       diagnostics: diagnostics,
     );
 
@@ -378,6 +405,7 @@ void main() {
       transport: transport,
       ingestionService: ingestion,
       readSettings: readSettings,
+      readAccount: readAccount,
     );
 
     await service.syncPendingSessions();
@@ -395,6 +423,7 @@ void main() {
       transport: transport,
       ingestionService: ingestion,
       readSettings: readSettings,
+      readAccount: readAccount,
       onActivitiesIngested: () async => throw StateError('upload failed'),
     );
 
@@ -411,6 +440,7 @@ void main() {
       transport: transport,
       ingestionService: ingestion,
       readSettings: readSettings,
+      readAccount: readAccount,
     );
 
     transport.controller.addError(StateError('native failure'));
@@ -429,6 +459,7 @@ void main() {
       transport: transport,
       ingestionService: ingestion,
       readSettings: readSettings,
+      readAccount: readAccount,
     );
 
     final summary = await service.syncPendingSessions();
@@ -438,12 +469,131 @@ void main() {
     await service.dispose();
   });
 
+  test('acknowledges and drops a handoff for another account', () async {
+    final transport = FakeWatchTransport(
+      handoffs: [buildHandoff(account: otherAccount)],
+    );
+    var uploadDrains = 0;
+    final service = WatchCompanionService(
+      transport: transport,
+      ingestionService: ingestion,
+      readSettings: readSettings,
+      readAccount: readAccount,
+      onActivitiesIngested: () async => uploadDrains++,
+    );
+
+    final summary = await service.syncPendingSessions();
+
+    expect(summary.ingested, 0);
+    expect(summary.skipped, 1);
+    expect(transport.acknowledged, ['watch_session_1']);
+    expect(await repository.count(), 0);
+    expect(uploadDrains, 0);
+    await service.dispose();
+  });
+
+  test(
+    'leaves handoffs queued when the active account cannot be read',
+    () async {
+      final transport = FakeWatchTransport(
+        handoffs: [buildHandoff(account: activeAccount)],
+      );
+      final diagnostics = RecordingDiagnostics();
+      final service = WatchCompanionService(
+        transport: transport,
+        ingestionService: ingestion,
+        readSettings: readSettings,
+        readAccount: () async => throw StateError('secure storage failed'),
+        diagnostics: diagnostics,
+      );
+
+      final summary = await service.syncPendingSessions();
+
+      expect(summary.deferred, 1);
+      expect(summary.ingested, 0);
+      expect(transport.acknowledged, isEmpty);
+      expect(await repository.count(), 0);
+      expect(diagnostics.events, contains(DiagnosticsEvents.watchSyncFailed));
+      await service.dispose();
+    },
+  );
+
+  test(
+    'drops late handoffs arriving after sign-out deleted local data',
+    () async {
+      ConnectionProfile? signedIn = activeAccount;
+      final queuedToHealth = <String>[];
+      final healthIngestion = WatchSessionIngestionService(
+        repository: repository,
+        ledger: ledger,
+        finalizer: createTestFinalizer(
+          repository,
+          queueHealthSave: (record) async => queuedToHealth.add(record.id),
+        ),
+        watchSavesToHealth: false,
+      );
+      final transport = FakeWatchTransport();
+      var uploadDrains = 0;
+      final service = WatchCompanionService(
+        transport: transport,
+        ingestionService: healthIngestion,
+        readSettings: readSettings,
+        readAccount: () async => signedIn,
+        onActivitiesIngested: () async => uploadDrains++,
+      );
+      final deletion = LocalDataDeletion(
+        isRecordingInProgress: () => false,
+        readActiveProfile: () async => signedIn,
+        signOut: () async {
+          signedIn = null;
+          return true;
+        },
+        discardWatchSessions: service.discardPendingSessions,
+        deleteHealthData: (_) async {},
+        deleteActivities: repository.deleteAll,
+        clearWatchLedger: ledger.clear,
+        clearSyncedData: () async {},
+        clearLegacyProfileAliases: () async {},
+        clearDiagnostics: () async {},
+      );
+
+      await deletion.signOutAndDelete();
+      // The watch was out of range during sign-out and delivers only now.
+      final forSignedOutAccount = buildHandoff(
+        sessionId: 'for_signed_out_account',
+        account: activeAccount,
+      );
+      final withoutAccount = buildHandoff(sessionId: 'without_account');
+      transport.handoffs = [forSignedOutAccount, withoutAccount];
+
+      final summary = await service.syncPendingSessions();
+
+      expect(summary.ingested, 0);
+      expect(summary.skipped, 2);
+      expect(transport.acknowledged, [
+        forSignedOutAccount.sessionId,
+        withoutAccount.sessionId,
+      ]);
+      expect(await repository.count(), 0);
+      expect(queuedToHealth, isEmpty);
+      expect(
+        await ledger.contains(
+          WatchSessionIngestionService.localActivityIdFor(forSignedOutAccount),
+        ),
+        isFalse,
+      );
+      expect(uploadDrains, 0);
+      await service.dispose();
+    },
+  );
+
   test('concurrent syncs share one run with a single follow-up pass', () async {
     final transport = FakeWatchTransport(handoffs: [buildHandoff()]);
     final service = WatchCompanionService(
       transport: transport,
       ingestionService: ingestion,
       readSettings: readSettings,
+      readAccount: readAccount,
     );
 
     final first = service.syncPendingSessions();
@@ -470,6 +620,7 @@ void main() {
       transport: transport,
       ingestionService: ingestion,
       readSettings: readSettings,
+      readAccount: readAccount,
     );
 
     final first = service.syncPendingSessions();
@@ -501,6 +652,7 @@ void main() {
       transport: transport,
       ingestionService: ingestion,
       readSettings: readSettings,
+      readAccount: readAccount,
     );
 
     await service.discardPendingSessions();
@@ -518,6 +670,7 @@ void main() {
       transport: transport,
       ingestionService: ingestion,
       readSettings: readSettings,
+      readAccount: readAccount,
     );
 
     final sync = service.syncPendingSessions();
@@ -544,6 +697,7 @@ void main() {
       transport: FakeWatchTransport(failDiscard: true),
       ingestionService: ingestion,
       readSettings: readSettings,
+      readAccount: readAccount,
     );
 
     await expectLater(service.discardPendingSessions(), throwsStateError);
@@ -556,6 +710,7 @@ void main() {
       transport: transport,
       ingestionService: ingestion,
       readSettings: readSettings,
+      readAccount: readAccount,
     );
 
     transport.controller.add(const WatchTransportEvent.handoffAvailable());
@@ -573,6 +728,7 @@ void main() {
       transport: transport,
       ingestionService: ingestion,
       readSettings: readSettings,
+      readAccount: readAccount,
     );
 
     transport.controller.add(
@@ -590,6 +746,7 @@ void main() {
       transport: transport,
       ingestionService: ingestion,
       readSettings: readSettings,
+      readAccount: readAccount,
     );
 
     transport.controller.add(
@@ -607,6 +764,7 @@ void main() {
       transport: transport,
       ingestionService: ingestion,
       readSettings: readSettings,
+      readAccount: readAccount,
     );
 
     await service.dispose();

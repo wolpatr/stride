@@ -50,6 +50,11 @@ v3.0.
   quoted RFC 9651 `Idempotency-Key` (the durable local record id or the health-import
   source id), handling `409 urn:stride:error:idempotency-key-in-flight` by waiting, and the
   existing job polling / metrics / type-fix flow.
+- Companion-watch handoffs from the Wear OS and Apple Watch apps are deduplicated through
+  a durable ledger and stored as pending local activities; a handoff whose recorded
+  account is not the one signed in on the phone, or any handoff while signed out
+  (including a late delivery after sign-out deletes local data), is acknowledged to the
+  watch and dropped without storing it or queuing it to Health.
 - Unchanged upstream behaviour: background GPS recording (native Android foreground
   service and iOS location background mode), pause and movement auto-pause, external BLE
   sensors, Health Connect / HealthKit import and save, local activity persistence with

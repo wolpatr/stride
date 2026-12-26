@@ -6,9 +6,10 @@ import 'package:stride/core/models/auth_session.dart';
 ///
 /// Deleted: the local activities and their activity files, the health-import
 /// records and every profile's Health Sync settings, the sessions waiting in
-/// the companion-watch inbox and the ledger of those already received, the
-/// synced offline copy, the pre-v0.21 profile aliases, and the diagnostics
-/// report.
+/// the companion-watch inbox and the ledger of those already received (a
+/// watch delivery arriving later while signed out is acknowledged and dropped
+/// instead of stored), the synced offline copy, the pre-v0.21 profile aliases,
+/// and the diagnostics report.
 /// Kept: device settings (language, units, map tiles, sensor pairings,
 /// recording preferences) and the server URL.
 ///

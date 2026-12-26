@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:stride/core/diagnostics/diagnostics_service.dart';
+import 'package:stride/core/models/auth_session.dart';
 import 'package:stride/core/utils/serial_task_queue.dart';
 import 'package:stride/core/utils/single_flight.dart';
 import 'package:stride/features/watch/models/watch_session_handoff.dart';
@@ -23,7 +24,8 @@ class WatchSyncSummary {
   final int ingested;
   final int duplicates;
 
-  /// Empty sessions, acknowledged and dropped.
+  /// Sessions acknowledged and dropped without being stored: empty sessions
+  /// and ones recorded for another account or while signed out.
   final int skipped;
 
   /// Sessions left queued on the watch without being an error: still
@@ -61,12 +63,14 @@ class WatchCompanionService {
     required WatchTransportAdapter transport,
     required WatchSessionIngestionService ingestionService,
     required Future<WatchSettings> Function() readSettings,
+    required Future<ConnectionProfile?> Function() readAccount,
     Listenable? settingsChanges,
     Future<void> Function()? onActivitiesIngested,
     DiagnosticsRecorder? diagnostics,
   }) : _transport = transport,
        _ingestionService = ingestionService,
        _readSettings = readSettings,
+       _readAccount = readAccount,
        _settingsChanges = settingsChanges,
        _onActivitiesIngested = onActivitiesIngested,
        _diagnostics = diagnostics ?? const NoopDiagnosticsRecorder() {
@@ -82,6 +86,9 @@ class WatchCompanionService {
   final WatchTransportAdapter _transport;
   final WatchSessionIngestionService _ingestionService;
   final Future<WatchSettings> Function() _readSettings;
+
+  /// The account signed in on the phone right now, `null` while signed out.
+  final Future<ConnectionProfile?> Function() _readAccount;
 
   /// Notifies when a setting [_readSettings] reads changed outside the
   /// settings screens that publish on save, such as the units.
@@ -106,6 +113,13 @@ class WatchCompanionService {
 
   /// Drains every pending handoff, persisting each finished watch session as a
   /// local activity and acknowledging the ones that reached a terminal state.
+  ///
+  /// A handoff is only ingested while its recorded account is the one signed
+  /// in on the phone; a recording without an account belongs to whoever is
+  /// signed in. A handoff for another account, or any handoff while signed out
+  /// (including after sign-out deleted the local data), is acknowledged and
+  /// dropped without being stored or queued to Health, so a late watch delivery
+  /// cannot restore deleted tracks.
   ///
   /// Never throws: transport failures are reported as a breadcrumb and the
   /// handoffs stay queued for the next pass.
@@ -152,6 +166,16 @@ class WatchCompanionService {
     var deferred = 0;
     var failed = 0;
     for (final handoff in handoffs) {
+      final accountMatches = await _belongsToActiveAccount(handoff);
+      if (accountMatches == null) {
+        deferred++;
+        continue;
+      }
+      if (!accountMatches) {
+        skipped++;
+        await _acknowledge(handoff.sessionId);
+        continue;
+      }
       final result = await _ingestionService.ingest(handoff);
       switch (result.outcome) {
         case WatchIngestionOutcome.ingested:
@@ -167,13 +191,7 @@ class WatchCompanionService {
           failed++;
       }
       if (result.isAcknowledgeable) {
-        // A failed acknowledgement is harmless: the handoff is re-delivered and
-        // the deterministic id makes the next ingestion a duplicate.
-        try {
-          await _transport.acknowledgeHandoff(handoff.sessionId);
-        } catch (_) {
-          // Intentionally ignored; the session is already stored locally.
-        }
+        await _acknowledge(handoff.sessionId);
       }
     }
 
@@ -236,6 +254,37 @@ class WatchCompanionService {
   }
 
   void _publishChangedSettings() => unawaited(publishSettings());
+
+  /// Whether [handoff] belongs to the account signed in right now, or `null`
+  /// when the account could not be read so the handoff must stay queued.
+  Future<bool?> _belongsToActiveAccount(WatchSessionHandoff handoff) async {
+    final ConnectionProfile? account;
+    try {
+      account = await _readAccount();
+    } catch (error) {
+      _recordFailure(error);
+      return null;
+    }
+    if (account == null) {
+      return false;
+    }
+    final origin = handoff.session.connectionOrigin;
+    final profileId = handoff.session.connectionProfileId;
+    if (origin == null && profileId == null) {
+      return true;
+    }
+    return origin == account.origin && profileId == account.id;
+  }
+
+  /// A failed acknowledgement is harmless: a stored handoff is re-delivered as
+  /// a duplicate, and a dropped one is dropped again on the next pass.
+  Future<void> _acknowledge(String sessionId) async {
+    try {
+      await _transport.acknowledgeHandoff(sessionId);
+    } catch (_) {
+      // Intentionally ignored; the local outcome does not change.
+    }
+  }
 
   /// Returns `null` when the transport could not be read, so the caller can
   /// leave every handoff queued for the next pass.

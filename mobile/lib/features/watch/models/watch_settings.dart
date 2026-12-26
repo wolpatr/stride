@@ -37,8 +37,9 @@ class WatchSettings {
   final List<String> favoriteActivityTypes;
 
   /// The account signed in on the phone, `null` when none is. A watch
-  /// workout keeps the one it started with, so the phone uploads it to that
-  /// account even after a switch; one started without an account goes to the
-  /// next account that signs in.
+  /// workout keeps the one it started with, and the phone ingests it only
+  /// while that same account is signed in, acknowledging and dropping it
+  /// otherwise (including a late delivery after sign-out deleted local data);
+  /// one started without an account goes to the next account that signs in.
   final ConnectionProfile? account;
 }

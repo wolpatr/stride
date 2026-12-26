@@ -72,6 +72,7 @@ class WatchModule {
     transport: createTransportAdapter(),
     ingestionService: ingestion,
     readSettings: _readSettings,
+    readAccount: _readAccount,
     settingsChanges: Listenable.merge([
       _infra.measurementSystemController,
       _activity.splitSettingsController,
