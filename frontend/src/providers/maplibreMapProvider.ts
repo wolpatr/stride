@@ -538,11 +538,14 @@ export function createMapLibreMapProvider(config: MapLibreMapProviderConfig = {}
       }
 
       /** Handles a pointer interaction over the route. */
-      const handlePointer = (event: {
-        point: { x: number; y: number }
-        lngLat: { lng: number; lat: number }
-        originalEvent?: { target: EventTarget | null }
-      }): void => {
+      const handlePointer = (
+        event: {
+          point: { x: number; y: number }
+          lngLat: { lng: number; lat: number }
+          originalEvent?: { target: EventTarget | null }
+        },
+        click = false,
+      ): void => {
         if (!interactive || !styleReady || !currentRoute || currentRoute.samples.length === 0) {
           return
         }
@@ -558,6 +561,9 @@ export function createMapLibreMapProvider(config: MapLibreMapProviderConfig = {}
           return
         }
         selectFromMap(nearest)
+        if (click) {
+          current.onActivateIndex?.(nearest)
+        }
       }
 
       map.on('load', () => {
@@ -568,7 +574,7 @@ export function createMapLibreMapProvider(config: MapLibreMapProviderConfig = {}
         lastFitKey = fitKey()
         fit()
       })
-      map.on('click', (event) => handlePointer(event))
+      map.on('click', (event) => handlePointer(event, true))
       map.on('mousemove', (event) => {
         if (selectedSplit !== null) {
           return

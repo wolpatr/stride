@@ -254,7 +254,7 @@ describe('ActivityDetailView', () => {
       expect(splitsChart!.props('selectedIndex')).toBeNull()
     })
 
-    it('seeks the replay playhead when a map route sample is clicked while replay is engaged', async () => {
+    it('seeks the replay playhead only when a hovered map route sample is clicked', async () => {
       const wrapper = await mountWithRoute()
       await flushPromises()
       await nextTick()
@@ -277,10 +277,43 @@ describe('ActivityDetailView', () => {
       await flushPromises()
       await nextTick()
 
+      expect(replay.text()).toContain('20:00')
+      expect(gallery.props('selectedIndex')).toBe(1)
+      expect(gallery.props('selectedSplitNumber')).toBeNull()
+      expect(splitsChart!.props('selectedIndex')).toBeNull()
+      expect(elevationChart!.props('selectedX')).toBeCloseTo(2, 6)
+
+      gallery.vm.$emit('activate-index', 1)
+      await flushPromises()
+      await nextTick()
+
       expect(replay.text()).toContain('15:00')
       expect(gallery.props('selectedIndex')).toBe(1)
       expect(gallery.props('selectedSplitNumber')).toBeNull()
       expect(splitsChart!.props('selectedIndex')).toBeNull()
+      expect(elevationChart!.props('selectedX')).toBeCloseTo(1.5, 6)
+    })
+
+    it('does not engage replay when hovering a map route sample', async () => {
+      const wrapper = await mountWithRoute()
+      await flushPromises()
+      await nextTick()
+      await vi.waitFor(() =>
+        expect(wrapper.find('[data-testid="activity-replay"]').exists()).toBe(true),
+      )
+      const replay = wrapper.find('[data-testid="activity-replay"]')
+      const charts = wrapper.findAllComponents(ActivityStreamChart)
+      const elevationChart = charts.find(
+        (chart) => chart.props('title') === i18n.global.t('activities.streams.elevation'),
+      )
+      const gallery = wrapper.findComponent(ActivityGallery)
+
+      gallery.vm.$emit('select-index', 1)
+      await flushPromises()
+      await nextTick()
+
+      expect(replay.text()).toContain('00:00')
+      expect(gallery.props('selectedIndex')).toBe(1)
       expect(elevationChart!.props('selectedX')).toBeCloseTo(1.5, 6)
     })
 

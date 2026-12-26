@@ -246,11 +246,17 @@ function onElevationSelectX(x: number | null): void {
   }
 }
 
-/** Selects a route sample from the map, clearing any split selection and seeking replay to it. */
+/** Selects a route sample from the map, clearing any split selection. */
 function onMapSelectIndex(index: number | null): void {
   selectedSampleIndex.value = index
   selectedSplitIndex.value = null
-  const sample = index === null ? undefined : routeMap.value?.samples[index]
+}
+
+/** Seeks the replay playhead to a clicked map route sample. */
+function onMapActivateIndex(index: number): void {
+  selectedSampleIndex.value = index
+  selectedSplitIndex.value = null
+  const sample = routeMap.value?.samples[index]
   if (sample) {
     replayRef.value?.seekToElapsed(sample.offsetMs, 'external')
   }
@@ -586,6 +592,7 @@ const notFound = computed(() => !isLoading.value && !isError.value && !activity.
         :selected-index="selectedSampleIndex"
         :selected-split-number="selectedSplitNumber"
         @select-index="onMapSelectIndex"
+        @activate-index="onMapActivateIndex"
         @select-split="onMapSelectSplit"
       />
 

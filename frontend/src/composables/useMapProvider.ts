@@ -150,6 +150,8 @@ export interface MapRenderOptions {
   selectedSplitIndex?: number | null
   /** Called when the user selects a route sample, or `null` on deselect. */
   onSelectIndex?: (index: number | null) => void
+  /** Called when the user clicks a route sample, even when it was already selected. */
+  onActivateIndex?: (index: number) => void
   /** Called when the user selects a split marker, with its one-based number, or `null`. */
   onSelectSplit?: (splitIndex: number | null) => void
   /** Builds the tooltip content for a selected route sample. */

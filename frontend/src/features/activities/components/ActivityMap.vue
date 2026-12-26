@@ -51,6 +51,8 @@ const props = withDefaults(
 const emit = defineEmits<{
   /** The user selected a route sample, or `null` when cleared. */
   'select-index': [index: number | null]
+  /** The user clicked a route sample. */
+  'activate-index': [index: number]
   /** The user selected a split marker, or `null` when cleared. */
   'select-split': [splitNumber: number | null]
 }>()
@@ -164,6 +166,7 @@ function mapOptions(): MapRenderOptions {
       internalSelected = index
       emit('select-index', index)
     },
+    onActivateIndex: (index) => emit('activate-index', index),
     onSelectSplit: (splitNumber) => emit('select-split', splitNumber),
     renderTooltip: props.route && props.activity ? renderSampleTooltip : undefined,
     renderSplitTooltip:

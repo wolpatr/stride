@@ -79,6 +79,8 @@ const props = withDefaults(
 const emit = defineEmits<{
   /** The user selected a route sample on the map, or `null`. */
   'select-index': [index: number | null]
+  /** The user clicked a route sample on the map. */
+  'activate-index': [index: number]
   /** The user selected a split marker on the map, or `null`. */
   'select-split': [splitNumber: number | null]
 }>()
@@ -243,6 +245,7 @@ async function confirmDelete(): Promise<void> {
           :selected-index="selectedIndex"
           :selected-split-number="selectedSplitNumber"
           @select-index="emit('select-index', $event)"
+          @activate-index="emit('activate-index', $event)"
           @select-split="emit('select-split', $event)"
         />
         <component

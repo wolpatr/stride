@@ -372,6 +372,26 @@ describe('MapLibre map provider', () => {
     expect(onSelectIndex).toHaveBeenCalledWith(0)
   })
 
+  it('activates a route sample only on click, not on hover', () => {
+    const onSelectIndex = vi.fn<(index: number | null) => void>()
+    const onActivateIndex = vi.fn<(index: number) => void>()
+    const { map } = mountProvider({ route, onSelectIndex, onActivateIndex })
+    const event = {
+      point: { x: 10, y: 10 },
+      lngLat: { lng: -9.1, lat: 38.7 },
+    }
+
+    map.emit('load')
+    map.emit('mousemove', event)
+
+    expect(onSelectIndex).toHaveBeenCalledWith(0)
+    expect(onActivateIndex).not.toHaveBeenCalled()
+
+    map.emit('click', event)
+
+    expect(onActivateIndex).toHaveBeenCalledExactlyOnceWith(0)
+  })
+
   it('keeps the selected split tooltip when leaving a hovered split marker', () => {
     const { map } = mountProvider({
       route: splitRoute,

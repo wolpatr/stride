@@ -116,6 +116,8 @@ describe('ActivityMap', () => {
 
     options?.onSelectIndex?.(1)
     expect(wrapper.emitted('select-index')).toEqual([[1]])
+    options?.onActivateIndex?.(1)
+    expect(wrapper.emitted('activate-index')).toEqual([[1]])
     options?.onSelectSplit?.(2)
     expect(wrapper.emitted('select-split')).toEqual([[2]])
     expect(options?.selectedSplitIndex).toBeNull()
