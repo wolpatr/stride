@@ -76,7 +76,7 @@ vi.mock('maplibre-gl', () => {
     constructor(options: { element: HTMLElement }) {
       this.element = options.element
       this.element.classList.add('maplibregl-marker')
-      state.maps.at(-1)?.markers.push(options.element)
+      state.maps[state.maps.length - 1]?.markers.push(options.element)
     }
 
     setLngLat(lngLat: [number, number]): this {
@@ -189,7 +189,7 @@ function mountProvider(overrides: Partial<MapRenderOptions> = {}) {
     route,
     ...overrides,
   })
-  return { map: state.maps.at(-1)!, instance }
+  return { map: state.maps[state.maps.length - 1]!, instance }
 }
 
 describe('MapLibre map provider', () => {
@@ -389,7 +389,7 @@ describe('MapLibre map provider', () => {
       element.classList.contains('stride-map-split-marker'),
     )
     splitMarkers[1]!.click()
-    const splitPopup = state.popups.at(-1)!
+    const splitPopup = state.popups[state.popups.length - 1]!
     expect(splitPopup.visible).toBe(true)
     expect(splitPopup.content?.textContent).toContain('Split 2')
 

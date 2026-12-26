@@ -325,7 +325,7 @@ This is a command with a state record that an administrator polls (the state liv
 
 ### Server settings
 
-A change to the tile server publishes `server_settings.tile_settings_changed` in the same transaction as the save, and the thumbnail module reacts. The settings are cached for a few seconds in each process, and the content security policy for a new tile domain reaches the other replicas within about 30 seconds.
+A change to the tile server publishes `server_settings.tile_settings_changed` in the same transaction as the save, and the thumbnail module reacts. The settings are cached for a few seconds in each process, and the content security policy for a new tile or style domain reaches the other replicas within about 30 seconds.
 
 ### Followers and activities
 
