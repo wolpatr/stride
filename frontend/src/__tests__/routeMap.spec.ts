@@ -273,6 +273,47 @@ describe('buildRouteMapModel', () => {
     expect(route.splits[1]?.pace).toBeCloseTo(0.3, 6)
   })
 
+  it('advances the fallback baseline for a skipped lap that moved distance', () => {
+    const streams = routeStreams({
+      offsetsMs: [0, 300_000, 600_000],
+      distance: [0, 1000, 2000],
+    })
+    const laps: ActivityLap[] = [
+      {
+        id: 'lap-no-time',
+        totalDistance: 1000,
+        totalElapsedTime: null,
+        totalTimerTime: null,
+        enhancedAvgPace: null,
+        enhancedAvgSpeed: null,
+        totalAscent: null,
+        avgHeartRate: null,
+        avgCadence: null,
+        totalCycles: null,
+        intensity: null,
+      },
+      {
+        id: 'lap-2',
+        totalDistance: 1000,
+        totalElapsedTime: 300,
+        totalTimerTime: 300,
+        enhancedAvgPace: null,
+        enhancedAvgSpeed: null,
+        totalAscent: null,
+        avgHeartRate: null,
+        avgCadence: null,
+        totalCycles: null,
+        intensity: null,
+      },
+    ]
+
+    const route = buildRouteMapModel(streams, makeActivity(), laps, 'metric', null, unitLabel)
+
+    expect(route.splits).toHaveLength(1)
+    expect(route.splits[0]?.speed).toBeCloseTo(1000 / 300, 6)
+    expect(route.splits[0]?.pace).toBeCloseTo(0.3, 6)
+  })
+
   it('blanks pace and speed for a rest-intensity lap while keeping its totals', () => {
     const streams = routeStreams({
       offsetsMs: [0, 300_000, 600_000],

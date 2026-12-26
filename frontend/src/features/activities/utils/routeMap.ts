@@ -296,6 +296,7 @@ function splitsFromLaps(
   flags: { pace: boolean; speed: boolean; hr: boolean },
 ): MapSplit[] {
   const splits: MapSplit[] = []
+  const hasDistance = samples.some((sample) => sample.distance !== null)
   let cumulativeDistance = 0
   let cumulativeElapsed = 0
   let previousOffsetMs = samples[0]?.offsetMs ?? 0
@@ -309,12 +310,19 @@ function splitsFromLaps(
       cumulativeElapsed += lapElapsed
     }
     if (lapDistance <= 0 || lapElapsed <= 0) {
-      if (lapElapsed > 0) {
+      if (lapDistance > 0) {
+        const baseline = hasDistance
+          ? locateAtDistance(samples, cumulativeDistance)
+          : locateAtOffset(samples, cumulativeElapsed * 1000)
+        if (baseline) {
+          previousOffsetMs = baseline.offsetMs
+        }
+      } else if (lapElapsed > 0) {
         previousOffsetMs += lapElapsed * 1000
       }
       continue
     }
-    const located = samples.some((sample) => sample.distance !== null)
+    const located = hasDistance
       ? locateAtDistance(samples, cumulativeDistance)
       : locateAtOffset(samples, cumulativeElapsed * 1000)
     if (!located) {
