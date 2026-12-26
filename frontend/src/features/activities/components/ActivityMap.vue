@@ -8,6 +8,8 @@ import type {
   MapActivityRoute,
   MapInstance,
   MapRenderOptions,
+  MapReplayPositionOptions,
+  MapReplayRoute,
   MapSplit,
 } from '@/composables/useMapProvider'
 import type { Activity } from '@/features/activities/types'
@@ -67,6 +69,11 @@ const isFullscreen = ref(false)
 let instance: MapInstance | null = null
 let internalSelected: number | null = props.selectedIndex ?? null
 let loadToken = 0
+let currentReplayRoute: MapReplayRoute | null = null
+let currentReplayPosition: {
+  point: GeoPoint
+  options?: MapReplayPositionOptions
+} | null = null
 
 const METRIC_LABEL_KEY = {
   pace: 'activities.streams.pace',
@@ -176,6 +183,7 @@ function mapOptions(): MapRenderOptions {
       start: t('activities.map.start'),
       finish: t('activities.map.finish'),
       split: (index) => t('activities.map.split', { index }),
+      replay: t('activities.replay.marker'),
     },
   }
 }
@@ -199,7 +207,27 @@ async function mountMap(): Promise<void> {
     internalSelected = props.selectedIndex
     instance.setSelection?.(props.selectedIndex)
   }
+  if (currentReplayRoute) {
+    instance.setReplayRoute?.(currentReplayRoute)
+  }
+  if (currentReplayPosition) {
+    instance.setReplayPosition?.(currentReplayPosition.point, currentReplayPosition.options)
+  }
 }
+
+/** Replaces (or clears) the replay travelled/remaining route on the map. */
+function setReplayRoute(route: MapReplayRoute | null): void {
+  currentReplayRoute = route
+  instance?.setReplayRoute?.(route)
+}
+
+/** Moves (or clears) the replay playhead marker on the map. */
+function setReplayPosition(point: GeoPoint | null, options?: MapReplayPositionOptions): void {
+  currentReplayPosition = point ? { point, options } : null
+  instance?.setReplayPosition?.(point, options)
+}
+
+defineExpose({ setReplayRoute, setReplayPosition })
 
 /** Re-fits the map to the whole track after the user has panned or zoomed. */
 function recenter(): void {

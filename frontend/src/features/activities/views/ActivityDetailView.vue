@@ -1,10 +1,15 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, defineAsyncComponent, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RouterLink, useRoute } from 'vue-router'
 import { ArrowLeft, Route } from '@lucide/vue'
 
 import type { ActivityDownloads, ActivityOwner, HrZoneBucket } from '@/features/activities/types'
+import type {
+  ReplayMapDriver,
+  ReplayPlayhead,
+  ReplaySeekSource,
+} from '@/features/activities/utils/replay'
 import type { StreamChart } from '@/features/activities/utils/streams'
 
 import { Button } from '@/components/ui/button'
@@ -59,7 +64,13 @@ import {
   chartBases,
   extractTrackPoints,
 } from '@/features/activities/utils/streams'
+import { replayChartX } from '@/features/activities/utils/replay'
 import { isUuid } from '@/utils/validation'
+
+// The replay experience is a separate chunk, only loaded on an activity detail page that has a route.
+const ActivityReplay = defineAsyncComponent(
+  () => import('@/features/activities/components/ActivityReplay.vue'),
+)
 
 const route = useRoute()
 const { t } = useI18n()
@@ -156,6 +167,24 @@ const routeMap = computed(() =>
 )
 const selectedSampleIndex = ref<number | null>(null)
 const selectedSplitIndex = ref<number | null>(null)
+const replayEngaged = ref(false)
+const replayElapsedMs = ref(0)
+const galleryRef = ref<InstanceType<typeof ActivityGallery> | null>(null)
+const replayRef = ref<{
+  seekToElapsed: (elapsedMs: number, source?: ReplaySeekSource) => void
+} | null>(null)
+const replayDriver: ReplayMapDriver = {
+  setPosition: (point, options) => galleryRef.value?.setReplayPosition(point, options),
+  setRoute: (route) => galleryRef.value?.setReplayRoute(route),
+}
+const showReplay = computed(
+  () =>
+    !!activity.value &&
+    canViewMap.value &&
+    !isMultisport.value &&
+    !!routeMap.value &&
+    routeMap.value.samples.length > 1,
+)
 const splitsChart = computed(() =>
   activity.value && routeMap.value
     ? buildSplitsChart(routeMap.value, activity.value, units.value, unitLabel)
@@ -169,6 +198,15 @@ const selectedSplitNumber = computed(() => {
 const elevationSelectedX = computed(() => {
   if (!activity.value || !routeMap.value) {
     return null
+  }
+  if (replayEngaged.value) {
+    return replayChartX(
+      routeMap.value,
+      replayElapsedMs.value,
+      chartBasis.value,
+      activity.value,
+      units.value,
+    )
   }
   if (selectedSplitIndex.value !== null) {
     return chartXForSplit(
@@ -188,19 +226,24 @@ const elevationSelectedX = computed(() => {
   )
 })
 
-/** Selects the route sample nearest a clicked elevation-chart x value. */
+/** Selects the route sample nearest a clicked elevation-chart x value and seeks replay there. */
 function onElevationSelectX(x: number | null): void {
   if (x === null || !routeMap.value || !activity.value) {
     return
   }
-  selectedSampleIndex.value = nearestSampleForChartX(
+  const sampleIndex = nearestSampleForChartX(
     routeMap.value,
     x,
     chartBasis.value,
     activity.value,
     units.value,
   )
+  selectedSampleIndex.value = sampleIndex
   selectedSplitIndex.value = null
+  const sample = sampleIndex === null ? undefined : routeMap.value.samples[sampleIndex]
+  if (sample) {
+    replayRef.value?.seekToElapsed(sample.offsetMs, 'external')
+  }
 }
 
 /** Selects a route sample from the map, clearing any split selection. */
@@ -223,9 +266,13 @@ function onMapSelectSplit(splitNumber: number | null): void {
   }
   selectedSplitIndex.value = index
   selectedSampleIndex.value = route.splits[index]?.sampleIndex ?? null
+  const split = route.splits[index]
+  if (split) {
+    replayRef.value?.seekToElapsed(split.elapsedSeconds * 1000, 'external')
+  }
 }
 
-/** Selects the split and its route sample of a clicked split bar. */
+/** Selects the split and its route sample of a clicked split bar and seeks replay to it. */
 function selectSplit(index: number | null): void {
   const route = routeMap.value
   if (index === null || !route) {
@@ -236,11 +283,26 @@ function selectSplit(index: number | null): void {
   const split = route.splits[index]
   selectedSplitIndex.value = split ? index : null
   selectedSampleIndex.value = split?.sampleIndex ?? null
+  if (split) {
+    replayRef.value?.seekToElapsed(split.elapsedSeconds * 1000, 'external')
+  }
+}
+
+/** Syncs a replay playhead update into the map/chart selection and elevation crosshair. */
+function onReplayPlayhead(update: ReplayPlayhead): void {
+  replayEngaged.value = true
+  replayElapsedMs.value = update.elapsedMs
+  if (update.source === 'user') {
+    selectedSampleIndex.value = update.sampleIndex
+    selectedSplitIndex.value = update.splitIndex
+  }
 }
 
 watch(activityId, () => {
   selectedSampleIndex.value = null
   selectedSplitIndex.value = null
+  replayEngaged.value = false
+  replayElapsedMs.value = 0
 })
 watch(routeMap, (route) => {
   if (
@@ -505,6 +567,7 @@ const notFound = computed(() => !isLoading.value && !isError.value && !activity.
       <ActivityPrivacyAlerts :activity="activity" :current-user-id="currentUserId" />
 
       <ActivityGallery
+        ref="galleryRef"
         :points="showMap ? trackPoints : []"
         :activity-id="activity.id"
         :is-owner="isOwner"
@@ -515,6 +578,16 @@ const notFound = computed(() => !isLoading.value && !isError.value && !activity.
         :selected-split-number="selectedSplitNumber"
         @select-index="onMapSelectIndex"
         @select-split="onMapSelectSplit"
+      />
+
+      <ActivityReplay
+        v-if="showReplay && routeMap"
+        ref="replayRef"
+        :activity="activity"
+        :route="routeMap"
+        :units="units"
+        :driver="replayDriver"
+        @playhead="onReplayPlayhead"
       />
 
       <ActivityStreamChart

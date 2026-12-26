@@ -14,6 +14,7 @@ import leaflet, {
   polyline,
   tileLayer,
   Util,
+  type CircleMarker,
   type HeatLatLngTuple,
   type HeatLayer,
   type Layer,
@@ -32,6 +33,8 @@ import type {
   MapInstance,
   MapProvider,
   MapRenderOptions,
+  MapReplayPositionOptions,
+  MapReplayRoute,
   MapTrack,
 } from '@/composables/useMapProvider'
 
@@ -196,6 +199,9 @@ export function createLeafletMapProvider(config: LeafletMapProviderConfig = {}):
       const map = baseMap(target, interactive)
 
       let overlays: Layer[] = []
+      let replayLayers: Layer[] = []
+      let replayMarker: CircleMarker | null = null
+      let currentReplayRoute: MapReplayRoute | null = null
       let currentTrack: MapTrack = options.track
 
       /** Re-fits the viewport to a track's bounds (or the world when empty). */
@@ -205,6 +211,33 @@ export function createLeafletMapProvider(config: LeafletMapProviderConfig = {}):
           map.fitBounds(bounds, { padding: [24, 24] })
         } else {
           map.setView([0, 0], 2)
+        }
+      }
+
+      /** Draws the replay travelled/remaining lines on top of the base route. */
+      const drawReplayRoute = (): void => {
+        for (const layer of replayLayers) {
+          map.removeLayer(layer)
+        }
+        replayLayers = []
+        if (!currentReplayRoute) {
+          return
+        }
+        for (const run of currentReplayRoute.remaining) {
+          if (run.length >= 2) {
+            replayLayers.push(
+              polyline(toLatLngs(run), {
+                color: trackColor,
+                weight: 4,
+                opacity: 0.35,
+              }).addTo(map),
+            )
+          }
+        }
+        for (const run of currentReplayRoute.travelled) {
+          if (run.length >= 2) {
+            replayLayers.push(polyline(toLatLngs(run), { color: trackColor, weight: 6 }).addTo(map))
+          }
         }
       }
 
@@ -225,6 +258,7 @@ export function createLeafletMapProvider(config: LeafletMapProviderConfig = {}):
         if (track.finish) {
           overlays.push(emphasisMarker(track.finish, FINISH_MARKER_COLOR).addTo(map))
         }
+        drawReplayRoute()
 
         fit(track)
       }
@@ -237,6 +271,36 @@ export function createLeafletMapProvider(config: LeafletMapProviderConfig = {}):
         },
         recenter(): void {
           fit(currentTrack)
+        },
+        setReplayRoute(route: MapReplayRoute | null): void {
+          currentReplayRoute = route
+          drawReplayRoute()
+        },
+        setReplayPosition(
+          point: GeoPoint | null,
+          positionOptions?: MapReplayPositionOptions,
+        ): void {
+          if (!point) {
+            if (replayMarker) {
+              map.removeLayer(replayMarker)
+              replayMarker = null
+            }
+            return
+          }
+          if (replayMarker) {
+            replayMarker.setLatLng([point.lat, point.lng])
+          } else {
+            replayMarker = circleMarker([point.lat, point.lng], {
+              radius: 8,
+              color: '#ffffff',
+              weight: 3,
+              fillColor: trackColor,
+              fillOpacity: 1,
+            }).addTo(map)
+          }
+          if (positionOptions?.follow) {
+            map.panTo([point.lat, point.lng], { animate: Boolean(positionOptions.animate) })
+          }
         },
         destroy(): void {
           map.remove()

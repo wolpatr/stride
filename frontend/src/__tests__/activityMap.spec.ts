@@ -157,6 +157,51 @@ describe('ActivityMap', () => {
     expect(wrapper.text()).not.toContain(i18n.global.t('activities.map.styleError'))
   })
 
+  it('forwards replay route and playhead updates to the map provider', async () => {
+    const instance = {
+      update: vi.fn<(next: MapRenderOptions) => void>(),
+      recenter: vi.fn<() => void>(),
+      setReplayRoute: vi.fn<(route: unknown) => void>(),
+      setReplayPosition: vi.fn<(point: unknown, options?: unknown) => void>(),
+      destroy: vi.fn<() => void>(),
+    }
+    const provider: MapProvider = {
+      name: 'maplibre',
+      mount: vi.fn<MapProvider['mount']>(() => instance),
+      mountHeatmap: vi.fn<MapProvider['mountHeatmap']>(),
+    }
+    loadProvider.mockResolvedValue({ provider, fallback: false })
+    const wrapper = mount(ActivityMap, {
+      props: {
+        points: route.samples.map((sample) => ({ lat: sample.lat, lng: sample.lng })),
+        route,
+        activity: makeActivity(),
+        units: 'metric',
+      },
+      global: { plugins: [i18n] },
+    })
+    await flushPromises()
+
+    const replayRoute = {
+      travelled: [[{ lat: 38.7, lng: -9.1 }]],
+      remaining: [
+        [
+          { lat: 38.7, lng: -9.1 },
+          { lat: 38.71, lng: -9.1 },
+        ],
+      ],
+    }
+    wrapper.vm.setReplayRoute(replayRoute)
+    expect(instance.setReplayRoute).toHaveBeenCalledWith(replayRoute)
+    wrapper.vm.setReplayPosition({ lat: 38.705, lng: -9.1 }, { follow: true, animate: false })
+    expect(instance.setReplayPosition).toHaveBeenCalledWith(
+      { lat: 38.705, lng: -9.1 },
+      { follow: true, animate: false },
+    )
+    const mountOptions = vi.mocked(provider.mount).mock.calls[0]?.[1]
+    expect(mountOptions?.labels?.replay).toBe(i18n.global.t('activities.replay.marker'))
+  })
+
   it('shows the fallback notice when the provider reports no WebGL', async () => {
     loadProvider.mockResolvedValue({ provider: makeFakeProvider(), fallback: true })
     const wrapper = mount(ActivityMap, {

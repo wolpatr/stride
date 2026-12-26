@@ -1,10 +1,15 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch, type ComponentPublicInstance } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RouterLink, type RouteLocationRaw } from 'vue-router'
 import { ChevronLeft, ChevronRight, Trash2, X } from '@lucide/vue'
 
-import type { GeoPoint, MapActivityRoute } from '@/composables/useMapProvider'
+import type {
+  GeoPoint,
+  MapActivityRoute,
+  MapReplayPositionOptions,
+  MapReplayRoute,
+} from '@/composables/useMapProvider'
 import type { Activity, ActivityMedia } from '@/features/activities/types'
 import type { Units } from '@/features/activities/utils/format'
 
@@ -80,6 +85,24 @@ const emit = defineEmits<{
 
 const { t } = useI18n()
 const toasts = useToasts()
+const mapRef = ref<InstanceType<typeof ActivityMap> | null>(null)
+
+/** Keeps the single lead map instance regardless of the carousel's v-for ref handling. */
+function bindMap(el: Element | ComponentPublicInstance | null): void {
+  mapRef.value = (el as InstanceType<typeof ActivityMap> | null) ?? null
+}
+
+/** Forwards the replay route to the lead map, when one is mounted. */
+function setReplayRoute(route: MapReplayRoute | null): void {
+  mapRef.value?.setReplayRoute?.(route)
+}
+
+/** Forwards the replay playhead marker to the lead map, when one is mounted. */
+function setReplayPosition(point: GeoPoint | null, options?: MapReplayPositionOptions): void {
+  mapRef.value?.setReplayPosition?.(point, options)
+}
+
+defineExpose({ setReplayRoute, setReplayPosition })
 
 const { data: media } = useActivityMediaQuery(() => props.activityId)
 const deleteMutation = useDeleteActivityMediaMutation(() => props.activityId)
@@ -212,6 +235,7 @@ async function confirmDelete(): Promise<void> {
       >
         <ActivityMap
           v-if="slide.kind === 'map'"
+          :ref="bindMap"
           :points="points"
           :route="route"
           :activity="activity"

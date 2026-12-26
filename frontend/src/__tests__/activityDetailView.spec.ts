@@ -220,6 +220,40 @@ describe('ActivityDetailView', () => {
       expect(gallery.props('selectedSplitNumber')).toBeNull()
     })
 
+    it('seeks the replay playhead from chart scrubbing and syncs charts/split from the playhead', async () => {
+      const wrapper = await mountWithRoute()
+      await flushPromises()
+      await nextTick()
+      await vi.waitFor(() =>
+        expect(wrapper.find('[data-testid="activity-replay"]').exists()).toBe(true),
+      )
+      const replay = wrapper.find('[data-testid="activity-replay"]')
+      const range = replay.find('input[type="range"]')
+      await range.setValue('1200000')
+      await flushPromises()
+      await nextTick()
+
+      const charts = wrapper.findAllComponents(ActivityStreamChart)
+      const splitsChart = charts.find((chart) => chart.props('render')?.kind === 'bar')
+      const elevationChart = charts.find(
+        (chart) => chart.props('title') === i18n.global.t('activities.streams.elevation'),
+      )
+      const gallery = wrapper.findComponent(ActivityGallery)
+
+      expect(splitsChart!.props('selectedIndex')).toBe(1)
+      expect(elevationChart!.props('selectedX')).toBeCloseTo(2, 6)
+      expect(gallery.props('selectedSplitNumber')).toBe(2)
+      expect(replay.text()).toContain('20:00')
+
+      elevationChart!.vm.$emit('select-x', 3)
+      await flushPromises()
+      await nextTick()
+
+      expect(replay.text()).toContain('30:00')
+      expect(elevationChart!.props('selectedX')).toBeCloseTo(3, 6)
+      expect(splitsChart!.props('selectedIndex')).toBeNull()
+    })
+
     it.each(['distance', 'time'] as const)(
       'places the elevation crosshair at the selected split on the %s basis',
       async (basis) => {

@@ -28,6 +28,18 @@ export const ROUTE_SOURCE_IDS = {
   gradient: 'stride-route-gradient',
 } as const
 
+/** GeoJSON source ids of the replay route layers. */
+export const REPLAY_SOURCE_IDS = {
+  travelled: 'stride-replay-travelled',
+  remaining: 'stride-replay-remaining',
+} as const
+
+/** Layer ids of the replay route layers, in draw order. */
+export const REPLAY_LAYER_IDS = {
+  remaining: 'stride-replay-remaining',
+  travelled: 'stride-replay-travelled',
+} as const
+
 /** Symbol image id of the direction chevron. */
 export const CHEVRON_IMAGE_ID = 'stride-route-chevron'
 
@@ -104,6 +116,63 @@ export function buildRouteLineFeatures(
         geometry: { type: 'LineString', coordinates: toCoordinates(segment) },
       })),
   }
+}
+
+/**
+ * Builds LineString features for contiguous replay route runs.
+ *
+ * @param runs - Contiguous point runs (travelled or remaining).
+ * @returns The feature collection with one feature per run of at least two points.
+ */
+export function buildReplayLineFeatures(
+  runs: readonly GeoPoint[][],
+): FeatureCollection<LineString> {
+  return {
+    type: 'FeatureCollection',
+    features: runs
+      .filter((run) => run.length >= 2)
+      .map((run) => ({
+        type: 'Feature',
+        properties: {},
+        geometry: { type: 'LineString', coordinates: toCoordinates(run) },
+      })),
+  }
+}
+
+/**
+ * Builds the replay route layers: the remaining route muted below the highlighted travelled route.
+ *
+ * @param colors - Colours for the travelled and remaining lines.
+ * @returns The replay layer specifications.
+ */
+export function buildReplayLayers(colors: {
+  travelled: string
+  remaining: string
+}): LayerSpecification[] {
+  return [
+    {
+      id: REPLAY_LAYER_IDS.remaining,
+      type: 'line',
+      source: REPLAY_SOURCE_IDS.remaining,
+      layout: { 'line-join': 'round', 'line-cap': 'round' },
+      paint: {
+        'line-color': colors.remaining,
+        'line-opacity': 0.35,
+        'line-width': ['interpolate', ['linear'], ['zoom'], 10, 2.5, 14, 4.5, 16, 6],
+      },
+    },
+    {
+      id: REPLAY_LAYER_IDS.travelled,
+      type: 'line',
+      source: REPLAY_SOURCE_IDS.travelled,
+      layout: { 'line-join': 'round', 'line-cap': 'round' },
+      paint: {
+        'line-color': colors.travelled,
+        'line-opacity': 1,
+        'line-width': ['interpolate', ['linear'], ['zoom'], 10, 3.5, 14, 6, 16, 8],
+      },
+    },
+  ]
 }
 
 /** Builds the gradient LineString features, one per contiguous bin run. */
