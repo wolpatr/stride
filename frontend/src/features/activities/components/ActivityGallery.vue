@@ -104,7 +104,12 @@ function setReplayPosition(point: GeoPoint | null, options?: MapReplayPositionOp
   mapRef.value?.setReplayPosition?.(point, options)
 }
 
-defineExpose({ setReplayRoute, setReplayPosition })
+/** Re-fits the lead map to the whole route when replay is disengaged. */
+function recenter(): void {
+  mapRef.value?.recenter()
+}
+
+defineExpose({ setReplayRoute, setReplayPosition, recenter })
 
 const { data: media } = useActivityMediaQuery(() => props.activityId)
 const deleteMutation = useDeleteActivityMediaMutation(() => props.activityId)

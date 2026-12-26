@@ -23,7 +23,7 @@ import {
   setReplaySpeed,
   toggleReplay,
 } from '@/features/activities/utils/replay'
-import { makeActivity } from './fixtures/activity'
+import { activityUuid, makeActivity } from './fixtures/activity'
 
 const UNIT_TEXT: Partial<Record<UnitKey, string>> = {
   km: 'km',
@@ -220,7 +220,21 @@ describe('replay route geometry and sync helpers', () => {
 
   it('keeps later pause-separated segments wholly remaining when the playhead is interpolated', () => {
     const route = replayRoute()
-    const geometry = buildReplayGeometry({ samples: route.samples, breaks: [0, 2] }, 5000)
+    const samples = [
+      ...route.samples,
+      {
+        lat: 3,
+        lng: 6,
+        offsetMs: 30_000,
+        distance: 3000,
+        chartDistance: 3000,
+        elevation: 40,
+        speed: 8,
+        pace: 0.1,
+        heartRate: 150,
+      },
+    ]
+    const geometry = buildReplayGeometry({ samples, breaks: [0, 2] }, 5000)
     expect(geometry.travelled).toEqual([
       [
         { lat: 0, lng: 0 },
@@ -231,6 +245,10 @@ describe('replay route geometry and sync helpers', () => {
       [
         { lat: 0.5, lng: 1 },
         { lat: 1, lng: 2 },
+      ],
+      [
+        { lat: 2, lng: 4 },
+        { lat: 3, lng: 6 },
       ],
     ])
   })
@@ -311,6 +329,7 @@ describe('ActivityReplay controls', () => {
     return {
       setPosition: vi.fn<ReplayMapDriver['setPosition']>(),
       setRoute: vi.fn<ReplayMapDriver['setRoute']>(),
+      recenter: vi.fn<ReplayMapDriver['recenter']>(),
     }
   }
 
@@ -352,14 +371,25 @@ describe('ActivityReplay controls', () => {
     const wrapper = mountReplay(driver)
     await flushPromises()
 
+    expect(driver.setPosition).not.toHaveBeenCalled()
+    expect(driver.setRoute).not.toHaveBeenCalled()
+
+    const play = wrapper.find(`button[aria-label="${i18n.global.t('activities.replay.play')}"]`)
+    await play.trigger('click')
     expect(driver.setPosition).toHaveBeenCalledWith(
       { lat: 0, lng: 0 },
       expect.objectContaining({ follow: true }),
     )
-    expect(driver.setRoute).toHaveBeenCalled()
-
-    const play = wrapper.find(`button[aria-label="${i18n.global.t('activities.replay.play')}"]`)
-    await play.trigger('click')
+    expect(driver.setRoute).toHaveBeenCalledWith({
+      travelled: [],
+      remaining: [
+        [
+          { lat: 0, lng: 0 },
+          { lat: 1, lng: 2 },
+          { lat: 2, lng: 4 },
+        ],
+      ],
+    })
     expect(
       wrapper.find(`button[aria-label="${i18n.global.t('activities.replay.pause')}"]`).exists(),
     ).toBe(true)
@@ -465,6 +495,67 @@ describe('ActivityReplay controls', () => {
     )
   })
 
+  it('keeps the map idle on mount, route changes and reduced-motion toggles until engaged', async () => {
+    const driver = makeDriver()
+    const wrapper = mountReplay(driver)
+    await flushPromises()
+
+    expect(driver.setPosition).not.toHaveBeenCalled()
+    expect(driver.setRoute).not.toHaveBeenCalled()
+    expect(driver.recenter).not.toHaveBeenCalled()
+
+    await wrapper.setProps({ route: replayRoute() })
+    await flushPromises()
+    expect(driver.setPosition).not.toHaveBeenCalled()
+    expect(driver.setRoute).not.toHaveBeenCalled()
+
+    await wrapper.find('input[type="range"]').setValue('12000')
+    expect(driver.setPosition).toHaveBeenLastCalledWith(
+      { lat: 1.2, lng: 2.4 },
+      expect.objectContaining({ follow: true }),
+    )
+    expect(driver.setRoute).toHaveBeenLastCalledWith({
+      travelled: [
+        [
+          { lat: 0, lng: 0 },
+          { lat: 1, lng: 2 },
+          { lat: 1.2, lng: 2.4 },
+        ],
+      ],
+      remaining: [
+        [
+          { lat: 1.2, lng: 2.4 },
+          { lat: 2, lng: 4 },
+        ],
+      ],
+    })
+  })
+
+  it('returns the map to the idle fitted view when the activity changes or replay unmounts', async () => {
+    const driver = makeDriver()
+    const wrapper = mountReplay(driver)
+    await flushPromises()
+    await wrapper.find('input[type="range"]').setValue('12000')
+    expect(driver.setRoute).toHaveBeenLastCalledWith(expect.anything())
+
+    await wrapper.setProps({
+      activity: makeActivity({ id: activityUuid(2) }),
+      route: replayRoute(),
+    })
+    await flushPromises()
+    expect(driver.setRoute).toHaveBeenLastCalledWith(null)
+    expect(driver.setPosition).toHaveBeenLastCalledWith(null)
+    expect(driver.recenter).toHaveBeenCalled()
+    expect((wrapper.find('input[type="range"]').element as HTMLInputElement).value).toBe('0')
+
+    await wrapper.find('input[type="range"]').setValue('10000')
+    const recenterCalls = vi.mocked(driver.recenter).mock.calls.length
+    wrapper.unmount()
+    expect(driver.setRoute).toHaveBeenLastCalledWith(null)
+    expect(driver.setPosition).toHaveBeenLastCalledWith(null)
+    expect(driver.recenter).toHaveBeenCalledTimes(recenterCalls + 1)
+  })
+
   it('pauses playback when the tab becomes hidden and exposes accessible labels', async () => {
     const driver = makeDriver()
     const wrapper = mountReplay(driver)
@@ -501,10 +592,11 @@ describe('ActivityReplay controls', () => {
     const wrapper = mountReplay(driver)
     await flushPromises()
 
-    expect(driver.setPosition).toHaveBeenLastCalledWith({ lat: 0, lng: 0 }, expect.anything())
+    expect(driver.setPosition).not.toHaveBeenCalled()
     await wrapper
       .find(`button[aria-label="${i18n.global.t('activities.replay.play')}"]`)
       .trigger('click')
+    expect(driver.setPosition).toHaveBeenLastCalledWith({ lat: 0, lng: 0 }, expect.anything())
     runFrame(0)
     clock = 500
     runFrame(500)

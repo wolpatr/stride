@@ -82,6 +82,8 @@ export interface ReplayMapDriver {
   setPosition(point: GeoPoint | null, options?: MapReplayPositionOptions): void
   /** Replaces (or clears) the travelled/remaining replay route on the map. */
   setRoute(route: MapReplayRoute | null): void
+  /** Re-fits the camera to the whole route when replay is disengaged. */
+  recenter(): void
 }
 
 /** Callback source of a playhead update: replay controls/playback or an external chart/map seek. */

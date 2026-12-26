@@ -176,6 +176,7 @@ const replayRef = ref<{
 const replayDriver: ReplayMapDriver = {
   setPosition: (point, options) => galleryRef.value?.setReplayPosition(point, options),
   setRoute: (route) => galleryRef.value?.setReplayRoute(route),
+  recenter: () => galleryRef.value?.recenter(),
 }
 const showReplay = computed(
   () =>

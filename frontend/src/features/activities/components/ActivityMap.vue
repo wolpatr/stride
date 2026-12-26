@@ -230,12 +230,12 @@ function setReplayPosition(point: GeoPoint | null, options?: MapReplayPositionOp
   instance?.setReplayPosition?.(point, options)
 }
 
-defineExpose({ setReplayRoute, setReplayPosition })
-
 /** Re-fits the map to the whole track after the user has panned or zoomed. */
 function recenter(): void {
   instance?.recenter()
 }
+
+defineExpose({ setReplayRoute, setReplayPosition, recenter })
 
 /** Reloads the page after a lost rendering context. */
 function reloadPage(): void {

@@ -76,6 +76,7 @@ let lastTimestamp: number | null = null
 let lastSyncTimestamp = 0
 let lastPositionSample = -1
 let lastPoint: GeoPoint | null = null
+let engaged = false
 
 const located = computed(() =>
   locateReplaySample(props.route.samples, displayElapsedMs.value, props.route.breaks),
@@ -97,6 +98,9 @@ function nowMs(): number {
 
 /** Pushes the current replay position and travelled/remaining route to the map driver. */
 function renderMap(elapsedMs: number, force = false): void {
+  if (!engaged) {
+    return
+  }
   const sample = locateReplaySample(props.route.samples, elapsedMs, props.route.breaks)
   if (!sample) {
     return
@@ -112,6 +116,30 @@ function renderMap(elapsedMs: number, force = false): void {
     props.driver?.setRoute(buildReplayGeometry(props.route, elapsedMs, position))
   }
   lastPositionSample = sample.index
+}
+
+/** Resets playback state to the start while keeping the requested speed. */
+function resetPlayback(): void {
+  stopLoop()
+  durationMs.value = replayDurationMs(props.route.samples)
+  state = setReplaySpeed(createReplayState(durationMs.value), speed.value)
+  playing.value = false
+  displayElapsedMs.value = 0
+  lastPositionSample = -1
+  lastPoint = null
+}
+
+/** Clears the replay overlay and returns the map to its idle fitted view. */
+function disengage(): void {
+  if (!engaged) {
+    return
+  }
+  engaged = false
+  lastPositionSample = -1
+  lastPoint = null
+  props.driver?.setRoute(null)
+  props.driver?.setPosition(null)
+  props.driver?.recenter()
 }
 
 /** Updates the reactive display/HUD and emits a playhead update. */
@@ -177,14 +205,18 @@ function togglePlay(): void {
   state = state.playing ? pauseReplay(state) : playReplay(state)
   playing.value = state.playing
   if (state.playing) {
-    if (state.elapsedMs === 0 && displayElapsedMs.value > 0) {
-      renderMap(0, true)
-      syncPlayhead(0, 'user', true)
+    const wasEngaged = engaged
+    engaged = true
+    if (!wasEngaged || (state.elapsedMs === 0 && displayElapsedMs.value > 0)) {
+      renderMap(state.elapsedMs, true)
+      syncPlayhead(state.elapsedMs, 'user', true)
     }
     startLoop()
   } else {
     stopLoop()
-    syncPlayhead(state.elapsedMs, 'user', true)
+    if (engaged) {
+      syncPlayhead(state.elapsedMs, 'user', true)
+    }
   }
 }
 
@@ -201,6 +233,7 @@ function pause(): void {
 
 /** Seeks the playhead to a time, from controls/playback or an external chart/map seek. */
 function seekToElapsed(elapsedMs: number, source: ReplaySeekSource = 'user'): void {
+  engaged = true
   state = seekReplay(state, elapsedMs)
   if (state.playing) {
     lastTimestamp = null
@@ -242,7 +275,7 @@ function onScrubberInput(event: Event): void {
 
 /** Recentres the camera on the current playhead position. */
 function recenter(): void {
-  if (!lastPoint) {
+  if (!engaged || !lastPoint) {
     return
   }
   props.driver?.setPosition(lastPoint, { follow: true, animate: !reduceMotion.value })
@@ -278,15 +311,19 @@ function onVisibilityChange(): void {
 }
 
 watch(
+  () => props.activity.id,
+  () => {
+    disengage()
+    resetPlayback()
+  },
+)
+watch(
   () => props.route,
   () => {
-    stopLoop()
-    durationMs.value = replayDurationMs(props.route.samples)
-    state = setReplaySpeed(createReplayState(durationMs.value), speed.value)
-    playing.value = false
-    displayElapsedMs.value = 0
-    lastPositionSample = -1
-    renderMap(0, true)
+    resetPlayback()
+    if (engaged) {
+      renderMap(0, true)
+    }
   },
 )
 watch(reduceMotion, () => {
@@ -295,14 +332,12 @@ watch(reduceMotion, () => {
 
 onMounted(() => {
   document.addEventListener('visibilitychange', onVisibilityChange)
-  renderMap(state.elapsedMs, true)
 })
 
 onBeforeUnmount(() => {
   stopLoop()
   document.removeEventListener('visibilitychange', onVisibilityChange)
-  props.driver?.setPosition(null)
-  props.driver?.setRoute(null)
+  disengage()
 })
 
 defineExpose({
