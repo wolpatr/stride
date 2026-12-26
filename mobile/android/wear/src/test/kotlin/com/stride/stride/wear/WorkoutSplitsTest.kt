@@ -87,6 +87,35 @@ class WorkoutSplitsTest {
         }
 
     @Test
+    fun aTimeSplitUsesTheProjectedMovingTime() =
+        runTest {
+            phoneSettings.splitIntervals = """{"run":{"unit":"time","timeSeconds":60}}"""
+            val platform = FakePlatform { BASE_TIME + testScheduler.currentTime }
+            val recorder = recorder(this, platform)
+            recorder.start(WatchActivityType.RUN)
+            runCurrent()
+            advanceTimeBy(110_000)
+            // Health Services counted only 50 s of moving time by now.
+            gateway.registered!!.onUpdate(
+                ExerciseSnapshot(
+                    GatewayExerciseState.ACTIVE,
+                    distanceTotalMeters = 300.0,
+                    activeDurationMillis = 50_000,
+                    activeDurationAtMillis = BASE_TIME + 110_000,
+                ),
+            )
+            assertEquals(0, platform.splitVibrations)
+
+            advanceTimeBy(10_000)
+            gateway.registered!!.onUpdate(active(500.0))
+
+            assertEquals(1, platform.splitVibrations)
+            val alert = (recorder.state.value.card as WorkoutCard.Split).alert as WatchSplitAlert.Time
+            assertEquals(1, alert.splitIndex)
+            assertEquals(500.0, alert.splitMeters, 1e-6)
+        }
+
+    @Test
     fun aPausedWorkoutAlertsNoSplitAndItsPauseIsNotPartOfTheSplit() =
         runTest {
             val platform = FakePlatform { BASE_TIME + testScheduler.currentTime }

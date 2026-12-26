@@ -508,6 +508,47 @@ class WorkoutScreensTest {
     }
 
     @Test
+    fun theMetricsPageShowsTheProjectedMovingTime() {
+        val now = System.currentTimeMillis()
+        val start = now - 200_000
+        val recording = WatchRecording("s", WatchActivityType.RUN, start).paused(start + 60_000)
+        showActive(
+            activeState().copy(
+                recording = recording,
+                activeDurationMillis = 40_000,
+                activeDurationAtMillis = start + 50_000,
+            ),
+        )
+
+        compose.onNode(hasText("00:50")).assertExists()
+        compose.onNode(hasText("01:00")).assertDoesNotExist()
+    }
+
+    @Test
+    fun theLapsPageShowsTheRunningLapInProjectedMovingTime() {
+        val now = System.currentTimeMillis()
+        val start = now - 200_000
+        val recording =
+            WatchRecording("s", WatchActivityType.RUN, start)
+                .paused(start + 60_000)
+                .copy(laps = listOf(LapMarkData("2027-01-15T08:02:05.000Z", 40, 400.0)))
+        showActive(
+            activeState().copy(
+                recording = recording,
+                distanceMeters = 700.0,
+                activeDurationMillis = 40_000,
+                activeDurationAtMillis = start + 50_000,
+            ),
+        )
+
+        compose.onRoot().performTouchInput { swipeLeft() }
+
+        compose.onNode(hasText(string(R.string.lap_title, 2))).assertIsDisplayed()
+        compose.onNode(hasText("00:10")).assertIsDisplayed()
+        compose.onNode(hasText("00:20")).assertDoesNotExist()
+    }
+
+    @Test
     fun theLapsPageShowsTheRunningLapAndTheLastOne() {
         val start = System.currentTimeMillis() - 200_000
         val recording =

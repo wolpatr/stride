@@ -30,13 +30,6 @@ internal class WorkoutSession(
     var recording: WatchRecording? = null
         private set
 
-    /** The moving time of Health Services' latest active-duration checkpoint; null before the first. */
-    var activeDurationMillis: Long? = null
-        private set
-
-    /** When that checkpoint was made, in epoch milliseconds. */
-    private var activeDurationAtMillis: Long? = null
-
     /** The distance last handed to the writer, so an unchanged one is not saved again. */
     private var persistedDistance: Double? = null
 
@@ -51,7 +44,6 @@ internal class WorkoutSession(
     ) {
         recording = newRecording
         track.reset(savedPoints, savedHeartRate)
-        resetActiveDuration()
         persistedDistance = newRecording.lastDistanceMeters
         shownMetrics = null
         state.update {
@@ -73,9 +65,9 @@ internal class WorkoutSession(
     fun detach() {
         recording = null
         track.reset()
-        resetActiveDuration()
         persistedDistance = null
         shownMetrics = null
+        state.update { it.copy(activeDurationMillis = null, activeDurationAtMillis = null) }
     }
 
     /** Keeps Health Services' active-duration checkpoint: [durationMillis] of moving time at [atMillis]. */
@@ -83,13 +75,7 @@ internal class WorkoutSession(
         durationMillis: Long,
         atMillis: Long?,
     ) {
-        activeDurationMillis = durationMillis
-        activeDurationAtMillis = atMillis
-    }
-
-    private fun resetActiveDuration() {
-        activeDurationMillis = null
-        activeDurationAtMillis = null
+        state.update { it.copy(activeDurationMillis = durationMillis, activeDurationAtMillis = atMillis) }
     }
 
     /**
@@ -101,21 +87,11 @@ internal class WorkoutSession(
      */
     fun movingSeconds(nowMillis: Long): Int = (movingMillis(nowMillis) / 1000).toInt()
 
-    /**
-     * The whole moving milliseconds of the workout at [nowMillis]: the latest
-     * checkpoint's duration plus the time the clock ran since it (a pause
-     * after the checkpoint does not count), or the recording's own clock
-     * before the first checkpoint.
-     */
+    /** The whole moving milliseconds of the workout at [nowMillis]. */
     fun movingMillis(nowMillis: Long): Long {
         val current = recording ?: return 0
-        val checkpoint = activeDurationMillis
-        val checkpointAt = activeDurationAtMillis
-        return if (checkpoint != null && checkpointAt != null) {
-            checkpoint + current.activeMillisBetween(checkpointAt, nowMillis)
-        } else {
-            current.elapsedMillis(nowMillis)
-        }
+        val value = state.value
+        return projectedMovingMillis(current, value.activeDurationMillis, value.activeDurationAtMillis, nowMillis)
     }
 
     /**
@@ -165,7 +141,7 @@ internal class WorkoutSession(
     fun trackSplits(nowMillis: Long): WatchSplitAlert? {
         val current = recording ?: return null
         val tracker = current.splits ?: return null
-        val (next, alert) = tracker.update(state.value.distanceMeters ?: 0.0, current.elapsedMillis(nowMillis) / 1000.0)
+        val (next, alert) = tracker.update(state.value.distanceMeters ?: 0.0, movingMillis(nowMillis) / 1000.0)
         val updated = current.copy(splits = next)
         recording = updated
         if (alert != null) {
@@ -223,7 +199,13 @@ internal class WorkoutSession(
         val current = recording ?: return null
         val value = state.value
         return RecordingStatus(
-            activeMillis = current.elapsedMillis(platform.nowMillis()),
+            activeMillis =
+                projectedMovingMillis(
+                    current,
+                    value.activeDurationMillis,
+                    value.activeDurationAtMillis,
+                    platform.nowMillis(),
+                ),
             paused = current.isPaused,
             distanceMeters = value.distanceMeters,
             heartRateBpm = value.heartRateBpm,

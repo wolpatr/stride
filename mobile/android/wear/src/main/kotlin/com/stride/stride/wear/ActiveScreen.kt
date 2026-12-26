@@ -167,7 +167,7 @@ private fun MetricsPage(
     ending: Boolean,
 ) {
     val now = rememberNow(ambient)
-    val elapsed = WorkoutFormat.duration(state.recording?.elapsedMillis(now) ?: 0)
+    val elapsed = WorkoutFormat.duration(state.movingMillis(now))
     val resources = LocalResources.current
     val imperial = imperialUnits()
     ScrollingScreen { spec ->
@@ -247,7 +247,7 @@ private fun LapsPage(
 ) {
     val now = rememberNow(ambient)
     val recording = state.recording ?: return
-    val end = LapEnd((recording.elapsedMillis(now) / 1000).toInt(), state.distanceMeters)
+    val end = LapEnd((state.movingMillis(now) / 1000).toInt(), state.distanceMeters)
     val laps = watchLaps(recording.laps, end)
     val lap = laps.last()
     val resources = LocalResources.current

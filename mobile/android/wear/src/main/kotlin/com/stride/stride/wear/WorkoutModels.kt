@@ -46,6 +46,10 @@ data class WorkoutUiState(
     val phase: WorkoutPhase = WorkoutPhase.Idle,
     val activityType: WatchActivityType? = null,
     val recording: WatchRecording? = null,
+    /** The moving time of Health Services' latest active-duration checkpoint; null before the first. */
+    val activeDurationMillis: Long? = null,
+    /** When that checkpoint was made, in epoch milliseconds. */
+    val activeDurationAtMillis: Long? = null,
     val distanceMeters: Double? = null,
     val heartRateBpm: Int? = null,
     /** The last speed reported; the screens show it through [shownSpeed]. */
@@ -60,6 +64,32 @@ data class WorkoutUiState(
     /** The split just closed or lap just marked, shown on the active screen for [WorkoutRecorder.CARD_MILLIS]. */
     val card: WorkoutCard? = null,
 )
+
+/**
+ * The whole moving milliseconds of [recording] at [nowMillis]: the latest
+ * Health Services checkpoint's [activeDurationMillis] plus the time the clock
+ * ran since [activeDurationAtMillis] (a pause after the checkpoint does not
+ * count), or the recording's own clock before the first checkpoint. Every
+ * moving-time consumer projects the same way so live display, laps, splits,
+ * notification and summary agree.
+ */
+internal fun projectedMovingMillis(
+    recording: WatchRecording?,
+    activeDurationMillis: Long?,
+    activeDurationAtMillis: Long?,
+    nowMillis: Long,
+): Long {
+    if (recording == null) return 0
+    return if (activeDurationMillis != null && activeDurationAtMillis != null) {
+        activeDurationMillis + recording.activeMillisBetween(activeDurationAtMillis, nowMillis)
+    } else {
+        recording.elapsedMillis(nowMillis)
+    }
+}
+
+/** The whole moving milliseconds of the workout at [nowMillis]. */
+internal fun WorkoutUiState.movingMillis(nowMillis: Long): Long =
+    projectedMovingMillis(recording, activeDurationMillis, activeDurationAtMillis, nowMillis)
 
 /** A card the active screen shows in place of the metrics for a few seconds. */
 sealed interface WorkoutCard {

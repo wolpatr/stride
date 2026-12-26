@@ -580,6 +580,32 @@ class WorkoutRecorderTest {
         }
 
     @Test
+    fun theOngoingActivityStopwatchProjectsTheLatestCheckpoint() =
+        runTest {
+            val platform = FakePlatform { BASE_TIME + testScheduler.currentTime }
+            val recorder = recorder(this, platform)
+            recorder.start(WatchActivityType.RUN)
+            runCurrent()
+            advanceTimeBy(110_000)
+            gateway.registered!!.onUpdate(
+                ExerciseSnapshot(
+                    GatewayExerciseState.ACTIVE,
+                    activeDurationMillis = 100_400,
+                    activeDurationAtMillis = BASE_TIME + 110_000,
+                ),
+            )
+            advanceTimeBy(5_000)
+            gateway.registered!!.onUpdate(
+                ExerciseSnapshot(
+                    GatewayExerciseState.ACTIVE,
+                    heartRates = listOf(HeartRateSample(130, BASE_TIME + 115_000)),
+                ),
+            )
+
+            assertEquals(105_400L, platform.lastStatus?.activeMillis)
+        }
+
+    @Test
     fun metricsReachTheOngoingActivityOnlyWhenTheShownValuesChange() =
         runTest {
             val platform = FakePlatform { BASE_TIME + testScheduler.currentTime }
