@@ -64,6 +64,22 @@ _HEADER_RE = re.compile(
     re.VERBOSE,
 )
 
+# Pipeline-generated commits (review, documentation, CI fixes) use the
+# ``no-mistakes(<scope>): <description>`` header. They are accepted alongside
+# Conventional Commits headers while human commits and PR titles keep the
+# strict ``<type>(<scope>)!: <description>`` check.
+_PIPELINE_HEADER_RE = re.compile(
+    r"""
+    ^
+    no-mistakes
+    \((?P<scope>[^)]+)\)
+    :\ 
+    (?P<description>.+?)
+    \s*$
+    """,
+    re.VERBOSE,
+)
+
 
 def _validate_message(message: str) -> list[str]:
     """Return a list of validation errors for ``message`` (empty if valid)."""
@@ -74,6 +90,9 @@ def _validate_message(message: str) -> list[str]:
 
     if not header.strip():
         return ["message is empty"]
+
+    if _PIPELINE_HEADER_RE.match(header) is not None:
+        return errors
 
     match = _HEADER_RE.match(header)
     if match is None:
