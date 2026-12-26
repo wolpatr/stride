@@ -200,7 +200,7 @@ void main() {
     });
 
     test(
-      'deleteAll removes every GPX file and leaves the active log',
+      'deleteAll removes every GPX file and the active log',
       () async {
         final first = await storage.write(
           id: 'activity_1',
@@ -220,7 +220,7 @@ void main() {
 
         expect(await storage.exists(first), isFalse);
         expect(await storage.exists(second), isFalse);
-        expect(active.existsSync(), isTrue);
+        expect(active.existsSync(), isFalse);
       },
     );
 

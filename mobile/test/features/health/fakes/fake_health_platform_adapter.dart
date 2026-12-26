@@ -31,6 +31,9 @@ class FakeHealthPlatformAdapter implements HealthPlatformAdapter {
   /// Returned by [workoutChangesSince], by token; a missing token throws.
   Map<String, HealthWorkoutChanges> changesByToken = {};
 
+  /// Awaited by [readWorkouts] when set, to hold a read in flight.
+  Future<void>? readWorkoutsGate;
+
   bool backgroundReadAccess = true;
 
   /// What [requestBackgroundReadAccess] grants.
@@ -88,6 +91,7 @@ class FakeHealthPlatformAdapter implements HealthPlatformAdapter {
     final declinedBefore = historyDeclinedBefore;
     _historyAccessDeclined =
         declinedBefore != null && start.isBefore(declinedBefore);
+    if (readWorkoutsGate case final gate?) await gate;
     if (readWorkoutsError case final error?) throw error;
     final List<HealthWorkout> page;
     if (workoutPages.isNotEmpty) {

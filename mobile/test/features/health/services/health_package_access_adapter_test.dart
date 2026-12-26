@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:health/health.dart';
@@ -122,6 +124,22 @@ void main() {
       expect(healthConnect.requestCount, 1);
     });
 
+    test('overlapping requests await one platform request', () async {
+      final gate = Completer<void>();
+      final healthConnect = _FakeHealthConnect()..requestGate = gate.future;
+      final adapter = adapterFor(healthConnect);
+
+      final first = adapter.request();
+      final second = adapter.request();
+      await pumpEventQueue();
+      expect(healthConnect.requestCount, 1);
+
+      gate.complete();
+      await Future.wait([first, second]);
+
+      expect(healthConnect.requestCount, 1);
+    });
+
     test('needs a request until every requested permission is held', () async {
       final missing = _FakeHealthConnect(
         requested: {_readExercise, _readRoutes},
@@ -165,6 +183,7 @@ class _FakeHealthConnect extends HealthConnectAccessChannel {
   final Set<String> requested;
   final Set<String> granted;
   int requestCount = 0;
+  Future<void>? requestGate;
 
   @override
   Future<HealthConnectPermissions> status() async =>
@@ -173,6 +192,7 @@ class _FakeHealthConnect extends HealthConnectAccessChannel {
   @override
   Future<HealthConnectPermissions> request() async {
     requestCount++;
+    if (requestGate case final gate?) await gate;
     return status();
   }
 }

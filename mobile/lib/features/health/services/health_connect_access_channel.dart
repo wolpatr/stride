@@ -52,9 +52,12 @@ class HealthConnectAccessChannel {
       _call(HealthConnectAccessChannelContract.permissionStatus);
 
   /// Shows Health Connect's permission screen for what is not granted yet;
-  /// Health Connect shows nothing after the user declined twice. While the
-  /// screen is already showing for another caller, replies [status]: that
-  /// request asks for the same set.
+  /// Health Connect shows nothing after the user declined twice.
+  ///
+  /// A request made while another screen is already showing has no completed
+  /// answer to report: it fails with a transient
+  /// [AppErrorCode.healthUnavailable] so callers do not treat it as a finished
+  /// request.
   ///
   /// Throws like [status].
   Future<HealthConnectPermissions> request() async {
@@ -65,7 +68,11 @@ class HealthConnectAccessChannel {
       if (cause is PlatformException &&
           cause.code ==
               HealthConnectAccessChannelContract.errorRequestInProgress) {
-        return status();
+        throw AppException(
+          AppErrorCode.healthUnavailable,
+          cause: e,
+          isTransient: true,
+        );
       }
       rethrow;
     }

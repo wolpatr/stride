@@ -150,17 +150,17 @@ class LocalActivityFileStorage {
     }
   }
 
-  /// Deletes every stored activity file, and any staging file a killed write
-  /// left.
+  /// Deletes every stored activity file, any staging file a killed write
+  /// left, and the recorder's active-session log.
   ///
-  /// The directory itself goes, so nothing of a track survives; the next
-  /// write creates it again. The recorder's active-session log beside it is
-  /// left alone.
+  /// The whole activity-records directory goes, so nothing of a track
+  /// survives or can be recovered; the next write creates it again.
   Future<void> deleteAll() async {
     try {
-      final directory = await _directory();
-      if (await directory.exists()) {
-        await directory.delete(recursive: true);
+      final supportDirectory = await _supportDirectoryProvider();
+      final root = activityStorageRoot(supportDirectory);
+      if (await root.exists()) {
+        await root.delete(recursive: true);
       }
     } catch (error) {
       throw AppException(AppErrorCode.activityLocalDeleteFailed, cause: error);

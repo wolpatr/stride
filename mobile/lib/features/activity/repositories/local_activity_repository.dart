@@ -140,7 +140,8 @@ class LocalActivityRepository {
     await _store.delete(id);
   }
 
-  /// Deletes every record and every activity file.
+  /// Deletes every record, every activity file and any recorder active-session
+  /// log.
   ///
   /// The records go first: an activity file left by a failed file delete is no
   /// longer listed anywhere, whereas a record left without its file would

@@ -73,20 +73,22 @@ void main() {
     );
   });
 
-  test('a request while another shows replies the status', () async {
+  test('a request while another shows is a transient failure', () async {
+    final calls = <String>[];
     messenger.setMockMethodCallHandler(channel, (call) async {
-      if (call.method == 'requestPermissions') {
-        throw PlatformException(code: 'REQUEST_IN_PROGRESS');
-      }
-      return {
-        'requested': ['a'],
-        'granted': ['a'],
-      };
+      calls.add(call.method);
+      throw PlatformException(code: 'REQUEST_IN_PROGRESS');
     });
 
-    final reply = await const HealthConnectAccessChannel().request();
-
-    expect(reply.granted, {'a'});
+    await expectLater(
+      const HealthConnectAccessChannel().request(),
+      throwsA(
+        isA<AppException>()
+            .having((e) => e.code, 'code', AppErrorCode.healthUnavailable)
+            .having((e) => e.isTransient, 'isTransient', isTrue),
+      ),
+    );
+    expect(calls, ['requestPermissions']);
   });
 
   test('a refused request is reported as denied', () async {

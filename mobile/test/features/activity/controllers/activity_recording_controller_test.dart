@@ -220,6 +220,29 @@ void main() {
         expect(controller.selectedActivityType, ActivityType.run);
       });
 
+      test('reports a recording in progress while recovery runs', () async {
+        final started = Completer<void>();
+        final gate = Completer<void>();
+        final controller = createTestRecordingController(
+          recordingService: ActivityRecordingService(
+            recorder: _GatedRecoveryRecorder(started: started, gate: gate),
+            locationService: LocationService(
+              platformAdapter: RecordingLocationPlatformAdapter(),
+            ),
+          ),
+        );
+        addTearDown(controller.dispose);
+
+        final recovery = controller.recoverActiveRecording();
+        await started.future;
+        expect(controller.hasRecordingInProgress, isTrue);
+
+        gate.complete();
+        await recovery;
+
+        expect(controller.hasRecordingInProgress, isFalse);
+      });
+
       test('recovers a paused session and selected activity type', () async {
         final store = InMemoryActiveActivityStore();
         store.session = _activeSession(ActiveActivityStatus.paused);
@@ -565,6 +588,21 @@ void main() {
         expect(repository.writeCount, 1);
         expect(await repository.list(), hasLength(1));
         expect(controller.state.status, ActivityRecordingStatus.completed);
+      });
+
+      test('reports a recording in progress while it finalizes', () async {
+        final fixture = await stoppedWithBlockedWrite();
+        final controller = fixture.controller;
+        final repository = fixture.repository;
+
+        final stopping = controller.stop();
+        await repository.writeStarted.future;
+        expect(controller.hasRecordingInProgress, isTrue);
+
+        repository.gate.complete();
+        await stopping;
+
+        expect(controller.hasRecordingInProgress, isFalse);
       });
     });
 
@@ -1495,6 +1533,20 @@ class _InertActivityLocationRecorder implements ActivityLocationRecorder {
 
   @override
   Future<void> dispose() async {}
+}
+
+class _GatedRecoveryRecorder extends _InertActivityLocationRecorder {
+  _GatedRecoveryRecorder({required this.started, required this.gate});
+
+  final Completer<void> started;
+  final Completer<void> gate;
+
+  @override
+  Future<ActiveActivitySession?> recoverActiveSession() async {
+    started.complete();
+    await gate.future;
+    return null;
+  }
 }
 
 class _DeleteFileThrowingRepository extends LocalActivityRepository {

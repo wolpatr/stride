@@ -95,10 +95,11 @@ class HealthAutoSyncService {
   ///
   /// Called after sign-out, so the profile that just signed out is passed as
   /// [signedOutProfileId]: its settings may exist without any import. Runs
-  /// behind any automatic pass in progress, so a pass cannot store an import
-  /// after the delete.
+  /// behind any automatic pass and any manual import in progress, so neither
+  /// can store an import after the delete.
   Future<void> deleteLocalData({required String? signedOutProfileId}) {
     return _queue.run(() async {
+      await _syncService.waitForPending();
       final profileIds = {
         ...await _importRepository.listProfileIds(),
         ?signedOutProfileId,

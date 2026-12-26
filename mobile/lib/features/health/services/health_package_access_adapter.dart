@@ -24,6 +24,7 @@ class HealthPackageAccessAdapter implements HealthAccessAdapter {
   final HealthConnectAccessChannel _healthConnect;
   final TargetPlatform Function() _targetPlatform;
   Future<void>? _configureOnce;
+  Future<void>? _requestOnce;
 
   bool get _isAndroid => _targetPlatform() == TargetPlatform.android;
 
@@ -60,7 +61,11 @@ class HealthPackageAccessAdapter implements HealthAccessAdapter {
   }
 
   @override
-  Future<void> request() async {
+  Future<void> request() {
+    return _requestOnce ??= _request().whenComplete(() => _requestOnce = null);
+  }
+
+  Future<void> _request() async {
     if (_isAndroid) {
       await _healthConnect.request();
       return;

@@ -504,6 +504,9 @@ class HealthSyncService {
     }
   }
 
+  /// Completes once every operation queued before this call has settled.
+  Future<void> waitForPending() => _serialize(() async {});
+
   Future<T> _serialize<T>(Future<T> Function() operation) =>
       _queue.run(operation);
 }

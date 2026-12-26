@@ -145,9 +145,12 @@ void main() {
     );
   }
 
-  HealthAutoSyncService makeService({bool healthSyncEnabled = true}) {
+  HealthAutoSyncService makeService({
+    bool healthSyncEnabled = true,
+    HealthSyncService? sync,
+  }) {
     return HealthAutoSyncService(
-      syncService: syncService,
+      syncService: sync ?? syncService,
       adapter: adapter,
       background: background,
       settings: settings,
@@ -642,6 +645,36 @@ void main() {
       expect(await importStore.listProfileIds(), isEmpty);
       expect(background.scheduled, [false]);
     });
+
+    test(
+      'waits for a manual import in progress before forgetting data',
+      () async {
+        final gate = Completer<void>();
+        adapter
+          ..workouts = [makeWorkout('w1')]
+          ..readWorkoutsGate = gate.future;
+        final localService = makeService();
+        addTearDown(localService.dispose);
+
+        final import = syncService.importAll();
+        while (adapter.readWorkoutsCallCount == 0) {
+          await pumpEventQueue();
+        }
+        final deleting = localService
+            .deleteLocalData(signedOutProfileId: profile.id)
+            .then((_) => localActivities.deleteAll());
+
+        gate.complete();
+        await import;
+        await deleting;
+
+        expect(
+          await importStore.isImported(profileId: profile.id, sourceId: 'w1'),
+          isFalse,
+        );
+        expect(await localActivities.count(), 0);
+      },
+    );
   });
 
   group('syncInBackground', () {

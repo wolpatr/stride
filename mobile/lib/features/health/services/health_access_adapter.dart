@@ -22,9 +22,10 @@ abstract interface class HealthAccessAdapter {
 
   /// Asks for everything the app reads and writes, in one request.
   ///
-  /// Throws [AppException]: [AppErrorCode.healthUnavailable] when the health
-  /// platform cannot be reached, and otherwise the code a failed read would
-  /// have.
+  /// Concurrent requests share one platform request. Throws [AppException]:
+  /// [AppErrorCode.healthUnavailable] when the health platform cannot be
+  /// reached or a request is already in progress, and otherwise the code a
+  /// failed read would have.
   Future<void> request();
 }
 

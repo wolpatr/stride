@@ -90,6 +90,20 @@ class ActivityRecordingController extends SafeNotifier {
 
   ActivityRecordingState get state => _state;
 
+  /// Whether a recording is active, stopping, being finalized or recovered,
+  /// or stopped and recoverable, so deleting the local data now would miss
+  /// the track it is about to store.
+  bool get hasRecordingInProgress {
+    final current = _state;
+    return current.isActive ||
+        current.status == ActivityRecordingStatus.stopping ||
+        current.canRecover ||
+        (current.status == ActivityRecordingStatus.completed &&
+            current.localActivityId == null) ||
+        _activeFinalize != null ||
+        _activeRecovery != null;
+  }
+
   ActivityType get selectedActivityType => _selectedActivityType;
 
   /// Whether the large stats replace the map; idle starts on the map.
