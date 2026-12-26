@@ -11,7 +11,7 @@
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
     "build-only": "vite build",
-    "type-check": "vue-tsc --build",
+    "type-check": "node --max-old-space-size=1536 node_modules/vue-tsc/bin/vue-tsc.js --build tsconfig.node.json && node --max-old-space-size=1536 node_modules/vue-tsc/bin/vue-tsc.js --build tsconfig.app.json && node --max-old-space-size=1536 node_modules/vue-tsc/bin/vue-tsc.js --build tsconfig.vitest.json",
     "lint": "run-s lint:oxlint lint:eslint",
     "lint:oxlint": "oxlint . --fix",
     "lint:eslint": "eslint . --fix --cache",
