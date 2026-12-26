@@ -290,11 +290,6 @@ final class HealthBackgroundSync {
             project: nil,
             allowHeadlessExecution: true
         )
-        guard engine.run(withEntrypoint: Self.entrypoint) else {
-            Self.log.error("The headless engine did not start")
-            finishRun(id: id, succeeded: false)
-            return
-        }
         GeneratedPluginRegistrant.register(with: engine)
         let syncChannel = HealthBackgroundSyncChannel(
             setScheduled: { [weak self] scheduled in
@@ -315,6 +310,11 @@ final class HealthBackgroundSync {
         let changesChannel = HealthWorkoutChangesChannel(healthStore: healthStore)
         changesChannel.register(with: engine.binaryMessenger)
         headless = (engine, [syncChannel, heartRateChannel, changesChannel])
+        guard engine.run(withEntrypoint: Self.entrypoint) else {
+            Self.log.error("The headless engine did not start")
+            finishRun(id: id, succeeded: false)
+            return
+        }
     }
 
     private func finishRun(id: Int, succeeded: Bool) {

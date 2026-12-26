@@ -272,14 +272,18 @@ class SignInFlow {
     }
     switch (data['next_step']) {
       case 'mfa':
-        pending.challenge = _MfaChallenge(
-          ApiResponse.requiredString(data, 'mfa_challenge'),
-        );
+        pending
+          ..challenge = _MfaChallenge(
+            ApiResponse.requiredString(data, 'mfa_challenge'),
+          )
+          ..retryable = true;
         return AuthResult.mfa(mfaMethods: _stringList(data['methods']));
       case 'password_change':
-        pending.challenge = _PasswordChangeChallenge(
-          ApiResponse.requiredString(data, 'password_change_challenge'),
-        );
+        pending
+          ..challenge = _PasswordChangeChallenge(
+            ApiResponse.requiredString(data, 'password_change_challenge'),
+          )
+          ..retryable = true;
         return const AuthResult.passwordChange();
       case 'exchange':
         final sessionId = ApiResponse.requiredString(data, 'session_id');
@@ -366,9 +370,9 @@ class _PendingSignIn {
   String? verifier;
   _Challenge? challenge;
 
-  /// Whether a failed step answer can be retried. Turns false once the
-  /// sign-in moves past its challenges (exchange or tokens), where a failure
-  /// leaves nothing to retry.
+  /// Whether a failed step answer can be retried. False while a one-time
+  /// exchange or token save is in flight, where a failure leaves nothing to
+  /// retry; true while an MFA or password-change challenge is pending.
   bool retryable = true;
 }
 
