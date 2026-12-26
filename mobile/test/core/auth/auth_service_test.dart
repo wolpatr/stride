@@ -492,6 +492,98 @@ void main() {
       expect((await _readSession(storage))?.accessToken, 'access-1');
     });
 
+    test(
+      'a wrong MFA code after a password exchange keeps the step for another try',
+      () async {
+        final storage = SecureStorageService();
+        var attempts = 0;
+        final service = AuthService(
+          storage: storage,
+          httpClient: _signInServer(
+            sessionTokens: (_) => http.Response(
+              '{"next_step":"mfa","mfa_challenge":"challenge-1",'
+              '"methods":["totp"]}',
+              200,
+            ),
+            mfaVerify: (request) {
+              attempts++;
+              expect(jsonDecode(request.body), {
+                'mfa_challenge': 'challenge-1',
+                'mfa_code': attempts == 1 ? '000000' : '123456',
+              });
+              if (attempts == 1) {
+                return http.Response('{"detail":"Invalid code"}', 400);
+              }
+              return http.Response(_tokensStep(), 200);
+            },
+          ),
+        );
+
+        final first = await service.login(
+          'joao',
+          'secret',
+          serverUrl: 'https://example.test',
+        );
+        expect(first.step, SignInStep.mfa);
+
+        await expectLater(
+          service.verifyMfa('000000'),
+          throwsA(_hasCode(AppErrorCode.mfaVerificationFailed)),
+        );
+        final result = await service.verifyMfa('123456');
+
+        expect(result.step, SignInStep.signedIn);
+        expect(attempts, 2);
+        expect((await _readSession(storage))?.accessToken, 'access-1');
+      },
+    );
+
+    test(
+      'a refused password change after a password exchange keeps the step',
+      () async {
+        final storage = SecureStorageService();
+        var attempts = 0;
+        final service = AuthService(
+          storage: storage,
+          httpClient: _signInServer(
+            sessionTokens: (_) => http.Response(
+              '{"next_step":"password_change",'
+              '"password_change_challenge":"change-1"}',
+              200,
+            ),
+            passwordChange: (request) {
+              attempts++;
+              final body = jsonDecode(request.body) as Map;
+              expect(body['password_change_challenge'], 'change-1');
+              if (attempts == 1) {
+                expect(body['password'], 'short');
+                return http.Response('{"detail":"Password is too short"}', 422);
+              }
+              expect(body['password'], 'a much better password');
+              return http.Response(_tokensStep(), 200);
+            },
+          ),
+        );
+
+        final first = await service.login(
+          'joao',
+          'secret',
+          serverUrl: 'https://example.test',
+        );
+        expect(first.step, SignInStep.passwordChange);
+
+        await expectLater(
+          service.changePassword('short'),
+          throwsA(_hasCode(AppErrorCode.passwordChangeFailed)),
+        );
+        final result = await service.changePassword('a much better password');
+
+        expect(result.step, SignInStep.signedIn);
+        expect(attempts, 2);
+        expect((await _readSession(storage))?.accessToken, 'access-1');
+      },
+    );
+
     test('sends the stored device id on every sign-in request', () async {
       final storage = SecureStorageService();
       await storage.setDeviceId('https://example.test', _deviceId);
@@ -1375,6 +1467,7 @@ TypeMatcher<AppException> _hasCode(AppErrorCode code) =>
 MockClient _signInServer({
   String origin = 'https://example.test',
   http.Response Function(http.Request request)? login,
+  http.Response Function(http.Request request)? sessionTokens,
   http.Response Function(http.Request request)? mfaVerify,
   http.Response Function(http.Request request)? passwordChange,
 }) {
@@ -1392,7 +1485,9 @@ MockClient _signInServer({
       return passwordChange(request);
     }
     if (path == endpoints.sessionTokensEndpoint('session-1')) {
-      return http.Response(_tokensStep(), 200);
+      return (sessionTokens ?? (_) => http.Response(_tokensStep(), 200))(
+        request,
+      );
     }
     if (path == endpoints.profileEndpoint) {
       return http.Response('{"id":"$_uuid"}', 200);
