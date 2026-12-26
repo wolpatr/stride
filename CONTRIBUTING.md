@@ -31,6 +31,8 @@ PRs that are too large to review efficiently will be asked to be split before th
 - **Python 3.15+**
 - **uv** (installed globally) — see [docs.astral.sh/uv](https://docs.astral.sh/uv/)
 - **Hatch** is included as a dev dependency — run `cd backend && uv sync` once to install it
+- **Flutter 3.50.3** (Dart 3.14.3) for the mobile app in `mobile/`, plus the Android SDK/JDK 17
+  or macOS/Xcode needed for native builds; see [`mobile/README.md`](mobile/README.md)
 
 ## How to Contribute
  
@@ -101,10 +103,11 @@ PRs that are too large to review efficiently will be asked to be split before th
 5. **Validate changes before pushing:**
    - **Backend:** `cd backend && uv run hatch run validate` (or any individual script from `[tool.hatch.envs.default.scripts]` in `pyproject.toml`)
    - **Frontend:** `cd frontend && npm run format:check && npm run lint:check && npm run type-check`
+   - **Mobile:** `cd mobile && flutter pub get && flutter gen-l10n && dart format --output=none --set-exit-if-changed . && flutter analyze && flutter test` (run locally; the repository's CI currently runs the backend and frontend checks)
 
    `uv run hatch run validate` runs lint, format, test, and typecheck sequentially in one command, which `uv run` alone does not yet offer. See `pyproject.toml` for the full list of available scripts.
 
-   CI will enforce these checks on all PRs.
+   CI will enforce the backend and frontend checks on all PRs.
 
 6. **Push and open a PR** against the `main` branch, filling in the PR template completely. The PR title must also follow the rules above — the *Conventional Commits* workflow validates it on every edit.
 
