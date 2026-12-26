@@ -253,7 +253,7 @@ The interactive activity map loads its external **Vector style URL** directly in
 
 Stride loads map data from the browser and on the server, and those paths treat the URLs and the API key differently:
 
-- **Maps in the browser** use the vector style URL for the activity map and, for the heatmap and the activity map's no-WebGL2 fallback, the tile URL as each is saved. Both URLs are part of the public server settings, which can be read without signing in, and the browser sends them to the provider. Anything written in a URL, including a key, is therefore visible to anyone who can reach the server. The vector style URL has no API key field.
+- **Maps in the browser** use the vector style URL for the activity map and, for the heatmap and the activity map's fallback when WebGL2 is unavailable or the map cannot load, the tile URL as each is saved. Both URLs are part of the public server settings, which can be read without signing in, and the browser sends them to the provider. Anything written in a URL, including a key, is therefore visible to anyone who can reach the server. The vector style URL has no API key field.
 - **Map thumbnails** are rendered by the backend. It uses the tile URL and, if set, the **Tile server API key** field. The key is stored encrypted and is never sent to the browser, not even to the settings page: the field stays empty after saving, and leaving it empty keeps the stored key.
 
 How the backend sends the key for thumbnails:
