@@ -64,7 +64,7 @@ import {
   chartBases,
   extractTrackPoints,
 } from '@/features/activities/utils/streams'
-import { replayChartX } from '@/features/activities/utils/replay'
+import { currentSplitIndex, replayChartX } from '@/features/activities/utils/replay'
 import { isUuid } from '@/utils/validation'
 
 // The replay experience is a separate chunk, only loaded on an activity detail page that has a route.
@@ -246,10 +246,14 @@ function onElevationSelectX(x: number | null): void {
   }
 }
 
-/** Selects a route sample from the map, clearing any split selection. */
+/** Selects a route sample from the map, clearing any split selection and seeking replay to it. */
 function onMapSelectIndex(index: number | null): void {
   selectedSampleIndex.value = index
   selectedSplitIndex.value = null
+  const sample = index === null ? undefined : routeMap.value?.samples[index]
+  if (sample) {
+    replayRef.value?.seekToElapsed(sample.offsetMs, 'external')
+  }
 }
 
 /** Selects the split of a clicked split marker. */
@@ -305,6 +309,11 @@ watch(activityId, () => {
   replayElapsedMs.value = 0
 })
 watch(routeMap, (route) => {
+  if (replayEngaged.value) {
+    replayElapsedMs.value = 0
+    selectedSampleIndex.value = route && route.samples.length > 0 ? 0 : null
+    selectedSplitIndex.value = route ? currentSplitIndex(route, 0) : null
+  }
   if (
     selectedSampleIndex.value !== null &&
     (!route || selectedSampleIndex.value >= route.samples.length)

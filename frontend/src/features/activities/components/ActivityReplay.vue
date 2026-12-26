@@ -75,7 +75,6 @@ let rafId: number | null = null
 let lastTimestamp: number | null = null
 let lastSyncTimestamp = 0
 let lastPositionSample = -1
-let lastGeometrySample = -1
 let lastPoint: GeoPoint | null = null
 
 const located = computed(() =>
@@ -110,12 +109,9 @@ function renderMap(elapsedMs: number, force = false): void {
   const sampleChanged = sample.index !== lastPositionSample
   if (force || !reduced || sampleChanged) {
     props.driver?.setPosition(position, { follow: follow.value, animate: false })
-  }
-  if (force || sample.index !== lastGeometrySample) {
     props.driver?.setRoute(buildReplayGeometry(props.route, elapsedMs, position))
   }
   lastPositionSample = sample.index
-  lastGeometrySample = sample.index
 }
 
 /** Updates the reactive display/HUD and emits a playhead update. */
@@ -286,11 +282,10 @@ watch(
   () => {
     stopLoop()
     durationMs.value = replayDurationMs(props.route.samples)
-    state = createReplayState(durationMs.value)
+    state = setReplaySpeed(createReplayState(durationMs.value), speed.value)
     playing.value = false
     displayElapsedMs.value = 0
     lastPositionSample = -1
-    lastGeometrySample = -1
     renderMap(0, true)
   },
 )

@@ -1,11 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const tileLayerSpy = vi.hoisted(() => vi.fn<typeof import('leaflet').tileLayer>())
+const polylineSpy = vi.hoisted(() => vi.fn<typeof import('leaflet').polyline>())
 
 vi.mock('leaflet', async (importOriginal) => {
   const actual = await importOriginal<typeof import('leaflet')>()
   tileLayerSpy.mockImplementation(actual.tileLayer)
-  return { ...actual, tileLayer: tileLayerSpy }
+  polylineSpy.mockImplementation(actual.polyline)
+  return { ...actual, tileLayer: tileLayerSpy, polyline: polylineSpy }
 })
 
 import type { MapViewport } from '@/composables/useMapProvider'
@@ -95,6 +97,35 @@ describe('createLeafletMapProvider', () => {
       expect.any(String),
       expect.objectContaining({ referrerPolicy: 'strict-origin-when-cross-origin' }),
     )
+  })
+
+  it('hides the base route while a replay route is active and restores it when cleared', () => {
+    polylineSpy.mockClear()
+    const provider = createLeafletMapProvider()
+    const instance = provider.mount(document.createElement('div'), {
+      track: {
+        points: [
+          { lat: 0, lng: 0 },
+          { lat: 1, lng: 1 },
+        ],
+      },
+    })
+    const base = polylineSpy.mock.results[0]?.value
+
+    instance.setReplayRoute?.({
+      travelled: [],
+      remaining: [
+        [
+          { lat: 0, lng: 0 },
+          { lat: 1, lng: 1 },
+        ],
+      ],
+    })
+    expect(base?.options.opacity).toBe(0)
+
+    instance.setReplayRoute?.(null)
+    expect(base?.options.opacity).toBe(1)
+    instance.destroy()
   })
 })
 

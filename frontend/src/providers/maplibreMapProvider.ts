@@ -409,13 +409,17 @@ export function createMapLibreMapProvider(config: MapLibreMapProviderConfig = {}
             map.setLayoutProperty(layerId, 'visibility', replayActive ? 'visible' : 'none')
           }
         }
-        if (!replayActive && map.getLayer(ROUTE_LAYER_IDS.gradient)) {
-          const gradient = current.metric ? currentRoute?.gradients[current.metric] : undefined
-          map.setLayoutProperty(
-            ROUTE_LAYER_IDS.gradient,
-            'visibility',
-            gradient && gradient.segments.length > 0 ? 'visible' : 'none',
-          )
+        if (map.getLayer(ROUTE_LAYER_IDS.gradient)) {
+          if (replayActive) {
+            map.setLayoutProperty(ROUTE_LAYER_IDS.gradient, 'visibility', 'none')
+          } else {
+            const gradient = current.metric ? currentRoute?.gradients[current.metric] : undefined
+            map.setLayoutProperty(
+              ROUTE_LAYER_IDS.gradient,
+              'visibility',
+              gradient && gradient.segments.length > 0 ? 'visible' : 'none',
+            )
+          }
         }
       }
 

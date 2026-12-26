@@ -218,6 +218,23 @@ describe('replay route geometry and sync helpers', () => {
     expect(atEnd.remaining).toEqual([])
   })
 
+  it('keeps later pause-separated segments wholly remaining when the playhead is interpolated', () => {
+    const route = replayRoute()
+    const geometry = buildReplayGeometry({ samples: route.samples, breaks: [0, 2] }, 5000)
+    expect(geometry.travelled).toEqual([
+      [
+        { lat: 0, lng: 0 },
+        { lat: 0.5, lng: 1 },
+      ],
+    ])
+    expect(geometry.remaining).toEqual([
+      [
+        { lat: 0.5, lng: 1 },
+        { lat: 1, lng: 2 },
+      ],
+    ])
+  })
+
   it('finds the current split and chart x for the playhead', () => {
     const route = replayRoute()
     expect(currentSplitIndex(route, 0)).toBe(0)
@@ -354,6 +371,21 @@ describe('ActivityReplay controls', () => {
       expect.objectContaining({ lat: 0.1 }),
       expect.objectContaining({ follow: true, animate: false }),
     )
+    expect(driver.setRoute).toHaveBeenLastCalledWith({
+      travelled: [
+        [
+          { lat: 0, lng: 0 },
+          { lat: 0.1, lng: 0.2 },
+        ],
+      ],
+      remaining: [
+        [
+          { lat: 0.1, lng: 0.2 },
+          { lat: 1, lng: 2 },
+          { lat: 2, lng: 4 },
+        ],
+      ],
+    })
     expect(
       wrapper.emitted('playhead')?.[wrapper.emitted('playhead')!.length - 1]?.[0],
     ).toMatchObject({
@@ -403,6 +435,34 @@ describe('ActivityReplay controls', () => {
     expect(
       wrapper.find(`button[aria-label="${i18n.global.t('activities.replay.pause')}"]`).exists(),
     ).toBe(true)
+  })
+
+  it('keeps the selected speed and resets the playhead when the route changes', async () => {
+    const driver = makeDriver()
+    const wrapper = mountReplay(driver)
+    await flushPromises()
+
+    const double = wrapper
+      .findAll('button')
+      .find((button) => button.text() === '2x' && button.attributes('aria-pressed') === 'false')
+    await double!.trigger('click')
+    await wrapper.find('input[type="range"]').setValue('8000')
+
+    await wrapper.setProps({ route: replayRoute() })
+    await flushPromises()
+    expect((wrapper.find('input[type="range"]').element as HTMLInputElement).value).toBe('0')
+    expect(driver.setPosition).toHaveBeenLastCalledWith({ lat: 0, lng: 0 }, expect.anything())
+
+    await wrapper
+      .find(`button[aria-label="${i18n.global.t('activities.replay.play')}"]`)
+      .trigger('click')
+    runFrame(0)
+    clock = 1000
+    runFrame(1000)
+    expect(driver.setPosition).toHaveBeenLastCalledWith(
+      expect.objectContaining({ lat: 0.2 }),
+      expect.anything(),
+    )
   })
 
   it('pauses playback when the tab becomes hidden and exposes accessible labels', async () => {

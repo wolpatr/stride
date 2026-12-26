@@ -397,7 +397,7 @@ export function buildReplayGeometry(
       }
       return
     }
-    if (located.nextIndex <= start && located.ratio === 0) {
+    if (located.nextIndex <= start) {
       if (segmentPoints.length >= 2) {
         remaining.push(segmentPoints)
       }

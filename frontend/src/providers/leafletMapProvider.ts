@@ -199,6 +199,7 @@ export function createLeafletMapProvider(config: LeafletMapProviderConfig = {}):
       const map = baseMap(target, interactive)
 
       let overlays: Layer[] = []
+      let baseRoute: ReturnType<typeof polyline> | null = null
       let replayLayers: Layer[] = []
       let replayMarker: CircleMarker | null = null
       let currentReplayRoute: MapReplayRoute | null = null
@@ -220,6 +221,7 @@ export function createLeafletMapProvider(config: LeafletMapProviderConfig = {}):
           map.removeLayer(layer)
         }
         replayLayers = []
+        baseRoute?.setStyle({ opacity: currentReplayRoute ? 0 : 1 })
         if (!currentReplayRoute) {
           return
         }
@@ -247,10 +249,12 @@ export function createLeafletMapProvider(config: LeafletMapProviderConfig = {}):
           map.removeLayer(layer)
         }
         overlays = []
+        baseRoute = null
 
         const linePoints = toLatLngs(track.points)
         if (linePoints.length > 0) {
-          overlays.push(polyline(linePoints, { color: trackColor, weight: 4 }).addTo(map))
+          baseRoute = polyline(linePoints, { color: trackColor, weight: 4 }).addTo(map)
+          overlays.push(baseRoute)
         }
         if (track.start) {
           overlays.push(emphasisMarker(track.start, START_MARKER_COLOR).addTo(map))
