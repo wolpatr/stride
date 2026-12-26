@@ -65,6 +65,12 @@ _HEADER_RE = re.compile(
 )
 
 
+# The validation pipeline ("no-mistakes") creates commits with the header
+# ``no-mistakes(<scope>): <description>``. Treat that type as an alias for
+# ``chore`` scoped to ``no-mistakes`` so the rest of the rules stay strict.
+_PIPELINE_HEADER_RE = re.compile(r"^no-mistakes\([^)]+\):")
+
+
 def _validate_message(message: str) -> list[str]:
     """Return a list of validation errors for ``message`` (empty if valid)."""
     errors: list[str] = []
@@ -75,7 +81,8 @@ def _validate_message(message: str) -> list[str]:
     if not header.strip():
         return ["message is empty"]
 
-    match = _HEADER_RE.match(header)
+    normalized_header = _PIPELINE_HEADER_RE.sub("chore(no-mistakes):", header, count=1)
+    match = _HEADER_RE.match(normalized_header)
     if match is None:
         errors.append(
             "header does not match '<type>(<scope>)!: <description>' "
