@@ -519,7 +519,7 @@ void main() {
   );
 
   test(
-    'drops late handoffs arriving after sign-out deleted local data',
+    'drops late and accountless guest handoffs while signed out',
     () async {
       ConnectionProfile? signedIn = activeAccount;
       final queuedToHealth = <String>[];

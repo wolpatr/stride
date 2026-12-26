@@ -66,6 +66,13 @@ v3.0.
   OpenStreetMap tiles) is kept isolated and unchanged apart from the rename. Implementing
   the MapLibre map and replay parity is a separate follow-on task.
 
+### Known limitations
+
+- A watch workout recorded in guest mode (without an account signed in on the phone) and
+  received while the phone is signed out is acknowledged to the watch and dropped, not
+  held for the next sign-in. It is ingested only if an account is signed in when the
+  handoff arrives.
+
 ## Requirements
 
 - Flutter **3.50.3** (Dart 3.14.3), pinned by `.flutter-version`.

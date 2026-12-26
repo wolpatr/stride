@@ -39,7 +39,9 @@ class WatchSettings {
   /// The account signed in on the phone, `null` when none is. A watch
   /// workout keeps the one it started with, and the phone ingests it only
   /// while that same account is signed in, acknowledging and dropping it
-  /// otherwise (including a late delivery after sign-out deleted local data);
-  /// one started without an account goes to the next account that signs in.
+  /// otherwise (including a late delivery after sign-out deleted local data).
+  /// A workout started without an account is ingested for whichever account is
+  /// signed in when it arrives, and is acknowledged and dropped while signed
+  /// out.
   final ConnectionProfile? account;
 }

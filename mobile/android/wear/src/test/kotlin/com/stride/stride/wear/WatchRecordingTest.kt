@@ -309,8 +309,9 @@ class WatchRecordingTest {
         assertNull(WatchRecording.fromJson(JSONObject(recording.copy(account = null).toJson().toString()))?.account)
     }
 
-    // A recording saved before the account was kept belongs to none, so the
-    // phone gives it to the next account that signs in.
+    // A recording saved before the account was kept belongs to none; the
+    // phone ingests it for whichever account is signed in when it arrives,
+    // and acknowledges and drops it while signed out.
     @Test
     fun olderRecordingsHaveNoAccount() {
         val older = JSONObject().put("sessionId", "s").put("activityType", "run").put("startedAt", START)

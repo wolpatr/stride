@@ -130,7 +130,7 @@ void main() {
   }
 
   test(
-    'leaves a watch workout without an account to the next sign-in',
+    'stores a watch workout without an account as unowned by any profile',
     () async {
       final handoff = WatchSessionHandoff.fromJson(
         watchPayload('Wear OS hike with a pause'),

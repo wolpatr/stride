@@ -114,12 +114,13 @@ class WatchCompanionService {
   /// Drains every pending handoff, persisting each finished watch session as a
   /// local activity and acknowledging the ones that reached a terminal state.
   ///
-  /// A handoff is only ingested while its recorded account is the one signed
-  /// in on the phone; a recording without an account belongs to whoever is
+  /// A handoff is ingested only while its recorded account is the one signed
+  /// in on the phone, or when it has no recorded account and an account is
   /// signed in. A handoff for another account, or any handoff while signed out
-  /// (including after sign-out deleted the local data), is acknowledged and
-  /// dropped without being stored or queued to Health, so a late watch delivery
-  /// cannot restore deleted tracks.
+  /// (including an accountless guest recording and a late delivery after
+  /// sign-out deleted the local data), is acknowledged and dropped without
+  /// being stored or queued to Health, so a late watch delivery cannot restore
+  /// deleted tracks.
   ///
   /// Never throws: transport failures are reported as a breadcrumb and the
   /// handoffs stay queued for the next pass.
