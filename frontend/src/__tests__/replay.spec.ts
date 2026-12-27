@@ -570,6 +570,9 @@ describe('ActivityReplay controls', () => {
       .find(`button[aria-label="${i18n.global.t('activities.replay.play')}"]`)
       .trigger('click')
     expect(frames.size).toBe(1)
+    runFrame(clock)
+    clock = 16
+    runFrame(clock)
     Object.defineProperty(document, 'hidden', { configurable: true, value: true })
     document.dispatchEvent(new Event('visibilitychange'))
     await flushPromises()
@@ -579,6 +582,8 @@ describe('ActivityReplay controls', () => {
       wrapper.find(`button[aria-label="${i18n.global.t('activities.replay.play')}"]`).exists(),
     ).toBe(true)
     expect(frames.size).toBe(0)
+    const lastRoute = vi.mocked(driver.setRoute).mock.calls.at(-1)?.[0]
+    expect(lastRoute?.travelled[0]?.[1]?.lat).toBeCloseTo(0.0016, 6)
   })
 
   it('bounds route geometry rebuilds while keeping the playhead per frame on a long track', async () => {
@@ -628,6 +633,55 @@ describe('ActivityReplay controls', () => {
     expect(positionCalls).toBe(121)
     expect(routeCalls).toBeLessThanOrEqual(25)
     expect(routeCalls * 4).toBeLessThan(positionCalls)
+  })
+
+  it('flushes the final travelled geometry when playback reaches the end', async () => {
+    const driver = makeDriver()
+    const wrapper = mountReplay(driver)
+    await flushPromises()
+
+    const eightX = wrapper
+      .findAll('button')
+      .find((button) => button.text() === '8x' && button.attributes('aria-pressed') === 'false')
+    await eightX!.trigger('click')
+    await wrapper
+      .find(`button[aria-label="${i18n.global.t('activities.replay.play')}"]`)
+      .trigger('click')
+    for (let frame = 0; frame <= 157; frame += 1) {
+      clock = frame * 16
+      runFrame(clock)
+    }
+
+    expect(driver.setRoute).toHaveBeenLastCalledWith({
+      travelled: [
+        [
+          { lat: 0, lng: 0 },
+          { lat: 1, lng: 2 },
+          { lat: 2, lng: 4 },
+        ],
+      ],
+      remaining: [],
+    })
+  })
+
+  it('flushes pending geometry when playback pauses before the next throttle interval', async () => {
+    const driver = makeDriver()
+    const wrapper = mountReplay(driver)
+    await flushPromises()
+
+    await wrapper
+      .find(`button[aria-label="${i18n.global.t('activities.replay.play')}"]`)
+      .trigger('click')
+    runFrame(clock)
+    clock = 16
+    runFrame(clock)
+    await wrapper
+      .find(`button[aria-label="${i18n.global.t('activities.replay.pause')}"]`)
+      .trigger('click')
+
+    const lastRoute = vi.mocked(driver.setRoute).mock.calls.at(-1)?.[0]
+    expect(lastRoute?.travelled[0]?.[1]?.lat).toBeCloseTo(0.0016, 6)
+    expect(lastRoute?.remaining[0]?.[0]?.lat).toBeCloseTo(0.0016, 6)
   })
 
   it('steps the marker per sample and jumps the camera when reduced motion is on', async () => {

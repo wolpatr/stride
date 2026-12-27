@@ -191,7 +191,7 @@ function tick(timestamp: number): void {
   const delta = lastTimestamp === null ? 0 : timestamp - lastTimestamp
   lastTimestamp = timestamp
   state = advanceReplay(state, delta)
-  renderMap(state.elapsedMs)
+  renderMap(state.elapsedMs, !state.playing)
   if (state.playing) {
     syncPlayhead(state.elapsedMs, 'user')
     rafId = requestAnimationFrame(tick)
@@ -235,6 +235,7 @@ function togglePlay(): void {
   } else {
     stopLoop()
     if (engaged) {
+      renderMap(state.elapsedMs, true)
       syncPlayhead(state.elapsedMs, 'user', true)
     }
   }
@@ -248,6 +249,7 @@ function pause(): void {
   state = pauseReplay(state)
   playing.value = false
   stopLoop()
+  renderMap(state.elapsedMs, true)
   syncPlayhead(state.elapsedMs, 'user', true)
 }
 
