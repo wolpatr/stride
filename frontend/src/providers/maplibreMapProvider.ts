@@ -400,7 +400,11 @@ export function createMapLibreMapProvider(config: MapLibreMapProviderConfig = {}
       /** Shows the replay layers and hides the base/gradient layers while replay is active. */
       const applyReplayVisibility = (): void => {
         const replayActive = currentReplayRoute !== null
-        for (const layerId of [ROUTE_LAYER_IDS.base, ROUTE_LAYER_IDS.chevrons]) {
+        for (const layerId of [
+          ROUTE_LAYER_IDS.casing,
+          ROUTE_LAYER_IDS.base,
+          ROUTE_LAYER_IDS.chevrons,
+        ]) {
           if (map.getLayer(layerId)) {
             map.setLayoutProperty(layerId, 'visibility', replayActive ? 'none' : 'visible')
           }

@@ -361,7 +361,13 @@ export function toMapLibreBounds(
 export function isPointOnRoute(map: MapLibreMap, point: { x: number; y: number }): boolean {
   try {
     const features = map.queryRenderedFeatures([point.x, point.y], {
-      layers: [ROUTE_LAYER_IDS.casing, ROUTE_LAYER_IDS.base, ROUTE_LAYER_IDS.gradient],
+      layers: [
+        ROUTE_LAYER_IDS.casing,
+        ROUTE_LAYER_IDS.base,
+        ROUTE_LAYER_IDS.gradient,
+        REPLAY_LAYER_IDS.travelled,
+        REPLAY_LAYER_IDS.remaining,
+      ],
     })
     return features.length > 0
   } catch {

@@ -10,7 +10,6 @@ import i18n from '@/i18n'
 import ActivityReplay from '@/features/activities/components/ActivityReplay.vue'
 import {
   advanceReplay,
-  buildReplayGeometry,
   buildReplayHudRows,
   createReplayState,
   currentSplitIndex,
@@ -18,6 +17,7 @@ import {
   locateReplaySample,
   pauseReplay,
   playReplay,
+  prepareReplayGeometry,
   replayChartX,
   seekReplay,
   setReplaySpeed,
@@ -179,7 +179,8 @@ describe('replay playback state machine', () => {
 describe('replay route geometry and sync helpers', () => {
   it('splits the route into travelled and remaining runs, respecting breaks', () => {
     const route = replayRoute()
-    const atStart = buildReplayGeometry(route, 0)
+    const geometryFor = prepareReplayGeometry(route)
+    const atStart = geometryFor(0)
     expect(atStart.travelled).toEqual([])
     expect(atStart.remaining).toEqual([
       [
@@ -189,7 +190,7 @@ describe('replay route geometry and sync helpers', () => {
       ],
     ])
 
-    const mid = buildReplayGeometry(route, 5000)
+    const mid = geometryFor(5000)
     expect(mid.travelled).toEqual([
       [
         { lat: 0, lng: 0 },
@@ -204,7 +205,7 @@ describe('replay route geometry and sync helpers', () => {
       ],
     ])
 
-    const atEnd = buildReplayGeometry(route, 20_000)
+    const atEnd = geometryFor(20_000)
     expect(atEnd.travelled).toEqual([
       [
         { lat: 0, lng: 0 },
@@ -231,7 +232,7 @@ describe('replay route geometry and sync helpers', () => {
         heartRate: 150,
       },
     ]
-    const geometry = buildReplayGeometry({ samples, breaks: [0, 2] }, 5000)
+    const geometry = prepareReplayGeometry({ samples, breaks: [0, 2] })(5000)
     expect(geometry.travelled).toEqual([
       [
         { lat: 0, lng: 0 },
@@ -610,6 +611,10 @@ describe('ActivityReplay controls', () => {
     })
     await flushPromises()
 
+    const eightX = wrapper
+      .findAll('button')
+      .find((button) => button.text() === '8x' && button.attributes('aria-pressed') === 'false')
+    await eightX!.trigger('click')
     await wrapper
       .find(`button[aria-label="${i18n.global.t('activities.replay.play')}"]`)
       .trigger('click')

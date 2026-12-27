@@ -458,25 +458,6 @@ export function prepareReplayGeometry(
 }
 
 /**
- * Splits a route into contiguous travelled and remaining line runs at a replay time.
- *
- * Each returned run holds at least two points and respects pause breaks; the interpolated playhead
- * point closes the travelled run and opens the remaining run.
- *
- * @param route - The route model (samples and pause breaks).
- * @param elapsedMs - Replay time in milliseconds.
- * @param overridePoint - Optional position to use instead of the interpolated one (e.g. reduced motion).
- * @returns The travelled and remaining GeoJSON-ready point runs.
- */
-export function buildReplayGeometry(
-  route: Pick<MapActivityRoute, 'samples' | 'breaks'>,
-  elapsedMs: number,
-  overridePoint?: GeoPoint | null,
-): MapReplayRoute {
-  return prepareReplayGeometry(route)(elapsedMs, overridePoint)
-}
-
-/**
  * Finds the split being traversed at a replay time.
  *
  * @param route - The route model with splits in timeline order.

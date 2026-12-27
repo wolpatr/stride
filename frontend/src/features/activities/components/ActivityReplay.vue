@@ -79,7 +79,7 @@ let lastTimestamp: number | null = null
 let lastSyncTimestamp = 0
 let lastPositionSample = -1
 let lastGeometrySample = -1
-let lastGeometryBucket = -1
+let lastGeometryTimestamp = Number.NEGATIVE_INFINITY
 let lastPoint: GeoPoint | null = null
 let engaged = false
 
@@ -119,13 +119,16 @@ function renderMap(elapsedMs: number, force = false): void {
   if (force || !reduced || sampleChanged) {
     props.driver?.setPosition(position, { follow: follow.value, animate: false })
   }
-  const bucket = Math.floor(elapsedMs / GEOMETRY_BUCKET_MS)
-  const geometryChanged =
-    sample.index !== lastGeometrySample || (!reduced && bucket !== lastGeometryBucket)
-  if (force || geometryChanged) {
+  const now = nowMs()
+  const geometryDue =
+    force ||
+    (reduced
+      ? sample.index !== lastGeometrySample
+      : now - lastGeometryTimestamp >= GEOMETRY_BUCKET_MS)
+  if (geometryDue) {
     props.driver?.setRoute(geometryFor(elapsedMs, position))
     lastGeometrySample = sample.index
-    lastGeometryBucket = bucket
+    lastGeometryTimestamp = now
   }
   lastPositionSample = sample.index
 }
@@ -139,7 +142,7 @@ function resetPlayback(): void {
   displayElapsedMs.value = 0
   lastPositionSample = -1
   lastGeometrySample = -1
-  lastGeometryBucket = -1
+  lastGeometryTimestamp = Number.NEGATIVE_INFINITY
   lastPoint = null
   geometryFor = prepareReplayGeometry(props.route)
 }
@@ -152,7 +155,7 @@ function disengage(): void {
   engaged = false
   lastPositionSample = -1
   lastGeometrySample = -1
-  lastGeometryBucket = -1
+  lastGeometryTimestamp = Number.NEGATIVE_INFINITY
   lastPoint = null
   props.driver?.setRoute(null)
   props.driver?.setPosition(null)
