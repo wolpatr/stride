@@ -94,8 +94,11 @@ class _AppState extends State<App> with WidgetsBindingObserver {
       _retryingFreshInstall = false;
       _freshInstallBlocked = !wiped;
     });
-    if (wiped && _ownsSessionController) {
-      unawaited(_sessionController.initialize());
+    if (wiped) {
+      if (_ownsSessionController) {
+        unawaited(_sessionController.initialize());
+      }
+      _services.startBackgroundWork();
     }
   }
 
@@ -119,6 +122,12 @@ class _AppState extends State<App> with WidgetsBindingObserver {
       details: {'state': state.name},
     );
     if (state == AppLifecycleState.resumed) {
+      final wipedPending =
+          _freshInstallBlocked ||
+          _services.infra.freshInstallGuard.isWipePending;
+      if (wipedPending) {
+        return;
+      }
       unawaited(_sessionController.revalidate());
       // The server may have been updated (or rolled back) meanwhile.
       _syncServerCompatibility();

@@ -23,6 +23,14 @@ class SecureStorageService {
 
   final DiagnosticsRecorder? _diagnostics;
 
+  bool _freshInstallWipePending = false;
+
+  /// Blocks or unblocks auth reads for this process while a fresh-install wipe
+  /// is pending, independent of whether the marker could be persisted.
+  void setFreshInstallWipePending(bool pending) {
+    _freshInstallWipePending = pending;
+  }
+
   /// Builds the production [FlutterSecureStorage] with hardened platform
   /// options rather than relying on package defaults (which can shift between
   /// versions):
@@ -68,7 +76,8 @@ class SecureStorageService {
   // platform storage itself is unavailable (e.g. keychain locked, hardware
   // failure) — a distinct condition from a missing key.
   Future<String?> read({required String key}) async {
-    if (_isAuthKey(key) && await _isFreshInstallWipePending()) {
+    if (_isAuthKey(key) &&
+        (_freshInstallWipePending || await _hasPersistedWipePending())) {
       throw const AppException(AppErrorCode.secureStorageReadFailed);
     }
     try {
@@ -86,7 +95,7 @@ class SecureStorageService {
       key == _accessTokenExpiresAtKey ||
       key == _legacyUsernameKey;
 
-  Future<bool> _isFreshInstallWipePending() async {
+  Future<bool> _hasPersistedWipePending() async {
     try {
       return await _preferences.isFreshInstallWipePending();
     } catch (_) {

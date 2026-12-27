@@ -161,20 +161,7 @@ class AppStartup {
   /// Starts the work that runs once the first frame is scheduled. Each step is
   /// self-guarded and inert where its platform support is missing.
   void startBackgroundWork() {
-    // Reconnect any remembered heart-rate, power, and cadence sensors so they
-    // are ready before the user starts recording. Touching each coordinator
-    // also starts it listening for Bluetooth becoming ready.
-    unawaited(_services.sensors.reconnectRemembered(withRetries: true));
-    // Run the automatic health imports the platform starts in the background
-    // while the app is running on this engine, instead of on a headless one.
-    unawaited(_services.health.listenForBackgroundSync());
-    // Pull any workout a paired companion watch finished while the app was
-    // not running. Touching the coordinator also starts it listening for
-    // watch push events; app resume alone would miss a cold launch.
-    unawaited(_services.watch.companion.syncPendingSessions());
-    // Send the auto-pause choice the watch apps follow; the watch keeps the
-    // latest one, and a change made in the settings is sent right away.
-    unawaited(_services.watch.companion.publishSettings());
+    _services.startBackgroundWork();
   }
 
   /// The headless engine's whole job: import new health workouts without UI,
@@ -182,7 +169,15 @@ class AppStartup {
   Future<void> runHealthBackgroundSync() async {
     final diagnostics = _services.infra.diagnostics;
     await _bestEffort(diagnostics.initialize, _stepTimeout);
-    final succeeded = await _services.health.runBackgroundSync();
+    final guard = _services.infra.freshInstallGuard;
+    try {
+      await guard.run().timeout(_stepTimeout);
+    } catch (_) {
+      guard.blockSessionUntilWiped();
+    }
+    final succeeded = guard.isWipePending
+        ? false
+        : await _services.health.runBackgroundSync();
     await _bestEffort(diagnostics.flush, _stepTimeout);
     await _services.health.reportBackgroundSyncFinished(succeeded: succeeded);
   }

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -33,6 +35,85 @@ class _MemoryBackend implements AppPreferencesBackend {
 
   @override
   Future<void> delete(String key) async => values.remove(key);
+}
+
+class _FailPendingWipeOnceBackend extends _MemoryBackend {
+  bool _failed = false;
+
+  @override
+  Future<void> write(String key, String value) async {
+    if (key == 'stride.fresh_install_wipe_pending' && !_failed) {
+      _failed = true;
+      throw Exception('preferences unavailable');
+    }
+    await super.write(key, value);
+  }
+}
+
+class _BlockingDeleteAllStorage extends Fake implements FlutterSecureStorage {
+  final started = Completer<void>();
+  final release = Completer<void>();
+  final Map<String, String> values = {'auth_session_v2': 'session'};
+  int deleteAllCalls = 0;
+
+  @override
+  Future<void> deleteAll({
+    AppleOptions? iOptions,
+    AndroidOptions? aOptions,
+    LinuxOptions? lOptions,
+    WebOptions? webOptions,
+    AppleOptions? mOptions,
+    WindowsOptions? wOptions,
+  }) async {
+    deleteAllCalls++;
+    if (!started.isCompleted) {
+      started.complete();
+    }
+    await release.future;
+    values.clear();
+  }
+
+  @override
+  Future<String?> read({
+    required String key,
+    AppleOptions? iOptions,
+    AndroidOptions? aOptions,
+    LinuxOptions? lOptions,
+    WebOptions? webOptions,
+    AppleOptions? mOptions,
+    WindowsOptions? wOptions,
+  }) async => values[key];
+
+  @override
+  Future<void> write({
+    required String key,
+    required String? value,
+    AppleOptions? iOptions,
+    AndroidOptions? aOptions,
+    LinuxOptions? lOptions,
+    WebOptions? webOptions,
+    AppleOptions? mOptions,
+    WindowsOptions? wOptions,
+  }) async {
+    if (value == null) {
+      values.remove(key);
+    } else {
+      values[key] = value;
+    }
+  }
+
+  @override
+  Future<void> delete({
+    required String key,
+    AppleOptions? iOptions,
+    AndroidOptions? aOptions,
+    LinuxOptions? lOptions,
+    WebOptions? webOptions,
+    AppleOptions? mOptions,
+    WindowsOptions? wOptions,
+  }) async {
+    values.remove(key);
+  }
 }
 
 void main() {
@@ -96,6 +177,113 @@ void main() {
 
     expect(await secureStorage.getAuthSession(), 'session');
     expect(backend.values.containsKey(markerKey), isFalse);
+  });
+
+  test(
+    'blocks reads in-process when the pending marker cannot be written',
+    () async {
+      FlutterSecureStorage.setMockInitialValues({
+        'auth_session_v2': 'session',
+      });
+      final flakyBackend = _FailPendingWipeOnceBackend();
+      final flakyPreferences = AppPreferencesStore(backend: flakyBackend);
+      final storage = SecureStorageService(preferences: flakyPreferences);
+      final freshGuard = FreshInstallSessionGuard(
+        preferences: flakyPreferences,
+        secureStorage: storage,
+        platform: TargetPlatform.iOS,
+      );
+
+      await expectLater(freshGuard.run(), throwsA(isA<Exception>()));
+
+      expect(flakyBackend.values[pendingWipeKey], isNull);
+      expect(freshGuard.isWipePending, isTrue);
+      await expectLater(
+        storage.getAuthSession(),
+        throwsA(
+          isA<AppException>().having(
+            (e) => e.code,
+            'code',
+            AppErrorCode.secureStorageReadFailed,
+          ),
+        ),
+      );
+
+      expect(await freshGuard.run(), isTrue);
+
+      expect(freshGuard.isWipePending, isFalse);
+      expect(await storage.getAuthSession(), isNull);
+    },
+  );
+
+  test(
+    'blockSessionUntilWiped blocks reads without a persisted marker',
+    () async {
+      await setUpStores({});
+      final freshGuard = guard(TargetPlatform.iOS);
+
+      freshGuard.blockSessionUntilWiped();
+
+      expect(backend.values[pendingWipeKey], isNull);
+      await expectLater(
+        secureStorage.getAuthSession(),
+        throwsA(
+          isA<AppException>().having(
+            (e) => e.code,
+            'code',
+            AppErrorCode.secureStorageReadFailed,
+          ),
+        ),
+      );
+      await expectLater(
+        secureStorage.getAccessToken(),
+        throwsA(isA<AppException>()),
+      );
+
+      expect(await freshGuard.run(), isTrue);
+
+      expect(await secureStorage.getAuthSession(), isNull);
+    },
+  );
+
+  test('concurrent runs share one wipe attempt', () async {
+    final concurrentBackend = _MemoryBackend();
+    final concurrentPreferences = AppPreferencesStore(
+      backend: concurrentBackend,
+    );
+    final blockingStorage = _BlockingDeleteAllStorage();
+    final storage = SecureStorageService(
+      storage: blockingStorage,
+      preferences: concurrentPreferences,
+    );
+    final freshGuard = FreshInstallSessionGuard(
+      preferences: concurrentPreferences,
+      secureStorage: storage,
+      platform: TargetPlatform.iOS,
+    );
+
+    final first = freshGuard.run();
+    await blockingStorage.started.future;
+    final second = freshGuard.run();
+    var secondCompleted = false;
+    unawaited(
+      second.then((_) {
+        secondCompleted = true;
+      }),
+    );
+    await pumpEventQueue();
+
+    expect(secondCompleted, isFalse);
+    expect(blockingStorage.deleteAllCalls, 1);
+
+    blockingStorage.release.complete();
+
+    expect(await first, isTrue);
+    expect(await second, isTrue);
+    expect(blockingStorage.deleteAllCalls, 1);
+
+    await storage.setAuthSession('new-session');
+    expect(await storage.getAuthSession(), 'new-session');
   });
 
   test(

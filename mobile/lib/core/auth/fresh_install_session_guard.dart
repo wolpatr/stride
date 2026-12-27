@@ -26,6 +26,7 @@ class FreshInstallSessionGuard {
   final TargetPlatform? _platform;
 
   bool _wipePending = false;
+  Future<bool>? _inFlight;
 
   /// Whether session reads and the normal app are blocked for this process
   /// until the pending wipe completes.
@@ -33,7 +34,16 @@ class FreshInstallSessionGuard {
 
   /// Wipes secure storage on a fresh iOS install or while a previous wipe is
   /// pending, then records the install. Returns whether a wipe ran.
-  Future<bool> run() async {
+  ///
+  /// Concurrent calls share one attempt, so a stalled earlier wipe cannot run
+  /// again after a retry completes and wipe a newly stored session.
+  Future<bool> run() {
+    return _inFlight ??= _run().whenComplete(() {
+      _inFlight = null;
+    });
+  }
+
+  Future<bool> _run() async {
     if ((_platform ?? defaultTargetPlatform) != TargetPlatform.iOS) {
       return false;
     }
@@ -41,17 +51,17 @@ class FreshInstallSessionGuard {
     final fresh = pending || await _preferences.isFreshInstall();
     if (!fresh) {
       await _preferences.markInstalled();
-      _wipePending = false;
+      _setWipePending(false);
       return false;
     }
-    _wipePending = true;
+    _setWipePending(true);
     if (!pending) {
       await _preferences.markFreshInstallWipePending();
     }
     await _secureStorage.resetAll();
     await _preferences.markInstalled();
     await _preferences.clearFreshInstallWipePending();
-    _wipePending = false;
+    _setWipePending(false);
     return true;
   }
 
@@ -61,6 +71,11 @@ class FreshInstallSessionGuard {
     if ((_platform ?? defaultTargetPlatform) != TargetPlatform.iOS) {
       return;
     }
-    _wipePending = true;
+    _setWipePending(true);
+  }
+
+  void _setWipePending(bool pending) {
+    _wipePending = pending;
+    _secureStorage.setFreshInstallWipePending(pending);
   }
 }

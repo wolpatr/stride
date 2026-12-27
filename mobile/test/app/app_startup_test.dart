@@ -204,6 +204,25 @@ void main() {
     },
   );
 
+  test(
+    'startBackgroundWork is skipped while a fresh-install wipe is pending',
+    () async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+      addTearDown(() => debugDefaultTargetPlatformOverride = null);
+      final services = await servicesWithDiagnostics();
+      services.infra.freshInstallGuard.blockSessionUntilWiped();
+
+      AppStartup(services).startBackgroundWork();
+      await pumpEventQueue();
+
+      final report = await services.infra.diagnostics.readReport();
+      expect(
+        report!.breadcrumbs.map((breadcrumb) => breadcrumb.event),
+        isNot(contains(DiagnosticsEvents.watchSettingsFailed)),
+      );
+    },
+  );
+
   test('runHealthBackgroundSync runs the sync and reports back', () async {
     final reports = <Object?>[];
     const channel = MethodChannel(
