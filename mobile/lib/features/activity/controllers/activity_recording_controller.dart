@@ -90,9 +90,7 @@ class ActivityRecordingController extends SafeNotifier {
 
   ActivityRecordingState get state => _state;
 
-  /// Whether a recording is active, stopping, being finalized or recovered,
-  /// or stopped and recoverable, so deleting the local data now would miss
-  /// the track it is about to store.
+  /// Whether a recording is active, stopping, being finalized or recoverable.
   bool get hasRecordingInProgress {
     final current = _state;
     return current.isActive ||
@@ -115,29 +113,25 @@ class ActivityRecordingController extends SafeNotifier {
     notify();
   }
 
-  /// The saved record of the finished recording on screen, or `null` until it
-  /// is stored.
+  /// The saved record of the finished recording on screen, or `null`.
   LocalActivityRecord? get completedRecord => _completedLocalActivityRecord;
 
   ActivityUploadStatus get uploadStatus => _uploadStatus;
 
   AppException? get uploadError => _uploadError;
 
-  /// Supplies the localized notification text used to keep location tracking
-  /// alive while the app is backgrounded during a recording.
+  /// Supplies the localized notification text used while recording.
   void configureBackgroundTracking(BackgroundLocationConfig config) {
     _backgroundConfig = config;
     _recordingService.configureBackgroundTracking(config);
   }
 
-  /// Supplies the localized spoken-announcement configuration used for the
-  /// next recording start. See `ActivityRecordingService.configureAudioAnnouncements`.
+  /// Supplies the localized spoken-announcement configuration.
   void configureAudioAnnouncements(AudioAnnouncementConfig config) {
     _recordingService.configureAudioAnnouncements(config);
   }
 
-  /// Supplies the localized labels of the recording's Live Activity. Called
-  /// again when the language or the unit preference changes.
+  /// Supplies the localized labels of the recording's Live Activity.
   void configureLiveActivity(RecordingLiveActivityLabels labels) {
     _liveActivity.configure(labels);
   }
@@ -159,9 +153,8 @@ class ActivityRecordingController extends SafeNotifier {
       return;
     }
     if (_state.status == ActivityRecordingStatus.completed) {
-      // A finished activity still on screen is already saved; starting a new
-      // one dismisses its summary instead of silently doing nothing. An
-      // upload in flight keeps the summary, so its result is not lost.
+      // A finished activity already saved is dismissed by starting a new one; an
+      // upload in flight keeps the summary so its result is not lost.
       if (_uploadStatus == ActivityUploadStatus.uploading) {
         return;
       }
@@ -198,8 +191,7 @@ class ActivityRecordingController extends SafeNotifier {
     }
   }
 
-  /// Attempts to restore a recoverable active recording left behind by a
-  /// previous app run (e.g. after the process was killed mid-recording).
+  /// Restores a recoverable active recording left by a previous app run.
   ///
   /// Returns `true` when an active or completed recording was restored.
   Future<bool> recoverActiveRecording() {
@@ -255,8 +247,7 @@ class ActivityRecordingController extends SafeNotifier {
     _setState(completedState);
   }
 
-  /// Saves the completed recording once; a caller arriving while a save is in
-  /// flight awaits it rather than writing the same GPX file a second time.
+  /// Saves the completed recording once; concurrent callers await the save.
   Future<void> _finalizeCompletedState(ActivityRecordingState completedState) {
     return _activeFinalize ??= _finalizeCompleted(completedState)
         .whenComplete(() => _activeFinalize = null);
@@ -312,7 +303,6 @@ class ActivityRecordingController extends SafeNotifier {
         _state.status != ActivityRecordingStatus.completed) {
       return Future<void>.value();
     }
-
     final upload = _uploadCompletedGpx();
     _activeUpload = upload.whenComplete(() => _activeUpload = null);
     return _activeUpload!;
@@ -372,9 +362,7 @@ class ActivityRecordingController extends SafeNotifier {
     }
   }
 
-  /// Streams the GPX from the recorder's store. A file that cannot be stored
-  /// fails like any local save (rethrown); a document that cannot be built
-  /// fails as a GPX generation failure and returns null.
+  /// Streams the GPX from the recorder's store; a build failure returns null.
   Future<StoredActivityFile?> _writeCompletedGpx(
     ActivityRecordingState completedState,
     String localActivityId,

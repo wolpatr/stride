@@ -27,8 +27,7 @@ const int _defaultImportedPageSize = 20;
 /// Orchestrates the health import pipeline.
 ///
 /// A health workout becomes a GPX file (TCX without a route) and enters the
-/// existing [LocalActivityRepository] → [ActivityUploadQueue] pipeline like a
-/// GPS recording, with its durable storage, retry and idempotency.
+/// existing [LocalActivityRepository] → [ActivityUploadQueue] pipeline.
 class HealthSyncService {
   HealthSyncService({
     required this._adapter,
@@ -89,8 +88,7 @@ class HealthSyncService {
 
   // ── Status ──────────────────────────────────────────────────────────────
 
-  /// Returns the current SDK availability, or [HealthSdkStatus.unsupported]
-  /// when the feature is disabled via the compile-time flag.
+  /// Returns the current SDK availability (unsupported when disabled).
   Future<HealthSdkStatus> status() async {
     if (!_healthSyncEnabled) return HealthSdkStatus.unsupported;
     return _adapter.getSdkStatus();
@@ -486,7 +484,6 @@ class HealthSyncService {
       heldUntil: firstHoldEnd(held),
     );
   }
-
   // ── Private ─────────────────────────────────────────────────────────────
 
   Future<ConnectionProfile> _requireActiveProfile() async {
