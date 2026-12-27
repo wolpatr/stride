@@ -210,12 +210,16 @@ void main() {
       debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
       addTearDown(() => debugDefaultTargetPlatformOverride = null);
       final services = await servicesWithDiagnostics();
+      services.infra.diagnostics.recordBreadcrumbSync(
+        DiagnosticsEvents.appStarted,
+      );
       services.infra.freshInstallGuard.blockSessionUntilWiped();
 
       AppStartup(services).startBackgroundWork();
       await pumpEventQueue();
 
       final report = await services.infra.diagnostics.readReport();
+      expect(report, isNotNull);
       expect(
         report!.breadcrumbs.map((breadcrumb) => breadcrumb.event),
         isNot(contains(DiagnosticsEvents.watchSettingsFailed)),
