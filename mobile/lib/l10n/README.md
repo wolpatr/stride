@@ -13,8 +13,9 @@ This directory contains the app's translations organized by feature.
 
 Text the operating system shows outside Flutter (Android and Wear OS
 notifications and screens, iOS permission prompts, the Apple Watch app) is
-translated in native resource files; see the root README's localization
-section.
+translated in native resource files (`android/app/src/main/res/values-*/strings.xml`,
+`android/wear/src/main/res/values-*/strings.xml`, and the iOS `*.xcstrings`
+catalogs).
 
 ## Structure
 

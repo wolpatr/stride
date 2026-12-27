@@ -55,7 +55,7 @@ v3.0.
   account is not the one signed in on the phone, or any handoff while signed out
   (including a late delivery after sign-out deletes local data), is acknowledged to the
   watch and dropped without storing it or queuing it to Health.
-- Unchanged upstream behaviour: background GPS recording (native Android foreground
+- Retained upstream behaviour: background GPS recording (native Android foreground
   service and iOS location background mode), pause and movement auto-pause, external BLE
   sensors, Health Connect / HealthKit import and save, local activity persistence with
   retry backoff, and the durable upload queue.
@@ -63,8 +63,8 @@ v3.0.
   `STRIDE_*` names (`STRIDE_CRASH_REPORTING_DSN`, `STRIDE_CLOUD_BASE_URL`,
   `STRIDE_ALLOWED_TILE_HOSTS`; opt-in crash reporting stays inactive without a DSN).
 - The existing map layer (`lib/features/map`, `lib/shared/map`, `flutter_map` with
-  OpenStreetMap tiles) is kept isolated and unchanged apart from the rename. Implementing
-  the MapLibre map and replay parity is a separate follow-on task.
+  OpenStreetMap tiles) is kept isolated. Implementing the MapLibre map and replay parity
+  is a separate follow-on task.
 
 ### Known limitations
 
