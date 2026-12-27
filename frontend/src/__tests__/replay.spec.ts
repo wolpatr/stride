@@ -21,7 +21,6 @@ import {
   replayChartX,
   seekReplay,
   setReplaySpeed,
-  toggleReplay,
 } from '@/features/activities/utils/replay'
 import { activityUuid, makeActivity } from './fixtures/activity'
 
@@ -149,12 +148,10 @@ describe('replay interpolation', () => {
 describe('replay playback state machine', () => {
   const base = createReplayState(20_000)
 
-  it('plays, pauses and toggles', () => {
+  it('plays and pauses', () => {
     const playing = playReplay(base)
     expect(playing.playing).toBe(true)
     expect(pauseReplay(playing).playing).toBe(false)
-    expect(toggleReplay(playing).playing).toBe(false)
-    expect(toggleReplay(base).playing).toBe(true)
     expect(playReplay({ ...base, elapsedMs: 20_000 }).elapsedMs).toBe(0)
   })
 
@@ -581,6 +578,51 @@ describe('ActivityReplay controls', () => {
       wrapper.find(`button[aria-label="${i18n.global.t('activities.replay.play')}"]`).exists(),
     ).toBe(true)
     expect(frames.size).toBe(0)
+  })
+
+  it('bounds route geometry rebuilds while keeping the playhead per frame on a long track', async () => {
+    const driver = makeDriver()
+    const samples = Array.from({ length: 7200 }, (_, index) => ({
+      lat: index / 7200,
+      lng: index / 3600,
+      offsetMs: index * 1000,
+      distance: index * 3,
+      chartDistance: index * 3,
+      elevation: 10,
+      speed: 3,
+      pace: 0.333,
+      heartRate: 120,
+    }))
+    const longRoute: MapActivityRoute = {
+      samples,
+      breaks: [0],
+      splits: [],
+      gradients: {},
+    }
+    const wrapper = mount(ActivityReplay, {
+      props: {
+        activity: makeActivity({ activityType: 'run' }),
+        route: longRoute,
+        units: 'metric',
+        driver,
+      },
+      global: { plugins: [i18n] },
+    })
+    await flushPromises()
+
+    await wrapper
+      .find(`button[aria-label="${i18n.global.t('activities.replay.play')}"]`)
+      .trigger('click')
+    for (let frame = 0; frame < 120; frame += 1) {
+      clock = frame * 16
+      runFrame(clock)
+    }
+
+    const positionCalls = vi.mocked(driver.setPosition).mock.calls.length
+    const routeCalls = vi.mocked(driver.setRoute).mock.calls.length
+    expect(positionCalls).toBe(121)
+    expect(routeCalls).toBeLessThanOrEqual(25)
+    expect(routeCalls * 4).toBeLessThan(positionCalls)
   })
 
   it('steps the marker per sample and jumps the camera when reduced motion is on', async () => {

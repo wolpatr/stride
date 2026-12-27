@@ -127,6 +127,67 @@ describe('createLeafletMapProvider', () => {
     expect(base?.options.opacity).toBe(1)
     instance.destroy()
   })
+
+  it('reuses replay polylines across geometry updates', () => {
+    polylineSpy.mockClear()
+    const provider = createLeafletMapProvider()
+    const instance = provider.mount(document.createElement('div'), {
+      track: {
+        points: [
+          { lat: 0, lng: 0 },
+          { lat: 1, lng: 1 },
+        ],
+      },
+    })
+    expect(polylineSpy).toHaveBeenCalledTimes(1)
+
+    instance.setReplayRoute?.({
+      travelled: [],
+      remaining: [
+        [
+          { lat: 0, lng: 0 },
+          { lat: 1, lng: 1 },
+        ],
+      ],
+    })
+    expect(polylineSpy).toHaveBeenCalledTimes(2)
+
+    instance.setReplayRoute?.({
+      travelled: [
+        [
+          { lat: 0, lng: 0 },
+          { lat: 0.5, lng: 0.5 },
+        ],
+      ],
+      remaining: [
+        [
+          { lat: 0.5, lng: 0.5 },
+          { lat: 1, lng: 1 },
+        ],
+      ],
+    })
+    expect(polylineSpy).toHaveBeenCalledTimes(3)
+
+    instance.setReplayRoute?.({
+      travelled: [
+        [
+          { lat: 0, lng: 0 },
+          { lat: 0.75, lng: 0.75 },
+        ],
+      ],
+      remaining: [
+        [
+          { lat: 0.75, lng: 0.75 },
+          { lat: 1, lng: 1 },
+        ],
+      ],
+    })
+    expect(polylineSpy).toHaveBeenCalledTimes(3)
+
+    instance.setReplayRoute?.(null)
+    expect(polylineSpy).toHaveBeenCalledTimes(3)
+    instance.destroy()
+  })
 })
 
 describe('toHeatLatLngs', () => {

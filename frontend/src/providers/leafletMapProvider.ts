@@ -200,10 +200,14 @@ export function createLeafletMapProvider(config: LeafletMapProviderConfig = {}):
 
       let overlays: Layer[] = []
       let baseRoute: ReturnType<typeof polyline> | null = null
-      let replayLayers: Layer[] = []
+      const remainingReplayLayers: ReturnType<typeof polyline>[] = []
+      const travelledReplayLayers: ReturnType<typeof polyline>[] = []
       let replayMarker: CircleMarker | null = null
       let currentReplayRoute: MapReplayRoute | null = null
+      let baseRouteReplayHidden: boolean | null = null
       let currentTrack: MapTrack = options.track
+      const remainingReplayStyle = { color: trackColor, weight: 4, opacity: 0.35 }
+      const travelledReplayStyle = { color: trackColor, weight: 6 }
 
       /** Re-fits the viewport to a track's bounds (or the world when empty). */
       const fit = (track: MapTrack): void => {
@@ -215,32 +219,47 @@ export function createLeafletMapProvider(config: LeafletMapProviderConfig = {}):
         }
       }
 
+      /** Reuses polyline layers to draw contiguous replay runs, adding or removing only as needed. */
+      const syncReplayLayers = (
+        layers: ReturnType<typeof polyline>[],
+        runs: readonly GeoPoint[][],
+        style: { color: string; weight: number; opacity?: number },
+      ): void => {
+        const drawable = runs.filter((run) => run.length >= 2)
+        while (layers.length > drawable.length) {
+          const layer = layers.pop()
+          if (layer) {
+            map.removeLayer(layer)
+          }
+        }
+        drawable.forEach((run, index) => {
+          const latLngs = toLatLngs(run)
+          const existing = layers[index]
+          if (existing) {
+            existing.setLatLngs(latLngs)
+          } else {
+            layers.push(polyline(latLngs, style).addTo(map))
+          }
+        })
+      }
+
       /** Draws the replay travelled/remaining lines on top of the base route. */
       const drawReplayRoute = (): void => {
-        for (const layer of replayLayers) {
-          map.removeLayer(layer)
+        const replayActive = currentReplayRoute !== null
+        if (baseRoute && baseRouteReplayHidden !== replayActive) {
+          baseRoute.setStyle({ opacity: replayActive ? 0 : 1 })
+          baseRouteReplayHidden = replayActive
         }
-        replayLayers = []
-        baseRoute?.setStyle({ opacity: currentReplayRoute ? 0 : 1 })
-        if (!currentReplayRoute) {
-          return
-        }
-        for (const run of currentReplayRoute.remaining) {
-          if (run.length >= 2) {
-            replayLayers.push(
-              polyline(toLatLngs(run), {
-                color: trackColor,
-                weight: 4,
-                opacity: 0.35,
-              }).addTo(map),
-            )
-          }
-        }
-        for (const run of currentReplayRoute.travelled) {
-          if (run.length >= 2) {
-            replayLayers.push(polyline(toLatLngs(run), { color: trackColor, weight: 6 }).addTo(map))
-          }
-        }
+        syncReplayLayers(
+          remainingReplayLayers,
+          currentReplayRoute?.remaining ?? [],
+          remainingReplayStyle,
+        )
+        syncReplayLayers(
+          travelledReplayLayers,
+          currentReplayRoute?.travelled ?? [],
+          travelledReplayStyle,
+        )
       }
 
       const draw = (track: MapTrack): void => {
@@ -250,6 +269,7 @@ export function createLeafletMapProvider(config: LeafletMapProviderConfig = {}):
         }
         overlays = []
         baseRoute = null
+        baseRouteReplayHidden = null
 
         const linePoints = toLatLngs(track.points)
         if (linePoints.length > 0) {

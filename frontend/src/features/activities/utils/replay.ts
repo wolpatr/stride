@@ -147,16 +147,6 @@ export function pauseReplay(state: ReplayState): ReplayState {
 }
 
 /**
- * Toggles replay playback.
- *
- * @param state - Current replay state.
- * @returns The toggled state.
- */
-export function toggleReplay(state: ReplayState): ReplayState {
-  return state.playing ? pauseReplay(state) : playReplay(state)
-}
-
-/**
  * Changes the playback speed.
  *
  * @param state - Current replay state.
@@ -352,47 +342,52 @@ function pushPoint(run: GeoPoint[], point: GeoPoint): void {
   }
 }
 
-/**
- * Splits a route into contiguous travelled and remaining line runs at a replay time.
- *
- * Each returned run holds at least two points and respects pause breaks; the interpolated playhead
- * point closes the travelled run and opens the remaining run.
- *
- * @param route - The route model (samples and pause breaks).
- * @param elapsedMs - Replay time in milliseconds.
- * @param overridePoint - Optional position to use instead of the interpolated one (e.g. reduced motion).
- * @returns The travelled and remaining GeoJSON-ready point runs.
- */
-export function buildReplayGeometry(
-  route: Pick<MapActivityRoute, 'samples' | 'breaks'>,
-  elapsedMs: number,
-  overridePoint?: GeoPoint | null,
-): MapReplayRoute {
-  const { samples, breaks } = route
-  const located = locateReplaySample(samples, elapsedMs, breaks)
-  if (!located) {
-    return { travelled: [], remaining: [] }
-  }
-  const position = overridePoint ?? located.point
-  const starts = breaks.length > 0 && breaks[0] === 0 ? breaks : [0, ...breaks]
-  const travelled: GeoPoint[][] = []
-  const remaining: GeoPoint[][] = []
+/** A route's positioned sample points grouped by pause-separated segment. */
+interface ReplayRouteSegment {
+  /** First sample index of the segment. */
+  start: number
+  /** One-past-last sample index of the segment. */
+  end: number
+  /** Positioned points of the segment, in route order. */
+  points: GeoPoint[]
+}
 
+/** Parses a route's samples into positioned pause-separated segments. */
+function parseReplaySegments(
+  route: Pick<MapActivityRoute, 'samples' | 'breaks'>,
+): ReplayRouteSegment[] {
+  const { samples, breaks } = route
+  const starts = breaks.length > 0 && breaks[0] === 0 ? breaks : [0, ...breaks]
+  const segments: ReplayRouteSegment[] = []
   starts.forEach((start, segmentIndex) => {
     const end = starts[segmentIndex + 1] ?? samples.length
     if (end <= start) {
       return
     }
-    const segmentPoints: GeoPoint[] = []
+    const points: GeoPoint[] = []
     for (let index = start; index < end; index += 1) {
       const sample = samples[index]
       if (sample && hasPosition(sample)) {
-        segmentPoints.push(pointOf(sample))
+        points.push(pointOf(sample))
       }
     }
-    if (segmentPoints.length === 0) {
-      return
+    if (points.length > 0) {
+      segments.push({ start, end, points })
     }
+  })
+  return segments
+}
+
+/** Builds travelled and remaining runs from pre-parsed route segments. */
+function buildGeometryFromSegments(
+  segments: readonly ReplayRouteSegment[],
+  located: LocatedReplaySample,
+  position: GeoPoint,
+): MapReplayRoute {
+  const travelled: GeoPoint[][] = []
+  const remaining: GeoPoint[][] = []
+
+  segments.forEach(({ start, end, points: segmentPoints }) => {
     if (located.index >= end) {
       if (segmentPoints.length >= 2) {
         travelled.push(segmentPoints)
@@ -441,6 +436,44 @@ export function buildReplayGeometry(
   })
 
   return { travelled, remaining }
+}
+
+/**
+ * Prepares a reusable geometry builder for one route, parsing its segments once.
+ *
+ * @param route - The route model (samples and pause breaks).
+ * @returns A function splitting the route into travelled and remaining runs at a replay time.
+ */
+export function prepareReplayGeometry(
+  route: Pick<MapActivityRoute, 'samples' | 'breaks'>,
+): (elapsedMs: number, overridePoint?: GeoPoint | null) => MapReplayRoute {
+  const segments = parseReplaySegments(route)
+  return (elapsedMs, overridePoint) => {
+    const located = locateReplaySample(route.samples, elapsedMs, route.breaks)
+    if (!located) {
+      return { travelled: [], remaining: [] }
+    }
+    return buildGeometryFromSegments(segments, located, overridePoint ?? located.point)
+  }
+}
+
+/**
+ * Splits a route into contiguous travelled and remaining line runs at a replay time.
+ *
+ * Each returned run holds at least two points and respects pause breaks; the interpolated playhead
+ * point closes the travelled run and opens the remaining run.
+ *
+ * @param route - The route model (samples and pause breaks).
+ * @param elapsedMs - Replay time in milliseconds.
+ * @param overridePoint - Optional position to use instead of the interpolated one (e.g. reduced motion).
+ * @returns The travelled and remaining GeoJSON-ready point runs.
+ */
+export function buildReplayGeometry(
+  route: Pick<MapActivityRoute, 'samples' | 'breaks'>,
+  elapsedMs: number,
+  overridePoint?: GeoPoint | null,
+): MapReplayRoute {
+  return prepareReplayGeometry(route)(elapsedMs, overridePoint)
 }
 
 /**

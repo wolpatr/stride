@@ -20,7 +20,6 @@ import { useUnitFormat } from '@/composables/useUnitFormat'
 import { formatHmsDuration } from '@/features/activities/utils/format'
 import {
   advanceReplay,
-  buildReplayGeometry,
   buildReplayHudRows,
   createReplayState,
   currentSplitIndex,
@@ -28,6 +27,7 @@ import {
   locateReplaySample,
   pauseReplay,
   playReplay,
+  prepareReplayGeometry,
   REPLAY_SPEEDS,
   replayDurationMs,
   seekReplay,
@@ -53,6 +53,8 @@ const emit = defineEmits<{
 
 /** How often the reactive playhead/HUD sync runs while playing, in milliseconds. */
 const PLAYHEAD_SYNC_MS = 100
+/** Minimum interval between route geometry rebuilds while playing, in milliseconds. */
+const GEOMETRY_BUCKET_MS = 80
 /** How far one keyboard left/right arrow scrubs, in milliseconds. */
 const KEYBOARD_SCRUB_MS = 5000
 
@@ -71,10 +73,13 @@ const displayElapsedMs = ref(0)
 const durationMs = ref(replayDurationMs(props.route.samples))
 
 let state: ReplayState = createReplayState(durationMs.value)
+let geometryFor = prepareReplayGeometry(props.route)
 let rafId: number | null = null
 let lastTimestamp: number | null = null
 let lastSyncTimestamp = 0
 let lastPositionSample = -1
+let lastGeometrySample = -1
+let lastGeometryBucket = -1
 let lastPoint: GeoPoint | null = null
 let engaged = false
 
@@ -113,7 +118,14 @@ function renderMap(elapsedMs: number, force = false): void {
   const sampleChanged = sample.index !== lastPositionSample
   if (force || !reduced || sampleChanged) {
     props.driver?.setPosition(position, { follow: follow.value, animate: false })
-    props.driver?.setRoute(buildReplayGeometry(props.route, elapsedMs, position))
+  }
+  const bucket = Math.floor(elapsedMs / GEOMETRY_BUCKET_MS)
+  const geometryChanged =
+    sample.index !== lastGeometrySample || (!reduced && bucket !== lastGeometryBucket)
+  if (force || geometryChanged) {
+    props.driver?.setRoute(geometryFor(elapsedMs, position))
+    lastGeometrySample = sample.index
+    lastGeometryBucket = bucket
   }
   lastPositionSample = sample.index
 }
@@ -126,7 +138,10 @@ function resetPlayback(): void {
   playing.value = false
   displayElapsedMs.value = 0
   lastPositionSample = -1
+  lastGeometrySample = -1
+  lastGeometryBucket = -1
   lastPoint = null
+  geometryFor = prepareReplayGeometry(props.route)
 }
 
 /** Clears the replay overlay and returns the map to its idle fitted view. */
@@ -136,6 +151,8 @@ function disengage(): void {
   }
   engaged = false
   lastPositionSample = -1
+  lastGeometrySample = -1
+  lastGeometryBucket = -1
   lastPoint = null
   props.driver?.setRoute(null)
   props.driver?.setPosition(null)
