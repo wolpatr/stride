@@ -64,8 +64,7 @@ class AppConfig {
   ///
   /// Setting this must be paired with the OS-level pins in
   /// `android/app/src/main/res/xml/network_security_config.xml` and
-  /// `ios/Runner/Info.plist`; `test/architecture/android_manifest_test.dart`
-  /// enforces that the three agree.
+  /// `ios/Runner/Info.plist`.
   final String? cloudBaseUrl;
 
   /// Default DSN for the managed ("Stride Cloud") diagnostics endpoint,

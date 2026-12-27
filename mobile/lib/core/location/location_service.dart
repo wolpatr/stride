@@ -35,8 +35,11 @@ class LocationService {
   }
 
   /// Get current position
-  /// Returns null if permission is denied or location service is disabled
-  Future<LocationFix?> getCurrentPosition() async {
+  /// Returns null if permission is denied or location service is disabled.
+  /// Pass [promptForPermission] false to check access without prompting again.
+  Future<LocationFix?> getCurrentPosition({
+    bool promptForPermission = true,
+  }) async {
     // Every platform call can throw (e.g. a PlatformException from the
     // permission or service channels), so the whole flow is guarded.
     try {
@@ -45,7 +48,7 @@ class LocationService {
       }
 
       var permission = await checkPermission();
-      if (permission == LocationAccess.denied) {
+      if (permission == LocationAccess.denied && promptForPermission) {
         permission = await requestPermission();
       }
       if (permission == LocationAccess.denied ||

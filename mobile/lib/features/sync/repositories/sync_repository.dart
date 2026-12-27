@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:stride/core/models/app_exception.dart';
 import 'package:stride/core/models/auth_session.dart';
+import 'package:stride/core/utils/serial_task_queue.dart';
 import 'package:stride/features/sync/models/sync_page.dart';
 import 'package:stride/features/sync/models/synced_record.dart';
 import 'package:stride/features/sync/repositories/sync_store.dart';
@@ -30,6 +31,8 @@ class SyncRepository {
   final DateTime Function() _now;
 
   final Map<String, Future<void>> _inFlight = {};
+  final SerialTaskQueue _queue = SerialTaskQueue();
+  int _epoch = 0;
 
   /// Syncs the active connection's offline copy.
   ///
@@ -45,14 +48,15 @@ class SyncRepository {
     if (existing != null) {
       return existing;
     }
-    final future = _syncProfile(profile).whenComplete(() {
+    final epoch = _epoch;
+    final future = _syncProfile(profile, epoch).whenComplete(() {
       unawaited(_inFlight.remove(profile.id));
     });
     _inFlight[profile.id] = future;
     return future;
   }
 
-  Future<void> _syncProfile(ConnectionProfile profile) async {
+  Future<void> _syncProfile(ConnectionProfile profile, int epoch) async {
     var cursor = await _store.readCursor(profileId: profile.id);
     var restartedAfterExpiry = false;
 
@@ -67,7 +71,9 @@ class SyncRepository {
       } on AppException catch (error) {
         if (error.problemType == SyncService.syncExpiredType &&
             !restartedAfterExpiry) {
-          await _store.clearProfile(profile.id);
+          if (!await _clearProfile(profile, epoch)) {
+            return;
+          }
           cursor = null;
           restartedAfterExpiry = true;
           continue;
@@ -75,25 +81,53 @@ class SyncRepository {
         rethrow;
       }
 
-      // The account or server may have changed while the request was in
-      // flight. Data is scoped to [profile], but do not keep writing after
-      // signing out or switching accounts.
-      final active = await _activeConnectionProfile();
-      if (active?.id != profile.id) {
+      if (!await _applyPage(profile, page, epoch)) {
         return;
       }
+      cursor = page.nextCursor;
+      if (!page.hasMore) {
+        return;
+      }
+    }
+  }
 
+  Future<bool> _applyPage(
+    ConnectionProfile profile,
+    SyncPage page,
+    int epoch,
+  ) {
+    return _queue.run(() async {
+      if (epoch != _epoch) {
+        return false;
+      }
+      // The account or server may have changed, or local data may have been
+      // deleted, while the request was in flight.
+      final active = await _activeConnectionProfile();
+      if (active?.id != profile.id) {
+        return false;
+      }
       await _store.applyPage(
         profileId: profile.id,
         changes: page.changes,
         nextCursor: page.nextCursor,
         updatedAt: _now().toUtc(),
       );
-      cursor = page.nextCursor;
-      if (!page.hasMore) {
-        return;
+      return true;
+    });
+  }
+
+  Future<bool> _clearProfile(ConnectionProfile profile, int epoch) {
+    return _queue.run(() async {
+      if (epoch != _epoch) {
+        return false;
       }
-    }
+      final active = await _activeConnectionProfile();
+      if (active?.id != profile.id) {
+        return false;
+      }
+      await _store.clearProfile(profile.id);
+      return true;
+    });
   }
 
   /// Returns the offline copy for [profileId], optionally limited to one
@@ -108,5 +142,10 @@ class SyncRepository {
       _store.readCursor(profileId: profileId);
 
   /// Discards the offline copy of every profile.
-  Future<void> clearAll() => _store.clearAll();
+  Future<void> clearAll() {
+    return _queue.run(() async {
+      _epoch++;
+      await _store.clearAll();
+    });
+  }
 }

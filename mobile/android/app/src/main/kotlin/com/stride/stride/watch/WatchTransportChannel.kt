@@ -91,7 +91,7 @@ class WatchTransportChannel(
                         Log.w(TAG, "Could not pull pending watch handoffs", error)
                     }
                     val sessionIds = inbox.entries().map { it.sessionId }
-                    sessionIds.forEach(inbox::remove)
+                    inbox.clear()
                     var acknowledgeError: Exception? = null
                     sessionIds.forEach { sessionId ->
                         try {

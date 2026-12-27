@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -226,6 +227,79 @@ void main() {
       'fresh-cursor',
     );
   });
+
+  test(
+    'deleting local data during a sync keeps the fetched page out',
+    () async {
+      final dir = await Directory.systemTemp.createTemp('stride_sync_');
+      addTearDown(() => dir.deleteSync(recursive: true));
+      final dbPath = '${dir.path}/sync.db';
+      final session = await seedSession();
+      final store = SqfliteSyncStore(
+        databaseFactory: databaseFactoryFfi,
+        databasePath: dbPath,
+      );
+      final requests = <Uri>[];
+      final response = Completer<http.Response>();
+      final sessionStore = AuthSessionStore(storage: session.storage);
+      final apiClient = ApiClient(
+        storage: session.storage,
+        sessionStore: sessionStore,
+        authService: AuthService(
+          storage: session.storage,
+          sessionStore: sessionStore,
+        ),
+        baseClient: BaseHttpClient(
+          httpClient: MockClient((request) {
+            requests.add(request.url);
+            return response.future;
+          }),
+        ),
+        config: const AppConfig(),
+      );
+      final repository = SyncRepository(
+        service: SyncService(
+          apiClient: apiClient,
+          endpoints: const ApiEndpoints(),
+        ),
+        store: store,
+        activeConnectionProfile: sessionStore.getConnectionProfile,
+      );
+
+      final sync = repository.syncNow();
+      while (requests.isEmpty) {
+        await Future<void>.delayed(const Duration(milliseconds: 1));
+      }
+      await repository.clearAll();
+      response.complete(
+        http.Response(
+          jsonEncode({
+            'changes': [
+              {
+                'type': 'activity',
+                'id': 'a1',
+                'changed_at': '2026-12-24T10:00:00Z',
+                'record': {'id': 'a1', 'name': 'Run'},
+              },
+            ],
+            'next_cursor': 'page-1',
+            'has_more': false,
+          }),
+          200,
+        ),
+      );
+      await sync;
+
+      expect(
+        await repository.readCursor(profileId: session.profileId),
+        isNull,
+      );
+      expect(
+        await repository.listRecords(profileId: session.profileId),
+        isEmpty,
+      );
+    },
+  );
 
   test('does nothing without an active session', () async {
     final requests = <Uri>[];

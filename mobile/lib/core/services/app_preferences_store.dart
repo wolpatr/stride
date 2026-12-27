@@ -45,6 +45,11 @@ class AppPreferencesStore {
   /// fresh preference store is how a reinstall is told apart from an upgrade.
   static const String _installMarkerKey = 'stride.install_marker';
 
+  /// Written before a fresh-install session wipe starts and cleared only once
+  /// it succeeds, so an interrupted wipe keeps blocking the old keychain
+  /// session on later launches.
+  static const String _pendingWipeKey = 'stride.fresh_install_wipe_pending';
+
   final AppPreferencesBackend _backend;
   final Future<Directory> Function() _supportDirectoryProvider;
 
@@ -117,6 +122,9 @@ class AppPreferencesStore {
   /// Does not write anything; call [markInstalled] once the decision has been
   /// acted on.
   Future<bool> isFreshInstall() async {
+    if (await _backend.read(_pendingWipeKey) != null) {
+      return true;
+    }
     if (await _backend.read(_installMarkerKey) != null) {
       return false;
     }
@@ -124,6 +132,21 @@ class AppPreferencesStore {
       return false;
     }
     return (await _loadLegacyValues()).isEmpty;
+  }
+
+  /// Whether a fresh-install session wipe was started and has not completed.
+  Future<bool> isFreshInstallWipePending() async =>
+      await _backend.read(_pendingWipeKey) != null;
+
+  /// Records the pending wipe before secure storage is cleared, so a failed or
+  /// interrupted wipe is retried and blocks session reads on later launches.
+  Future<void> markFreshInstallWipePending() async {
+    await _backend.write(_pendingWipeKey, 'true');
+  }
+
+  /// Clears the pending wipe once secure storage was cleared.
+  Future<void> clearFreshInstallWipePending() async {
+    await _backend.delete(_pendingWipeKey);
   }
 
   /// Records that this install has been seen, so later launches never treat
@@ -148,6 +171,10 @@ class AppPreferencesStore {
       if (await _backend.read(entry.key) == null) {
         await _backend.write(entry.key, entry.value);
       }
+    }
+    if (await _backend.read(_pendingWipeKey) != null ||
+        await isFreshInstall()) {
+      return;
     }
     await _backend.write(_migrationKey, 'true');
   }

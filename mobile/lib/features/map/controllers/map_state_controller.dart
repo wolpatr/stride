@@ -55,7 +55,10 @@ class MapStateController extends SafeNotifier {
     // tile URL whenever it is saved or the connected server changes.
     _mapSettingsRepository.changes?.addListener(_handleSettingsChanged);
 
-    await Future.wait([_loadSettings(), _loadUserLocation()]);
+    await Future.wait([
+      _loadSettings(),
+      _loadUserLocation(promptForPermission: true),
+    ]);
   }
 
   void _handleSettingsChanged() {
@@ -84,13 +87,18 @@ class MapStateController extends SafeNotifier {
     notify();
   }
 
-  Future<void> _loadUserLocation() async {
+  Future<void> _loadUserLocation({required bool promptForPermission}) async {
+    if (_isLoadingLocation) {
+      return;
+    }
     _isLoadingLocation = true;
     notify();
 
     LocationFix? position;
     try {
-      position = await _locationService.getCurrentPosition();
+      position = await _locationService.getCurrentPosition(
+        promptForPermission: promptForPermission,
+      );
     } catch (_) {
       // Treated like "no location": the map keeps its default centre.
       position = null;
@@ -161,6 +169,16 @@ class MapStateController extends SafeNotifier {
     notify();
   }
 
+  void _refreshLocationIfMissing() {
+    if (isDisposed || _isLoadingLocation || _hasLocationPermission) {
+      return;
+    }
+    if (!_appInForeground || _recordingActive) {
+      return;
+    }
+    unawaited(_loadUserLocation(promptForPermission: false));
+  }
+
   void _updateHeading(LocationFix position) {
     if (position.headingDegrees case final heading?) {
       _heading = heading;
@@ -188,8 +206,12 @@ class MapStateController extends SafeNotifier {
   /// stream). Call with [isRecording] = false when recording stops to resume
   /// map position updates.
   void setRecordingActive(bool isRecording) {
+    final wasRecording = _recordingActive;
     _recordingActive = isRecording;
     _syncPositionStream();
+    if (wasRecording && !isRecording) {
+      _refreshLocationIfMissing();
+    }
   }
 
   /// Pauses the position stream while the app is backgrounded and resumes it
@@ -197,6 +219,9 @@ class MapStateController extends SafeNotifier {
   void setAppInForeground(bool inForeground) {
     _appInForeground = inForeground;
     _syncPositionStream();
+    if (inForeground) {
+      _refreshLocationIfMissing();
+    }
   }
 
   @override

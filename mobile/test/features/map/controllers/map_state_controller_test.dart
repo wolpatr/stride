@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:stride/core/constants/map_constants.dart';
 import 'package:stride/core/location/location_service.dart';
+import 'package:stride/core/location/location_types.dart';
 import 'package:stride/core/services/map_settings_repository.dart';
 import 'package:stride/features/map/controllers/map_state_controller.dart';
 
@@ -339,6 +340,32 @@ void main() {
           expect(controller.currentLocation.latitude, closeTo(41.1, 0.001));
         },
       );
+
+      test('rechecks location on resume after permission is granted', () async {
+        final platform = FakeLocationPlatformAdapter(
+          permission: LocationAccess.denied,
+          requestedPermission: LocationAccess.denied,
+        );
+        final controller = MapStateController(
+          locationService: LocationService(platformAdapter: platform),
+          mapSettingsRepository: makeSettings(),
+        );
+        addTearDown(() async {
+          controller.dispose();
+          await platform.close();
+        });
+        await controller.initialize();
+        expect(controller.hasLocationPermission, isFalse);
+        expect(platform.requestPermissionCalls, 1);
+
+        platform.permission = LocationAccess.whileInUse;
+        controller.setAppInForeground(true);
+        await pumpEventQueue();
+
+        expect(controller.hasLocationPermission, isTrue);
+        expect(controller.currentLocation.latitude, closeTo(41.0, 0.001));
+        expect(platform.requestPermissionCalls, 1);
+      });
     });
   });
 }

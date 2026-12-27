@@ -56,6 +56,16 @@ class HandoffFileStore(val directory: File) {
         val name = runCatching { encode(sessionId) }.getOrNull() ?: return
         synchronized(lock) {
             File(directory, "$name.$EXTENSION").delete()
+            File(directory, "$name.$EXTENSION.tmp").delete()
+        }
+    }
+
+    /** Removes every file in the directory, including staging files left by a crash. */
+    fun clear() {
+        synchronized(lock) {
+            if (directory.exists()) {
+                directory.deleteRecursively()
+            }
         }
     }
 

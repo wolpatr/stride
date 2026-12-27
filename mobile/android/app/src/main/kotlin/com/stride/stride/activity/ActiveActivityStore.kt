@@ -122,18 +122,30 @@ class ActiveActivityStore private constructor(appContext: Context) {
     }
 
     /**
-     * Appends [points] only while the stored session is still [sessionId], and
-     * returns whether it did. The recorder thread reads the session, then
-     * appends later; a discard that cleared the store in between must not get
-     * its points file (and with it an orphaned session) recreated.
+     * Appends [points] only while the stored session is still [sessionId] and
+     * recording, optionally updating its current segment index in the same
+     * locked step. Returns whether it did. The recorder thread reads the
+     * session, then appends later; a pause, stop or discard that changed the
+     * stored session in between must not get its points file (and with it an
+     * orphaned session) recreated or its segment rewritten.
      */
-    fun appendPoints(sessionId: String, points: List<RecordedActivityPointData>): Boolean {
+    fun appendPoints(
+        sessionId: String,
+        points: List<RecordedActivityPointData>,
+        segmentIndex: Int? = null,
+    ): Boolean {
         if (points.isEmpty()) {
             return false
         }
         synchronized(lock) {
-            if (loadSession()?.localSessionId != sessionId) {
+            val current = loadSession() ?: return false
+            if (current.localSessionId != sessionId ||
+                current.status != ActiveActivitySessionData.STATUS_RECORDING
+            ) {
                 return false
+            }
+            if (segmentIndex != null && current.currentSegmentIndex != segmentIndex) {
+                saveSession(current.copy(currentSegmentIndex = segmentIndex))
             }
             ensureDir()
             pointsLog.append(points)

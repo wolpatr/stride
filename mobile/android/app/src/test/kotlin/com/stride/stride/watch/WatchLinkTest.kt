@@ -244,6 +244,19 @@ class WatchTransportChannelTest {
     }
 
     @Test
+    fun discardingRemovesStagingFilesLeftByACrash() {
+        inbox.save(envelope("readable"), "readable")
+        val staging = File(inbox.directory, "${HandoffFileStore.encode("crash")}.json.tmp")
+        staging.writeText("half-written")
+
+        val result = call("discardAllHandoffs", mapOf("version" to WatchProtocol.PAYLOAD_VERSION))
+
+        assertTrue(result.succeeded)
+        assertTrue(inbox.entries().isEmpty())
+        assertFalse(staging.exists())
+    }
+
+    @Test
     fun discardingAcknowledgesEverySessionWhenOneAcknowledgementFails() {
         inbox.save(envelope("first"), "first")
         inbox.save(envelope("second"), "second")

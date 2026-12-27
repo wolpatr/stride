@@ -139,6 +139,32 @@ class ActiveActivityStoreTest {
     }
 
     @Test
+    fun appendPointsIsRefusedOnceTheSessionIsPausedOrCompleted() {
+        for (status in listOf(
+            ActiveActivitySessionData.STATUS_PAUSED,
+            ActiveActivitySessionData.STATUS_COMPLETED,
+        )) {
+            store.saveSession(session(ActiveActivitySessionData.STATUS_RECORDING))
+            store.updateSession { it.copy(status = status) }
+
+            assertFalse(store.appendPoints("s1", listOf(point()), segmentIndex = 2))
+
+            assertEquals(0, store.pointCount())
+            assertEquals(0, store.loadSession()?.currentSegmentIndex ?: -1)
+        }
+    }
+
+    @Test
+    fun appendPointsUpdatesTheSegmentIndexAndPointTogether() {
+        store.saveSession(session(ActiveActivitySessionData.STATUS_RECORDING))
+
+        assertTrue(store.appendPoints("s1", listOf(point().copy(segmentIndex = 1)), segmentIndex = 1))
+
+        assertEquals(1, store.loadSession()?.currentSegmentIndex)
+        assertEquals(1, store.pointCount())
+    }
+
+    @Test
     fun announcementStateAfterClearLeavesNothingToRecover() {
         store.saveSession(session(ActiveActivitySessionData.STATUS_RECORDING))
         store.clear()

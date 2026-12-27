@@ -177,6 +177,11 @@ final class WatchTransportChannel: NSObject, @preconcurrency FlutterStreamHandle
         for entry in entries {
             bridge.acknowledge(sessionId: entry.sessionId)
         }
+        do {
+            try bridge.inbox.clearAll()
+        } catch {
+            return .failure(error)
+        }
         return .success(())
     }
 

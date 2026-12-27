@@ -3,7 +3,6 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:stride/app/app_services.dart';
-import 'package:stride/core/auth/fresh_install_session_guard.dart';
 import 'package:stride/core/config/app_config.dart';
 import 'package:stride/core/diagnostics/diagnostics_service.dart';
 import 'package:stride/core/services/platform/device_info_service.dart';
@@ -67,13 +66,12 @@ class AppStartup {
     // behind by the previous install. This runs before anything reads the
     // preferences or the session, since the first preference access records
     // state that makes a fresh install look like an upgrade.
-    await _bestEffort(
-      () => FreshInstallSessionGuard(
-        preferences: infra.preferences,
-        secureStorage: infra.secureStorage,
-      ).run(),
-      _stepTimeout,
-    );
+    final guard = infra.freshInstallGuard;
+    try {
+      await guard.run().timeout(_stepTimeout);
+    } catch (_) {
+      guard.blockSessionUntilWiped();
+    }
 
     // The diagnostics store reads preferences and local files.
     await _bestEffort(infra.diagnostics.initialize, _stepTimeout);

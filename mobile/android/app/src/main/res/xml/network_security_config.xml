@@ -9,8 +9,7 @@
   There is no managed ("Stride Cloud") service yet. When one exists, add a
   domain-config with cleartextTrafficPermitted="false" for its host here, add
   the matching NSExceptionDomains entry to ios/Runner/Info.plist, and build with
-  the STRIDE_CLOUD_BASE_URL dart-define set to that origin. Until all three
-  agree, test/architecture/android_manifest_test.dart fails.
+  the STRIDE_CLOUD_BASE_URL dart-define set to that origin.
 -->
 <network-security-config>
     <base-config cleartextTrafficPermitted="true" />

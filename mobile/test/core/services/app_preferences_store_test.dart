@@ -138,6 +138,20 @@ void main() {
     },
   );
 
+  test(
+    'a fresh install keeps the migration flag off until it is wiped',
+    () async {
+      expect(await store.isFreshInstall(), isTrue);
+
+      await store.read(key: 'theme');
+
+      expect(
+        await backend.read('stride.preferences_json_migration_complete'),
+        isNull,
+      );
+    },
+  );
+
   test('retries the legacy import after a failed attempt', () async {
     final flaky = _InMemoryPreferencesBackend()..failReads = 1;
     final retryingStore = AppPreferencesStore(

@@ -199,7 +199,7 @@ Scratch Flutter SDK (outside the repository, never committed):
 - **On-device behaviour**: background GPS recording, pause/auto-pause, Health Connect on
   Android, HealthKit on iOS, BLE sensors, Wear OS and Apple Watch companion sync, and
   secure-storage/keychain interactions need emulators or physical devices and were not run
-  here. The Dart unit/widget/architecture suite runs on the host instead.
+  here. The Dart unit/widget suite runs on the host instead.
 - **Android debug APK packaging**: the Kotlin/Java compile and Flutter debug kernel
   compilation were verified with the scratch toolchain, but the final Gradle packaging
   (`mergeDebugNativeLibs` / APK assembly) could not complete on this shared host because

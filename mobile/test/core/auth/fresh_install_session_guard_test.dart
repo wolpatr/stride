@@ -3,7 +3,22 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:stride/core/auth/fresh_install_session_guard.dart';
 import 'package:stride/core/auth/secure_storage_service.dart';
+import 'package:stride/core/models/app_exception.dart';
 import 'package:stride/core/services/app_preferences_store.dart';
+
+class _FailingDeleteAllStorage extends Fake implements FlutterSecureStorage {
+  @override
+  Future<void> deleteAll({
+    AppleOptions? iOptions,
+    AndroidOptions? aOptions,
+    LinuxOptions? lOptions,
+    WebOptions? webOptions,
+    AppleOptions? mOptions,
+    WindowsOptions? wOptions,
+  }) async {
+    throw Exception('keychain unavailable');
+  }
+}
 
 class _MemoryBackend implements AppPreferencesBackend {
   _MemoryBackend([Map<String, String>? initial]) : values = {...?initial};
@@ -23,6 +38,7 @@ class _MemoryBackend implements AppPreferencesBackend {
 void main() {
   const migrationKey = 'stride.preferences_json_migration_complete';
   const markerKey = 'stride.install_marker';
+  const pendingWipeKey = 'stride.fresh_install_wipe_pending';
 
   late AppPreferencesStore preferences;
   late _MemoryBackend backend;
@@ -81,4 +97,39 @@ void main() {
     expect(await secureStorage.getAuthSession(), 'session');
     expect(backend.values.containsKey(markerKey), isFalse);
   });
+
+  test(
+    'keeps a failed wipe pending, blocks reads and retries next launch',
+    () async {
+      await setUpStores({});
+      final failingStorage = SecureStorageService(
+        storage: _FailingDeleteAllStorage(),
+        preferences: preferences,
+      );
+      final failingGuard = FreshInstallSessionGuard(
+        preferences: preferences,
+        secureStorage: failingStorage,
+        platform: TargetPlatform.iOS,
+      );
+
+      await expectLater(failingGuard.run(), throwsA(isA<AppException>()));
+
+      expect(backend.values[pendingWipeKey], 'true');
+      expect(failingGuard.isWipePending, isTrue);
+      await preferences.read(key: 'theme');
+      expect(backend.values[migrationKey], isNull);
+
+      final freshStorage = SecureStorageService(preferences: preferences);
+      await expectLater(
+        freshStorage.getAuthSession(),
+        throwsA(isA<AppException>()),
+      );
+
+      expect(await guard(TargetPlatform.iOS).run(), isTrue);
+
+      expect(backend.values[pendingWipeKey], isNull);
+      expect(backend.values[markerKey], 'true');
+      expect(await freshStorage.getAuthSession(), isNull);
+    },
+  );
 }

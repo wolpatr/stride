@@ -225,6 +225,9 @@ class ActivityRecorderChannel(
         val nowMillis = System.currentTimeMillis()
         // Atomic against the recorder thread's own session rewrites.
         val updated = store.updateSession { session ->
+            if (!session.isActive) {
+                return@updateSession null
+            }
             session.copy(
                 status = ActiveActivitySessionData.STATUS_PAUSED,
                 pausedAt = IsoTime.format(java.util.Date(nowMillis)),
@@ -257,6 +260,9 @@ class ActivityRecorderChannel(
         }
         val nowMillis = System.currentTimeMillis()
         val updated = store.updateSession { current ->
+            if (current.status != ActiveActivitySessionData.STATUS_PAUSED) {
+                return@updateSession null
+            }
             current.copy(
                 status = ActiveActivitySessionData.STATUS_RECORDING,
                 resumedAt = IsoTime.format(java.util.Date(nowMillis)),
@@ -290,9 +296,9 @@ class ActivityRecorderChannel(
     private fun handleStop(result: MethodChannel.Result) {
         val nowMillis = System.currentTimeMillis()
         // Mark the session completed before tearing the service down. The
-        // collection guard in the recorder's fix pipeline drops any in-flight
-        // fix once the status is no longer recording, so the recorder is
-        // quiesced before Dart drains the store for completion.
+        // store refuses point appends once the status is no longer recording,
+        // so an in-flight fix cannot land after completion and Dart drains the
+        // store for completion.
         val updated = store.updateSession { session ->
             session.copy(
                 status = ActiveActivitySessionData.STATUS_COMPLETED,

@@ -73,7 +73,7 @@ internal class WorkoutTrack {
                     segmentIndex = recording.segmentIndex,
                     lastHeartRate = lastHeartRate,
                 )
-            }.filter { it.timestampMillis >= recording.startedAtMillis }
+            }.filter { recording.isRunningAt(it.timestampMillis) }
         points += newPoints
         unsavedPoints += newPoints
         return unsavedPoints.size >= POINT_FLUSH_THRESHOLD

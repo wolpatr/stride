@@ -86,9 +86,6 @@ internal class RecordingFixPipeline(
         if (outcome !is LocationFixProcessor.Outcome.Accepted) {
             return
         }
-        if (outcome.segmentIndex != session.currentSegmentIndex) {
-            store.updateSession { it.copy(currentSegmentIndex = outcome.segmentIndex) }
-        }
         val point = fix.toPoint(
             segmentIndex = outcome.segmentIndex,
             heartRateBpm = sensors.heartRateBpm,
@@ -96,9 +93,9 @@ internal class RecordingFixPipeline(
             cadenceRpm = sensors.cadenceRpm,
         )
         try {
-            // False: the session was discarded after this fix was read, so
-            // there is nothing to record or announce.
-            if (!store.appendPoints(session.localSessionId, listOf(point))) {
+            // False: a pause, stop or discard changed the session after this
+            // fix was read, so there is nothing to record or announce.
+            if (!store.appendPoints(session.localSessionId, listOf(point), outcome.segmentIndex)) {
                 return
             }
         } catch (_: Exception) {

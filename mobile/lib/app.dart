@@ -6,10 +6,12 @@ import 'package:stride/app/app_services.dart';
 import 'package:stride/app/navigation/app_router.dart';
 import 'package:stride/app/navigation/app_screens.dart';
 import 'package:stride/core/auth/auth_service.dart';
+import 'package:stride/core/constants/ui_constants.dart';
 import 'package:stride/core/diagnostics/diagnostics_scope.dart';
 import 'package:stride/core/diagnostics/diagnostics_service.dart';
 import 'package:stride/features/account_migration/widgets/legacy_profile_adoption_dialog.dart';
 import 'package:stride/features/auth/controllers/auth_session_controller.dart';
+import 'package:stride/l10n/app_localizations.dart';
 import 'package:stride/shared/adaptive/adaptive.dart';
 import 'package:stride/shared/state/measurement_system_scope.dart';
 
@@ -34,6 +36,8 @@ class _AppState extends State<App> with WidgetsBindingObserver {
   late final AuthSessionController _sessionController;
   late final bool _ownsSessionController;
   late final GoRouter _router;
+  bool _freshInstallBlocked = false;
+  bool _retryingFreshInstall = false;
 
   @override
   void initState() {
@@ -42,6 +46,7 @@ class _AppState extends State<App> with WidgetsBindingObserver {
     // A locally-constructed fallback keeps `App()` self-sufficient for tests
     // that build it without supplying services — there is no shared global.
     _services = widget.services ?? AppServices();
+    _freshInstallBlocked = _services.infra.freshInstallGuard.isWipePending;
     WidgetsBinding.instance.addObserver(this);
     _ownsSessionController = widget.sessionController == null;
     _sessionController =
@@ -65,7 +70,31 @@ class _AppState extends State<App> with WidgetsBindingObserver {
     );
     // Bootstrap the initial session only for controllers we own; an injected
     // controller (in tests) is set up by whoever supplied it.
-    if (_ownsSessionController) {
+    if (_ownsSessionController && !_freshInstallBlocked) {
+      unawaited(_sessionController.initialize());
+    }
+  }
+
+  Future<void> _retryFreshInstallWipe() async {
+    if (_retryingFreshInstall) {
+      return;
+    }
+    setState(() => _retryingFreshInstall = true);
+    var wiped = false;
+    try {
+      await _services.infra.freshInstallGuard.run();
+      wiped = !_services.infra.freshInstallGuard.isWipePending;
+    } catch (_) {
+      wiped = false;
+    }
+    if (!mounted) {
+      return;
+    }
+    setState(() {
+      _retryingFreshInstall = false;
+      _freshInstallBlocked = !wiped;
+    });
+    if (wiped && _ownsSessionController) {
       unawaited(_sessionController.initialize());
     }
   }
@@ -191,10 +220,59 @@ class _AppState extends State<App> with WidgetsBindingObserver {
         source: _services.infra.measurementSystemController,
         child: ListenableBuilder(
           listenable: _services.infra.localeController,
-          builder: (context, _) => AdaptiveApp.router(
-            title: 'Stride',
-            routerConfig: _router,
-            locale: _services.infra.localeController.locale,
+          builder: (context, _) {
+            final locale = _services.infra.localeController.locale;
+            if (_freshInstallBlocked) {
+              return AdaptiveApp(
+                title: 'Stride',
+                locale: locale,
+                home: _FreshInstallRetryScreen(
+                  retrying: _retryingFreshInstall,
+                  onRetry: _retryFreshInstallWipe,
+                ),
+              );
+            }
+            return AdaptiveApp.router(
+              title: 'Stride',
+              routerConfig: _router,
+              locale: locale,
+            );
+          },
+        ),
+      ),
+    );
+  }
+}
+
+class _FreshInstallRetryScreen extends StatelessWidget {
+  const _FreshInstallRetryScreen({
+    required this.retrying,
+    required this.onRetry,
+  });
+
+  final bool retrying;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return AdaptiveScaffold(
+      title: l10n.error,
+      body: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(UIConstants.paddingStandard),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              AdaptiveEmptyStateText(
+                message: l10n.errorSecureStorageDeleteFailed,
+              ),
+              const SizedBox(height: UIConstants.paddingStandard),
+              if (retrying)
+                const AdaptiveLoadingIndicator()
+              else
+                AdaptiveButton(label: l10n.tryAgain, onPressed: onRetry),
+            ],
           ),
         ),
       ),

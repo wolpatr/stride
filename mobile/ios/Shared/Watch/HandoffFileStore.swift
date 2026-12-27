@@ -213,8 +213,26 @@ final class HandoffFileStore: Sendable {
         lock.lock()
         defer { lock.unlock() }
         removeIfPresent(pendingURL(stem: stem))
+        removeIfPresent(pendingURL(stem: stem).appendingPathExtension("tmp"))
         removeIfPresent(deliveredURL(stem: stem))
         removeIfPresent(attemptsURL(stem: stem))
+    }
+
+    /// Removes every file in the directory, including staging files left by a crash.
+    func clearAll() throws {
+        lock.lock()
+        defer { lock.unlock() }
+        guard fileManager.fileExists(atPath: directory.path) else {
+            return
+        }
+        let urls = try fileManager.contentsOfDirectory(
+            at: directory,
+            includingPropertiesForKeys: nil,
+            options: []
+        )
+        for url in urls {
+            try fileManager.removeItem(at: url)
+        }
     }
 
     // MARK: - File names

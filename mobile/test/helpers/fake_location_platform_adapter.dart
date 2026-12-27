@@ -39,8 +39,9 @@ class FakeLocationPlatformAdapter implements LocationPlatformAdapter {
   final Position currentPosition;
   final bool completeCurrentPosition;
   final bool serviceEnabled;
-  final LocationAccess permission;
+  LocationAccess permission;
   final LocationAccess requestedPermission;
+  int requestPermissionCalls = 0;
 
   /// The accuracy granted now, and after a request for precise location.
   LocationPrecision accuracy;
@@ -126,6 +127,7 @@ class FakeLocationPlatformAdapter implements LocationPlatformAdapter {
 
   @override
   Future<LocationAccess> requestPermission() async {
+    requestPermissionCalls += 1;
     _throwIfConfigured();
     return requestedPermission;
   }

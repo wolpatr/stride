@@ -68,10 +68,29 @@ class SecureStorageService {
   // platform storage itself is unavailable (e.g. keychain locked, hardware
   // failure) — a distinct condition from a missing key.
   Future<String?> read({required String key}) async {
+    if (_isAuthKey(key) && await _isFreshInstallWipePending()) {
+      throw const AppException(AppErrorCode.secureStorageReadFailed);
+    }
     try {
       return await _storage.read(key: key);
     } catch (e) {
       throw AppException(AppErrorCode.secureStorageReadFailed, cause: e);
+    }
+  }
+
+  bool _isAuthKey(String key) =>
+      key == _authSessionKey ||
+      key == _accessTokenKey ||
+      key == _refreshTokenKey ||
+      key == _sessionIdKey ||
+      key == _accessTokenExpiresAtKey ||
+      key == _legacyUsernameKey;
+
+  Future<bool> _isFreshInstallWipePending() async {
+    try {
+      return await _preferences.isFreshInstallWipePending();
+    } catch (_) {
+      return defaultTargetPlatform == TargetPlatform.iOS;
     }
   }
 

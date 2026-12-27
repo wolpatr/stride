@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:stride/core/auth/fresh_install_session_guard.dart';
 import 'package:stride/core/auth/secure_storage_service.dart';
 import 'package:stride/core/config/api_endpoints.dart';
 import 'package:stride/core/config/app_config.dart';
@@ -47,6 +48,12 @@ class AppInfrastructure {
   );
 
   late final AppPreferencesStore preferences = AppPreferencesStore();
+
+  late final FreshInstallSessionGuard freshInstallGuard =
+      FreshInstallSessionGuard(
+        preferences: preferences,
+        secureStorage: secureStorage,
+      );
 
   final LocationService location = LocationService();
 
