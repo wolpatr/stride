@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
@@ -14,6 +15,8 @@ import 'package:stride/core/diagnostics/diagnostics_service.dart';
 import 'package:stride/core/services/platform/device_info_service.dart';
 import 'package:stride/core/services/platform/package_info_service.dart';
 import 'package:stride/features/health/services/health_background_sync_adapter.dart';
+import 'package:stride/features/watch/models/watch_link_status.dart';
+import 'package:stride/features/watch/services/watch_transport_channel.dart';
 
 const MethodChannel _pathProviderChannel = MethodChannel(
   'plugins.flutter.io/path_provider',
@@ -209,21 +212,83 @@ void main() {
     () async {
       debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
       addTearDown(() => debugDefaultTargetPlatformOverride = null);
-      final services = await servicesWithDiagnostics();
-      services.infra.diagnostics.recordBreadcrumbSync(
-        DiagnosticsEvents.appStarted,
+      final messenger =
+          TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+      const watchChannel = MethodChannel(
+        WatchTransportChannelContract.methodChannelName,
+      );
+      final calls = <String>[];
+      messenger.setMockMethodCallHandler(watchChannel, (call) async {
+        calls.add(call.method);
+        if (call.method == WatchTransportChannelContract.linkStatus) {
+          return WatchLinkStatus.unsupported.toJson();
+        }
+        if (call.method == WatchTransportChannelContract.drainHandoffs) {
+          return <Object?>[];
+        }
+        return null;
+      });
+      addTearDown(
+        () => messenger.setMockMethodCallHandler(watchChannel, null),
+      );
+      final services = AppServices(
+        config: const AppConfig(healthSyncEnabled: false),
       );
       services.infra.freshInstallGuard.blockSessionUntilWiped();
 
       AppStartup(services).startBackgroundWork();
       await pumpEventQueue();
 
-      final report = await services.infra.diagnostics.readReport();
-      expect(report, isNotNull);
       expect(
-        report!.breadcrumbs.map((breadcrumb) => breadcrumb.event),
-        isNot(contains(DiagnosticsEvents.watchSettingsFailed)),
+        calls,
+        isNot(contains(WatchTransportChannelContract.publishSettings)),
       );
+    },
+  );
+
+  test(
+    'startBackgroundWork publishes watch settings once the wipe is clear',
+    () async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+      addTearDown(() => debugDefaultTargetPlatformOverride = null);
+      final messenger =
+          TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+      const watchChannel = MethodChannel(
+        WatchTransportChannelContract.methodChannelName,
+      );
+      const healthChannel = MethodChannel(
+        HealthBackgroundSyncChannelContract.channelName,
+      );
+      final published = Completer<void>();
+      final calls = <String>[];
+      messenger.setMockMethodCallHandler(watchChannel, (call) async {
+        calls.add(call.method);
+        if (call.method == WatchTransportChannelContract.linkStatus) {
+          return WatchLinkStatus.unsupported.toJson();
+        }
+        if (call.method == WatchTransportChannelContract.drainHandoffs) {
+          return <Object?>[];
+        }
+        if (call.method == WatchTransportChannelContract.publishSettings &&
+            !published.isCompleted) {
+          published.complete();
+        }
+        return null;
+      });
+      messenger.setMockMethodCallHandler(healthChannel, (call) async => null);
+      addTearDown(() {
+        messenger.setMockMethodCallHandler(watchChannel, null);
+        messenger.setMockMethodCallHandler(healthChannel, null);
+      });
+      final services = AppServices(
+        config: const AppConfig(healthSyncEnabled: false),
+      );
+      expect(services.infra.freshInstallGuard.isWipePending, isFalse);
+
+      AppStartup(services).startBackgroundWork();
+      await published.future.timeout(const Duration(seconds: 5));
+
+      expect(calls, contains(WatchTransportChannelContract.publishSettings));
     },
   );
 

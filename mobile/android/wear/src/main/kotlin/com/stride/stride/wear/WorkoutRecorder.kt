@@ -304,12 +304,13 @@ class WorkoutRecorder(
         automatic: Boolean,
     ): Long {
         val pauseStart = current.currentPauseStartedAtMillis ?: return now
-        val start =
+        val requested =
             if (automatic) {
                 movementTriggerAt(pauseStart, snapshot.locations)
             } else {
                 resumeRequestedAt
             }
+        val start = requested ?: earliestPostPauseSampleAt(pauseStart, snapshot)
         return maxOf(pauseStart, minOf(now, start ?: now))
     }
 
@@ -317,21 +318,52 @@ class WorkoutRecorder(
         pauseStart: Long,
         locations: List<GatewayLocation>,
     ): Long? {
-        var previous = lastReliableLocation
-        for (fix in locations.sortedBy { it.timestampMillis }) {
-            if (!isReliableForMovement(fix)) continue
-            val earlier = previous
-            if (earlier == null) {
-                previous = fix
+        var baseline = lastReliableLocation
+        var candidate: Long? = null
+        for (fix in locations.filter(::isReliableForMovement).sortedBy { it.timestampMillis }) {
+            val anchor = baseline
+            if (fix.timestampMillis < pauseStart) {
+                if (anchor == null || fix.timestampMillis > anchor.timestampMillis) {
+                    baseline = fix
+                }
                 continue
             }
-            if (fix.timestampMillis <= earlier.timestampMillis) continue
-            if (fix.timestampMillis >= pauseStart && isMoving(earlier, fix)) {
-                return fix.timestampMillis
+            if (anchor == null) {
+                baseline = fix
+                continue
             }
-            previous = fix
+            if (fix.timestampMillis <= anchor.timestampMillis) continue
+            val seconds = (fix.timestampMillis - anchor.timestampMillis) / 1000.0
+            val meters =
+                distanceMeters(
+                    anchor.latitude,
+                    anchor.longitude,
+                    fix.latitude,
+                    fix.longitude,
+                )
+            if (!meters.isFinite()) continue
+            val speed = meters / seconds
+            val uncertainty = (anchor.horizontalErrorMeters ?: 0.0) + (fix.horizontalErrorMeters ?: 0.0)
+            if (meters > uncertainty && speed >= MOVING_SPEED_THRESHOLD_METERS_PER_SECOND) {
+                return candidate ?: fix.timestampMillis
+            }
+            if (speed < MOVING_SPEED_THRESHOLD_METERS_PER_SECOND) {
+                baseline = fix
+                candidate = null
+            } else if (candidate == null) {
+                candidate = fix.timestampMillis
+            }
         }
         return null
+    }
+
+    private fun earliestPostPauseSampleAt(
+        pauseStart: Long,
+        snapshot: ExerciseSnapshot,
+    ): Long? {
+        val locationTime = snapshot.locations.map { it.timestampMillis }.filter { it >= pauseStart }.minOrNull()
+        val heartRateTime = snapshot.heartRates.map { it.atMillis }.filter { it >= pauseStart }.minOrNull()
+        return listOfNotNull(locationTime, heartRateTime).minOrNull()
     }
 
     private fun rememberReliableLocations(locations: List<GatewayLocation>) {
@@ -348,25 +380,6 @@ class WorkoutRecorder(
         if (!fix.latitude.isFinite() || !fix.longitude.isFinite()) return false
         val accuracy = fix.horizontalErrorMeters ?: return true
         return accuracy.isFinite() && accuracy >= 0.0 && accuracy <= MOVEMENT_MAX_ACCURACY_METERS
-    }
-
-    private fun isMoving(
-        previous: GatewayLocation,
-        fix: GatewayLocation,
-    ): Boolean {
-        val seconds = (fix.timestampMillis - previous.timestampMillis) / 1000.0
-        if (seconds <= 0.0) return false
-        val meters =
-            distanceMeters(
-                previous.latitude,
-                previous.longitude,
-                fix.latitude,
-                fix.longitude,
-            )
-        if (!meters.isFinite()) return false
-        val uncertainty = (previous.horizontalErrorMeters ?: 0.0) + (fix.horizontalErrorMeters ?: 0.0)
-        if (meters <= uncertainty) return false
-        return meters / seconds >= MOVEMENT_SPEED_THRESHOLD_METERS_PER_SECOND
     }
 
     private fun distanceMeters(
