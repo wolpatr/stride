@@ -592,6 +592,12 @@ class _ActivityDetailsScreenState extends State<ActivityDetailsScreen>
 
   void _onMapSelectSample(int? index) {
     setState(() {
+      if (index == null) {
+        if (_selectedSplitIndex == null) {
+          _selectedSampleIndex = null;
+        }
+        return;
+      }
       _selectedSampleIndex = index;
       _selectedSplitIndex = null;
     });
@@ -784,6 +790,10 @@ class _ActivityDetailsScreenState extends State<ActivityDetailsScreen>
 
     GpxRoute? localRoute;
     ActivityStreams? streams;
+    final storedLaps = await _lapsFor(record);
+    final localLaps = [
+      for (final lap in storedLaps) ActivityLap.fromRecordingLap(lap),
+    ];
     List<ActivityLap> laps = const [];
     final hasRemotePositions =
         remoteStreams != null &&
@@ -793,7 +803,7 @@ class _ActivityDetailsScreenState extends State<ActivityDetailsScreen>
         _hasAnyPosition(remoteStreams);
     if (hasRemotePositions) {
       streams = remoteStreams;
-      laps = remoteLaps ?? const [];
+      laps = localLaps.isNotEmpty ? localLaps : (remoteLaps ?? const []);
     } else {
       localRoute = await _controller.loadRoute(record);
       if (localRoute == null) {
@@ -811,8 +821,7 @@ class _ActivityDetailsScreenState extends State<ActivityDetailsScreen>
                     : (localRoute.points.length - 1) * 1000,
               ),
             );
-      final storedLaps = await _lapsFor(record);
-      laps = [for (final lap in storedLaps) ActivityLap.fromRecordingLap(lap)];
+      laps = localLaps;
     }
 
     final tileServerUrl = await provider();

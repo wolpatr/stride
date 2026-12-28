@@ -65,6 +65,10 @@ class _FlutterMapActivityBackendBodyState
       _replay.position.addListener(_onReplayPosition);
       _replay.recenterSignal.addListener(_onRecenterRequested);
     }
+    if (oldWidget.model.selectedSplitIndex !=
+        widget.model.selectedSplitIndex) {
+      _lastHoverSample = null;
+    }
     final oldRoute = oldWidget.model.route;
     final newRoute = widget.model.route;
     if (!identical(oldRoute, newRoute) &&
@@ -253,7 +257,7 @@ class _FlutterMapActivityBackendBodyState
       point.longitude,
     );
     if (nearest == null) {
-      _lastHoverSample = null;
+      _clearHover();
       return;
     }
     if (nearest == _lastHoverSample &&
@@ -261,11 +265,24 @@ class _FlutterMapActivityBackendBodyState
       return;
     }
     if (!_isNearRoute(route.samples, nearest, event.localPosition)) {
-      _lastHoverSample = null;
+      _clearHover();
       return;
     }
     _lastHoverSample = nearest;
     widget.model.onSelectSample?.call(nearest);
+  }
+
+  void _clearHover() {
+    if (_lastHoverSample == null) {
+      return;
+    }
+    _lastHoverSample = null;
+    widget.model.onSelectSample?.call(null);
+  }
+
+  void _selectSplit(int splitNumber) {
+    _lastHoverSample = null;
+    widget.model.onSelectSplit?.call(splitNumber);
   }
 
   bool _isNearRoute(List<RouteSample> samples, int nearest, Offset position) {
@@ -457,11 +474,11 @@ class _FlutterMapActivityBackendBodyState
             button: true,
             selected: selected,
             label: l10n.activityMapSplit(split.index),
-            onTap: () => widget.model.onSelectSplit?.call(split.index),
+            onTap: () => _selectSplit(split.index),
             excludeSemantics: true,
             child: GestureDetector(
               behavior: HitTestBehavior.opaque,
-              onTap: () => widget.model.onSelectSplit?.call(split.index),
+              onTap: () => _selectSplit(split.index),
               child: Center(
                 child: _SplitMarker(
                   number: split.index,
@@ -506,50 +523,55 @@ class _FlutterMapActivityBackendBodyState
   Widget build(BuildContext context) {
     final model = widget.model;
     final points = _routeBoundsPoints(model.route);
-    return FlutterMap(
-      mapController: _mapController,
-      options: _mapOptions(points),
-      children: [
-        ...buildMapTileLayers(
-          tileServerUrl: model.style.tileServerUrl,
-          attribution: model.style.tileAttribution,
-          urlLauncher: model.urlLauncher,
-        ),
-        ValueListenableBuilder<ReplayRouteGeometry?>(
-          valueListenable: _replay.routeGeometry,
-          builder: (context, geometry, _) =>
-              PolylineLayer<Object>(polylines: _polylines(context, geometry)),
-        ),
-        ValueListenableBuilder<ReplayRouteGeometry?>(
-          valueListenable: _replay.routeGeometry,
-          builder: (context, geometry, _) =>
-              MarkerLayer(markers: _staticMarkers(context, geometry)),
-        ),
-        ValueListenableBuilder<ReplayMapPosition?>(
-          valueListenable: _replay.position,
-          builder: (context, position, _) => MarkerLayer(
-            markers: [
-              if (position != null)
-                Marker(
-                  point: position.point,
-                  width: 40,
-                  height: 40,
-                  child: IgnorePointer(
-                    child: Semantics(
-                      container: true,
-                      label: AppLocalizations.of(context)!.activityReplayMarker,
-                      child: Center(
-                        child: _ReplayMarker(
-                          color: BrandColors.of(context).brand,
+    return MouseRegion(
+      onExit: (_) => _clearHover(),
+      child: FlutterMap(
+        mapController: _mapController,
+        options: _mapOptions(points),
+        children: [
+          ...buildMapTileLayers(
+            tileServerUrl: model.style.tileServerUrl,
+            attribution: model.style.tileAttribution,
+            urlLauncher: model.urlLauncher,
+          ),
+          ValueListenableBuilder<ReplayRouteGeometry?>(
+            valueListenable: _replay.routeGeometry,
+            builder: (context, geometry, _) =>
+                PolylineLayer<Object>(polylines: _polylines(context, geometry)),
+          ),
+          ValueListenableBuilder<ReplayRouteGeometry?>(
+            valueListenable: _replay.routeGeometry,
+            builder: (context, geometry, _) =>
+                MarkerLayer(markers: _staticMarkers(context, geometry)),
+          ),
+          ValueListenableBuilder<ReplayMapPosition?>(
+            valueListenable: _replay.position,
+            builder: (context, position, _) => MarkerLayer(
+              markers: [
+                if (position != null)
+                  Marker(
+                    point: position.point,
+                    width: 40,
+                    height: 40,
+                    child: IgnorePointer(
+                      child: Semantics(
+                        container: true,
+                        label: AppLocalizations.of(
+                          context,
+                        )!.activityReplayMarker,
+                        child: Center(
+                          child: _ReplayMarker(
+                            color: BrandColors.of(context).brand,
+                          ),
                         ),
                       ),
                     ),
                   ),
-                ),
-            ],
+              ],
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

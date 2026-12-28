@@ -250,13 +250,13 @@ void main() {
           number: 1,
           startedAt: start,
           durationSeconds: 480,
-          distanceMeters: 1500,
+          distanceMeters: 2001.5115070349352,
         ),
         RecordingLap(
           number: 2,
           startedAt: start.add(const Duration(minutes: 8)),
           durationSeconds: 300,
-          distanceMeters: 1500,
+          distanceMeters: 1000.7557535174676,
         ),
       ],
     );
@@ -294,6 +294,87 @@ void main() {
       find.byType(ActivityReplayPanel),
     );
     expect(replayState.displayElapsedMs, 780000);
+    expect(
+      tester
+          .widget<ActivityDetailsLaps>(find.byType(ActivityDetailsLaps))
+          .activeLapNumber,
+      2,
+    );
+    expect(
+      tester
+          .widget<ActivityRouteMap>(find.byType(ActivityRouteMap))
+          .selectedSplitIndex,
+      2,
+    );
+  });
+
+  testWidgets('remote streams use stored manual laps for splits and seeks', (
+    tester,
+  ) async {
+    final start = DateTime.utc(2024, 1, 1, 8);
+    final record = _record();
+    final controller = _RouteController(
+      record: record,
+      laps: [
+        RecordingLap(
+          number: 1,
+          startedAt: start,
+          durationSeconds: 60,
+          distanceMeters: 1000,
+        ),
+        RecordingLap(
+          number: 2,
+          startedAt: start.add(const Duration(minutes: 1)),
+          durationSeconds: 60,
+          distanceMeters: 1000,
+        ),
+      ],
+    );
+    addTearDown(controller.dispose);
+    final service = ActivityStreamsService(
+      fetchJson:
+          (
+            endpoint, {
+            required failureCode,
+            expectedOrigin,
+            expectedProfileId,
+          }) async {
+            if (endpoint.contains('/streams')) {
+              return _streamsJson();
+            }
+            return {
+              'items': [
+                for (var index = 1; index <= 4; index++)
+                  {
+                    'id': 'server-lap-$index',
+                    'total_distance': 500.0,
+                    'total_elapsed_time': 30.0,
+                  },
+              ],
+              'next': null,
+            };
+          },
+    );
+    await pumpScreen(
+      tester,
+      record: record,
+      controller: controller,
+      streamsService: service,
+    );
+
+    final panel = tester.widget<ActivityReplayPanel>(
+      find.byType(ActivityReplayPanel),
+    );
+    expect(panel.route.splits.map((split) => split.index), [1, 2]);
+    expect(panel.route.splits.map((split) => split.elapsedSeconds), [60, 120]);
+
+    await tester.tap(find.text(_l10n.activityLapNumber(2)));
+    await tester.pump();
+
+    final replayState = tester.state<ActivityReplayPanelState>(
+      find.byType(ActivityReplayPanel),
+    );
+    expect(replayState.displayElapsedMs, 120000);
     expect(
       tester
           .widget<ActivityDetailsLaps>(find.byType(ActivityDetailsLaps))

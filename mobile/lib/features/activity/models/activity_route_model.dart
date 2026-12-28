@@ -87,7 +87,7 @@ class RouteSplit {
   final int index;
   final int sampleIndex;
   final LatLng point;
-  final double distance;
+  final double? distance;
   final double elapsedSeconds;
   final double? pace;
   final double? speed;
@@ -486,10 +486,18 @@ double? _averageHr(List<RouteSample> samples, int from, int to) {
   return count > 0 ? sum / count : null;
 }
 
+int? _lapNumberFromId(String id) {
+  if (!id.startsWith('lap-')) {
+    return null;
+  }
+  final number = int.tryParse(id.substring(4));
+  return number != null && number > 0 ? number : null;
+}
+
 List<RouteSplit> _splitsFromLaps(
   List<RouteSample> samples,
   List<ActivityLap> laps,
-  ({bool pace, bool speed, bool hr}) flags,
+  ({bool pace, bool speed, bool hr, bool distance}) flags,
 ) {
   final splits = <RouteSplit>[];
   final hasDistance = samples.any((sample) => sample.distance != null);
@@ -553,11 +561,11 @@ List<RouteSplit> _splitsFromLaps(
     previousOffsetMs = located.offsetMs;
     splits.add(
       RouteSplit(
-        index: splits.length + 1,
+        index: _lapNumberFromId(lap.id) ?? (splits.length + 1),
         sampleIndex: located.sampleIndex,
         point: located.point,
-        distance: cumulativeDistance,
-        elapsedSeconds: cumulativeElapsed,
+        distance: flags.distance ? cumulativeDistance : null,
+        elapsedSeconds: located.offsetMs / 1000,
         pace: flags.pace && resolvedPace != null && resolvedPace > 0
             ? resolvedPace
             : null,
@@ -574,7 +582,7 @@ List<RouteSplit> _splitsFromLaps(
 List<RouteSplit> _automaticSplits(
   List<RouteSample> samples,
   MeasurementSystem units,
-  ({bool pace, bool speed, bool hr}) flags,
+  ({bool pace, bool speed, bool hr, bool distance}) flags,
 ) {
   final distances = [
     for (final sample in samples)
@@ -610,7 +618,7 @@ List<RouteSplit> _automaticSplits(
         index: splits.length + 1,
         sampleIndex: located.sampleIndex,
         point: located.point,
-        distance: target,
+        distance: flags.distance ? target : null,
         elapsedSeconds: located.offsetMs / 1000,
         pace: flags.pace ? pace : null,
         speed: flags.speed ? speed : null,
@@ -742,7 +750,12 @@ ActivityRouteModel buildActivityRouteModel({
     previousOffset = offsetMs.toDouble();
   }
 
-  final flags = (pace: showPace, speed: showSpeed, hr: showHr);
+  final flags = (
+    pace: showPace,
+    speed: showSpeed,
+    hr: showHr,
+    distance: showDistance,
+  );
   final splits = showLaps
       ? (laps != null && laps.isNotEmpty
             ? _splitsFromLaps(samples, laps, flags)
@@ -964,16 +977,21 @@ List<RouteTooltipRow> buildSplitTooltipRows(
   required AppLocalizations l10n,
   required String locale,
 }) {
-  final rows = <RouteTooltipRow>[
-    RouteTooltipRow(
-      label: l10n.activityMapTooltipDistance,
-      value: formatter.formatDistance(split.distance, locale: locale),
-    ),
+  final rows = <RouteTooltipRow>[];
+  if (split.distance != null) {
+    rows.add(
+      RouteTooltipRow(
+        label: l10n.activityMapTooltipDistance,
+        value: formatter.formatDistance(split.distance!, locale: locale),
+      ),
+    );
+  }
+  rows.add(
     RouteTooltipRow(
       label: l10n.activityMapTooltipElapsed,
       value: formatter.formatDuration(split.elapsedSeconds.floor()),
     ),
-  ];
+  );
   if (split.pace != null && split.pace! > 0) {
     rows.add(
       RouteTooltipRow(
@@ -1105,7 +1123,10 @@ double? chartXForSplit(
   }
   final split = route.splits[index];
   if (basis == RouteChartBasis.distance) {
-    return _distanceDisplayValue(split.distance, activityType, units);
+    final distance = split.distance;
+    return distance == null
+        ? null
+        : _distanceDisplayValue(distance, activityType, units);
   }
   return split.elapsedSeconds / 60;
 }

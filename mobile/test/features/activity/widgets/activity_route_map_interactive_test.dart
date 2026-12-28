@@ -243,7 +243,8 @@ void main() {
         onSelectSample: selected.add,
       ),
     );
-    final center = tester.getCenter(find.byType(FlutterMap));
+    final mapRect = tester.getRect(find.byType(FlutterMap));
+    final center = mapRect.center;
     final gesture = await tester.createGesture(kind: PointerDeviceKind.mouse);
     await gesture.addPointer(location: Offset.zero);
     addTearDown(gesture.removePointer);
@@ -252,6 +253,60 @@ void main() {
     expect(selected, isNotEmpty);
     expect(selected.last, isNotNull);
     expect(find.byKey(const ValueKey('activityMapTooltip')), findsOneWidget);
+
+    await gesture.moveTo(mapRect.topLeft + const Offset(4, 4));
+    await tester.pump();
+    expect(selected.last, isNull);
+    expect(find.byKey(const ValueKey('activityMapTooltip')), findsNothing);
+  });
+
+  testWidgets('split selection replaces a stale hover tooltip', (tester) async {
+    final selected = <int?>[];
+    int? selectedSplit;
+    late StateSetter setHostState;
+    await pumpMap(
+      tester,
+      StatefulBuilder(
+        builder: (context, setState) {
+          setHostState = setState;
+          return ActivityRouteMap(
+            routeModel: _routeModel(),
+            activityType: ActivityType.run,
+            tileServerUrl: 'https://tile.example/{z}/{x}/{y}.png',
+            urlLauncher: const UrlLauncherService(),
+            interactive: true,
+            selectedSplitIndex: selectedSplit,
+            onSelectSample: selected.add,
+          );
+        },
+      ),
+    );
+    final center = tester.getCenter(find.byType(FlutterMap));
+    final gesture = await tester.createGesture(kind: PointerDeviceKind.mouse);
+    await gesture.addPointer(location: Offset.zero);
+    addTearDown(gesture.removePointer);
+    await gesture.moveTo(Offset(center.dx, center.dy - 40));
+    await tester.pump();
+    expect(find.text(l10n.activityMapTooltipElevation), findsOneWidget);
+
+    setHostState(() => selectedSplit = 1);
+    await tester.pump();
+    final tooltip = find.byKey(const ValueKey('activityMapTooltip'));
+    expect(tooltip, findsOneWidget);
+    expect(
+      find.descendant(
+        of: tooltip,
+        matching: find.text(l10n.activityMapTooltipElapsed),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: tooltip,
+        matching: find.text(l10n.activityMapTooltipElevation),
+      ),
+      findsNothing,
+    );
   });
 
   testWidgets('replay geometry and marker update through the map driver', (

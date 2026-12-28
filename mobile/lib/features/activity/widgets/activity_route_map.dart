@@ -107,6 +107,15 @@ class _ActivityRouteMapState extends State<ActivityRouteMap> {
       (_ownedReplay ??= ActivityMapReplayController());
 
   @override
+  void didUpdateWidget(covariant ActivityRouteMap oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.selectedSplitIndex != widget.selectedSplitIndex ||
+        oldWidget.selectedSampleIndex != widget.selectedSampleIndex) {
+      _hoverSampleIndex = null;
+    }
+  }
+
+  @override
   void dispose() {
     _ownedReplay?.dispose();
     super.dispose();
@@ -182,6 +191,9 @@ class _ActivityRouteMapState extends State<ActivityRouteMap> {
         widget.onActivateSample?.call(index);
       },
       onSelectSplit: (splitNumber) {
+        if (mounted) {
+          setState(() => _hoverSampleIndex = null);
+        }
         widget.onSelectSplit?.call(splitNumber);
       },
     );

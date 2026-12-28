@@ -173,6 +173,147 @@ void main() {
       expect(hiddenDistance.splits[1].point, const LatLng(38.72, -9.1));
     });
 
+    test(
+      'uses the stream timeline for lap split elapsed time across pauses',
+      () {
+        final route = build(
+          _routeStreams(
+            offsetsMs: const [0, 300000, 360000, 660000],
+            latitude: const [38.7, 38.71, 38.71, 38.72],
+            longitude: const [-9.1, -9.1, -9.1, -9.1],
+            distance: const [0, 1000, 1000, 2000],
+          ),
+          laps: const [
+            ActivityLap(
+              id: 'lap-1',
+              totalDistance: 1000,
+              totalElapsedTime: 300,
+            ),
+            ActivityLap(
+              id: 'lap-2',
+              totalDistance: 1000,
+              totalElapsedTime: 300,
+            ),
+          ],
+        );
+        expect(route.splits.map((split) => split.elapsedSeconds), [300, 660]);
+        expect(route.splits[1].point, const LatLng(38.72, -9.1));
+      },
+    );
+
+    test('preserves manual lap numbers when a lap is skipped', () {
+      final route = build(
+        _routeStreams(
+          offsetsMs: const [0, 300000, 600000],
+          distance: const [0, 1000, 2000],
+        ),
+        laps: const [
+          ActivityLap(
+            id: 'lap-1',
+            totalDistance: 0,
+            totalElapsedTime: 0,
+          ),
+          ActivityLap(
+            id: 'lap-2',
+            totalDistance: 1000,
+            totalElapsedTime: 300,
+          ),
+          ActivityLap(
+            id: 'lap-3',
+            totalDistance: 1000,
+            totalElapsedTime: 300,
+          ),
+        ],
+      );
+      expect(route.splits.map((split) => split.index), [2, 3]);
+      expect(route.splits.map((split) => split.elapsedSeconds), [300, 600]);
+    });
+
+    test(
+      'keeps server lap split numbers sequential when ids are not numbers',
+      () {
+        final route = build(
+          _routeStreams(
+            offsetsMs: const [0, 300000, 600000],
+            distance: const [0, 1000, 2000],
+          ),
+          laps: const [
+            ActivityLap(
+              id: 'lap-a',
+              totalDistance: 1000,
+              totalElapsedTime: 300,
+            ),
+            ActivityLap(
+              id: 'lap-b',
+              totalDistance: 1000,
+              totalElapsedTime: 300,
+            ),
+          ],
+        );
+        expect(route.splits.map((split) => split.index), [1, 2]);
+      },
+    );
+
+    test('hides split distance from tooltips and distance chart geometry', () {
+      for (final privacy in const [
+        ActivityMapPrivacy(hidePace: true),
+        ActivityMapPrivacy(hideSpeed: true),
+      ]) {
+        final route = build(
+          _routeStreams(
+            offsetsMs: const [0, 300000, 600000],
+            distance: const [0, 1000, 2000],
+          ),
+          laps: const [
+            ActivityLap(
+              id: 'lap-1',
+              totalDistance: 1000,
+              totalElapsedTime: 300,
+            ),
+          ],
+          privacy: privacy,
+          isOwner: false,
+        );
+        expect(route.splits, hasLength(1));
+        expect(route.splits.single.distance, isNull);
+        expect(
+          chartXForSplit(
+            route,
+            0,
+            RouteChartBasis.distance,
+            ActivityType.run,
+            MeasurementSystem.metric,
+          ),
+          isNull,
+        );
+        expect(
+          chartXForSplit(
+            route,
+            0,
+            RouteChartBasis.time,
+            ActivityType.run,
+            MeasurementSystem.metric,
+          ),
+          closeTo(5, 1e-6),
+        );
+        final rows = buildSplitTooltipRows(
+          route.splits.single,
+          activityType: ActivityType.run,
+          formatter: formatter,
+          l10n: l10n,
+          locale: 'en',
+        );
+        expect(
+          rows.map((row) => row.label),
+          isNot(contains(l10n.activityMapTooltipDistance)),
+        );
+        expect(
+          rows.map((row) => row.label),
+          contains(l10n.activityMapTooltipElapsed),
+        );
+      }
+    });
+
     test('includes a full split at the finish but no partial split', () {
       final exact = build(
         _routeStreams(
