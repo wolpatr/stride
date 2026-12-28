@@ -100,6 +100,18 @@ void main() {
       );
     });
 
+    test('round trips the server activity id', () {
+      final record = _record().copyWith(serverActivityId: 'srv-1');
+      expect(
+        LocalActivityRecord.fromJson(record.toJson()).serverActivityId,
+        'srv-1',
+      );
+      expect(
+        LocalActivityRecord.fromJson(_record().toJson()).serverActivityId,
+        isNull,
+      );
+    });
+
     test('round trips max speed and elevation gain', () {
       final parsed = LocalActivityRecord.fromJson(
         _record()

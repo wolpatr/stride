@@ -241,6 +241,88 @@ void main() {
       });
     });
 
+    group('vector style', () {
+      test(
+        'stores and loads the server-provided style URL and attribution',
+        () async {
+          await repository.saveFromServerSettings(
+            ServerSettings.fromJson({
+              'vector_style_url':
+                  'https://tiles.openfreemap.org/styles/liberty',
+              'vector_style_attribution': ' OpenFreeMap ',
+            }),
+            origin: originA,
+          );
+          expect(
+            await repository.getVectorStyleUrl(origin: originA),
+            'https://tiles.openfreemap.org/styles/liberty',
+          );
+          expect(
+            await repository.getVectorStyleAttribution(origin: originA),
+            'OpenFreeMap',
+          );
+          expect(await repository.getVectorStyleUrl(origin: originB), isNull);
+        },
+      );
+
+      test(
+        'skips invalid vector style URLs and keeps previous values',
+        () async {
+          await repository.saveFromServerSettings(
+            ServerSettings.fromJson({
+              'vector_style_url':
+                  'https://tiles.openfreemap.org/styles/liberty',
+              'vector_style_attribution': 'OpenFreeMap',
+            }),
+            origin: originA,
+          );
+          await repository.saveFromServerSettings(
+            ServerSettings.fromJson({
+              'vector_style_url': 'not a url',
+              'vector_style_attribution': 'Bad',
+            }),
+            origin: originA,
+          );
+          expect(
+            await repository.getVectorStyleUrl(origin: originA),
+            'https://tiles.openfreemap.org/styles/liberty',
+          );
+          expect(
+            await repository.getVectorStyleAttribution(origin: originA),
+            'OpenFreeMap',
+          );
+        },
+      );
+
+      test(
+        'rejects placeholder and disallowed-host vector style URLs',
+        () async {
+          expect(
+            repository.isValidVectorStyleUrl(
+              'https://tiles.test/style.json?key={apikey}',
+            ),
+            isFalse,
+          );
+          final restricted = MapSettingsRepository(
+            preferences: prefs,
+            config: const AppConfig(
+              allowedTileServerHosts: {'tiles.allowed.test'},
+            ),
+          );
+          expect(
+            restricted.isValidVectorStyleUrl('https://blocked.test/style.json'),
+            isFalse,
+          );
+          expect(
+            restricted.isValidVectorStyleUrl(
+              'https://tiles.allowed.test/style.json',
+            ),
+            isTrue,
+          );
+        },
+      );
+    });
+
     group('saveFromServerSettings', () {
       test('persists non-empty tile URL, attribution, and map color', () async {
         final settings = ServerSettings.fromJson({

@@ -167,6 +167,7 @@ class AppScreens {
       createController: _services.createLocalActivityHistoryController,
       uploadQueue: _services.activity.uploadQueue,
       mapSettingsRepository: _services.createMapSettingsRepository(),
+      activityStreamsService: _services.activity.activityStreams,
     );
   }
 

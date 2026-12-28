@@ -27,6 +27,9 @@ void main() {
       expect(route.points, hasLength(3));
       expect(route.start!.latitude, closeTo(41.1, 1e-6));
       expect(route.end!.latitude, closeTo(41.3, 1e-6));
+      expect(route.trackSegments, isNotNull);
+      expect(route.trackSegments!.first, hasLength(2));
+      expect(route.trackSegments!.last, hasLength(1));
     });
 
     test('reads the time, elevation and heart rate of each point', () {

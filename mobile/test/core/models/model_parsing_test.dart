@@ -95,5 +95,22 @@ void main() {
         'allowed_redirect_uris': ['com.stride.stride:/auth/sso/callback'],
       });
     });
+
+    test('round-trips the external vector style settings', () {
+      final settings = ServerSettings.fromJson({
+        'vector_style_url': 'https://tiles.openfreemap.org/styles/liberty',
+        'vector_style_attribution': 'OpenFreeMap',
+      });
+      expect(
+        settings.vectorStyleUrl,
+        'https://tiles.openfreemap.org/styles/liberty',
+      );
+      expect(settings.vectorStyleAttribution, 'OpenFreeMap');
+      expect(settings.toJson()['vector_style_url'], settings.vectorStyleUrl);
+      expect(
+        settings.toJson()['vector_style_attribution'],
+        settings.vectorStyleAttribution,
+      );
+    });
   });
 }

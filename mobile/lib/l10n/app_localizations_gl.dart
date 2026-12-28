@@ -1049,6 +1049,156 @@ class AppLocalizationsGl extends AppLocalizations {
   String get activityHistoryFileMissing => 'Non dispoñible neste dispositivo';
 
   @override
+  String get activityMapMetricPlain => 'Route';
+
+  @override
+  String get activityMapRecenter => 'Recenter map';
+
+  @override
+  String get activityMapStart => 'Start';
+
+  @override
+  String get activityMapFinish => 'Finish';
+
+  @override
+  String activityMapSplit(int index) {
+    return 'Split $index';
+  }
+
+  @override
+  String get activityMapLegendSemanticsLabel => 'Route colour legend';
+
+  @override
+  String activityMapLegendTitle(String metric, String unit) {
+    return '$metric ($unit)';
+  }
+
+  @override
+  String get activityMapTooltipDistance => 'Distance';
+
+  @override
+  String get activityMapTooltipElapsed => 'Elapsed';
+
+  @override
+  String get activityMapTooltipPace => 'Pace';
+
+  @override
+  String get activityMapTooltipSpeed => 'Speed';
+
+  @override
+  String get activityMapTooltipElevation => 'Elevation';
+
+  @override
+  String get activityMapTooltipHr => 'Heart rate';
+
+  @override
+  String get activityMapTooltipSemanticsLabel => 'Selected route point details';
+
+  @override
+  String get activityStreamsPace => 'Pace';
+
+  @override
+  String get activityStreamsSpeed => 'Speed';
+
+  @override
+  String get activityStreamsHeartRate => 'Heart rate';
+
+  @override
+  String get activityReplayTitle => 'Replay';
+
+  @override
+  String get activityReplaySemanticsLabel => 'Activity replay';
+
+  @override
+  String get activityReplayPlay => 'Play';
+
+  @override
+  String get activityReplayPause => 'Pause';
+
+  @override
+  String get activityReplayRecenter => 'Recenter';
+
+  @override
+  String get activityReplayControlsSemanticsLabel => 'Replay controls';
+
+  @override
+  String get activityReplayScrubberLabel => 'Elapsed time';
+
+  @override
+  String get activityReplaySpeedLabel => 'Speed';
+
+  @override
+  String activityReplaySpeedOption(int speed) {
+    return '${speed}x speed';
+  }
+
+  @override
+  String get activityReplayJumpToSplit => 'Jump to split';
+
+  @override
+  String activityReplaySplitOption(int index) {
+    return 'Split $index';
+  }
+
+  @override
+  String get activityReplayFollow => 'Follow camera';
+
+  @override
+  String get activityReplayReducedMotion => 'Reduced motion';
+
+  @override
+  String get activityReplayHudSemanticsLabel => 'Current stats';
+
+  @override
+  String get activityReplayElapsed => 'Elapsed';
+
+  @override
+  String get activityReplayDistance => 'Distance';
+
+  @override
+  String get activityReplayPace => 'Pace';
+
+  @override
+  String get activityReplaySpeed => 'Speed';
+
+  @override
+  String get activityReplayElevation => 'Elevation';
+
+  @override
+  String get activityReplayHeartRate => 'Heart rate';
+
+  @override
+  String get activityReplayMarker => 'Current replay position';
+
+  @override
+  String get activityElevationChartTitle => 'Elevation';
+
+  @override
+  String get activityElevationChartSemanticsLabel => 'Elevation chart';
+
+  @override
+  String activityElevationChartValue(String elevation) {
+    return 'Selected elevation $elevation';
+  }
+
+  @override
+  String get activitySplitsChartTitle => 'Splits';
+
+  @override
+  String activitySplitBarSemanticsLabel(int index, String value) {
+    return 'Split $index: $value';
+  }
+
+  @override
+  String get activityChartBasisLabel => 'Chart x-axis';
+
+  @override
+  String get activityChartBasisDistance => 'Distance';
+
+  @override
+  String get activityChartBasisTime => 'Time';
+
+  @override
   String get recordTab => 'Gravar';
 
   @override

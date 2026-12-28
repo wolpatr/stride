@@ -1272,6 +1272,234 @@
   "@activityHistoryFileMissing": {
     "description": "Estado de ficheiro de atividade em falta nos detalhes da atividade local - Usado em: activity_details_screen.dart"
   },
+  "activityMapMetricPlain": "Route",
+  "@activityMapMetricPlain": {
+    "description": "Map metric toggle option for the plain brand route - Used in: activity_route_map.dart"
+  },
+  "activityMapRecenter": "Recenter map",
+  "@activityMapRecenter": {
+    "description": "Map recenter control label - Used in: activity_route_map.dart"
+  },
+  "activityMapStart": "Start",
+  "@activityMapStart": {
+    "description": "Start marker label - Used in: activity_route_map.dart, flutter_map_activity_backend.dart"
+  },
+  "activityMapFinish": "Finish",
+  "@activityMapFinish": {
+    "description": "Finish marker label - Used in: activity_route_map.dart, flutter_map_activity_backend.dart"
+  },
+  "activityMapSplit": "Split {index}",
+  "@activityMapSplit": {
+    "description": "Split marker label - Used in: activity_route_map.dart, flutter_map_activity_backend.dart",
+    "placeholders": {
+      "index": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "activityMapLegendSemanticsLabel": "Route colour legend",
+  "@activityMapLegendSemanticsLabel": {
+    "description": "Screen reader label for the gradient legend - Used in: activity_route_map.dart"
+  },
+  "activityMapLegendTitle": "{metric} ({unit})",
+  "@activityMapLegendTitle": {
+    "description": "Gradient legend heading with metric and unit - Used in: activity_route_map.dart, activity_route_charts.dart",
+    "placeholders": {
+      "metric": {
+        "type": "String",
+        "example": "Pace"
+      },
+      "unit": {
+        "type": "String",
+        "example": "min/km"
+      }
+    }
+  },
+  "activityMapTooltipDistance": "Distance",
+  "@activityMapTooltipDistance": {
+    "description": "Distance row label in the map tooltip - Used in: activity_route_model.dart"
+  },
+  "activityMapTooltipElapsed": "Elapsed",
+  "@activityMapTooltipElapsed": {
+    "description": "Elapsed time row label in the map tooltip - Used in: activity_route_model.dart"
+  },
+  "activityMapTooltipPace": "Pace",
+  "@activityMapTooltipPace": {
+    "description": "Pace row label in the map tooltip - Used in: activity_route_model.dart"
+  },
+  "activityMapTooltipSpeed": "Speed",
+  "@activityMapTooltipSpeed": {
+    "description": "Speed row label in the map tooltip - Used in: activity_route_model.dart"
+  },
+  "activityMapTooltipElevation": "Elevation",
+  "@activityMapTooltipElevation": {
+    "description": "Elevation row label in the map tooltip - Used in: activity_route_model.dart"
+  },
+  "activityMapTooltipHr": "Heart rate",
+  "@activityMapTooltipHr": {
+    "description": "Heart rate row label in the map tooltip - Used in: activity_route_model.dart"
+  },
+  "activityMapTooltipSemanticsLabel": "Selected route point details",
+  "@activityMapTooltipSemanticsLabel": {
+    "description": "Screen reader label for the map sample tooltip - Used in: activity_route_map.dart"
+  },
+  "activityStreamsPace": "Pace",
+  "@activityStreamsPace": {
+    "description": "Pace metric label - Used in: activity_route_map.dart, activity_route_charts.dart"
+  },
+  "activityStreamsSpeed": "Speed",
+  "@activityStreamsSpeed": {
+    "description": "Speed metric label - Used in: activity_route_map.dart, activity_route_charts.dart"
+  },
+  "activityStreamsHeartRate": "Heart rate",
+  "@activityStreamsHeartRate": {
+    "description": "Heart rate metric label - Used in: activity_route_map.dart"
+  },
+  "activityReplayTitle": "Replay",
+  "@activityReplayTitle": {
+    "description": "Replay card heading - Used in: activity_replay_panel.dart"
+  },
+  "activityReplaySemanticsLabel": "Activity replay",
+  "@activityReplaySemanticsLabel": {
+    "description": "Screen reader label for the replay panel - Used in: activity_replay_panel.dart"
+  },
+  "activityReplayPlay": "Play",
+  "@activityReplayPlay": {
+    "description": "Replay play button label - Used in: activity_replay_panel.dart"
+  },
+  "activityReplayPause": "Pause",
+  "@activityReplayPause": {
+    "description": "Replay pause button label - Used in: activity_replay_panel.dart"
+  },
+  "activityReplayRecenter": "Recenter",
+  "@activityReplayRecenter": {
+    "description": "Replay recenter button label - Used in: activity_replay_panel.dart"
+  },
+  "activityReplayControlsSemanticsLabel": "Replay controls",
+  "@activityReplayControlsSemanticsLabel": {
+    "description": "Screen reader label for the replay controls group - Used in: activity_replay_panel.dart"
+  },
+  "activityReplayScrubberLabel": "Elapsed time",
+  "@activityReplayScrubberLabel": {
+    "description": "Replay scrubber label - Used in: activity_replay_panel.dart"
+  },
+  "activityReplaySpeedLabel": "Speed",
+  "@activityReplaySpeedLabel": {
+    "description": "Replay speed selector label - Used in: activity_replay_panel.dart"
+  },
+  "activityReplaySpeedOption": "{speed}x speed",
+  "@activityReplaySpeedOption": {
+    "description": "Replay speed option label - Used in: activity_replay_panel.dart",
+    "placeholders": {
+      "speed": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "activityReplayJumpToSplit": "Jump to split",
+  "@activityReplayJumpToSplit": {
+    "description": "Replay split jump label - Used in: activity_replay_panel.dart"
+  },
+  "activityReplaySplitOption": "Split {index}",
+  "@activityReplaySplitOption": {
+    "description": "Replay split jump option label - Used in: activity_replay_panel.dart",
+    "placeholders": {
+      "index": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "activityReplayFollow": "Follow camera",
+  "@activityReplayFollow": {
+    "description": "Replay follow camera switch label - Used in: activity_replay_panel.dart"
+  },
+  "activityReplayReducedMotion": "Reduced motion",
+  "@activityReplayReducedMotion": {
+    "description": "Replay reduced motion switch label - Used in: activity_replay_panel.dart"
+  },
+  "activityReplayHudSemanticsLabel": "Current stats",
+  "@activityReplayHudSemanticsLabel": {
+    "description": "Screen reader label for the replay HUD - Used in: activity_replay_panel.dart"
+  },
+  "activityReplayElapsed": "Elapsed",
+  "@activityReplayElapsed": {
+    "description": "Replay HUD elapsed time label - Used in: activity_replay.dart"
+  },
+  "activityReplayDistance": "Distance",
+  "@activityReplayDistance": {
+    "description": "Replay HUD distance label - Used in: activity_replay.dart"
+  },
+  "activityReplayPace": "Pace",
+  "@activityReplayPace": {
+    "description": "Replay HUD pace label - Used in: activity_replay.dart"
+  },
+  "activityReplaySpeed": "Speed",
+  "@activityReplaySpeed": {
+    "description": "Replay HUD speed label - Used in: activity_replay.dart"
+  },
+  "activityReplayElevation": "Elevation",
+  "@activityReplayElevation": {
+    "description": "Replay HUD elevation label - Used in: activity_replay.dart"
+  },
+  "activityReplayHeartRate": "Heart rate",
+  "@activityReplayHeartRate": {
+    "description": "Replay HUD heart rate label - Used in: activity_replay.dart"
+  },
+  "activityReplayMarker": "Current replay position",
+  "@activityReplayMarker": {
+    "description": "Replay marker accessibility label - Used in: flutter_map_activity_backend.dart"
+  },
+  "activityElevationChartTitle": "Elevation",
+  "@activityElevationChartTitle": {
+    "description": "Elevation chart heading - Used in: activity_route_charts.dart"
+  },
+  "activityElevationChartSemanticsLabel": "Elevation chart",
+  "@activityElevationChartSemanticsLabel": {
+    "description": "Elevation chart accessibility label - Used in: activity_route_charts.dart"
+  },
+  "activityElevationChartValue": "Selected elevation {elevation}",
+  "@activityElevationChartValue": {
+    "description": "Elevation chart accessibility value - Used in: activity_route_charts.dart",
+    "placeholders": {
+      "elevation": {
+        "type": "String",
+        "example": "123 m"
+      }
+    }
+  },
+  "activitySplitsChartTitle": "Splits",
+  "@activitySplitsChartTitle": {
+    "description": "Splits chart heading - Used in: activity_route_charts.dart"
+  },
+  "activitySplitBarSemanticsLabel": "Split {index}: {value}",
+  "@activitySplitBarSemanticsLabel": {
+    "description": "Split bar accessibility label - Used in: activity_route_charts.dart",
+    "placeholders": {
+      "index": {
+        "type": "int",
+        "example": "2"
+      },
+      "value": {
+        "type": "String",
+        "example": "5:30 min/km"
+      }
+    }
+  },
+  "activityChartBasisLabel": "Chart x-axis",
+  "@activityChartBasisLabel": {
+    "description": "Chart basis toggle label - Used in: activity_details_screen.dart"
+  },
+  "activityChartBasisDistance": "Distance",
+  "@activityChartBasisDistance": {
+    "description": "Chart basis option for distance - Used in: activity_details_screen.dart"
+  },
+  "activityChartBasisTime": "Time",
+  "@activityChartBasisTime": {
+    "description": "Chart basis option for time - Used in: activity_details_screen.dart"
+  },
   "@sectionMap": "=== MAPA (features/map/screens/map_screen.dart) ===",
   "recordTab": "Gravar",
   "@recordTab": {

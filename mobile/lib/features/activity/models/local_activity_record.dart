@@ -51,6 +51,7 @@ class LocalActivityRecord {
     this.uploadAttemptCount = 0,
     this.nextUploadAttemptAt,
     this.pendingServerTypeActivityId,
+    this.serverActivityId,
     this.idempotencyKey,
     this.connectionOrigin,
     this.connectionProfileId,
@@ -88,7 +89,8 @@ class LocalActivityRecord {
        fileCleanupPending = false,
        uploadAttemptCount = 0,
        nextUploadAttemptAt = null,
-       pendingServerTypeActivityId = null;
+       pendingServerTypeActivityId = null,
+       serverActivityId = null;
 
   final String id;
   final ActivityType activityType;
@@ -149,6 +151,10 @@ class LocalActivityRecord {
   /// uploads ([ActivityType.needsServerTypeAfterTcxUpload]), since TCX names
   /// only running and biking.
   final String? pendingServerTypeActivityId;
+
+  /// The server activity this record was uploaded as, when known. Used to
+  /// fetch its bounded streams and laps for the activity detail map.
+  final String? serverActivityId;
 
   /// Stable key used for server-side upload de-duplication.
   ///
@@ -228,6 +234,7 @@ class LocalActivityRecord {
     int? uploadAttemptCount,
     Object? nextUploadAttemptAt = kUnset,
     Object? pendingServerTypeActivityId = kUnset,
+    Object? serverActivityId = kUnset,
     Object? idempotencyKey = kUnset,
     Object? connectionOrigin = kUnset,
     Object? connectionProfileId = kUnset,
@@ -286,6 +293,9 @@ class LocalActivityRecord {
           identical(pendingServerTypeActivityId, kUnset)
           ? this.pendingServerTypeActivityId
           : pendingServerTypeActivityId as String?,
+      serverActivityId: identical(serverActivityId, kUnset)
+          ? this.serverActivityId
+          : serverActivityId as String?,
       idempotencyKey: identical(idempotencyKey, kUnset)
           ? this.idempotencyKey
           : idempotencyKey as String?,
@@ -335,6 +345,7 @@ class LocalActivityRecord {
         'nextUploadAttemptAt': nextUploadAttemptAt!.toUtcIso8601(),
       if (pendingServerTypeActivityId != null)
         'pendingServerTypeActivityId': pendingServerTypeActivityId,
+      if (serverActivityId != null) 'serverActivityId': serverActivityId,
       if (idempotencyKey != null) 'idempotencyKey': idempotencyKey,
       if (connectionOrigin != null) 'connectionOrigin': connectionOrigin,
       if (connectionProfileId != null)
@@ -384,6 +395,7 @@ class LocalActivityRecord {
       pendingServerTypeActivityId: jsonString(
         json['pendingServerTypeActivityId'],
       ),
+      serverActivityId: jsonString(json['serverActivityId']),
       idempotencyKey: jsonString(json['idempotencyKey']),
       connectionOrigin: jsonString(json['connectionOrigin']),
       connectionProfileId: jsonString(json['connectionProfileId']),

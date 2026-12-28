@@ -4,7 +4,7 @@ import 'package:stride/core/utils/sqlite_migration_runner.dart';
 /// The schema of `activity.db`: its tables, its version and the migrations
 /// that build it.
 abstract final class ActivityDatabaseSchema {
-  static const int version = 17;
+  static const int version = 18;
 
   /// The table of local activity metadata.
   static const String activityTable = 'local_activity';
@@ -48,6 +48,7 @@ abstract final class ActivityDatabaseSchema {
       15: _migrateToV15,
       16: _migrateToV16,
       17: _migrateToV17,
+      18: _migrateToV18,
     },
   );
 
@@ -277,5 +278,21 @@ abstract final class ActivityDatabaseSchema {
         PRIMARY KEY (record_id, lap_index)
       )
     ''');
+  }
+
+  /// Schema version 18: the server activity id an uploaded recording became,
+  /// so its detail screen can fetch bounded streams and laps from the API.
+  /// Some legacy databases kept the v1 column of the same name, so the column
+  /// is added only when absent.
+  static Future<void> _migrateToV18(Database db) async {
+    final columns = await db.rawQuery('PRAGMA table_info($activityTable)');
+    final hasColumn = columns.any(
+      (column) => column['name'] == 'server_activity_id',
+    );
+    if (!hasColumn) {
+      await db.execute(
+        'ALTER TABLE $activityTable ADD COLUMN server_activity_id TEXT',
+      );
+    }
   }
 }

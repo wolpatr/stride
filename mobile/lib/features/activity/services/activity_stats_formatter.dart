@@ -151,15 +151,71 @@ class ActivityStatsFormatter {
       return _placeholder;
     }
 
-    if (_isImperial) {
-      final secondsPerMile = (UnitConversions.metersPerMile / metersPerSecond)
-          .round();
-      return labels.minutesPerMile(formatDuration(secondsPerMile));
-    }
-    final secondsPerKilometer =
-        (UnitConversions.metersPerKilometer / metersPerSecond).round();
-    return labels.minutesPerKilometer(formatDuration(secondsPerKilometer));
+    final seconds = _isImperial
+        ? (UnitConversions.metersPerMile / metersPerSecond).round()
+        : (UnitConversions.metersPerKilometer / metersPerSecond).round();
+    return _isImperial
+        ? labels.minutesPerMile(formatDuration(seconds))
+        : labels.minutesPerKilometer(formatDuration(seconds));
   }
+
+  /// The distance in metres represented by one pace unit (km or mile).
+  double get paceUnitMeters => _isImperial
+      ? UnitConversions.metersPerMile
+      : UnitConversions.metersPerKilometer;
+
+  /// Converts a pace in seconds per metre into seconds per display unit.
+  double paceToDisplaySeconds(double secondsPerMeter) =>
+      secondsPerMeter * paceUnitMeters;
+
+  /// Formats seconds per display pace unit as `m:ss`, rolling 60 s into the
+  /// next minute (for compact legend labels).
+  String formatPaceClock(double secondsPerUnit) {
+    if (!secondsPerUnit.isFinite || secondsPerUnit <= 0) {
+      return _placeholder;
+    }
+    var minutes = secondsPerUnit ~/ 60;
+    var seconds = (secondsPerUnit - minutes * 60).round();
+    if (seconds == 60) {
+      minutes += 1;
+      seconds = 0;
+    }
+    return '$minutes:${_twoDigits(seconds)}';
+  }
+
+  /// Whether [activityType] is paced (on foot) rather than speed-based.
+  static bool usesPace(ActivityType? activityType) => showsPace(activityType);
+
+  /// Converts metres per second to the numeric speed in the display unit.
+  double speedToDisplay(double metersPerSecond) => _isImperial
+      ? UnitConversions.metersToMiles(metersPerSecond) * 3600
+      : metersPerSecond * 3.6;
+
+  /// Numeric speed value without unit, for compact gradient legends.
+  String formatSpeedValue(double? metersPerSecond, {String? locale}) {
+    if (metersPerSecond == null) {
+      return _placeholder;
+    }
+    return _formatDecimal(speedToDisplay(metersPerSecond), 1, locale);
+  }
+
+  /// Numeric heart-rate value without unit.
+  String formatHeartRateValue(int? bpm) => bpm == null ? _placeholder : '$bpm';
+
+  /// The unit symbol for pace, speed, elevation, distance or heart rate.
+  String get paceUnitSymbol => _trimUnit(
+    _isImperial ? labels.minutesPerMile('') : labels.minutesPerKilometer(''),
+  );
+
+  /// The unit symbol for speed.
+  String get speedUnitSymbol => _trimUnit(
+    _isImperial ? labels.milesPerHour('') : labels.kilometersPerHour(''),
+  );
+
+  /// The unit symbol for heart rate.
+  String get heartRateUnitSymbol => _trimUnit(labels.bpm(''));
+
+  String _trimUnit(String formatted) => formatted.trim();
 
   /// Whether a recording of [activityType] shows pace rather than speed
   /// ([ActivityType.isOnFoot]); an unset type shows speed.

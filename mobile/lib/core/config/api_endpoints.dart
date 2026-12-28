@@ -72,6 +72,14 @@ class ApiEndpoints {
   String activityEndpoint(String activityId) =>
       '$_base/activities/${Uri.encodeComponent(activityId)}';
 
+  /// The samples of one activity on a single timeline, bounded by `max_points`.
+  String activityStreamsEndpoint(String activityId) =>
+      '${activityEndpoint(activityId)}/streams';
+
+  /// One page of an activity's laps.
+  String activityLapsEndpoint(String activityId) =>
+      '${activityEndpoint(activityId)}/laps';
+
   /// A background job, such as the one an upload starts (`202`).
   String jobEndpoint(String jobId) =>
       '$_base/jobs/${Uri.encodeComponent(jobId)}';

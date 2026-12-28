@@ -617,6 +617,7 @@ void main() {
         for (final result in [uploaded, (await repository.get(record.id))!]) {
           expect(result.uploadStatus, LocalActivityUploadStatus.uploaded);
           expect(result.distanceMeters, readFails ? 5000 : 4990);
+          expect(result.serverActivityId, 'server-1');
         }
       });
     }
