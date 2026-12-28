@@ -175,7 +175,11 @@ export const useAuthStore = defineStore('auth', () => {
     try {
       nextUser = await fetchCurrentUser()
     } catch (error) {
-      if (isOfflineSession.value && isNetworkUnavailableError(error)) {
+      if (
+        isOfflineSession.value &&
+        !isSessionRefused(error) &&
+        !(error instanceof UnsupportedTokenAnswerError)
+      ) {
         clearAuthTokens()
         sessionId.value = null
         throw error

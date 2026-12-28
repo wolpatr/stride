@@ -83,6 +83,7 @@ interface NewCacheEntry {
 }
 
 let databasePromise: Promise<IDBDatabase | null> | null = null
+let databaseBlocked = false
 
 /**
  * Resolves the canonical API base URL used to scope the cache to one server.
@@ -169,14 +170,16 @@ function openDatabase(): Promise<IDBDatabase | null> {
   if (typeof indexedDB === 'undefined') {
     return Promise.resolve(null)
   }
-  databasePromise ??= new Promise<IDBDatabase | null>((resolve) => {
-    let request: IDBOpenDBRequest
-    try {
-      request = indexedDB.open(DB_NAME, DB_VERSION)
-    } catch {
-      resolve(null)
-      return
-    }
+  if (databasePromise) {
+    return databaseBlocked ? Promise.resolve(null) : databasePromise
+  }
+  let request: IDBOpenDBRequest
+  try {
+    request = indexedDB.open(DB_NAME, DB_VERSION)
+  } catch {
+    return Promise.resolve(null)
+  }
+  databasePromise = new Promise<IDBDatabase | null>((resolve) => {
     request.onupgradeneeded = (event) => {
       const database = request.result
       const transaction = request.transaction
@@ -194,9 +197,25 @@ function openDatabase(): Promise<IDBDatabase | null> {
         database.createObjectStore(META_STORE, { keyPath: 'key' })
       }
     }
-    request.onsuccess = () => resolve(request.result)
-    request.onerror = () => resolve(null)
-    request.onblocked = () => resolve(null)
+    request.onsuccess = () => {
+      const database = request.result
+      databaseBlocked = false
+      database.onversionchange = () => {
+        database.close()
+        databasePromise = null
+      }
+      databasePromise = Promise.resolve(database)
+      resolve(database)
+    }
+    request.onerror = () => {
+      databaseBlocked = false
+      databasePromise = null
+      resolve(null)
+    }
+    request.onblocked = () => {
+      databaseBlocked = true
+      resolve(null)
+    }
   })
   return databasePromise
 }

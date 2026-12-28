@@ -282,6 +282,27 @@ describe('offline session and cache lifecycle', () => {
     expect(auth.isOfflineSession).toBe(false)
   })
 
+  it('keeps an offline session retryable after a transient profile HTTP error', async () => {
+    await cachePage()
+    const auth = await enterOfflineSession()
+    setNavigatorOnline(true)
+    vi.mocked(refreshSession).mockResolvedValueOnce(tokenResponse)
+    vi.mocked(fetchCurrentUser).mockRejectedValueOnce(new HttpError(503, 'Service Unavailable'))
+
+    await expect(auth.reconnectOfflineSession()).resolves.toBe(false)
+
+    expect(auth.isAuthenticated).toBe(true)
+    expect(auth.isOfflineSession).toBe(true)
+    expect(getAccessToken()).toBeNull()
+    expect(await readOfflineUser(SERVER)).not.toBeNull()
+    expect(await readCachedActivitiesPage(scopeForUser(OWNER_ID), offlineParams())).not.toBeNull()
+
+    vi.mocked(refreshSession).mockResolvedValueOnce(tokenResponse)
+    vi.mocked(fetchCurrentUser).mockResolvedValueOnce(authUser)
+    await expect(auth.reconnectOfflineSession()).resolves.toBe(true)
+    expect(auth.isOfflineSession).toBe(false)
+  })
+
   it('reconnects automatically when the browser comes back online', async () => {
     const pinia = createPinia()
     setActivePinia(pinia)

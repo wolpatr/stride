@@ -243,6 +243,7 @@ const ownerRoute = computed(() =>
       :thumbnail-pending="thumbnailPending"
       :activity-id="activity.id"
       :is-owner="isOwner"
+      :offline="offline"
       height-class="h-65"
     />
 
