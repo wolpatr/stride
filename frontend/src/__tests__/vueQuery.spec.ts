@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { setTelemetryAdapter } from '@/composables/useTelemetry'
 import { queryClient, shouldReportError, shouldRetryQuery } from '@/plugins/vueQuery'
 import { HttpError } from '@/services/http'
+import { OfflineSessionError } from '@/services/offlineSession'
 
 describe('shouldRetryQuery', () => {
   const httpError = (status: number) => new HttpError(status, 'status')
@@ -29,6 +30,10 @@ describe('shouldRetryQuery', () => {
       expect(shouldRetryQuery(0, httpError(status))).toBe(false)
     }
   })
+
+  it('never retries an offline-session refusal', () => {
+    expect(shouldRetryQuery(0, new OfflineSessionError())).toBe(false)
+  })
 })
 
 describe('shouldReportError', () => {
@@ -46,6 +51,10 @@ describe('shouldReportError', () => {
 
   it('does not report a deliberate abort', () => {
     expect(shouldReportError(new DOMException('aborted', 'AbortError'))).toBe(false)
+  })
+
+  it('does not report an offline-session refusal', () => {
+    expect(shouldReportError(new OfflineSessionError())).toBe(false)
   })
 })
 

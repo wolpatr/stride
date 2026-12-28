@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { clearAuthTokens, getAccessToken, setAuthTokens } from '@/services/authTokens'
 import { apiFetch, HttpError } from '@/services/http'
 import { onMfaEnrolmentRequired } from '@/services/mfaEnrolment'
+import { OfflineSessionError, setOfflineSessionActive } from '@/services/offlineSession'
 import { onSessionExpired } from '@/services/sessionExpiry'
 import { onUpgradeInProgress } from '@/services/upgradeInProgress'
 
@@ -50,6 +51,7 @@ const fetchMock = vi.fn<(url: string, init: RequestInit) => Promise<Response>>()
 beforeEach(() => {
   vi.stubGlobal('fetch', fetchMock)
   fetchMock.mockReset()
+  setOfflineSessionActive(false)
   vi.mocked(setAuthTokens).mockClear()
   vi.mocked(clearAuthTokens).mockClear()
   vi.mocked(getAccessToken).mockReturnValue('access-old')
@@ -57,12 +59,34 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.unstubAllGlobals()
+  setOfflineSessionActive(false)
   onSessionExpired(null)
   onMfaEnrolmentRequired(null)
   onUpgradeInProgress(null)
 })
 
 describe('apiFetch', () => {
+  it('refuses network requests while an offline session is active', async () => {
+    setOfflineSessionActive(true)
+
+    await expect(apiFetch('/data')).rejects.toBeInstanceOf(OfflineSessionError)
+    expect(fetchMock).not.toHaveBeenCalled()
+  })
+
+  it('allows a reconnect request while an offline session is active', async () => {
+    setOfflineSessionActive(true)
+    fetchMock.mockResolvedValue(jsonResponse(refreshTokenResponse))
+
+    await expect(
+      apiFetch<typeof refreshTokenResponse>('/auth/refresh', {
+        method: 'POST',
+        allowOfflineSession: true,
+        retryOnUnauthorized: false,
+      }),
+    ).resolves.toEqual(refreshTokenResponse)
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+  })
+
   it('includes credentials and the bearer token, returning parsed JSON', async () => {
     let credentials: RequestCredentials | undefined
     let authHeader: string | null = null

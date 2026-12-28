@@ -228,6 +228,26 @@ describe('ActivityMiniMap lazy loading', () => {
     )
   })
 
+  it('does not reload a route when the card re-enters the viewport after it loaded', async () => {
+    const wrapper = mountMiniMap()
+    await flushPromises()
+    await nextTick()
+    const observer = FakeIntersectionObserver.instances[0]!
+
+    observer.trigger(true)
+    await vi.waitFor(() => expect(fetchActivityStreams).toHaveBeenCalledTimes(1))
+    await vi.waitFor(() =>
+      expect(wrapper.find('[data-testid="activity-mini-map"] svg polyline').exists()).toBe(true),
+    )
+
+    observer.trigger(false)
+    await flushPromises()
+    observer.trigger(true)
+    await flushPromises()
+
+    expect(fetchActivityStreams).toHaveBeenCalledTimes(1)
+  })
+
   it('keeps the box and retries after a transient route failure while online', async () => {
     vi.mocked(fetchActivityStreams).mockRejectedValueOnce(new TypeError('Failed to fetch'))
     const wrapper = mountMiniMap()

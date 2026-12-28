@@ -1,4 +1,4 @@
-import { ref } from 'vue'
+import { ref, watch } from 'vue'
 import { defineStore } from 'pinia'
 
 import type { AuthTokenResponse } from '@/types'
@@ -25,7 +25,9 @@ import {
 } from '@/services/authTokens'
 import { HttpError } from '@/services/http'
 import { exchangeSessionForTokens } from '@/services/identityProviders'
+import { setOfflineSessionActive } from '@/services/offlineSession'
 import { queryKeys } from '@/services/queryKeys'
+import { emitSessionExpired } from '@/services/sessionExpiry'
 import { fetchCurrentUser } from '@/features/auth/services/profile'
 import {
   changePasswordAtLogin,
@@ -143,6 +145,8 @@ export const useAuthStore = defineStore('auth', () => {
   /** Set when the app booted offline from a cached profile, so writes stay disabled. */
   const isOfflineSession = ref(false)
   let reconnectPromise: Promise<boolean> | null = null
+  setOfflineSessionActive(false)
+  watch(isOfflineSession, setOfflineSessionActive, { flush: 'sync' })
 
   /**
    * Enters the read-only offline session for a cached profile after the server
@@ -169,11 +173,12 @@ export const useAuthStore = defineStore('auth', () => {
    * @returns Authenticated result containing the current user.
    */
   async function completeTokenLogin(response: AuthTokenResponse): Promise<AuthCompletedResult> {
+    const wasOfflineSession = isOfflineSession.value
     setAuthTokens(response.access_token)
     sessionId.value = response.session_id
     let nextUser: User
     try {
-      nextUser = await fetchCurrentUser()
+      nextUser = await fetchCurrentUser(undefined, { allowOfflineSession: true })
     } catch (error) {
       if (
         isOfflineSession.value &&
@@ -184,10 +189,14 @@ export const useAuthStore = defineStore('auth', () => {
         sessionId.value = null
         throw error
       }
-      // The tokens are valid but the profile fetch failed. Never leave tokens
-      // in memory with no resolved user — reset to a clean logged-out state so
-      // the UI doesn't get stuck half-authenticated.
-      clearLocalSession()
+      if (isSessionRefused(error) || error instanceof UnsupportedTokenAnswerError) {
+        endRefusedSession()
+      } else {
+        // The tokens are valid but the profile fetch failed. Never leave tokens
+        // in memory with no resolved user — reset to a clean logged-out state so
+        // the UI doesn't get stuck half-authenticated.
+        clearLocalSession()
+      }
       throw error
     }
     // Seed the Query cache so useCurrentUser() resolves without a redundant
@@ -201,6 +210,9 @@ export const useAuthStore = defineStore('auth', () => {
     isReady.value = true
     // Open the realtime channel now that a session is established.
     useRealtime().connect()
+    if (wasOfflineSession) {
+      await queryClient.invalidateQueries()
+    }
     return { status: 'authenticated', user: nextUser }
   }
 
@@ -360,8 +372,11 @@ export const useAuthStore = defineStore('auth', () => {
         await completeTokenLogin(response)
         return true
       } catch (error: unknown) {
-        if (isSessionRefused(error) || error instanceof UnsupportedTokenAnswerError) {
-          clearLocalSession()
+        if (
+          isOfflineSession.value &&
+          (isSessionRefused(error) || error instanceof UnsupportedTokenAnswerError)
+        ) {
+          endRefusedSession()
         }
         return false
       }
@@ -369,6 +384,16 @@ export const useAuthStore = defineStore('auth', () => {
       reconnectPromise = null
     })
     return reconnectPromise
+  }
+
+  /**
+   * Ends a refused session through the shared expiry flow, telling other tabs
+   * and letting the app redirect protected routes to login.
+   */
+  function endRefusedSession(): void {
+    if (expireSession()) {
+      emitSessionExpired(true)
+    }
   }
 
   /**

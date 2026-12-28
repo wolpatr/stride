@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { nextTick } from 'vue'
+import { QueryObserver } from '@tanstack/vue-query'
 
 import type { AuthTokenResponse } from '@/types'
 import type { User } from '@/features/auth/types'
@@ -13,6 +14,7 @@ import i18n from '@/i18n'
 import OfflineBanner from '@/components/layout/OfflineBanner.vue'
 import { HttpError } from '@/services/http'
 import { getAccessToken } from '@/services/authTokens'
+import { onSessionExpired } from '@/services/sessionExpiry'
 import { queryKeys } from '@/services/queryKeys'
 import { queryClient } from '@/plugins/vueQuery'
 import { fetchCurrentUser } from '@/features/auth/services/profile'
@@ -140,6 +142,7 @@ beforeEach(async () => {
 
 afterEach(() => {
   setNavigatorOnline(true)
+  onSessionExpired(null)
 })
 
 describe('offline session and cache lifecycle', () => {
@@ -243,20 +246,60 @@ describe('offline session and cache lifecycle', () => {
     expect(getAccessToken()).toBe('access-token')
   })
 
+  it('refetches active queries after reconnecting an offline session', async () => {
+    const auth = await enterOfflineSession()
+    setNavigatorOnline(true)
+    const queryFn = vi.fn(async () => 'value')
+    const observer = new QueryObserver(queryClient, {
+      queryKey: ['reconnect-refetch'],
+      queryFn,
+    })
+    const unsubscribe = observer.subscribe(() => undefined)
+    await vi.waitFor(() => expect(queryFn).toHaveBeenCalledTimes(1))
+    queryFn.mockClear()
+    vi.mocked(refreshSession).mockResolvedValue(tokenResponse)
+    vi.mocked(fetchCurrentUser).mockResolvedValue(authUser)
+
+    await expect(auth.reconnectOfflineSession()).resolves.toBe(true)
+
+    await vi.waitFor(() => expect(queryFn).toHaveBeenCalledTimes(1))
+    unsubscribe()
+  })
+
   it('clears the local session when reconnecting is refused by the server', async () => {
     await cachePage()
     const auth = await enterOfflineSession()
     setNavigatorOnline(true)
+    const onExpired = vi.fn<(sessionWasActive?: boolean) => void>()
+    onSessionExpired(onExpired)
     vi.mocked(refreshSession).mockRejectedValue(new HttpError(401, 'Unauthorized'))
 
     await expect(auth.reconnectOfflineSession()).resolves.toBe(false)
 
     expect(auth.isAuthenticated).toBe(false)
     expect(auth.isOfflineSession).toBe(false)
+    expect(broadcastSessionEnded).toHaveBeenCalled()
+    expect(onExpired).toHaveBeenCalledWith(true)
     await vi.waitFor(async () => {
       expect(await readOfflineUser(SERVER)).toBeNull()
       expect(await readCachedActivitiesPage(scopeForUser(OWNER_ID), offlineParams())).toBeNull()
     })
+  })
+
+  it('notifies the expiry flow when the profile fetch is refused during reconnect', async () => {
+    const auth = await enterOfflineSession()
+    setNavigatorOnline(true)
+    const onExpired = vi.fn<(sessionWasActive?: boolean) => void>()
+    onSessionExpired(onExpired)
+    vi.mocked(refreshSession).mockResolvedValue(tokenResponse)
+    vi.mocked(fetchCurrentUser).mockRejectedValue(new HttpError(403, 'Forbidden'))
+
+    await expect(auth.reconnectOfflineSession()).resolves.toBe(false)
+
+    expect(auth.isAuthenticated).toBe(false)
+    expect(auth.isOfflineSession).toBe(false)
+    expect(broadcastSessionEnded).toHaveBeenCalled()
+    expect(onExpired).toHaveBeenCalledWith(true)
   })
 
   it('keeps an offline session retryable after a transport failure', async () => {

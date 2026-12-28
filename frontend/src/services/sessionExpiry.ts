@@ -4,7 +4,7 @@
  * importing the store (which would create an import cycle). Mirrors the
  * telemetry-adapter pattern: one handler, registered once during bootstrap.
  */
-type SessionExpiredHandler = () => void
+type SessionExpiredHandler = (sessionWasActive?: boolean) => void
 
 let handler: SessionExpiredHandler | null = null
 
@@ -21,7 +21,9 @@ export function onSessionExpired(next: SessionExpiredHandler | null): void {
 /**
  * Signals that an authenticated session has expired and could not be renewed.
  * No-op when no handler is registered.
+ *
+ * @param sessionWasActive - Whether the session was already active before the expiry.
  */
-export function emitSessionExpired(): void {
-  handler?.()
+export function emitSessionExpired(sessionWasActive?: boolean): void {
+  handler?.(sessionWasActive)
 }

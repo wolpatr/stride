@@ -197,6 +197,9 @@ export function useActivityMiniMapRoute(
   }
 
   async function load(): Promise<void> {
+    if (points.value.length > 0) {
+      return
+    }
     const target = activity()
     if (!canViewField(target, 'hideMap', viewerId())) {
       points.value = []

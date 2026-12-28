@@ -8,6 +8,7 @@ import {
   UnsupportedTokenAnswerError,
 } from './authTokens'
 import { emitMfaEnrolmentRequired } from './mfaEnrolment'
+import { isOfflineSessionActive, OfflineSessionError } from './offlineSession'
 import { getApiBaseUrl } from './runtime'
 import { emitSessionExpired } from './sessionExpiry'
 import { emitUpgradeInProgress } from './upgradeInProgress'
@@ -49,6 +50,8 @@ export interface ApiFetchOptions extends RequestInit {
    * answered with the first outcome instead of creating the resource twice. The key is generated once per call.
    */
   idempotent?: boolean
+  /** Allows this request during a read-only offline session (only reconnect and logout). */
+  allowOfflineSession?: boolean
 }
 
 /** Error thrown for non-2xx API responses, carrying the HTTP status. */
@@ -263,10 +266,11 @@ let refreshPromise: Promise<AuthTokenResponse> | null = null
  * @throws {unknown} The refresh failure. An {@link HttpError} for a non-2xx response,
  *   or the fetch rejection (TypeError, timeout or abort DOMException) otherwise.
  */
-async function refreshAuthTokens(): Promise<AuthTokenResponse> {
+async function refreshAuthTokens(allowOfflineSession = false): Promise<AuthTokenResponse> {
   refreshPromise ??= rawApiFetch<AuthTokenResponse>(REFRESH_PATH, {
     method: 'POST',
     retryOnUnauthorized: false,
+    allowOfflineSession,
   })
     .then((response) => {
       if (!isWebTokenAnswer(response)) {
@@ -302,6 +306,9 @@ async function refreshAuthTokens(): Promise<AuthTokenResponse> {
  * @throws {HttpError} When the response status is not 2xx.
  */
 async function rawApiFetch<T>(path: string, init: ApiFetchOptions = {}): Promise<T> {
+  if (isOfflineSessionActive() && !init.allowOfflineSession) {
+    throw new OfflineSessionError()
+  }
   const response = await fetch(`${API_BASE_URL}${path}`, {
     ...init,
     credentials: 'include',
@@ -394,7 +401,7 @@ export async function apiFetch<T>(path: string, options: ApiFetchOptions = {}): 
       throw error
     }
 
-    await refreshAuthTokens()
+    await refreshAuthTokens(init.allowOfflineSession === true)
     return rawApiFetch<T>(path, init)
   }
 }

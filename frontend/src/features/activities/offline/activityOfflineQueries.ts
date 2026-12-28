@@ -13,7 +13,7 @@ import type { OfflineScope } from './offlineCachePolicy'
 import type { ActivityListParams } from '@/features/activities/services/activities'
 
 import { HttpError } from '@/services/http'
-import { useAuthStore } from '@/features/auth/stores/auth'
+import { isOfflineSessionActive } from '@/services/offlineSession'
 import {
   fetchActivityDetail,
   fetchActivityLaps,
@@ -55,10 +55,6 @@ export function isOfflineReadError(error: unknown): boolean {
   return (
     error instanceof TypeError || (error instanceof DOMException && error.name === 'TimeoutError')
   )
-}
-
-function isOfflineSessionActive(): boolean {
-  return useAuthStore().isOfflineSession === true
 }
 
 function offlineCacheMiss(): Error {

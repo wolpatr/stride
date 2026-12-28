@@ -70,8 +70,12 @@ async function bootstrap(): Promise<void> {
   // When a mid-session token refresh fails terminally, drop local auth state
   // and send the user to the login screen with an explanatory message.
   const authStore = useAuthStore()
-  onSessionExpired(() => {
-    if (authStore.expireSession() && router.currentRoute.value.name !== 'login') {
+  onSessionExpired((sessionWasActive) => {
+    const wasAuthenticated = authStore.expireSession()
+    if (
+      (wasAuthenticated || sessionWasActive === true) &&
+      router.currentRoute.value.name !== 'login'
+    ) {
       void router.replace({ name: 'login', query: { sessionExpired: 'true' } })
     }
   })
