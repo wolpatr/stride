@@ -19,6 +19,10 @@ import { onSessionExpired } from './services/sessionExpiry'
 import { onUpgradeInProgress } from './services/upgradeInProgress'
 import { useAuthStore } from './features/auth/stores/auth'
 import { markUpgradeInProgress } from './features/upgrade/composables/useUpgradeInProgress'
+import {
+  currentServerKey,
+  syncOfflineServer,
+} from './features/activities/offline/activityOfflineCache'
 
 // Apply the theme synchronously, before any async work, to avoid a flash of
 // the wrong color scheme on first paint.
@@ -32,7 +36,11 @@ async function bootstrap(): Promise<void> {
   // Registered first, so the first request the upgrading server refuses (the configuration) shows the upgrade screen.
   onUpgradeInProgress(markUpgradeInProgress)
   const initialLocale = getInitialLocale()
-  await Promise.all([loadAppConfig(), loadLocaleMessages(initialLocale)])
+  await Promise.all([
+    loadAppConfig(),
+    loadLocaleMessages(initialLocale),
+    syncOfflineServer(currentServerKey()),
+  ])
   setI18nLocale(initialLocale)
 
   // Register the concrete map/chart renderers in the background so their heavy

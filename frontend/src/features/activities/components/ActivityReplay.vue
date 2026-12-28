@@ -373,13 +373,14 @@ defineExpose({
 </script>
 
 <template>
-  <Card class="flex flex-col gap-3" data-testid="activity-replay">
+  <Card class="flex min-w-0 flex-col gap-3" data-testid="activity-replay">
     <div class="flex flex-wrap items-center justify-between gap-2">
       <h2 class="text-card-heading">{{ t('activities.replay.title') }}</h2>
       <div class="flex flex-wrap items-center gap-2">
         <Button
           type="button"
           size="sm"
+          class="min-h-11 sm:min-h-8"
           :aria-label="playing ? t('activities.replay.pause') : t('activities.replay.play')"
           @click="togglePlay"
         >
@@ -391,6 +392,7 @@ defineExpose({
           type="button"
           variant="outline"
           size="sm"
+          class="min-h-11 sm:min-h-8"
           :aria-label="t('activities.replay.recenter')"
           @click="recenter"
         >
@@ -436,7 +438,7 @@ defineExpose({
               v-for="option in REPLAY_SPEEDS"
               :key="option"
               type="button"
-              class="rounded-full px-2.5 py-1.5 text-meta transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              class="min-h-11 min-w-11 rounded-full px-3 text-meta transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
               :class="
                 speed === option
                   ? 'bg-brand text-primary-foreground'
@@ -454,7 +456,7 @@ defineExpose({
         <label v-if="route.splits.length > 0" class="flex items-center gap-2 text-hint">
           <span>{{ t('activities.replay.jumpToSplit') }}</span>
           <select
-            class="rounded-input border border-border bg-card px-2 py-1 text-body focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            class="min-h-11 rounded-input border border-border bg-card px-2 py-1 text-body focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             :value="activeSplitNumber ?? ''"
             :aria-label="t('activities.replay.jumpToSplit')"
             @change="onSplitSelect"

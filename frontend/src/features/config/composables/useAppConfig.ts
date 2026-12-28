@@ -6,8 +6,13 @@ import { queryClient } from '@/plugins/vueQuery'
 import { HttpError } from '@/services/http'
 import { queryKeys } from '@/services/queryKeys'
 import { DEFAULT_APP_CONFIG, mapServerSettingsToAppConfig } from '@/features/config/services/config'
-import { fetchPublicServerSettings } from '@/features/config/services/serverSettings'
+import {
+  fetchPublicServerSettings,
+  readCachedPublicServerSettings,
+  writeCachedPublicServerSettings,
+} from '@/features/config/services/serverSettings'
 import { useTelemetry } from '@/composables/useTelemetry'
+import { isOnlineNow } from '@/composables/useOnline'
 
 const config = ref<AppConfig>(DEFAULT_APP_CONFIG)
 
@@ -43,8 +48,17 @@ export async function loadAppConfig(): Promise<void> {
     const settings = await fetchPublicServerSettings()
     queryClient.setQueryData(queryKeys.public.serverSettings(), settings)
     config.value = mapServerSettingsToAppConfig(settings)
+    writeCachedPublicServerSettings(settings)
   } catch (error) {
     if (error instanceof HttpError) {
+      return
+    }
+    if (!isOnlineNow()) {
+      const cached = readCachedPublicServerSettings()
+      if (cached) {
+        queryClient.setQueryData(queryKeys.public.serverSettings(), cached)
+        config.value = mapServerSettingsToAppConfig(cached)
+      }
       return
     }
     configError.value = true

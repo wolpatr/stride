@@ -1,9 +1,14 @@
 import type { PublicServerSettings } from '@/features/config/types'
 
 import { setAllowedRedirectUris } from '@/composables/useSafeRedirect'
+import { getStorageItem, setStorageItem } from '@/lib/storage'
 import { apiFetch } from '@/services/http'
+import { getApiBaseUrl } from '@/services/runtime'
 
 import { DEFAULT_MAP_CONFIG } from '../defaults'
+
+/** Prefix of the local cache key holding the last public settings from one server. */
+const SETTINGS_CACHE_PREFIX = 'public-server-settings:'
 
 /** Defaults used when public server settings cannot be reached. */
 export const DEFAULT_PUBLIC_SERVER_SETTINGS: PublicServerSettings = {
@@ -39,4 +44,26 @@ export async function fetchPublicServerSettings(): Promise<PublicServerSettings>
   })
   setAllowedRedirectUris(settings.allowed_redirect_uris)
   return settings
+}
+
+/**
+ * Reads the public server settings cached for the current API base URL, if any.
+ * Used only when the browser is offline so the app shell can boot with the map
+ * and instance settings it last saw.
+ *
+ * @returns The cached public settings, or `null`.
+ */
+export function readCachedPublicServerSettings(): PublicServerSettings | null {
+  const cached = getStorageItem<PublicServerSettings>(`${SETTINGS_CACHE_PREFIX}${getApiBaseUrl()}`)
+  return cached && typeof cached === 'object' ? cached : null
+}
+
+/**
+ * Saves the public server settings for the current API base URL. The settings
+ * are public instance configuration, never credentials.
+ *
+ * @param settings - The public settings to cache.
+ */
+export function writeCachedPublicServerSettings(settings: PublicServerSettings): void {
+  setStorageItem(`${SETTINGS_CACHE_PREFIX}${getApiBaseUrl()}`, settings)
 }

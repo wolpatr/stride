@@ -1,17 +1,21 @@
 import { computed, type MaybeRefOrGetter, toValue } from 'vue'
 import { resolveUserId } from '@/utils/userId'
 import { storeToRefs } from 'pinia'
-import { keepPreviousData, useQuery } from '@tanstack/vue-query'
+import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/vue-query'
+
+import type { User } from '@/features/auth/types'
+import type {
+  ActivityListFilters,
+  ActivitySortBy,
+  ActivitySortOrder,
+} from '@/features/activities/services/activities'
 
 import { queryKeys } from '@/services/queryKeys'
 import { useAuthStore } from '@/features/auth/stores/auth'
 import {
-  type ActivityListFilters,
-  type ActivitySortBy,
-  type ActivitySortOrder,
-  fetchUserActivitiesPage,
-  fetchUserActivityTypes,
-} from '@/features/activities/services/activities'
+  loadActivitiesPageWithOfflineCache,
+  loadActivityTypesWithOfflineCache,
+} from '@/features/activities/offline/activityOfflineQueries'
 
 /**
  * One filtered, sorted page of the authenticated user's own activities, backing
@@ -52,7 +56,7 @@ export function useUserActivitiesQuery(
       }),
     ),
     queryFn: ({ signal }) =>
-      fetchUserActivitiesPage(
+      loadActivitiesPageWithOfflineCache(
         {
           userId: id.value,
           page: toValue(page),
@@ -76,10 +80,14 @@ export function useUserActivitiesQuery(
  */
 export function useUserActivityTypesQuery() {
   const { isAuthenticated } = storeToRefs(useAuthStore())
+  const client = useQueryClient()
 
   return useQuery({
     queryKey: queryKeys.activities.types(),
-    queryFn: ({ signal }) => fetchUserActivityTypes(signal),
+    queryFn: ({ signal }) => {
+      const viewerId = client.getQueryData<User>(queryKeys.currentUser())?.id ?? null
+      return loadActivityTypesWithOfflineCache(viewerId, signal)
+    },
     enabled: isAuthenticated,
   })
 }

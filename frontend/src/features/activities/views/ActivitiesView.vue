@@ -1,8 +1,17 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref, watch } from 'vue'
+import { computed, defineAsyncComponent, onBeforeUnmount, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
-import { Activity as ActivityIcon, ArrowDown, ArrowUp, Search, X } from '@lucide/vue'
+import {
+  Activity as ActivityIcon,
+  ArrowDown,
+  ArrowUp,
+  List as ListIcon,
+  Map as MapIcon,
+  Search,
+  WifiOff,
+  X,
+} from '@lucide/vue'
 
 import type {
   ActivityListFilters,
@@ -19,6 +28,8 @@ import { Label } from '@/components/ui/label'
 import { ListPanel } from '@/components/ui/list-panel'
 import { Select } from '@/components/ui/select'
 import { Skeleton } from '@/components/ui/skeleton'
+import { useOnline } from '@/composables/useOnline'
+import { useAuthStore } from '@/features/auth/stores/auth'
 import { useCurrentUser } from '@/features/auth/composables/useCurrentUser'
 import { useRecordsPerPage } from '@/features/config/composables/useRecordsPerPage'
 import { useListPagination } from '@/composables/useListPagination'
@@ -42,12 +53,27 @@ import {
   sortActivityTypesByLabel,
 } from '@/features/activities/utils/activityType'
 
+// The map view is its own chunk, loaded only once the user selects it.
+const ActivitiesMapView = defineAsyncComponent(
+  () => import('@/features/activities/components/ActivitiesMapView.vue'),
+)
+
 const { t, locale } = useI18n()
 const { data: currentUser } = useCurrentUser()
 const route = useRoute()
+const online = useOnline()
+const auth = useAuthStore()
 
 const units = computed(() => currentUser.value?.units ?? 'metric')
 const userId = computed(() => currentUser.value?.id ?? null)
+const isOffline = computed(() => !online.value || auth.isOfflineSession === true)
+
+type ActivitiesViewMode = 'list' | 'map'
+
+/** Parses the `view` query param, defaulting to the list for anything but `'map'`. */
+function parseViewMode(value: unknown): ActivitiesViewMode {
+  return getScalarQueryString(value) === 'map' ? 'map' : 'list'
+}
 
 /** Parses the `sortBy` query param, falling back to `'start_time'` for unknown/missing values. */
 function parseSortByParam(value: unknown): ActivitySortBy {
@@ -82,6 +108,7 @@ const debouncedSearch = ref(searchTerm.value)
 // Sort state, defaulting to newest first.
 const sortBy = ref<ActivitySortBy>(parseSortByParam(route.query.sortBy))
 const sortOrder = ref<ActivitySortOrder>(parseSortOrderParam(route.query.sortOrder))
+const viewMode = ref<ActivitiesViewMode>(parseViewMode(route.query.view))
 
 // Calories/avg HR aren't part of the default headline columns, so sorting by
 // either added no visible column (issue #778); append the matching one so its
@@ -184,6 +211,7 @@ const activitiesQueryState = computed<Record<string, string>>(() => {
   const params: Record<string, string> = {
     sortBy: sortBy.value,
     sortOrder: sortOrder.value,
+    view: viewMode.value,
   }
   if (typeFilter.value) {
     params.type = typeFilter.value
@@ -207,22 +235,60 @@ useRouteQueryReplacement(activitiesQueryState)
 </script>
 
 <template>
-  <section class="flex flex-col gap-3">
+  <section class="flex min-w-0 flex-col gap-3">
     <header class="flex flex-col gap-1">
       <h1 class="text-page-title">{{ t('activities.list.title') }}</h1>
       <p class="text-body">{{ t('activities.list.subtitle') }}</p>
     </header>
+
+    <!-- Sticky view switcher on mobile; keeps the list/map toggle reachable while scrolling. -->
+    <div
+      class="sticky top-safe-header z-20 flex flex-wrap items-center justify-between gap-2 rounded-card border border-border bg-background/95 px-2 py-1.5 backdrop-blur lg:static lg:justify-end"
+    >
+      <div
+        class="inline-flex items-center gap-1 rounded-input border border-border bg-card p-1"
+        role="group"
+        :aria-label="t('activities.list.view.label')"
+      >
+        <Button
+          type="button"
+          :variant="viewMode === 'list' ? 'default' : 'ghost'"
+          size="sm"
+          class="min-h-11 gap-1.5 sm:min-h-8"
+          :aria-pressed="viewMode === 'list'"
+          @click="viewMode = 'list'"
+        >
+          <ListIcon class="size-4" aria-hidden="true" />
+          {{ t('activities.list.view.list') }}
+        </Button>
+        <Button
+          type="button"
+          :variant="viewMode === 'map' ? 'default' : 'ghost'"
+          size="sm"
+          class="min-h-11 gap-1.5 sm:min-h-8"
+          :aria-pressed="viewMode === 'map'"
+          @click="viewMode = 'map'"
+        >
+          <MapIcon class="size-4" aria-hidden="true" />
+          {{ t('activities.list.view.map') }}
+        </Button>
+      </div>
+      <p v-if="isOffline" class="flex min-w-0 items-center gap-1.5 text-hint" role="status">
+        <WifiOff class="size-4 shrink-0" aria-hidden="true" />
+        <span class="min-w-0">{{ t('activities.offline.listNotice') }}</span>
+      </p>
+    </div>
 
     <!--
       Two-column shell on lg+: a filter rail beside the list. Below lg the rail
       collapses to the top of the normal flow, so the same controls appear at
       every breakpoint.
     -->
-    <div class="grid gap-3 lg:grid-cols-[18rem_minmax(0,1fr)] lg:items-start">
+    <div class="grid min-w-0 gap-3 lg:grid-cols-[18rem_minmax(0,1fr)] lg:items-start">
       <!-- Controls rail: name search + type + date range filters. -->
-      <aside class="lg:sticky lg:top-6">
-        <Card class="flex flex-col gap-3">
-          <div class="relative">
+      <aside class="min-w-0 lg:sticky lg:top-6">
+        <Card class="flex min-w-0 flex-col gap-3">
+          <div class="relative min-w-0">
             <Search
               class="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
               aria-hidden="true"
@@ -232,12 +298,12 @@ useRouteQueryReplacement(activitiesQueryState)
               type="search"
               :placeholder="t('activities.list.searchPlaceholder')"
               :aria-label="t('activities.list.searchPlaceholder')"
-              class="w-full pl-9 pr-9"
+              class="min-h-11 w-full pr-12 pl-9 sm:min-h-9"
             />
             <button
               v-if="searchTerm"
               type="button"
-              class="absolute right-1 top-1/2 inline-flex size-7 -translate-y-1/2 items-center justify-center rounded-input text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/30"
+              class="absolute right-0 top-1/2 inline-flex size-11 -translate-y-1/2 items-center justify-center rounded-input text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:ring-3 focus-visible:ring-ring/30 focus-visible:outline-none sm:size-9"
               :aria-label="t('activities.list.clearSearch')"
               @click="clearSearch"
             >
@@ -245,12 +311,12 @@ useRouteQueryReplacement(activitiesQueryState)
             </button>
           </div>
 
-          <div class="flex flex-col gap-1.5">
+          <div class="flex min-w-0 flex-col gap-1.5">
             <Label for="activity-type-filter">{{ t('activities.list.filters.type') }}</Label>
             <Select
               id="activity-type-filter"
               v-model="typeFilter"
-              class="w-full"
+              class="h-11 w-full sm:h-9"
               :aria-label="t('activities.list.filters.type')"
             >
               <option value="">{{ t('activities.list.filters.allTypes') }}</option>
@@ -260,48 +326,71 @@ useRouteQueryReplacement(activitiesQueryState)
             </Select>
           </div>
 
-          <div class="grid grid-cols-2 gap-2">
-            <div class="flex flex-col gap-1.5">
+          <div class="grid min-w-0 grid-cols-2 gap-2">
+            <div class="flex min-w-0 flex-col gap-1.5">
               <Label for="activity-from-date">{{ t('activities.list.filters.fromDate') }}</Label>
-              <Input id="activity-from-date" v-model="startDate" type="date" class="w-full" />
+              <Input
+                id="activity-from-date"
+                v-model="startDate"
+                type="date"
+                class="min-h-11 w-full min-w-0 sm:min-h-9"
+              />
             </div>
-            <div class="flex flex-col gap-1.5">
+            <div class="flex min-w-0 flex-col gap-1.5">
               <Label for="activity-to-date">{{ t('activities.list.filters.toDate') }}</Label>
-              <Input id="activity-to-date" v-model="endDate" type="date" class="w-full" />
+              <Input
+                id="activity-to-date"
+                v-model="endDate"
+                type="date"
+                class="min-h-11 w-full min-w-0 sm:min-h-9"
+              />
             </div>
           </div>
 
-          <Button v-if="hasActiveFilters" variant="outline" size="sm" @click="clearFilters">
+          <Button
+            v-if="hasActiveFilters"
+            variant="outline"
+            size="sm"
+            class="min-h-11 sm:min-h-8"
+            @click="clearFilters"
+          >
             <X class="size-4" aria-hidden="true" />
             {{ t('activities.list.filters.clear') }}
           </Button>
         </Card>
       </aside>
 
-      <!-- Main panel: result count + sort header, then the list and pager. -->
+      <!-- Main panel: result count + sort header, then the list/map and pager. -->
       <ListPanel
         v-model:page="page"
+        class="min-w-0"
         :is-loading="isPending"
         :is-error="isError"
         :is-empty="isEmpty"
-        :error-title="t('activities.list.error.title')"
-        :error-description="t('activities.list.error.description')"
+        :error-title="
+          isOffline ? t('activities.offline.listErrorTitle') : t('activities.list.error.title')
+        "
+        :error-description="
+          isOffline
+            ? t('activities.offline.listErrorDescription')
+            : t('activities.list.error.description')
+        "
         :retry-label="t('activities.list.error.retry')"
         paginated
         :total-pages="totalPages"
         @retry="refetch"
       >
         <template #header>
-          <div class="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 sm:px-4 sm:py-3">
             <p class="text-hint">{{ t('activities.list.resultCount', { count: totalCount }) }}</p>
-            <div class="flex items-center gap-2">
+            <div class="flex min-w-0 items-center gap-2">
               <Label for="activity-sort" class="sr-only">{{
                 t('activities.list.sort.label')
               }}</Label>
               <Select
                 id="activity-sort"
                 v-model="sortBy"
-                class="w-auto"
+                class="h-11 w-auto max-w-full sm:h-9"
                 :aria-label="t('activities.list.sort.label')"
               >
                 <option
@@ -315,6 +404,7 @@ useRouteQueryReplacement(activitiesQueryState)
               <Button
                 variant="outline"
                 size="icon"
+                class="size-11 shrink-0 sm:size-9"
                 :aria-label="
                   sortOrder === 'desc'
                     ? t('activities.list.sort.descending')
@@ -331,8 +421,8 @@ useRouteQueryReplacement(activitiesQueryState)
 
         <template #loading>
           <div class="divide-y divide-border" aria-busy="true">
-            <div v-for="n in 6" :key="n" class="flex items-center gap-3 px-4 py-3">
-              <Skeleton class="size-10 shrink-0 rounded-full" />
+            <div v-for="n in 6" :key="n" class="flex items-center gap-3 px-3 py-3 sm:px-4">
+              <Skeleton class="size-16 w-20 shrink-0 rounded-input" />
               <div class="flex-1 space-y-2">
                 <Skeleton class="h-4 w-1/3" />
                 <Skeleton class="h-3 w-1/5" />
@@ -358,7 +448,7 @@ useRouteQueryReplacement(activitiesQueryState)
           </EmptyState>
         </template>
 
-        <div>
+        <div v-if="viewMode === 'list'" class="min-w-0">
           <!-- Aligned column headers (desktop); cell classes match ActivityListItem. -->
           <div class="hidden border-b border-border px-4 py-2 sm:flex sm:items-center sm:gap-3">
             <span class="flex-1 ps-13 text-caption">{{
@@ -375,16 +465,23 @@ useRouteQueryReplacement(activitiesQueryState)
             </div>
           </div>
           <ul class="divide-y divide-border">
-            <li v-for="activity in activities" :key="activity.id">
+            <li v-for="activity in activities" :key="activity.id" class="content-auto">
               <ActivityListItem
                 :activity="activity"
                 :current-user-id="userId"
                 :units="units"
                 :columns="visibleColumns"
+                :readonly="isOffline"
               />
             </li>
           </ul>
         </div>
+        <ActivitiesMapView
+          v-else
+          :activities="activities"
+          :current-user-id="userId"
+          :offline="isOffline"
+        />
       </ListPanel>
     </div>
   </section>

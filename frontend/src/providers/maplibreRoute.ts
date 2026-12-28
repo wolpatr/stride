@@ -8,6 +8,7 @@ import type { FeatureCollection, LineString } from 'geojson'
 
 import type {
   GeoPoint,
+  MapActivityMarker,
   MapActivityRoute,
   MapGradient,
   MapSample,
@@ -328,6 +329,35 @@ export function boundsOfRoute(
     north = Math.max(north, point.lat)
     west = Math.min(west, point.lng)
     east = Math.max(east, point.lng)
+  }
+  return [
+    [south, west],
+    [north, east],
+  ]
+}
+
+/**
+ * Computes the bounding box covering activity overview markers.
+ *
+ * @param markers - The activity markers.
+ * @returns `[[south, west], [north, east]]`, or `null` when there are no markers.
+ */
+export function boundsOfMarkers(
+  markers: readonly MapActivityMarker[],
+): [[number, number], [number, number]] | null {
+  const first = markers[0]
+  if (!first) {
+    return null
+  }
+  let south = first.point.lat
+  let north = first.point.lat
+  let west = first.point.lng
+  let east = first.point.lng
+  for (const marker of markers) {
+    south = Math.min(south, marker.point.lat)
+    north = Math.max(north, marker.point.lat)
+    west = Math.min(west, marker.point.lng)
+    east = Math.max(east, marker.point.lng)
   }
   return [
     [south, west],

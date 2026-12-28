@@ -6,9 +6,16 @@ import type { LoginResponse, User } from '@/features/auth/types'
 
 import { useTelemetry } from '@/composables/useTelemetry'
 import { useRealtime } from '@/composables/useRealtime'
+import { isOnlineNow } from '@/composables/useOnline'
 import { getLocaleForBackendLanguage, loadLocaleMessages, setI18nLocale } from '@/i18n'
 import { broadcastSessionEnded } from '@/lib/sessionChannel'
 import { clearUserScopedStorage } from '@/lib/storage'
+import {
+  activateOfflineScope,
+  clearOfflineUserData,
+  currentServerKey,
+  readOfflineUser,
+} from '@/features/activities/offline/activityOfflineCache'
 import { queryClient } from '@/plugins/vueQuery'
 import {
   clearAuthTokens,
@@ -67,6 +74,23 @@ function isSessionRefused(error: unknown): boolean {
 }
 
 /**
+ * Whether a failure is a network/timeout error rather than a server answer, so
+ * the offline cache may stand in for the unreachable server.
+ *
+ * @param error - The caught failure.
+ * @returns Whether it is a transport failure.
+ */
+function isNetworkUnavailableError(error: unknown): boolean {
+  if (error instanceof HttpError) {
+    return false
+  }
+  if (error instanceof DOMException) {
+    return error.name === 'TimeoutError' || error.name === 'NetworkError'
+  }
+  return error instanceof TypeError
+}
+
+/**
  * Accepts only an absolute `https:` URL, so a malformed or non-TLS value from
  * the server never becomes a navigation target.
  *
@@ -116,6 +140,24 @@ export const useAuthStore = defineStore('auth', () => {
   const restoreFailed = ref(false)
   /** Set while the server requires MFA of this account and it has none: the app shows only the enrolment page. */
   const mfaEnrolmentRequired = ref(false)
+  /** Set when the app booted offline from a cached profile, so writes stay disabled. */
+  const isOfflineSession = ref(false)
+
+  /**
+   * Enters the read-only offline session for a cached profile after the server
+   * could not be reached. No token is stored: data comes from the local cache.
+   *
+   * @param user - The cached profile of the last signed-in user.
+   */
+  function enterOfflineSession(user: User): void {
+    clearAuthTokens()
+    sessionId.value = null
+    restoreFailed.value = false
+    isOfflineSession.value = true
+    isAuthenticated.value = true
+    queryClient.setQueryData(queryKeys.currentUser(), user)
+    isReady.value = true
+  }
 
   /**
    * Completes a token response by storing tokens and hydrating the profile.
@@ -142,6 +184,9 @@ export const useAuthStore = defineStore('auth', () => {
     // fetch; the store stays out of the server-state business beyond this.
     queryClient.setQueryData(queryKeys.currentUser(), nextUser)
     isAuthenticated.value = true
+    isOfflineSession.value = false
+    restoreFailed.value = false
+    await activateOfflineScope(currentServerKey(), nextUser)
     await applyPreferredLocale(nextUser)
     isReady.value = true
     // Open the realtime channel now that a session is established.
@@ -248,25 +293,39 @@ export const useAuthStore = defineStore('auth', () => {
       return
     }
 
-    restorePromise ??= refreshSession()
-      .then(async (response) => {
+    restorePromise ??= (async () => {
+      if (!isOnlineNow()) {
+        const cachedUser = await readOfflineUser(currentServerKey())
+        if (cachedUser) {
+          enterOfflineSession(cachedUser)
+          return
+        }
+      }
+      try {
+        const response = await refreshSession()
         if (!isWebTokenAnswer(response)) {
           throw new UnsupportedTokenAnswerError()
         }
         await completeTokenLogin(response)
-      })
-      .catch((error: unknown) => {
+      } catch (error: unknown) {
         if (isSessionRefused(error) || error instanceof UnsupportedTokenAnswerError) {
           clearLocalSession()
           return
         }
+        if (isNetworkUnavailableError(error)) {
+          const cachedUser = await readOfflineUser(currentServerKey())
+          if (cachedUser) {
+            enterOfflineSession(cachedUser)
+            return
+          }
+        }
         restoreFailed.value = true
         useTelemetry().captureError(error, { scope: 'restoreSession' })
-      })
-      .finally(() => {
-        isReady.value = true
-        restorePromise = null
-      })
+      }
+    })().finally(() => {
+      isReady.value = true
+      restorePromise = null
+    })
 
     await restorePromise
   }
@@ -277,12 +336,14 @@ export const useAuthStore = defineStore('auth', () => {
    */
   function clearLocalSession(): void {
     isAuthenticated.value = false
+    isOfflineSession.value = false
     mfaEnrolmentRequired.value = false
     sessionId.value = null
     clearAuthTokens()
     clearUserScopedStorage()
     useRealtime().disconnect()
     queryClient.clear()
+    void clearOfflineUserData()
   }
 
   /** Records that the server requires MFA of this account, so navigation is limited to the enrolment page. */
@@ -340,10 +401,18 @@ export const useAuthStore = defineStore('auth', () => {
     try {
       idpLogoutUrl = httpsUrlOrNull((await logoutSession()).idp_logout_url)
     } catch (error) {
+      if ((isOfflineSession.value || !isOnlineNow()) && isNetworkUnavailableError(error)) {
+        clearLocalSession()
+        await clearOfflineUserData()
+        isReady.value = true
+        broadcastSessionEnded()
+        return null
+      }
       useTelemetry().captureError(error, { scope: 'logout' })
       throw error
     }
     clearLocalSession()
+    await clearOfflineUserData()
     isReady.value = true
     broadcastSessionEnded()
     useTelemetry().trackEvent('logout')
@@ -354,6 +423,7 @@ export const useAuthStore = defineStore('auth', () => {
     sessionId,
     isReady,
     isAuthenticated,
+    isOfflineSession,
     restoreFailed,
     mfaEnrolmentRequired,
     requireMfaEnrolment,

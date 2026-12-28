@@ -10,7 +10,9 @@
  */
 import leaflet, {
   circleMarker,
+  divIcon,
   map as createMap,
+  marker as createMarker,
   polyline,
   tileLayer,
   Util,
@@ -19,6 +21,7 @@ import leaflet, {
   type HeatLayer,
   type Layer,
   type Map as LeafletMap,
+  type Marker as LeafletMarker,
 } from 'leaflet'
 // Leaflet.heat attaches `heatLayer` to the global `L` that Leaflet's bundle defines, so it is imported after Leaflet
 // and called through Leaflet's default export, the same live object.
@@ -30,6 +33,7 @@ import type {
   HeatmapInstance,
   HeatmapRenderOptions,
   HeatPoint,
+  MapActivityMarker,
   MapInstance,
   MapProvider,
   MapRenderOptions,
@@ -206,12 +210,85 @@ export function createLeafletMapProvider(config: LeafletMapProviderConfig = {}):
       let currentReplayRoute: MapReplayRoute | null = null
       let baseRouteReplayHidden: boolean | null = null
       let currentTrack: MapTrack = options.track
+      let currentMarkers: readonly MapActivityMarker[] = options.markers ?? []
+      let onSelectMarker = options.onSelectMarker
+      let activityMarkerLayers: LeafletMarker[] = []
       const remainingReplayStyle = { color: trackColor, weight: 4, opacity: 0.35 }
       const travelledReplayStyle = { color: trackColor, weight: 6 }
 
-      /** Re-fits the viewport to a track's bounds (or the world when empty). */
+      /** Clears marker layers from the map. */
+      const clearActivityMarkers = (): void => {
+        for (const layer of activityMarkerLayers) {
+          map.removeLayer(layer)
+        }
+        activityMarkerLayers = []
+      }
+
+      /** Draws accessible activity buttons at the overview marker positions. */
+      const drawActivityMarkers = (): void => {
+        clearActivityMarkers()
+        for (const item of currentMarkers) {
+          const element = document.createElement('button')
+          element.type = 'button'
+          element.className = `stride-map-activity-marker${item.selected ? ' stride-map-activity-marker--selected' : ''}`
+          element.setAttribute('aria-label', item.label)
+          element.setAttribute('title', item.label)
+          element.setAttribute('aria-pressed', item.selected ? 'true' : 'false')
+          element.addEventListener('click', (event) => {
+            event.stopPropagation()
+            onSelectMarker?.(item.id)
+          })
+          const markerOptions = {
+            icon: divIcon({
+              className: 'stride-leaflet-activity-marker',
+              html: element,
+              iconSize: [44, 44] as [number, number],
+              iconAnchor: [22, 22] as [number, number],
+            }),
+            keyboard: false,
+            title: item.label,
+            alt: item.label,
+            riseOnHover: true,
+          }
+          const layer = createMarker([item.point.lat, item.point.lng], markerOptions).addTo(map)
+          activityMarkerLayers.push(layer)
+        }
+      }
+
+      /** Whether two marker lists carry the same identity, position, label and selection. */
+      const sameMarkers = (
+        left: readonly MapActivityMarker[],
+        right: readonly MapActivityMarker[],
+      ): boolean =>
+        left.length === right.length &&
+        left.every(
+          (marker, index) =>
+            marker.id === right[index]?.id &&
+            marker.point.lat === right[index]?.point.lat &&
+            marker.point.lng === right[index]?.point.lng &&
+            marker.label === right[index]?.label &&
+            Boolean(marker.selected) === Boolean(right[index]?.selected),
+        )
+
+      /** Re-fits the viewport to a track, else the overview markers, or the world when empty. */
       const fit = (track: MapTrack): void => {
-        const bounds = boundsOf(track)
+        let bounds = boundsOf(track)
+        if (!bounds && currentMarkers.length > 0) {
+          let south = currentMarkers[0]!.point.lat
+          let north = south
+          let west = currentMarkers[0]!.point.lng
+          let east = west
+          for (const marker of currentMarkers) {
+            south = Math.min(south, marker.point.lat)
+            north = Math.max(north, marker.point.lat)
+            west = Math.min(west, marker.point.lng)
+            east = Math.max(east, marker.point.lng)
+          }
+          bounds = [
+            [south, west],
+            [north, east],
+          ]
+        }
         if (bounds) {
           map.fitBounds(bounds, { padding: [24, 24] })
         } else {
@@ -307,6 +384,7 @@ export function createLeafletMapProvider(config: LeafletMapProviderConfig = {}):
           overlays.push(emphasisMarker(track.finish, FINISH_MARKER_COLOR).addTo(map))
         }
         drawReplayRoute()
+        drawActivityMarkers()
 
         fit(track)
       }
@@ -315,8 +393,17 @@ export function createLeafletMapProvider(config: LeafletMapProviderConfig = {}):
 
       return {
         update(next: MapRenderOptions): void {
+          const nextMarkers = next.markers ?? []
+          const markersChanged = !sameMarkers(currentMarkers, nextMarkers)
+          currentMarkers = nextMarkers
+          onSelectMarker = next.onSelectMarker
           if (!sameTrack(next.track, currentTrack)) {
             draw(next.track)
+          } else if (markersChanged) {
+            drawActivityMarkers()
+            if (currentTrack.points.length === 0) {
+              fit(currentTrack)
+            }
           }
         },
         recenter(): void {
@@ -353,6 +440,7 @@ export function createLeafletMapProvider(config: LeafletMapProviderConfig = {}):
           }
         },
         destroy(): void {
+          clearActivityMarkers()
           map.remove()
         },
       }

@@ -148,7 +148,7 @@ async function confirmDelete(): Promise<void> {
 <template>
   <DropdownMenu>
     <DropdownMenuTrigger
-      class="flex cursor-pointer items-center rounded-input p-1 text-muted-foreground outline-none transition-colors hover:bg-accent hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/30"
+      class="flex size-11 cursor-pointer items-center justify-center rounded-input text-muted-foreground outline-none transition-colors hover:bg-accent hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/30 sm:size-9"
       :aria-label="t('activities.actions.menu')"
     >
       <EllipsisVertical class="size-5" />

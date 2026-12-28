@@ -634,18 +634,20 @@ export async function refreshActivities(signal?: AbortSignal): Promise<ActivityI
 
 /**
  * Fetches an activity's samples (auth or public endpoint) in one request. The server averages a
- * longer activity into {@link STREAM_MAX_POINTS} equal-time buckets.
+ * longer activity into `maxPoints` equal-time buckets, defaulting to {@link STREAM_MAX_POINTS}.
  *
  * @param id - Activity identifier.
  * @param context - Auth + cancellation context.
+ * @param maxPoints - Maximum number of samples to request (bounded by the server's limit).
  * @returns The activity's streams, or `null` when it is missing or not readable.
  * @throws {HttpError} When the request fails for any other reason.
  */
 export async function fetchActivityStreams(
   id: string,
   context: ActivityFetchContext,
+  maxPoints: number = STREAM_MAX_POINTS,
 ): Promise<ActivityStreams | null> {
-  const query = `?max_points=${STREAM_MAX_POINTS}`
+  const query = `?max_points=${maxPoints}`
   const path = resourcePath(
     context.authenticated,
     `/activities/${id}/streams${query}`,
