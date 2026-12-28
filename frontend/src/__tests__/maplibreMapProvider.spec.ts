@@ -9,8 +9,14 @@ const state = vi.hoisted(() => ({
     handlers: Map<string, Array<(event: unknown) => void>>
     images: Set<string>
     markers: HTMLElement[]
+    sources: Map<string, { data: unknown; setDataCalls: number; setData: (data: unknown) => void }>
+    layers: Map<string, { id: string; layout?: Record<string, unknown> }>
+    layoutCalls: Array<{ id: string; name: string; value: unknown }>
+    sourceAdds: string[]
+    layerAdds: string[]
     emit: (type: string, event?: unknown) => void
   }>,
+  markerAdds: [] as HTMLElement[],
   popups: [] as Array<{ visible: boolean; content: HTMLElement | null }>,
   workerUrl: '',
   workerUrlAtConstruction: [] as string[],
@@ -21,6 +27,14 @@ vi.mock('maplibre-gl', () => {
     handlers = new Map<string, Array<(event: unknown) => void>>()
     images = new Set<string>()
     markers: HTMLElement[] = []
+    sources = new Map<
+      string,
+      { data: unknown; setDataCalls: number; setData: (data: unknown) => void }
+    >()
+    layers = new Map<string, { id: string; layout?: Record<string, unknown> }>()
+    layoutCalls: Array<{ id: string; name: string; value: unknown }> = []
+    sourceAdds: string[] = []
+    layerAdds: string[] = []
 
     constructor() {
       state.workerUrlAtConstruction.push(state.workerUrl)
@@ -48,21 +62,42 @@ vi.mock('maplibre-gl', () => {
       this.images.add(id)
     }
 
-    addSource(): void {}
-    addLayer(): void {}
-    getSource(): undefined {
-      return undefined
+    addSource(id: string, source: { data?: unknown }): void {
+      this.sourceAdds.push(id)
+      const record = {
+        data: source.data,
+        setDataCalls: 0,
+        setData: (data: unknown) => {
+          record.data = data
+          record.setDataCalls += 1
+        },
+      }
+      this.sources.set(id, record)
     }
 
-    getLayer(): undefined {
-      return undefined
+    addLayer(layer: { id: string; layout?: Record<string, unknown> }): void {
+      this.layerAdds.push(layer.id)
+      this.layers.set(layer.id, { id: layer.id, layout: layer.layout })
+    }
+
+    getSource(
+      id: string,
+    ): { data: unknown; setDataCalls: number; setData: (data: unknown) => void } | undefined {
+      return this.sources.get(id)
+    }
+
+    getLayer(id: string): { id: string; layout?: Record<string, unknown> } | undefined {
+      return this.layers.get(id)
     }
 
     queryRenderedFeatures(): unknown[] {
       return [{}]
     }
 
-    setLayoutProperty(): void {}
+    setLayoutProperty(id: string, name: string, value: unknown): void {
+      this.layoutCalls.push({ id, name, value })
+    }
+
     setPaintProperty(): void {}
     jumpTo(): void {}
     fitBounds(): void {}
@@ -85,6 +120,7 @@ vi.mock('maplibre-gl', () => {
     }
 
     addTo(): this {
+      state.markerAdds.push(this.element)
       return this
     }
 
@@ -195,6 +231,7 @@ function mountProvider(overrides: Partial<MapRenderOptions> = {}) {
 describe('MapLibre map provider', () => {
   beforeEach(() => {
     state.maps.length = 0
+    state.markerAdds.length = 0
     state.popups.length = 0
     state.workerUrl = ''
     state.workerUrlAtConstruction.length = 0
@@ -370,6 +407,140 @@ describe('MapLibre map provider', () => {
     })
     expect(onSelectSplit).toHaveBeenLastCalledWith(null)
     expect(onSelectIndex).toHaveBeenCalledWith(0)
+  })
+
+  it('activates a route sample only on click, not on hover', () => {
+    const onSelectIndex = vi.fn<(index: number | null) => void>()
+    const onActivateIndex = vi.fn<(index: number) => void>()
+    const { map } = mountProvider({ route, onSelectIndex, onActivateIndex })
+    const event = {
+      point: { x: 10, y: 10 },
+      lngLat: { lng: -9.1, lat: 38.7 },
+    }
+
+    map.emit('load')
+    map.emit('mousemove', event)
+
+    expect(onSelectIndex).toHaveBeenCalledWith(0)
+    expect(onActivateIndex).not.toHaveBeenCalled()
+
+    map.emit('click', event)
+
+    expect(onActivateIndex).toHaveBeenCalledExactlyOnceWith(0)
+  })
+
+  it('activates a route sample when the click targets the hover selection marker', () => {
+    const onSelectIndex = vi.fn<(index: number | null) => void>()
+    const onActivateIndex = vi.fn<(index: number) => void>()
+    const { map } = mountProvider({ route, onSelectIndex, onActivateIndex })
+    const event = {
+      point: { x: 10, y: 10 },
+      lngLat: { lng: -9.1, lat: 38.7 },
+    }
+
+    map.emit('load')
+    map.emit('mousemove', event)
+    const selected = map.markers.find((element) =>
+      element.classList.contains('stride-map-selected-point'),
+    )
+    expect(selected).toBeDefined()
+
+    map.emit('click', { ...event, originalEvent: { target: selected } })
+
+    expect(onActivateIndex).toHaveBeenCalledExactlyOnceWith(0)
+  })
+
+  it('adds the replay marker once and updates its position without re-adding it', () => {
+    const { map, instance } = mountProvider()
+
+    map.emit('load')
+    instance.setReplayPosition?.({ lat: 38.7, lng: -9.1 })
+    instance.setReplayPosition?.({ lat: 38.71, lng: -9.12 })
+    instance.setReplayPosition?.({ lat: 38.72, lng: -9.14 })
+
+    const replayAdds = () =>
+      state.markerAdds.filter((element) => element.classList.contains('stride-map-replay-marker'))
+        .length
+    expect(replayAdds()).toBe(1)
+    const marker = map.markers.find((element) =>
+      element.classList.contains('stride-map-replay-marker'),
+    )
+    expect(marker?.dataset.lngLat).toBe('-9.14,38.72')
+
+    instance.setReplayPosition?.(null)
+    instance.setReplayPosition?.({ lat: 38.73, lng: -9.15 })
+    expect(replayAdds()).toBe(2)
+  })
+
+  it('reuses replay sources and layers without resetting layout during geometry updates', () => {
+    const { map, instance } = mountProvider()
+    map.emit('load')
+    const sourceAdds = map.sourceAdds.length
+    const layerAdds = map.layerAdds.length
+
+    instance.setReplayRoute?.({
+      travelled: [],
+      remaining: [
+        [
+          { lat: 38.7, lng: -9.1 },
+          { lat: 38.71, lng: -9.1 },
+        ],
+      ],
+    })
+    const layoutCalls = map.layoutCalls.length
+    const travelled = map.sources.get('stride-replay-travelled')
+    const remaining = map.sources.get('stride-replay-remaining')
+    expect(travelled).toBeDefined()
+    expect(remaining).toBeDefined()
+    const travelledUpdates = travelled!.setDataCalls
+    const remainingUpdates = remaining!.setDataCalls
+
+    instance.setReplayRoute?.({
+      travelled: [
+        [
+          { lat: 38.7, lng: -9.1 },
+          { lat: 38.705, lng: -9.1 },
+        ],
+      ],
+      remaining: [
+        [
+          { lat: 38.705, lng: -9.1 },
+          { lat: 38.71, lng: -9.1 },
+        ],
+      ],
+    })
+    instance.setReplayRoute?.({
+      travelled: [
+        [
+          { lat: 38.7, lng: -9.1 },
+          { lat: 38.708, lng: -9.1 },
+        ],
+      ],
+      remaining: [
+        [
+          { lat: 38.708, lng: -9.1 },
+          { lat: 38.71, lng: -9.1 },
+        ],
+      ],
+    })
+
+    expect(travelled!.setDataCalls).toBe(travelledUpdates + 2)
+    expect(remaining!.setDataCalls).toBe(remainingUpdates + 2)
+    expect(map.layoutCalls).toHaveLength(layoutCalls)
+    expect(map.sourceAdds).toHaveLength(sourceAdds)
+    expect(map.layerAdds).toHaveLength(layerAdds)
+    expect(travelled!.data).toMatchObject({
+      features: [
+        {
+          geometry: {
+            coordinates: [
+              [-9.1, 38.7],
+              [-9.1, 38.708],
+            ],
+          },
+        },
+      ],
+    })
   })
 
   it('keeps the selected split tooltip when leaving a hovered split marker', () => {

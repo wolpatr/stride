@@ -14,6 +14,7 @@ import leaflet, {
   polyline,
   tileLayer,
   Util,
+  type CircleMarker,
   type HeatLatLngTuple,
   type HeatLayer,
   type Layer,
@@ -32,6 +33,8 @@ import type {
   MapInstance,
   MapProvider,
   MapRenderOptions,
+  MapReplayPositionOptions,
+  MapReplayRoute,
   MapTrack,
 } from '@/composables/useMapProvider'
 
@@ -196,7 +199,15 @@ export function createLeafletMapProvider(config: LeafletMapProviderConfig = {}):
       const map = baseMap(target, interactive)
 
       let overlays: Layer[] = []
+      let baseRoute: ReturnType<typeof polyline> | null = null
+      const remainingReplayLayers: ReturnType<typeof polyline>[] = []
+      const travelledReplayLayers: ReturnType<typeof polyline>[] = []
+      let replayMarker: CircleMarker | null = null
+      let currentReplayRoute: MapReplayRoute | null = null
+      let baseRouteReplayHidden: boolean | null = null
       let currentTrack: MapTrack = options.track
+      const remainingReplayStyle = { color: trackColor, weight: 4, opacity: 0.35 }
+      const travelledReplayStyle = { color: trackColor, weight: 6 }
 
       /** Re-fits the viewport to a track's bounds (or the world when empty). */
       const fit = (track: MapTrack): void => {
@@ -208,16 +219,86 @@ export function createLeafletMapProvider(config: LeafletMapProviderConfig = {}):
         }
       }
 
+      /** Whether two tracks carry the same points and endpoint markers. */
+      const sameTrack = (a: MapTrack, b: MapTrack): boolean => {
+        const samePoint = (left?: GeoPoint, right?: GeoPoint): boolean =>
+          left === right || (!!left && !!right && left.lat === right.lat && left.lng === right.lng)
+        if (
+          a.points.length !== b.points.length ||
+          !samePoint(a.start, b.start) ||
+          !samePoint(a.finish, b.finish)
+        ) {
+          return false
+        }
+        for (let index = 0; index < a.points.length; index += 1) {
+          const left = a.points[index]!
+          const right = b.points[index]!
+          if (left.lat !== right.lat || left.lng !== right.lng) {
+            return false
+          }
+        }
+        return true
+      }
+
+      /** Reuses polyline layers to draw contiguous replay runs, adding or removing only as needed. */
+      const syncReplayLayers = (
+        layers: ReturnType<typeof polyline>[],
+        runs: readonly GeoPoint[][],
+        style: { color: string; weight: number; opacity?: number },
+      ): void => {
+        const drawable = runs.filter((run) => run.length >= 2)
+        while (layers.length > drawable.length) {
+          const layer = layers.pop()
+          if (layer) {
+            map.removeLayer(layer)
+          }
+        }
+        drawable.forEach((run, index) => {
+          const latLngs = toLatLngs(run)
+          const existing = layers[index]
+          if (existing) {
+            existing.setLatLngs(latLngs)
+          } else {
+            layers.push(polyline(latLngs, style).addTo(map))
+          }
+        })
+      }
+
+      /** Draws the replay travelled/remaining lines on top of the base route. */
+      const drawReplayRoute = (): void => {
+        const replayActive = currentReplayRoute !== null
+        if (baseRoute && baseRouteReplayHidden !== replayActive) {
+          baseRoute.setStyle({ opacity: replayActive ? 0 : 1 })
+          baseRouteReplayHidden = replayActive
+        }
+        syncReplayLayers(
+          remainingReplayLayers,
+          currentReplayRoute?.remaining ?? [],
+          remainingReplayStyle,
+        )
+        syncReplayLayers(
+          travelledReplayLayers,
+          currentReplayRoute?.travelled ?? [],
+          travelledReplayStyle,
+        )
+        for (const layer of travelledReplayLayers) {
+          layer.bringToFront()
+        }
+      }
+
       const draw = (track: MapTrack): void => {
         currentTrack = track
         for (const layer of overlays) {
           map.removeLayer(layer)
         }
         overlays = []
+        baseRoute = null
+        baseRouteReplayHidden = null
 
         const linePoints = toLatLngs(track.points)
         if (linePoints.length > 0) {
-          overlays.push(polyline(linePoints, { color: trackColor, weight: 4 }).addTo(map))
+          baseRoute = polyline(linePoints, { color: trackColor, weight: 4 }).addTo(map)
+          overlays.push(baseRoute)
         }
         if (track.start) {
           overlays.push(emphasisMarker(track.start, START_MARKER_COLOR).addTo(map))
@@ -225,6 +306,7 @@ export function createLeafletMapProvider(config: LeafletMapProviderConfig = {}):
         if (track.finish) {
           overlays.push(emphasisMarker(track.finish, FINISH_MARKER_COLOR).addTo(map))
         }
+        drawReplayRoute()
 
         fit(track)
       }
@@ -233,10 +315,42 @@ export function createLeafletMapProvider(config: LeafletMapProviderConfig = {}):
 
       return {
         update(next: MapRenderOptions): void {
-          draw(next.track)
+          if (!sameTrack(next.track, currentTrack)) {
+            draw(next.track)
+          }
         },
         recenter(): void {
           fit(currentTrack)
+        },
+        setReplayRoute(route: MapReplayRoute | null): void {
+          currentReplayRoute = route
+          drawReplayRoute()
+        },
+        setReplayPosition(
+          point: GeoPoint | null,
+          positionOptions?: MapReplayPositionOptions,
+        ): void {
+          if (!point) {
+            if (replayMarker) {
+              map.removeLayer(replayMarker)
+              replayMarker = null
+            }
+            return
+          }
+          if (replayMarker) {
+            replayMarker.setLatLng([point.lat, point.lng])
+          } else {
+            replayMarker = circleMarker([point.lat, point.lng], {
+              radius: 8,
+              color: '#ffffff',
+              weight: 3,
+              fillColor: trackColor,
+              fillOpacity: 1,
+            }).addTo(map)
+          }
+          if (positionOptions?.follow) {
+            map.panTo([point.lat, point.lng], { animate: Boolean(positionOptions.animate) })
+          }
         },
         destroy(): void {
           map.remove()

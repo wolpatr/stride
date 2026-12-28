@@ -22,15 +22,20 @@ Whatever the source, an activity goes through the same steps, so duplicates are 
 | Section | What it shows |
 | ------- | ------------- |
 | Header | Name, type, start time, location, owner and, for you, the actions menu |
-| Map | The route, when the activity has GPS and its map is not hidden: start and finish markers, direction chevrons, numbered split markers, and a colour gradient by pace, speed or heart rate when recorded. Select a point or split to see its values, and use the fullscreen control where the browser supports it. Without WebGL2, or if the map code fails to load, it falls back to a plain route; if the map style fails to load, a notice says so |
-| Splits chart | A bar chart of pace or speed for each split; selecting a bar or a split marker highlights the same split on the map and elevation chart |
+| Map | The route, when the activity has GPS and its map is not hidden: start and finish markers, direction chevrons, numbered split markers, and a colour gradient by pace, speed or heart rate when recorded. Select a point or split to see its values and seek replay there, and use the fullscreen control where the browser supports it. Without WebGL2, or if the map code fails to load, it falls back to a plain route; if the map style fails to load, a notice says so |
+| Replay | Play back the route over time: see [Activity replay](#activity-replay) |
+| Splits chart | A bar chart of pace or speed for each split; selecting a bar or a split marker highlights the same split on the map and elevation chart and seeks replay to that split |
 | Metrics | Distance, time, pace or speed, elevation gain and loss, calories, heart rate, power and cadence when recorded |
-| Charts | One chart per recorded stream: heart rate, power, cadence, elevation, speed, pace and temperature, against distance or time. Selecting a point on the map or elevation chart keeps both on the same position. One switch changes every chart, is remembered on the device and shows when the activity has both; an activity whose distance along the way is not known is charted against time |
+| Charts | One chart per recorded stream: heart rate, power, cadence, elevation, speed, pace and temperature, against distance or time. Selecting a point on the map or elevation chart keeps both on the same position and seeks replay there. One switch changes every chart, is remembered on the device and shows when the activity has both; an activity whose distance along the way is not known is charted against time |
 | Heart-rate zones | Time spent in each zone |
 | Laps | A table of laps |
 | Workout sets and steps | Sets, and the steps of a structured workout |
 | Gear | The gear used, linking to its page |
 | Photos | The activity's gallery |
+
+### Activity replay
+
+A single activity with a visible map and at least two route samples has a replay card. Playback moves a marker along the route and shows the travelled part highlighted and the rest muted. The card has play and pause, a scrubber, speeds of 1x, 2x, 4x and 8x, a jump to any split, a follow-camera switch and a reduced-motion switch, and a current-stats readout of elapsed time, distance, pace or speed, elevation and heart rate when recorded. With the controls focused, Space toggles playback and the left and right arrows scrub by five seconds. Playback pauses when the tab is hidden, and playing from the end restarts from the beginning. Reduced motion places the marker on recorded samples instead of interpolating between them. Selecting a map point, a split marker, a split bar or the elevation chart seeks the replay playhead, and the playhead keeps the elevation crosshair and selection in step during playback. A multisport parent has no replay; open each leg to replay it.
 
 ### How the numbers are computed
 

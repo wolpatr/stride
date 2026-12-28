@@ -1,12 +1,16 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const tileLayerSpy = vi.hoisted(() => vi.fn<typeof import('leaflet').tileLayer>())
+const polylineSpy = vi.hoisted(() => vi.fn<typeof import('leaflet').polyline>())
 
 vi.mock('leaflet', async (importOriginal) => {
   const actual = await importOriginal<typeof import('leaflet')>()
   tileLayerSpy.mockImplementation(actual.tileLayer)
-  return { ...actual, tileLayer: tileLayerSpy }
+  polylineSpy.mockImplementation(actual.polyline)
+  return { ...actual, tileLayer: tileLayerSpy, polyline: polylineSpy }
 })
+
+import { Map as LeafletMap } from 'leaflet'
 
 import type { MapViewport } from '@/composables/useMapProvider'
 
@@ -95,6 +99,187 @@ describe('createLeafletMapProvider', () => {
       expect.any(String),
       expect.objectContaining({ referrerPolicy: 'strict-origin-when-cross-origin' }),
     )
+  })
+
+  it('hides the base route while a replay route is active and restores it when cleared', () => {
+    polylineSpy.mockClear()
+    const provider = createLeafletMapProvider()
+    const instance = provider.mount(document.createElement('div'), {
+      track: {
+        points: [
+          { lat: 0, lng: 0 },
+          { lat: 1, lng: 1 },
+        ],
+      },
+    })
+    const base = polylineSpy.mock.results[0]?.value
+
+    instance.setReplayRoute?.({
+      travelled: [],
+      remaining: [
+        [
+          { lat: 0, lng: 0 },
+          { lat: 1, lng: 1 },
+        ],
+      ],
+    })
+    expect(base?.options.opacity).toBe(0)
+
+    instance.setReplayRoute?.(null)
+    expect(base?.options.opacity).toBe(1)
+    instance.destroy()
+  })
+
+  it('reuses replay polylines across geometry updates', () => {
+    polylineSpy.mockClear()
+    const provider = createLeafletMapProvider()
+    const instance = provider.mount(document.createElement('div'), {
+      track: {
+        points: [
+          { lat: 0, lng: 0 },
+          { lat: 1, lng: 1 },
+        ],
+      },
+    })
+    expect(polylineSpy).toHaveBeenCalledTimes(1)
+
+    instance.setReplayRoute?.({
+      travelled: [],
+      remaining: [
+        [
+          { lat: 0, lng: 0 },
+          { lat: 1, lng: 1 },
+        ],
+      ],
+    })
+    expect(polylineSpy).toHaveBeenCalledTimes(2)
+
+    instance.setReplayRoute?.({
+      travelled: [
+        [
+          { lat: 0, lng: 0 },
+          { lat: 0.5, lng: 0.5 },
+        ],
+      ],
+      remaining: [
+        [
+          { lat: 0.5, lng: 0.5 },
+          { lat: 1, lng: 1 },
+        ],
+      ],
+    })
+    expect(polylineSpy).toHaveBeenCalledTimes(3)
+
+    instance.setReplayRoute?.({
+      travelled: [
+        [
+          { lat: 0, lng: 0 },
+          { lat: 0.75, lng: 0.75 },
+        ],
+      ],
+      remaining: [
+        [
+          { lat: 0.75, lng: 0.75 },
+          { lat: 1, lng: 1 },
+        ],
+      ],
+    })
+    expect(polylineSpy).toHaveBeenCalledTimes(3)
+
+    instance.setReplayRoute?.(null)
+    expect(polylineSpy).toHaveBeenCalledTimes(3)
+    instance.destroy()
+  })
+
+  it('skips redrawing and refitting when update carries unchanged track geometry', () => {
+    const fitBounds = vi.spyOn(LeafletMap.prototype, 'fitBounds')
+    polylineSpy.mockClear()
+    const provider = createLeafletMapProvider()
+    const instance = provider.mount(document.createElement('div'), {
+      track: {
+        points: [
+          { lat: 0, lng: 0 },
+          { lat: 1, lng: 1 },
+        ],
+        start: { lat: 0, lng: 0 },
+        finish: { lat: 1, lng: 1 },
+      },
+    })
+    expect(polylineSpy).toHaveBeenCalledTimes(1)
+    expect(fitBounds).toHaveBeenCalledTimes(1)
+    fitBounds.mockClear()
+
+    instance.update({
+      track: {
+        points: [
+          { lat: 0, lng: 0 },
+          { lat: 1, lng: 1 },
+        ],
+        start: { lat: 0, lng: 0 },
+        finish: { lat: 1, lng: 1 },
+      },
+    })
+    expect(polylineSpy).toHaveBeenCalledTimes(1)
+    expect(fitBounds).not.toHaveBeenCalled()
+
+    instance.update({
+      track: {
+        points: [
+          { lat: 0, lng: 0 },
+          { lat: 2, lng: 2 },
+        ],
+        start: { lat: 0, lng: 0 },
+        finish: { lat: 2, lng: 2 },
+      },
+    })
+    expect(polylineSpy).toHaveBeenCalledTimes(2)
+    expect(fitBounds).toHaveBeenCalledTimes(1)
+    fitBounds.mockRestore()
+    instance.destroy()
+  })
+
+  it('keeps travelled replay lines above remaining ones after scrubbing back from the end', () => {
+    polylineSpy.mockClear()
+    const provider = createLeafletMapProvider()
+    const container = document.createElement('div')
+    const instance = provider.mount(container, { track: { points: [] } })
+
+    instance.setReplayRoute?.({
+      travelled: [
+        [
+          { lat: 0, lng: 0 },
+          { lat: 1, lng: 1 },
+        ],
+      ],
+      remaining: [],
+    })
+    instance.setReplayRoute?.({
+      travelled: [
+        [
+          { lat: 0, lng: 0 },
+          { lat: 0.5, lng: 0.5 },
+        ],
+      ],
+      remaining: [
+        [
+          { lat: 0.5, lng: 0.5 },
+          { lat: 1, lng: 1 },
+        ],
+      ],
+    })
+
+    const travelled = polylineSpy.mock.results[0]?.value as ReturnType<
+      typeof import('leaflet').polyline
+    >
+    const remaining = polylineSpy.mock.results[1]?.value as ReturnType<
+      typeof import('leaflet').polyline
+    >
+    const travelledElement = travelled.getElement()
+    const remainingElement = remaining.getElement()
+    expect(travelledElement?.compareDocumentPosition(remainingElement!)).toBe(
+      Node.DOCUMENT_POSITION_PRECEDING,
+    )
+    instance.destroy()
   })
 })
 

@@ -7,7 +7,8 @@ import type { MapActivityRoute } from '@/composables/useMapProvider'
 
 import i18n from '@/i18n'
 import ActivityMap from '@/features/activities/components/ActivityMap.vue'
-import { makeActivity } from './fixtures/activity'
+import ActivityReplay from '@/features/activities/components/ActivityReplay.vue'
+import { activityUuid, makeActivity } from './fixtures/activity'
 
 const { loadProvider } = vi.hoisted(() => ({
   loadProvider: vi.fn<() => Promise<{ provider: MapProvider; fallback: boolean }>>(),
@@ -116,6 +117,8 @@ describe('ActivityMap', () => {
 
     options?.onSelectIndex?.(1)
     expect(wrapper.emitted('select-index')).toEqual([[1]])
+    options?.onActivateIndex?.(1)
+    expect(wrapper.emitted('activate-index')).toEqual([[1]])
     options?.onSelectSplit?.(2)
     expect(wrapper.emitted('select-split')).toEqual([[2]])
     expect(options?.selectedSplitIndex).toBeNull()
@@ -155,6 +158,118 @@ describe('ActivityMap', () => {
     options?.onStyleLoad?.()
     await flushPromises()
     expect(wrapper.text()).not.toContain(i18n.global.t('activities.map.styleError'))
+  })
+
+  it('forwards replay route and playhead updates to the map provider', async () => {
+    const instance = {
+      update: vi.fn<(next: MapRenderOptions) => void>(),
+      recenter: vi.fn<() => void>(),
+      setReplayRoute: vi.fn<(route: unknown) => void>(),
+      setReplayPosition: vi.fn<(point: unknown, options?: unknown) => void>(),
+      destroy: vi.fn<() => void>(),
+    }
+    const provider: MapProvider = {
+      name: 'maplibre',
+      mount: vi.fn<MapProvider['mount']>(() => instance),
+      mountHeatmap: vi.fn<MapProvider['mountHeatmap']>(),
+    }
+    loadProvider.mockResolvedValue({ provider, fallback: false })
+    const wrapper = mount(ActivityMap, {
+      props: {
+        points: route.samples.map((sample) => ({ lat: sample.lat, lng: sample.lng })),
+        route,
+        activity: makeActivity(),
+        units: 'metric',
+      },
+      global: { plugins: [i18n] },
+    })
+    await flushPromises()
+
+    const replayRoute = {
+      travelled: [[{ lat: 38.7, lng: -9.1 }]],
+      remaining: [
+        [
+          { lat: 38.7, lng: -9.1 },
+          { lat: 38.71, lng: -9.1 },
+        ],
+      ],
+    }
+    wrapper.vm.setReplayRoute(replayRoute)
+    expect(instance.setReplayRoute).toHaveBeenCalledWith(replayRoute)
+    wrapper.vm.setReplayPosition({ lat: 38.705, lng: -9.1 }, { follow: true, animate: false })
+    expect(instance.setReplayPosition).toHaveBeenCalledWith(
+      { lat: 38.705, lng: -9.1 },
+      { follow: true, animate: false },
+    )
+    const mountOptions = vi.mocked(provider.mount).mock.calls[0]?.[1]
+    expect(mountOptions?.labels?.replay).toBe(i18n.global.t('activities.replay.marker'))
+  })
+
+  it('keeps replay idle on mount while metric gradients still drive the map', async () => {
+    const instance = {
+      update: vi.fn<(next: MapRenderOptions) => void>((next) => {
+        options = next
+      }),
+      recenter: vi.fn<() => void>(),
+      setSelection: vi.fn<(index: number | null) => void>(),
+      setReplayRoute: vi.fn<(route: unknown) => void>(),
+      setReplayPosition: vi.fn<(point: unknown, options?: unknown) => void>(),
+      destroy: vi.fn<() => void>(),
+    }
+    const provider: MapProvider = {
+      name: 'maplibre',
+      mount: vi.fn<MapProvider['mount']>(() => instance),
+      mountHeatmap: vi.fn<MapProvider['mountHeatmap']>(),
+    }
+    loadProvider.mockResolvedValue({ provider, fallback: false })
+    const mapWrapper = mount(ActivityMap, {
+      props: {
+        points: route.samples.map((sample) => ({ lat: sample.lat, lng: sample.lng })),
+        route,
+        activity: makeActivity(),
+        units: 'metric',
+      },
+      global: { plugins: [i18n] },
+    })
+    await flushPromises()
+    const driver = {
+      setPosition: (
+        point: Parameters<typeof mapWrapper.vm.setReplayPosition>[0],
+        options?: Parameters<typeof mapWrapper.vm.setReplayPosition>[1],
+      ) => mapWrapper.vm.setReplayPosition(point, options),
+      setRoute: (replayRoute: Parameters<typeof mapWrapper.vm.setReplayRoute>[0]) =>
+        mapWrapper.vm.setReplayRoute(replayRoute),
+      recenter: () => mapWrapper.vm.recenter(),
+    }
+    const replayWrapper = mount(ActivityReplay, {
+      props: { activity: makeActivity(), route, units: 'metric', driver },
+      global: { plugins: [i18n] },
+    })
+    await flushPromises()
+
+    expect(instance.setReplayRoute).not.toHaveBeenCalled()
+    expect(instance.setReplayPosition).not.toHaveBeenCalled()
+    expect(instance.recenter).not.toHaveBeenCalled()
+
+    const hrButton = mapWrapper
+      .findAll('button')
+      .find((button) => button.text() === i18n.global.t('activities.streams.heartRate'))
+    await hrButton!.trigger('click')
+    expect(options?.metric).toBe('hr')
+    expect(instance.setReplayRoute).not.toHaveBeenCalled()
+
+    await replayWrapper.find('input[type="range"]').setValue('300000')
+    expect(instance.setReplayRoute).toHaveBeenLastCalledWith(expect.anything())
+    expect(instance.setReplayPosition).toHaveBeenLastCalledWith(
+      { lat: 38.705, lng: -9.1 },
+      expect.objectContaining({ follow: true }),
+    )
+
+    await replayWrapper.setProps({ activity: makeActivity({ id: activityUuid(2) }), route })
+    await flushPromises()
+    expect(instance.setReplayRoute).toHaveBeenLastCalledWith(null)
+    expect(instance.setReplayPosition).toHaveBeenLastCalledWith(null, undefined)
+    expect(instance.recenter).toHaveBeenCalled()
   })
 
   it('shows the fallback notice when the provider reports no WebGL', async () => {

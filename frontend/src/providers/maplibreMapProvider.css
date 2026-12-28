@@ -50,6 +50,7 @@
 }
 
 .stride-map-selected-point {
+  pointer-events: none;
   width: 14px;
   height: 14px;
   border-radius: 9999px;
@@ -90,4 +91,14 @@
   letter-spacing: 0.02em;
   text-transform: uppercase;
   color: var(--muted-foreground);
+}
+
+.stride-map-replay-marker {
+  pointer-events: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  border: 3px solid var(--color-surface-card);
+  background: var(--color-brand-mid);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-brand) 35%, transparent);
 }

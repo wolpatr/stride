@@ -20,12 +20,15 @@ import 'maplibre-gl/dist/maplibre-gl.css'
 import './maplibreMapProvider.css'
 
 import type {
+  GeoPoint,
   HeatmapInstance,
   HeatmapRenderOptions,
   MapActivityRoute,
   MapInstance,
   MapProvider,
   MapRenderOptions,
+  MapReplayPositionOptions,
+  MapReplayRoute,
   MapSplit,
 } from '@/composables/useMapProvider'
 
@@ -37,11 +40,15 @@ import {
   boundsOfRoute,
   buildGradientColorExpression,
   buildGradientLineFeatures,
+  buildReplayLayers,
+  buildReplayLineFeatures,
   buildRouteLayers,
   buildRouteLineFeatures,
   CHEVRON_IMAGE_ID,
   isPointOnRoute,
   nearestSampleIndex,
+  REPLAY_LAYER_IDS,
+  REPLAY_SOURCE_IDS,
   ROUTE_LAYER_IDS,
   ROUTE_SOURCE_IDS,
   toMapLibreBounds,
@@ -142,8 +149,14 @@ export function createMapLibreMapProvider(config: MapLibreMapProviderConfig = {}
       let styleReady = false
       let styleErrorReported = false
       let currentRoute: MapActivityRoute | null = current.route ?? null
+      let currentReplayRoute: MapReplayRoute | null = null
+      let routeSource: GeoJSONSource | null = null
+      let gradientSource: GeoJSONSource | null = null
+      let travelledSource: GeoJSONSource | null = null
+      let remainingSource: GeoJSONSource | null = null
       let lastFitKey = ''
       let selectedMarker: Marker | null = null
+      let replayMarker: Marker | null = null
       let tooltipPopup: Popup | null = null
       let splitPopup: Popup | null = null
       let startFinishMarkers: Marker[] = []
@@ -313,11 +326,32 @@ export function createMapLibreMapProvider(config: MapLibreMapProviderConfig = {}
             currentRoute && current.metric ? currentRoute.gradients[current.metric] : null,
           ),
         })
+        map.addSource(REPLAY_SOURCE_IDS.travelled, {
+          type: 'geojson',
+          data: buildReplayLineFeatures(currentReplayRoute?.travelled ?? []),
+        })
+        map.addSource(REPLAY_SOURCE_IDS.remaining, {
+          type: 'geojson',
+          data: buildReplayLineFeatures(currentReplayRoute?.remaining ?? []),
+        })
+        routeSource = (map.getSource(ROUTE_SOURCE_IDS.route) as GeoJSONSource | undefined) ?? null
+        gradientSource =
+          (map.getSource(ROUTE_SOURCE_IDS.gradient) as GeoJSONSource | undefined) ?? null
+        travelledSource =
+          (map.getSource(REPLAY_SOURCE_IDS.travelled) as GeoJSONSource | undefined) ?? null
+        remainingSource =
+          (map.getSource(REPLAY_SOURCE_IDS.remaining) as GeoJSONSource | undefined) ?? null
         const colors = routeGradientColors(currentRoute, current.metric)
         for (const layer of buildRouteLayers({
           casing: ROUTE_CASING_COLOR,
           base: trackColor,
           gradient: colors,
+        })) {
+          map.addLayer(layer)
+        }
+        for (const layer of buildReplayLayers({
+          travelled: trackColor,
+          remaining: trackColor,
         })) {
           map.addLayer(layer)
         }
@@ -338,17 +372,10 @@ export function createMapLibreMapProvider(config: MapLibreMapProviderConfig = {}
         if (!styleReady) {
           return
         }
-        const routeSource = map.getSource(ROUTE_SOURCE_IDS.route) as GeoJSONSource | undefined
         routeSource?.setData(buildRouteLineFeatures(currentRoute, current.track))
         const gradient = current.metric ? currentRoute?.gradients[current.metric] : undefined
-        const gradientSource = map.getSource(ROUTE_SOURCE_IDS.gradient) as GeoJSONSource | undefined
         gradientSource?.setData(buildGradientLineFeatures(gradient))
         if (map.getLayer(ROUTE_LAYER_IDS.gradient)) {
-          map.setLayoutProperty(
-            ROUTE_LAYER_IDS.gradient,
-            'visibility',
-            gradient && gradient.segments.length > 0 ? 'visible' : 'none',
-          )
           map.setPaintProperty(
             ROUTE_LAYER_IDS.gradient,
             'line-color',
@@ -358,11 +385,58 @@ export function createMapLibreMapProvider(config: MapLibreMapProviderConfig = {}
             ) as never,
           )
         }
-        if (map.getLayer(ROUTE_LAYER_IDS.chevrons)) {
-          map.setLayoutProperty(ROUTE_LAYER_IDS.chevrons, 'visibility', 'visible')
-        }
+        updateReplaySources()
+        applyReplayVisibility()
         drawMarkers()
         renderSelection()
+      }
+
+      /** Updates the replay route sources without touching layer visibility or styling. */
+      const updateReplaySources = (): void => {
+        travelledSource?.setData(buildReplayLineFeatures(currentReplayRoute?.travelled ?? []))
+        remainingSource?.setData(buildReplayLineFeatures(currentReplayRoute?.remaining ?? []))
+      }
+
+      /** Shows the replay layers and hides the base/gradient layers while replay is active. */
+      const applyReplayVisibility = (): void => {
+        const replayActive = currentReplayRoute !== null
+        for (const layerId of [
+          ROUTE_LAYER_IDS.casing,
+          ROUTE_LAYER_IDS.base,
+          ROUTE_LAYER_IDS.chevrons,
+        ]) {
+          if (map.getLayer(layerId)) {
+            map.setLayoutProperty(layerId, 'visibility', replayActive ? 'none' : 'visible')
+          }
+        }
+        for (const layerId of [REPLAY_LAYER_IDS.remaining, REPLAY_LAYER_IDS.travelled]) {
+          if (map.getLayer(layerId)) {
+            map.setLayoutProperty(layerId, 'visibility', replayActive ? 'visible' : 'none')
+          }
+        }
+        if (map.getLayer(ROUTE_LAYER_IDS.gradient)) {
+          const gradient = current.metric ? currentRoute?.gradients[current.metric] : undefined
+          map.setLayoutProperty(
+            ROUTE_LAYER_IDS.gradient,
+            'visibility',
+            !replayActive && gradient && gradient.segments.length > 0 ? 'visible' : 'none',
+          )
+        }
+      }
+
+      /** Positions the reused replay playhead marker, adding it to the map only when created. */
+      const positionReplayMarker = (point: GeoPoint): void => {
+        if (replayMarker) {
+          replayMarker.setLngLat([point.lng, point.lat])
+          return
+        }
+        const element = markerElement(
+          'stride-map-replay-marker',
+          current.labels?.replay ?? 'Current position',
+        )
+        replayMarker = new Marker({ element, anchor: 'center' })
+          .setLngLat([point.lng, point.lat])
+          .addTo(map)
       }
 
       /** Draws start, finish and split markers from the current route. */
@@ -468,16 +542,23 @@ export function createMapLibreMapProvider(config: MapLibreMapProviderConfig = {}
       }
 
       /** Handles a pointer interaction over the route. */
-      const handlePointer = (event: {
-        point: { x: number; y: number }
-        lngLat: { lng: number; lat: number }
-        originalEvent?: { target: EventTarget | null }
-      }): void => {
+      const handlePointer = (
+        event: {
+          point: { x: number; y: number }
+          lngLat: { lng: number; lat: number }
+          originalEvent?: { target: EventTarget | null }
+        },
+        click = false,
+      ): void => {
         if (!interactive || !styleReady || !currentRoute || currentRoute.samples.length === 0) {
           return
         }
         const target = event.originalEvent?.target
-        if (target instanceof Element && target.closest('.maplibregl-marker')) {
+        if (
+          target instanceof Element &&
+          target.closest('.maplibregl-marker') &&
+          !target.closest('.stride-map-selected-point, .stride-map-replay-marker')
+        ) {
           return
         }
         if (!isPointOnRoute(map, event.point)) {
@@ -488,6 +569,9 @@ export function createMapLibreMapProvider(config: MapLibreMapProviderConfig = {}
           return
         }
         selectFromMap(nearest)
+        if (click) {
+          current.onActivateIndex?.(nearest)
+        }
       }
 
       map.on('load', () => {
@@ -498,7 +582,7 @@ export function createMapLibreMapProvider(config: MapLibreMapProviderConfig = {}
         lastFitKey = fitKey()
         fit()
       })
-      map.on('click', (event) => handlePointer(event))
+      map.on('click', (event) => handlePointer(event, true))
       map.on('mousemove', (event) => {
         if (selectedSplit !== null) {
           return
@@ -563,6 +647,34 @@ export function createMapLibreMapProvider(config: MapLibreMapProviderConfig = {}
             renderSelection()
           }
         },
+        setReplayRoute(route: MapReplayRoute | null): void {
+          const wasActive = currentReplayRoute !== null
+          const active = route !== null
+          currentReplayRoute = route
+          if (!styleReady || (!wasActive && !active)) {
+            return
+          }
+          updateReplaySources()
+          if (wasActive !== active) {
+            applyReplayVisibility()
+          }
+        },
+        setReplayPosition(point: GeoPoint | null, options?: MapReplayPositionOptions): void {
+          if (!point) {
+            replayMarker?.remove()
+            replayMarker = null
+            return
+          }
+          positionReplayMarker(point)
+          if (options?.follow) {
+            const center: [number, number] = [point.lng, point.lat]
+            if (options.animate) {
+              map.easeTo({ center, duration: 300, essential: true })
+            } else {
+              map.jumpTo({ center })
+            }
+          }
+        },
         resize(): void {
           map.resize()
         },
@@ -570,6 +682,7 @@ export function createMapLibreMapProvider(config: MapLibreMapProviderConfig = {}
           resizeObserver?.disconnect()
           clearMarkers()
           selectedMarker?.remove()
+          replayMarker?.remove()
           tooltipPopup?.remove()
           splitPopup?.remove()
           map.remove()

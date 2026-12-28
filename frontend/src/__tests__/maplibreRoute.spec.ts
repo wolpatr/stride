@@ -7,10 +7,13 @@ import {
   boundsOfRoute,
   buildGradientColorExpression,
   buildGradientLineFeatures,
+  buildReplayLayers,
+  buildReplayLineFeatures,
   buildRouteLayers,
   buildRouteLineFeatures,
   CHEVRON_IMAGE_ID,
   nearestSampleIndex,
+  REPLAY_LAYER_IDS,
   ROUTE_LAYER_IDS,
   supportsWebGl2,
   toMapLibreBounds,
@@ -138,6 +141,28 @@ describe('route feature computation', () => {
     })
     const gradient = layers.find((layer) => layer.id === ROUTE_LAYER_IDS.gradient)
     expect(gradient?.paint).toMatchObject({ 'line-color': '#1d9e75' })
+  })
+
+  it('builds replay line features and keeps remaining below travelled', () => {
+    const features = buildReplayLineFeatures([
+      [{ lat: 1, lng: 2 }],
+      [
+        { lat: 1, lng: 2 },
+        { lat: 3, lng: 4 },
+      ],
+    ])
+    expect(features.features).toHaveLength(1)
+    expect(features.features[0]?.geometry.coordinates).toEqual([
+      [2, 1],
+      [4, 3],
+    ])
+    const layers = buildReplayLayers({ travelled: '#1d9e75', remaining: '#1d9e75' })
+    expect(layers.map((layer) => layer.id)).toEqual([
+      REPLAY_LAYER_IDS.remaining,
+      REPLAY_LAYER_IDS.travelled,
+    ])
+    expect(layers[0]?.paint).toMatchObject({ 'line-opacity': 0.35 })
+    expect(layers[1]?.paint).toMatchObject({ 'line-opacity': 1 })
   })
 
   it('finds the nearest route sample and bounds including split points', () => {

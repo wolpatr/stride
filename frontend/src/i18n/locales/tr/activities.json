@@ -444,5 +444,26 @@
     "hiit": "HIIT",
     "jumpRope": "Atlama ipi",
     "multisport": "Çoklu spor"
+  },
+  "replay": {
+    "title": "Replay",
+    "controls": "Replay controls",
+    "play": "Play",
+    "pause": "Pause",
+    "scrubber": "Replay position",
+    "speed": "Speed",
+    "speedOption": "{speed}x speed",
+    "jumpToSplit": "Jump to split",
+    "splitOption": "Split {index}",
+    "follow": "Follow camera",
+    "recenter": "Recenter on position",
+    "reducedMotion": "Reduced motion",
+    "hud": "Current statistics",
+    "elapsed": "Elapsed",
+    "distance": "Distance",
+    "pace": "Pace",
+    "elevation": "Elevation",
+    "heartRate": "Heart rate",
+    "marker": "Current position"
   }
 }

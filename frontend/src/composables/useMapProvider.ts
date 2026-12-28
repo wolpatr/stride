@@ -118,6 +118,22 @@ export interface MapActivityRoute {
   gradients: Partial<Record<MapGradientMetric, MapGradient>>
 }
 
+/** The travelled and remaining route runs drawn during replay. */
+export interface MapReplayRoute {
+  /** Contiguous point runs from the start to the playhead. */
+  travelled: GeoPoint[][]
+  /** Contiguous point runs from the playhead to the finish. */
+  remaining: GeoPoint[][]
+}
+
+/** Options for moving the replay playhead marker. */
+export interface MapReplayPositionOptions {
+  /** Whether the camera should keep the marker centred. */
+  follow?: boolean
+  /** Whether a camera move may animate; `false` jumps immediately (e.g. reduced motion). */
+  animate?: boolean
+}
+
 /** Options controlling a single map render. */
 export interface MapRenderOptions {
   /** The track to display. */
@@ -134,6 +150,8 @@ export interface MapRenderOptions {
   selectedSplitIndex?: number | null
   /** Called when the user selects a route sample, or `null` on deselect. */
   onSelectIndex?: (index: number | null) => void
+  /** Called when the user clicks a route sample, even when it was already selected. */
+  onActivateIndex?: (index: number) => void
   /** Called when the user selects a split marker, with its one-based number, or `null`. */
   onSelectSplit?: (splitIndex: number | null) => void
   /** Builds the tooltip content for a selected route sample. */
@@ -154,6 +172,8 @@ export interface MapRenderOptions {
     finish?: string
     /** Builds the label and tooltip title of a split marker. */
     split?: (index: number) => string
+    /** Accessible label of the replay playhead marker. */
+    replay?: string
   }
 }
 
@@ -167,6 +187,10 @@ export interface MapInstance {
   setSelection?(index: number | null): void
   /** Updates the selected split without treating it as a user selection. */
   setSplitSelection?(splitIndex: number | null): void
+  /** Replaces the travelled/remaining replay route, or clears it with `null`. */
+  setReplayRoute?(route: MapReplayRoute | null): void
+  /** Moves (or clears, with `null`) the replay marker and optionally follows it. */
+  setReplayPosition?(point: GeoPoint | null, options?: MapReplayPositionOptions): void
   /** Tells the renderer its container changed size (e.g. entering fullscreen). */
   resize?(): void
   /** Tears down the map and releases resources. */
@@ -243,6 +267,8 @@ const noopMapProvider: MapProvider = {
       recenter() {},
       setSelection() {},
       setSplitSelection() {},
+      setReplayRoute() {},
+      setReplayPosition() {},
       resize() {},
       destroy() {},
     }
