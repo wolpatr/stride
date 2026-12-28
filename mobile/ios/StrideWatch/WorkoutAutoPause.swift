@@ -53,11 +53,13 @@ final class WorkoutAutoPause {
         guard recording.pausedAutomatically else {
             return Outcome()
         }
-        for (index, location) in locations.enumerated() {
+        let pausedAt = recording.pausedAt ?? .distantPast
+        let postPause = locations.filter { $0.timestamp >= pausedAt }
+        for (index, location) in postPause.enumerated() {
             let transition = detector.onAutoPausedPoint(Self.sample(location))
             if case .autoResume = transition {
                 stillSinceLastMovement = false
-                return Outcome(fixesToRecord: Array(locations[index...]), transition: transition)
+                return Outcome(fixesToRecord: Array(postPause[index...]), transition: transition)
             }
         }
         return Outcome()

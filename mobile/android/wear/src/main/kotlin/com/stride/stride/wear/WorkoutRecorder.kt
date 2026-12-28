@@ -319,15 +319,14 @@ class WorkoutRecorder(
         locations: List<GatewayLocation>,
     ): Long? {
         val reliable = locations.filter(::isReliableForMovement).sortedBy { it.timestampMillis }
-        var stillAnchor = lastReliableLocation
+        var anchor = lastReliableLocation
         for (fix in reliable) {
             if (fix.timestampMillis < pauseStart &&
-                (stillAnchor == null || fix.timestampMillis > stillAnchor.timestampMillis)
+                (anchor == null || fix.timestampMillis > anchor.timestampMillis)
             ) {
-                stillAnchor = fix
+                anchor = fix
             }
         }
-        var anchor = stillAnchor
         var candidate: Long? = null
         for (fix in reliable) {
             if (fix.timestampMillis < pauseStart) continue
@@ -358,20 +357,7 @@ class WorkoutRecorder(
                 candidate = fix.timestampMillis
             }
         }
-        val pending = candidate ?: return null
-        val settledAnchor = anchor ?: return pending
-        if (settledAnchor.timestampMillis < pauseStart) return pending
-        val firstPostPause =
-            reliable.firstOrNull { it.timestampMillis >= pauseStart }?.timestampMillis ?: return pending
-        val reference = stillAnchor ?: return firstPostPause
-        val moved =
-            distanceMeters(
-                reference.latitude,
-                reference.longitude,
-                settledAnchor.latitude,
-                settledAnchor.longitude,
-            )
-        return if (moved.isFinite() && moved > 0.0) firstPostPause else pending
+        return candidate
     }
 
     private fun earliestPostPauseSampleAt(
@@ -403,9 +389,11 @@ class WorkoutRecorder(
     }
 
     private fun isReliableForMovement(fix: GatewayLocation): Boolean {
-        if (!fix.latitude.isFinite() || !fix.longitude.isFinite()) return false
+        if (!LocationSampleMapper.isUsableLocation(fix.latitude, fix.longitude, fix.horizontalErrorMeters)) {
+            return false
+        }
         val accuracy = fix.horizontalErrorMeters ?: return true
-        return accuracy.isFinite() && accuracy >= 0.0 && accuracy <= MOVEMENT_MAX_ACCURACY_METERS
+        return accuracy <= MOVEMENT_MAX_ACCURACY_METERS
     }
 
     private fun distanceMeters(

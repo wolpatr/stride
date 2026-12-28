@@ -328,10 +328,10 @@ class WorkoutRecorderTest {
                     GatewayExerciseState.ACTIVE,
                     locations =
                         listOf(
-                            fixAt(6, horizontalErrorMeters = 5.0),
-                            fixAt(7, latitude = 38.7 + 1.5 / 111_195.0, horizontalErrorMeters = 5.0),
-                            fixAt(8, latitude = 38.7 + 3.0 / 111_195.0, horizontalErrorMeters = 5.0),
-                            fixAt(9, latitude = 38.7 + 4.5 / 111_195.0, horizontalErrorMeters = 5.0),
+                            fixAt(6, latitude = 38.7 + 1.0 / 111_195.0, horizontalErrorMeters = 5.0),
+                            fixAt(7, latitude = 38.7 + 2.5 / 111_195.0, horizontalErrorMeters = 5.0),
+                            fixAt(8, latitude = 38.7 + 4.0 / 111_195.0, horizontalErrorMeters = 5.0),
+                            fixAt(9, latitude = 38.7 + 5.5 / 111_195.0, horizontalErrorMeters = 5.0),
                         ),
                 ),
             )
@@ -420,6 +420,7 @@ class WorkoutRecorderTest {
                     GatewayExerciseState.ACTIVE,
                     locations =
                         listOf(
+                            fixAt(22, horizontalErrorMeters = 5.0),
                             fixAt(23, latitude = 38.7 + 1.5 / 111_195.0, horizontalErrorMeters = 5.0),
                             fixAt(24, latitude = 38.7 + 3.0 / 111_195.0, horizontalErrorMeters = 5.0),
                         ),
@@ -439,7 +440,7 @@ class WorkoutRecorderTest {
             assertEquals(BASE_TIME + 23_000, WatchProtocol.parseTimestamp(pause.getString("end")))
             val points = envelope.getJSONArray("points")
             assertEquals(
-                listOf((BASE_TIME + 23_000) to 1, (BASE_TIME + 24_000) to 1),
+                listOf((BASE_TIME + 9_000) to 0, (BASE_TIME + 23_000) to 1, (BASE_TIME + 24_000) to 1),
                 (0 until points.length()).map {
                     val point = points.getJSONObject(it)
                     WatchProtocol.parseTimestamp(point.getString("t")) to point.getInt("seg")
@@ -449,6 +450,48 @@ class WorkoutRecorderTest {
             assertEquals(
                 listOf(130, 135),
                 (0 until readings.length()).map { readings.getJSONObject(it).getInt("bpm") },
+            )
+        }
+
+    @Test
+    fun automaticResumeTriggersAtThePendingCandidateWithRealisticDrift() =
+        runTest {
+            val platform = FakePlatform { BASE_TIME + testScheduler.currentTime }
+            val recorder = recorder(this, platform, HandoffSink { data, _ -> sent += data })
+            recorder.start(WatchActivityType.RUN)
+            runCurrent()
+            advanceTimeBy(10_000)
+            gateway.registered!!.onUpdate(
+                ExerciseSnapshot(
+                    GatewayExerciseState.AUTO_PAUSED,
+                    locations = listOf(fixAt(9, horizontalErrorMeters = 5.0)),
+                ),
+            )
+            advanceTimeBy(11_000)
+            gateway.registered!!.onUpdate(
+                ExerciseSnapshot(
+                    GatewayExerciseState.ACTIVE,
+                    locations =
+                        listOf(
+                            fixAt(20, latitude = 38.70005, horizontalErrorMeters = 5.0),
+                            fixAt(21, latitude = 38.70010, horizontalErrorMeters = 5.0),
+                        ),
+                ),
+            )
+            recorder.end()
+            runCurrent()
+
+            val envelope = JSONObject(sent.single().toString(Charsets.UTF_8))
+            val pause = envelope.getJSONArray("pauses").getJSONObject(0)
+            assertEquals(BASE_TIME + 10_000, WatchProtocol.parseTimestamp(pause.getString("start")))
+            assertEquals(BASE_TIME + 21_000, WatchProtocol.parseTimestamp(pause.getString("end")))
+            val points = envelope.getJSONArray("points")
+            assertEquals(
+                listOf((BASE_TIME + 9_000) to 0, (BASE_TIME + 21_000) to 1),
+                (0 until points.length()).map {
+                    val point = points.getJSONObject(it)
+                    WatchProtocol.parseTimestamp(point.getString("t")) to point.getInt("seg")
+                },
             )
         }
 
