@@ -11,6 +11,7 @@ import type { ManagedUser } from '@/features/users/types'
 import { apiFetch } from '@/services/http'
 import i18n from '@/i18n'
 import { queryKeys } from '@/services/queryKeys'
+import { DEFAULT_PUBLIC_SERVER_SETTINGS } from '@/features/config/services/serverSettings'
 import UserFormDialog from '@/features/users/components/UserFormDialog.vue'
 
 vi.mock('@/services/http', () => ({
@@ -71,6 +72,13 @@ const stubs = {
   RouterLink: { props: ['to'], template: '<a :data-to="to.name"><slot /></a>' },
 }
 
+/** Seeds the public settings the password policy reads so it uses the default policy. */
+function createQueryClient(): QueryClient {
+  const queryClient = new QueryClient()
+  queryClient.setQueryData(queryKeys.public.serverSettings(), DEFAULT_PUBLIC_SERVER_SETTINGS)
+  return queryClient
+}
+
 type Wrapper = Awaited<ReturnType<typeof mountDialog>>
 
 /** Fills the administrator's password in the step-up dialog and confirms it. */
@@ -83,7 +91,7 @@ async function confirmStepUp(wrapper: Wrapper): Promise<void> {
 async function mountDialog(
   isSelf: boolean,
   edited: ManagedUser = user,
-  queryClient = new QueryClient(),
+  queryClient = createQueryClient(),
 ) {
   const wrapper = mount(UserFormDialog, {
     props: { open: false, user: edited, isSelf },
@@ -248,7 +256,7 @@ describe('UserFormDialog step-up', () => {
           },
         },
       },
-      global: { plugins: [i18n, [VueQueryPlugin, { queryClient: new QueryClient() }]], stubs },
+      global: { plugins: [i18n, [VueQueryPlugin, { queryClient: createQueryClient() }]], stubs },
     })
     await flushPromises()
 
@@ -296,7 +304,7 @@ describe('UserFormDialog health cache', () => {
   it("invalidates the health queries when the signed-in user's own height changes", async () => {
     vi.mocked(apiFetch).mockClear()
     vi.mocked(apiFetch).mockResolvedValue({ ...user })
-    const queryClient = new QueryClient()
+    const queryClient = createQueryClient()
     queryClient.setQueryData(queryKeys.currentUser(), { id: user.id })
     const invalidate = vi.spyOn(queryClient, 'invalidateQueries')
     const wrapper = await mountDialog(true, { ...user, height: 170 }, queryClient)
@@ -311,7 +319,7 @@ describe('UserFormDialog health cache', () => {
   it("leaves the health queries alone when another user's height changes", async () => {
     vi.mocked(apiFetch).mockClear()
     vi.mocked(apiFetch).mockResolvedValue({ ...user })
-    const queryClient = new QueryClient()
+    const queryClient = createQueryClient()
     queryClient.setQueryData(queryKeys.currentUser(), { id: user.id + 1 })
     const invalidate = vi.spyOn(queryClient, 'invalidateQueries')
     const wrapper = await mountDialog(false, { ...user, height: 170 }, queryClient)
@@ -388,7 +396,7 @@ describe('UserFormDialog create step-up', () => {
   async function mountCreate(resume: IdpStepUpResume | null = null) {
     const wrapper = mount(UserFormDialog, {
       props: { open: false, user: null, resume },
-      global: { plugins: [i18n, [VueQueryPlugin, { queryClient: new QueryClient() }]], stubs },
+      global: { plugins: [i18n, [VueQueryPlugin, { queryClient: createQueryClient() }]], stubs },
     })
     await wrapper.setProps({ open: true })
     await flushPromises()
@@ -488,7 +496,7 @@ describe('UserFormDialog create step-up', () => {
           pending: { create: true, draft: {} },
         },
       },
-      global: { plugins: [i18n, [VueQueryPlugin, { queryClient: new QueryClient() }]], stubs },
+      global: { plugins: [i18n, [VueQueryPlugin, { queryClient: createQueryClient() }]], stubs },
     })
     await flushPromises()
 
@@ -501,7 +509,7 @@ describe('UserFormDialog invitation', () => {
 
   /** Mounts the create form; the mail settings the form reads are seeded, so no request is made for them. */
   async function mountInvite(mailConfigured: boolean) {
-    const queryClient = new QueryClient()
+    const queryClient = createQueryClient()
     queryClient.setQueryData(queryKeys.serverSettings.mail(), {
       version: 1,
       host: mailConfigured ? 'smtp.example.com' : null,
