@@ -260,6 +260,9 @@ export function createLeafletMapProvider(config: LeafletMapProviderConfig = {}):
           currentReplayRoute?.travelled ?? [],
           travelledReplayStyle,
         )
+        for (const layer of travelledReplayLayers) {
+          layer.bringToFront()
+        }
       }
 
       const draw = (track: MapTrack): void => {

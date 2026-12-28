@@ -188,6 +188,50 @@ describe('createLeafletMapProvider', () => {
     expect(polylineSpy).toHaveBeenCalledTimes(3)
     instance.destroy()
   })
+
+  it('keeps travelled replay lines above remaining ones after scrubbing back from the end', () => {
+    polylineSpy.mockClear()
+    const provider = createLeafletMapProvider()
+    const container = document.createElement('div')
+    const instance = provider.mount(container, { track: { points: [] } })
+
+    instance.setReplayRoute?.({
+      travelled: [
+        [
+          { lat: 0, lng: 0 },
+          { lat: 1, lng: 1 },
+        ],
+      ],
+      remaining: [],
+    })
+    instance.setReplayRoute?.({
+      travelled: [
+        [
+          { lat: 0, lng: 0 },
+          { lat: 0.5, lng: 0.5 },
+        ],
+      ],
+      remaining: [
+        [
+          { lat: 0.5, lng: 0.5 },
+          { lat: 1, lng: 1 },
+        ],
+      ],
+    })
+
+    const travelled = polylineSpy.mock.results[0]?.value as ReturnType<
+      typeof import('leaflet').polyline
+    >
+    const remaining = polylineSpy.mock.results[1]?.value as ReturnType<
+      typeof import('leaflet').polyline
+    >
+    const travelledElement = travelled.getElement()
+    const remainingElement = remaining.getElement()
+    expect(travelledElement?.compareDocumentPosition(remainingElement!)).toBe(
+      Node.DOCUMENT_POSITION_PRECEDING,
+    )
+    instance.destroy()
+  })
 })
 
 describe('toHeatLatLngs', () => {
