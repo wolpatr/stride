@@ -31,6 +31,17 @@ export const DEFAULT_PUBLIC_SERVER_SETTINGS: PublicServerSettings = {
 }
 
 /**
+ * Applies the public server settings side effects shared by the live and cached boot paths.
+ *
+ * @param settings - Public server settings, or a cached subset from an older build.
+ */
+export function applyPublicServerSettings(
+  settings: { allowed_redirect_uris?: readonly string[] } | null,
+): void {
+  setAllowedRedirectUris(settings?.allowed_redirect_uris ?? [])
+}
+
+/**
  * Fetches public server settings needed by unauthenticated pages and applies the
  * server's allowed redirect addresses.
  *
@@ -42,7 +53,7 @@ export async function fetchPublicServerSettings(): Promise<PublicServerSettings>
     auth: false,
     retryOnUnauthorized: false,
   })
-  setAllowedRedirectUris(settings.allowed_redirect_uris)
+  applyPublicServerSettings(settings)
   return settings
 }
 

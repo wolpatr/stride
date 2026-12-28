@@ -8,7 +8,9 @@ import { queryKeys } from '@/services/queryKeys'
 import {
   DEFAULT_PUBLIC_SERVER_SETTINGS,
   fetchPublicServerSettings,
+  writeCachedPublicServerSettings,
 } from '@/features/config/services/serverSettings'
+import { isNativeRedirect, setAllowedRedirectUris } from '@/composables/useSafeRedirect'
 import { loadAppConfig, useAppConfig } from '@/features/config/composables/useAppConfig'
 
 vi.mock('@/features/config/services/serverSettings', async (importActual) => {
@@ -117,5 +119,27 @@ describe('loadAppConfig settings cache', () => {
     expect(useAppConfig().configError.value).toBe(false)
     expect(useAppConfig().config.value.features.signUp).toBe(settings.signup_enabled)
     expect(queryClient.getQueryData(queryKeys.public.serverSettings())).toEqual(settings)
+  })
+
+  it('applies the cached allowed redirect URIs when booting from cached settings', async () => {
+    setAllowedRedirectUris([])
+    writeCachedPublicServerSettings({ ...settings, allowed_redirect_uris: ['app://callback'] })
+    vi.mocked(fetchPublicServerSettings).mockRejectedValueOnce(new TypeError('Failed to fetch'))
+
+    await loadAppConfig()
+
+    expect(isNativeRedirect('app://callback')).toBe(true)
+  })
+
+  it('clears the redirect allowlist when cached settings lack allowed redirect URIs', async () => {
+    setAllowedRedirectUris(['app://old'])
+    const cached: Partial<PublicServerSettings> = { ...settings }
+    delete cached.allowed_redirect_uris
+    writeCachedPublicServerSettings(cached as PublicServerSettings)
+    vi.mocked(fetchPublicServerSettings).mockRejectedValueOnce(new TypeError('Failed to fetch'))
+
+    await loadAppConfig()
+
+    expect(isNativeRedirect('app://old')).toBe(false)
   })
 })

@@ -8,6 +8,8 @@ import type { User } from '@/features/auth/types'
 
 import i18n from '@/i18n'
 import { queryKeys } from '@/services/queryKeys'
+import { HttpError } from '@/services/http'
+import { useAuthStore } from '@/features/auth/stores/auth'
 import { DEFAULT_PUBLIC_SERVER_SETTINGS } from '@/features/config/services/serverSettings'
 import {
   fetchActivityStreams,
@@ -119,8 +121,11 @@ async function settle(): Promise<void> {
 
 const mounted: Array<ReturnType<typeof mount>> = []
 
-async function mountView() {
+async function mountView(options: { offlineSession?: boolean } = {}) {
   const pinia = authedPinia()
+  if (options.offlineSession) {
+    useAuthStore(pinia).isOfflineSession = true
+  }
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   })
@@ -278,6 +283,32 @@ describe('ActivitiesView offline rendering', () => {
       expect(mapView.exists()).toBe(true)
       expect(mapView.props('offline')).toBe(true)
     })
+  })
+
+  it('serves cached list data in a retryable offline session while the browser reports online', async () => {
+    setNavigatorOnline(true)
+    window.dispatchEvent(new Event('online'))
+    await cacheActivitiesPage(scopeForUser(OWNER_ID), listParams(), {
+      records: [
+        makeActivitySummary({
+          id: activityUuid(5),
+          userId: OWNER_ID,
+          name: 'Offline session run',
+          social,
+        }),
+      ],
+      total: 1,
+    })
+    vi.mocked(fetchUserActivitiesPage).mockRejectedValue(new HttpError(503, 'Unavailable'))
+    vi.mocked(fetchUserActivityTypes).mockRejectedValue(new HttpError(503, 'Unavailable'))
+
+    const { wrapper } = await mountView({ offlineSession: true })
+    await settle()
+
+    expect(wrapper.text()).toContain('Offline session run')
+    expect(wrapper.text()).toContain(i18n.global.t('activities.offline.listNotice'))
+    expect(fetchUserActivitiesPage).not.toHaveBeenCalled()
+    expect(fetchUserActivityTypes).not.toHaveBeenCalled()
   })
 
   it('shows the offline missing-page error when the page was never cached', async () => {

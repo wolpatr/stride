@@ -40,20 +40,20 @@ import {
   editActivity,
   exportActivityFile,
   fetchActivity,
-  fetchActivityLegs,
-  fetchActivitySets,
-  fetchActivityWorkoutSteps,
   refetchActivityFileFromGarmin,
   setActivityGear,
 } from '@/features/activities/services/activities'
 import {
   loadActivityDetailWithOfflineCache,
   loadActivityLapsWithOfflineCache,
+  loadActivityLegsWithOfflineCache,
+  loadActivityMediaWithOfflineCache,
+  loadActivitySetsWithOfflineCache,
   loadActivityStreamsWithOfflineCache,
+  loadActivityWorkoutStepsWithOfflineCache,
 } from '@/features/activities/offline/activityOfflineQueries'
 import {
   deleteActivityMedia,
-  fetchActivityMedia,
   uploadActivityMedia,
 } from '@/features/activities/services/activityMedia'
 import { activityTypeIsMultisport } from '@/features/activities/utils/activityType'
@@ -277,11 +277,16 @@ export function useActivityLegsQuery(
   enabled: MaybeRefOrGetter<boolean>,
 ) {
   const auth = useAuthStore()
+  const client = useQueryClient()
 
   return useQuery<ActivitySummary[]>({
     queryKey: computed(() => queryKeys.activities.legs(resolveId(id))),
     queryFn: ({ signal }) =>
-      fetchActivityLegs(resolveId(id), { authenticated: auth.isAuthenticated, signal }),
+      loadActivityLegsWithOfflineCache(resolveId(id), {
+        authenticated: auth.isAuthenticated,
+        viewerId: currentViewerId(client),
+        signal,
+      }),
     enabled: computed(() => resolveId(id) !== '' && toValue(enabled)),
     staleTime: 5 * 60_000,
   })
@@ -338,11 +343,16 @@ export function useActivityWorkoutStepsQuery(
   enabled: MaybeRefOrGetter<boolean>,
 ) {
   const auth = useAuthStore()
+  const client = useQueryClient()
 
   return useQuery({
     queryKey: computed(() => queryKeys.activities.workoutSteps(resolveId(id))),
     queryFn: ({ signal }) =>
-      fetchActivityWorkoutSteps(resolveId(id), { authenticated: auth.isAuthenticated, signal }),
+      loadActivityWorkoutStepsWithOfflineCache(resolveId(id), {
+        authenticated: auth.isAuthenticated,
+        viewerId: currentViewerId(client),
+        signal,
+      }),
     enabled: computed(() => resolveId(id) !== '' && toValue(enabled)),
     staleTime: 5 * 60_000,
   })
@@ -361,11 +371,16 @@ export function useActivitySetsQuery(
   enabled: MaybeRefOrGetter<boolean>,
 ) {
   const auth = useAuthStore()
+  const client = useQueryClient()
 
   return useQuery({
     queryKey: computed(() => queryKeys.activities.sets(resolveId(id))),
     queryFn: ({ signal }) =>
-      fetchActivitySets(resolveId(id), { authenticated: auth.isAuthenticated, signal }),
+      loadActivitySetsWithOfflineCache(resolveId(id), {
+        authenticated: auth.isAuthenticated,
+        viewerId: currentViewerId(client),
+        signal,
+      }),
     enabled: computed(() => resolveId(id) !== '' && toValue(enabled)),
     staleTime: 5 * 60_000,
   })
@@ -387,7 +402,7 @@ export function useActivityGearOptionsQuery(gearType: MaybeRefOrGetter<GearType 
   return useQuery<Gear[]>({
     queryKey: computed(() => queryKeys.gears.byType(type.value ?? 'bike')),
     queryFn: ({ signal }) => fetchGearsByType(type.value as GearType, signal),
-    enabled: computed(() => auth.isAuthenticated && type.value !== null),
+    enabled: computed(() => auth.isAuthenticated && !auth.isOfflineSession && type.value !== null),
     staleTime: 5 * 60_000,
   })
 }
@@ -522,10 +537,16 @@ export function useDeleteActivityMutation() {
  */
 export function useActivityMediaQuery(id: MaybeRefOrGetter<string | null>) {
   const auth = useAuthStore()
+  const client = useQueryClient()
 
   return useQuery<ActivityMedia[]>({
     queryKey: computed(() => queryKeys.activities.media(resolveId(id))),
-    queryFn: ({ signal }) => fetchActivityMedia(resolveId(id), signal),
+    queryFn: ({ signal }) =>
+      loadActivityMediaWithOfflineCache(resolveId(id), {
+        authenticated: auth.isAuthenticated,
+        viewerId: currentViewerId(client),
+        signal,
+      }),
     enabled: computed(() => auth.isAuthenticated && resolveId(id) !== ''),
     staleTime: 5 * 60_000,
   })
