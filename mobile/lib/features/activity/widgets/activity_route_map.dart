@@ -257,12 +257,14 @@ class _ActivityRouteMapState extends State<ActivityRouteMap> {
                 left: UIConstants.paddingCompact,
                 right: UIConstants.paddingCompact,
                 bottom: MapAttributionConstants.height + 4,
-                child: Align(
-                  alignment: Alignment.bottomLeft,
-                  child: _GradientLegend(
-                    metricLabel: _metricLabel(l10n, activeGradient.metric),
-                    unit: activeGradient.unit,
-                    bins: activeGradient.bins,
+                child: IgnorePointer(
+                  child: Align(
+                    alignment: Alignment.bottomLeft,
+                    child: _GradientLegend(
+                      metricLabel: _metricLabel(l10n, activeGradient.metric),
+                      unit: activeGradient.unit,
+                      bins: activeGradient.bins,
+                    ),
                   ),
                 ),
               ),
@@ -271,11 +273,13 @@ class _ActivityRouteMapState extends State<ActivityRouteMap> {
                 left: UIConstants.paddingCompact,
                 right: UIConstants.paddingCompact,
                 bottom: MapAttributionConstants.height + 4,
-                child: Align(
-                  alignment: Alignment.bottomLeft,
-                  child: _MapTooltipCard(
-                    rows: tooltip,
-                    semanticsLabel: l10n.activityMapTooltipSemanticsLabel,
+                child: IgnorePointer(
+                  child: Align(
+                    alignment: Alignment.bottomLeft,
+                    child: _MapTooltipCard(
+                      rows: tooltip,
+                      semanticsLabel: l10n.activityMapTooltipSemanticsLabel,
+                    ),
                   ),
                 ),
               ),
