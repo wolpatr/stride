@@ -16,8 +16,6 @@ class ServerSettings {
     required this.ssoAutoRedirect,
     this.tileserverUrl,
     this.tileserverAttribution,
-    this.vectorStyleUrl,
-    this.vectorStyleAttribution,
     this.mapBackgroundColor,
     required this.passwordLengthRegularUsers,
     required this.passwordLengthAdminUsers,
@@ -41,13 +39,6 @@ class ServerSettings {
   final bool ssoAutoRedirect;
   final String? tileserverUrl;
   final String? tileserverAttribution;
-
-  /// External vector style URL for the interactive map, when the server
-  /// configures one (for example OpenFreeMap Liberty).
-  final String? vectorStyleUrl;
-
-  /// Attribution shown for the vector style.
-  final String? vectorStyleAttribution;
   final String? mapBackgroundColor;
   final int passwordLengthRegularUsers;
   final int passwordLengthAdminUsers;
@@ -73,8 +64,6 @@ class ServerSettings {
       ssoAutoRedirect: jsonBool(json['sso_auto_redirect']) ?? false,
       tileserverUrl: jsonString(json['tileserver_url']),
       tileserverAttribution: jsonString(json['tileserver_attribution']),
-      vectorStyleUrl: jsonString(json['vector_style_url']),
-      vectorStyleAttribution: jsonString(json['vector_style_attribution']),
       mapBackgroundColor: jsonString(json['map_background_color']),
       passwordLengthRegularUsers:
           jsonInt(json['password_length_regular_users']) ?? 8,
@@ -102,9 +91,6 @@ class ServerSettings {
       'sso_auto_redirect': ssoAutoRedirect,
       'tileserver_url': tileserverUrl,
       'tileserver_attribution': tileserverAttribution,
-      if (vectorStyleUrl != null) 'vector_style_url': vectorStyleUrl,
-      if (vectorStyleAttribution != null)
-        'vector_style_attribution': vectorStyleAttribution,
       'map_background_color': mapBackgroundColor,
       'password_length_regular_users': passwordLengthRegularUsers,
       'password_length_admin_users': passwordLengthAdminUsers,

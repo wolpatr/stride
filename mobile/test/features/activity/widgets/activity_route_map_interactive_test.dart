@@ -302,7 +302,7 @@ void main() {
     semantics.dispose();
   });
 
-  testWidgets('forwards style and metric selection through the map seam', (
+  testWidgets('forwards tile style and metric selection through the map seam', (
     tester,
   ) async {
     final backend = _FakeBackend();
@@ -313,8 +313,6 @@ void main() {
         activityType: ActivityType.run,
         tileServerUrl: 'https://tile.example/{z}/{x}/{y}.png',
         tileAttribution: 'Tile credit',
-        vectorStyleUrl: 'https://tiles.openfreemap.org/styles/liberty',
-        vectorStyleAttribution: 'Vector credit',
         urlLauncher: const UrlLauncherService(),
         interactive: true,
         backend: backend,
@@ -324,11 +322,6 @@ void main() {
     final model = backend.lastModel!;
     expect(model.style.tileServerUrl, 'https://tile.example/{z}/{x}/{y}.png');
     expect(model.style.tileAttribution, 'Tile credit');
-    expect(
-      model.style.vectorStyleUrl,
-      'https://tiles.openfreemap.org/styles/liberty',
-    );
-    expect(model.style.vectorStyleAttribution, 'Vector credit');
     expect(model.selectedMetric, isNull);
 
     await tester.tap(find.text(l10n.activityStreamsHeartRate));

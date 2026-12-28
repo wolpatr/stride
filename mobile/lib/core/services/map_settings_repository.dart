@@ -28,8 +28,6 @@ class MapSettingsRepository {
 
   static const _tileServerUrlKey = 'tile_server_url';
   static const _tileAttributionKey = 'tile_server_attribution';
-  static const _vectorStyleUrlKey = 'vector_style_url';
-  static const _vectorStyleAttributionKey = 'vector_style_attribution';
 
   final AppPreferencesStore _preferences;
   final AppConfig config;
@@ -79,56 +77,6 @@ class MapSettingsRepository {
   /// stored regardless of caller; throws [AppException] with
   /// [AppErrorCode.invalidTileServerUrl] when [url] is not a valid http/https
   /// URL.
-  /// Whether [url] is an acceptable external vector style URL to persist: an
-  /// absolute `http`/`https` URL with a host, no unfilled placeholders and a
-  /// host allowed by this build's tile policy.
-  bool isValidVectorStyleUrl(String url) {
-    final trimmed = url.trim();
-    final uri = Uri.tryParse(trimmed);
-    return uri != null &&
-        (uri.isScheme('http') || uri.isScheme('https')) &&
-        uri.host.isNotEmpty &&
-        !trimmed.contains('{') &&
-        !trimmed.contains('}') &&
-        config.isTileServerHostAllowed(uri.host) &&
-        (!config.isManagedOrigin(trimmed) || uri.isScheme('https'));
-  }
-
-  /// The configured vector style URL for [origin], or `null` when none is
-  /// stored or the stored value is no longer valid.
-  Future<String?> getVectorStyleUrl({String? origin}) async {
-    final resolvedOrigin = origin ?? await activeConnectionOrigin?.call();
-    if (activeConnectionOrigin != null &&
-        (resolvedOrigin == null || resolvedOrigin.isEmpty)) {
-      return null;
-    }
-    final url = await _preferences.read(
-      key: _vectorKeyForOrigin(resolvedOrigin),
-    );
-    if (url == null || url.isEmpty || !isValidVectorStyleUrl(url)) {
-      return null;
-    }
-    return url;
-  }
-
-  /// The attribution for the configured vector style, or `null` when none is
-  /// stored.
-  Future<String?> getVectorStyleAttribution({String? origin}) async {
-    final resolvedOrigin = origin ?? await activeConnectionOrigin?.call();
-    if (activeConnectionOrigin != null &&
-        (resolvedOrigin == null || resolvedOrigin.isEmpty)) {
-      return null;
-    }
-    if (await getVectorStyleUrl(origin: resolvedOrigin) == null) {
-      return null;
-    }
-    final text = await _preferences.read(
-      key: _vectorAttributionKeyForOrigin(resolvedOrigin),
-    );
-    final trimmed = text?.trim();
-    return trimmed == null || trimmed.isEmpty ? null : trimmed;
-  }
-
   Future<void> saveTileServerUrl(String url, {String? origin}) async {
     if (!isValidTileServerUrl(url)) {
       throw const AppException(AppErrorCode.invalidTileServerUrl);
@@ -186,23 +134,6 @@ class MapSettingsRepository {
         );
       }
     }
-    final vectorUrl = settings.vectorStyleUrl;
-    if (vectorUrl != null &&
-        vectorUrl.isNotEmpty &&
-        isValidVectorStyleUrl(vectorUrl)) {
-      await _preferences.write(
-        key: _vectorKeyForOrigin(origin),
-        value: vectorUrl,
-      );
-      changed = true;
-      final attribution = settings.vectorStyleAttribution?.trim();
-      if (attribution != null && attribution.isNotEmpty) {
-        await _preferences.write(
-          key: _vectorAttributionKeyForOrigin(origin),
-          value: attribution,
-        );
-      }
-    }
     if (changed) {
       changes?.notifyChanged();
     }
@@ -216,15 +147,5 @@ class MapSettingsRepository {
   String _keyForOrigin(String? origin) {
     if (origin == null || origin.isEmpty) return _tileServerUrlKey;
     return scopedStorageKey(_tileServerUrlKey, origin);
-  }
-
-  String _vectorKeyForOrigin(String? origin) {
-    if (origin == null || origin.isEmpty) return _vectorStyleUrlKey;
-    return scopedStorageKey(_vectorStyleUrlKey, origin);
-  }
-
-  String _vectorAttributionKeyForOrigin(String? origin) {
-    if (origin == null || origin.isEmpty) return _vectorStyleAttributionKey;
-    return scopedStorageKey(_vectorStyleAttributionKey, origin);
   }
 }

@@ -131,8 +131,6 @@ class _ActivityHistoryScreenState extends State<ActivityHistoryScreen>
         controller: _controller,
         tileServerUrlProvider: _tileServerUrlProvider(record),
         tileAttributionProvider: _tileAttributionProvider(record),
-        vectorStyleUrlProvider: _vectorStyleUrlProvider(record),
-        vectorStyleAttributionProvider: _vectorStyleAttributionProvider(record),
         activityStreamsService: widget.activityStreamsService,
       ),
     );
@@ -157,27 +155,6 @@ class _ActivityHistoryScreenState extends State<ActivityHistoryScreen>
     }
     return () =>
         mapSettings.getTileAttribution(origin: record.connectionOrigin);
-  }
-
-  Future<String?> Function()? _vectorStyleUrlProvider(
-    LocalActivityRecord record,
-  ) {
-    final mapSettings = _mapSettings;
-    if (mapSettings == null) {
-      return null;
-    }
-    return () => mapSettings.getVectorStyleUrl(origin: record.connectionOrigin);
-  }
-
-  Future<String?> Function()? _vectorStyleAttributionProvider(
-    LocalActivityRecord record,
-  ) {
-    final mapSettings = _mapSettings;
-    if (mapSettings == null) {
-      return null;
-    }
-    return () =>
-        mapSettings.getVectorStyleAttribution(origin: record.connectionOrigin);
   }
 
   /// The record for the details pane, or null when there are none.
@@ -233,11 +210,6 @@ class _ActivityHistoryScreenState extends State<ActivityHistoryScreen>
                       tileAttributionProvider: _tileAttributionProvider(
                         paneRecord,
                       ),
-                      vectorStyleUrlProvider: _vectorStyleUrlProvider(
-                        paneRecord,
-                      ),
-                      vectorStyleAttributionProvider:
-                          _vectorStyleAttributionProvider(paneRecord),
                       activityStreamsService: widget.activityStreamsService,
                       embedded: true,
                       onDeleted: () => setState(() => _selectedRecordId = null),

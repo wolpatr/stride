@@ -4,26 +4,12 @@ import 'package:stride/features/activity/models/activity_route_model.dart';
 import 'package:stride/features/activity/services/activity_replay.dart';
 
 /// Map configuration for one activity: the server-provided raster tile source
-/// and optional external vector style, with their attributions.
+/// and its attribution.
 class ActivityMapStyle {
-  const ActivityMapStyle({
-    required this.tileServerUrl,
-    this.tileAttribution,
-    this.vectorStyleUrl,
-    this.vectorStyleAttribution,
-  });
+  const ActivityMapStyle({required this.tileServerUrl, this.tileAttribution});
 
   final String tileServerUrl;
   final String? tileAttribution;
-
-  /// External vector style URL when the server (or user) configured one. The
-  /// active map backend decides whether it can render it; the FlutterMap
-  /// fallback uses the raster tile source.
-  final String? vectorStyleUrl;
-  final String? vectorStyleAttribution;
-
-  bool get hasVectorStyle =>
-      vectorStyleUrl != null && vectorStyleUrl!.trim().isNotEmpty;
 }
 
 /// The data and callbacks an [ActivityMapBackend] renders.

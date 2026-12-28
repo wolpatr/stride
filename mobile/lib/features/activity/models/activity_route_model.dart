@@ -717,7 +717,9 @@ ActivityRouteModel buildActivityRouteModel({
     final rawDistance = _finiteAt(streams.distance, i);
     final fallbackDistance = showDistance ? fallbackDistances[i] : null;
     final distance = showDistance ? (rawDistance ?? fallbackDistance) : null;
-    final chartDistance = rawDistance ?? fallbackDistance;
+    final chartDistance = showDistance
+        ? (rawDistance ?? fallbackDistance)
+        : null;
     final elevation = showElevation ? _finiteAt(streams.elevation, i) : null;
     final speed = showSpeed ? _finiteAt(streams.speed, i) : null;
     final rawPace = showPace ? _finiteAt(streams.pace, i) : null;

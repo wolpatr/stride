@@ -3,6 +3,7 @@ import 'package:latlong2/latlong.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:stride/core/models/app_exception.dart';
 import 'package:stride/core/services/platform/url_launcher_service.dart';
+import 'package:stride/core/utils/gpx_document_builder.dart';
 import 'package:stride/features/activity/controllers/local_activity_history_controller.dart';
 import 'package:stride/features/activity/models/activity_type.dart';
 import 'package:stride/features/activity/models/local_activity_record.dart';
@@ -12,6 +13,7 @@ import 'package:stride/features/activity/screens/activity_details_screen.dart';
 import 'package:stride/features/activity/services/activity_streams_service.dart';
 import 'package:stride/features/activity/services/activity_upload_service.dart';
 import 'package:stride/features/activity/services/gpx_route_parser.dart';
+import 'package:stride/features/activity/widgets/activity_details_laps.dart';
 import 'package:stride/features/activity/widgets/activity_replay_panel.dart';
 import 'package:stride/features/activity/widgets/activity_route_charts.dart';
 import 'package:stride/features/activity/widgets/activity_route_map.dart';
@@ -213,6 +215,99 @@ void main() {
     expect(find.byType(ActivityReplayPanel), findsOneWidget);
   });
 
+  testWidgets('local fallback uses stored manual laps for splits and seeks', (
+    tester,
+  ) async {
+    final start = DateTime.utc(2024, 1, 1, 8);
+    GpxTrackPoint point(int minutes, double latitude) => GpxTrackPoint(
+      latitude: latitude,
+      longitude: -9.1,
+      time: start.add(Duration(minutes: minutes)),
+    );
+    final record = _record();
+    final controller = _RouteController(
+      record: record,
+      route: GpxRoute(
+        segments: const [
+          [
+            LatLng(38.700, -9.1),
+            LatLng(38.709, -9.1),
+            LatLng(38.718, -9.1),
+            LatLng(38.727, -9.1),
+          ],
+        ],
+        trackSegments: [
+          [
+            point(0, 38.700),
+            point(4, 38.709),
+            point(8, 38.718),
+            point(13, 38.727),
+          ],
+        ],
+      ),
+      laps: [
+        RecordingLap(
+          number: 1,
+          startedAt: start,
+          durationSeconds: 480,
+          distanceMeters: 1500,
+        ),
+        RecordingLap(
+          number: 2,
+          startedAt: start.add(const Duration(minutes: 8)),
+          durationSeconds: 300,
+          distanceMeters: 1500,
+        ),
+      ],
+    );
+    addTearDown(controller.dispose);
+    final service = ActivityStreamsService(
+      fetchJson: (
+        endpoint, {
+        required failureCode,
+        expectedOrigin,
+        expectedProfileId,
+      }) async => throw const AppException(AppErrorCode.networkUnavailable),
+    );
+    await pumpScreen(
+      tester,
+      record: record,
+      controller: controller,
+      streamsService: service,
+    );
+
+    final panel = tester.widget<ActivityReplayPanel>(
+      find.byType(ActivityReplayPanel),
+    );
+    expect(panel.route.splits.map((split) => split.elapsedSeconds), [480, 780]);
+    expect(
+      tester
+          .widget<ActivityDetailsLaps>(find.byType(ActivityDetailsLaps))
+          .activeLapNumber,
+      isNull,
+    );
+
+    await tester.tap(find.text(_l10n.activityLapNumber(2)));
+    await tester.pump();
+
+    final replayState = tester.state<ActivityReplayPanelState>(
+      find.byType(ActivityReplayPanel),
+    );
+    expect(replayState.displayElapsedMs, 780000);
+    expect(
+      tester
+          .widget<ActivityDetailsLaps>(find.byType(ActivityDetailsLaps))
+          .activeLapNumber,
+      2,
+    );
+    expect(
+      tester
+          .widget<ActivityRouteMap>(find.byType(ActivityRouteMap))
+          .selectedSplitIndex,
+      2,
+    );
+  });
+
   testWidgets('map, chart and split selection seek the same playhead', (
     tester,
   ) async {
@@ -308,7 +403,7 @@ void main() {
 }
 
 class _RouteController extends LocalActivityHistoryController {
-  _RouteController({required this.record, this.route})
+  _RouteController({required this.record, this.route, this.laps = const []})
     : super(
         activeConnectionProfile: () async => null,
         accountChanges: ChangeNotifier(),
@@ -321,6 +416,7 @@ class _RouteController extends LocalActivityHistoryController {
 
   final LocalActivityRecord record;
   final GpxRoute? route;
+  final List<RecordingLap> laps;
   int routeCalls = 0;
 
   @override
@@ -339,8 +435,7 @@ class _RouteController extends LocalActivityHistoryController {
   }
 
   @override
-  Future<List<RecordingLap>> loadLaps(LocalActivityRecord record) async =>
-      const [];
+  Future<List<RecordingLap>> loadLaps(LocalActivityRecord record) async => laps;
 
   @override
   Future<void> load() async {}

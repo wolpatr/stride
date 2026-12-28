@@ -207,6 +207,8 @@ void main() {
       expect(restricted.samples.every((s) => s.pace == null), isTrue);
       expect(restricted.samples.every((s) => s.speed == null), isTrue);
       expect(restricted.samples.every((s) => s.distance == null), isTrue);
+      expect(restricted.samples.every((s) => s.chartDistance == null), isTrue);
+      expect(restricted.hasChartDistance, isFalse);
       expect(restricted.gradients, isEmpty);
       expect(restricted.splits, isEmpty);
 
@@ -403,6 +405,74 @@ void main() {
         ),
         closeTo(0.75, 1e-6),
       );
+    });
+
+    test('hides distance chart geometry when pace or speed is private', () {
+      for (final privacy in const [
+        ActivityMapPrivacy(hidePace: true),
+        ActivityMapPrivacy(hideSpeed: true),
+      ]) {
+        final route = build(_routeStreams(), privacy: privacy, isOwner: false);
+        expect(route.hasChartDistance, isFalse);
+        expect(
+          chartXForSample(
+            route,
+            1,
+            RouteChartBasis.distance,
+            ActivityType.run,
+            MeasurementSystem.metric,
+          ),
+          isNull,
+        );
+        expect(
+          replayChartX(
+            route,
+            450000,
+            RouteChartBasis.distance,
+            ActivityType.run,
+            MeasurementSystem.metric,
+          ),
+          isNull,
+        );
+        expect(
+          nearestSampleForChartX(
+            route,
+            1.5,
+            RouteChartBasis.distance,
+            ActivityType.run,
+            MeasurementSystem.metric,
+          ),
+          isNull,
+        );
+        expect(
+          buildElevationChartSeries(
+            route,
+            basis: RouteChartBasis.distance,
+            activityType: ActivityType.run,
+            units: MeasurementSystem.metric,
+          ).isEmpty,
+          isTrue,
+        );
+        expect(
+          chartXForSample(
+            route,
+            1,
+            RouteChartBasis.time,
+            ActivityType.run,
+            MeasurementSystem.metric,
+          ),
+          closeTo(15, 1e-6),
+        );
+        expect(
+          buildElevationChartSeries(
+            route,
+            basis: RouteChartBasis.time,
+            activityType: ActivityType.run,
+            units: MeasurementSystem.metric,
+          ).isEmpty,
+          isFalse,
+        );
+      }
     });
 
     test('computes elevation chart series with breaks at missing values', () {

@@ -31,8 +31,6 @@ class ActivityRouteMap extends StatefulWidget {
     required this.tileServerUrl,
     required this.urlLauncher,
     this.tileAttribution,
-    this.vectorStyleUrl,
-    this.vectorStyleAttribution,
     this.height = defaultHeight,
     this.routeModel,
     this.activityType = ActivityType.other,
@@ -66,11 +64,6 @@ class ActivityRouteMap extends StatefulWidget {
 
   /// Attribution of a custom tile source; null shows the OpenStreetMap credit.
   final String? tileAttribution;
-
-  /// External vector style URL and attribution from server settings, passed
-  /// through the map seam for a vector-capable backend.
-  final String? vectorStyleUrl;
-  final String? vectorStyleAttribution;
 
   /// Opens the attribution link.
   final UrlLauncherService urlLauncher;
@@ -168,8 +161,6 @@ class _ActivityRouteMapState extends State<ActivityRouteMap> {
     final style = ActivityMapStyle(
       tileServerUrl: widget.tileServerUrl,
       tileAttribution: widget.tileAttribution,
-      vectorStyleUrl: widget.vectorStyleUrl,
-      vectorStyleAttribution: widget.vectorStyleAttribution,
     );
     final renderModel = ActivityMapRenderModel(
       style: style,

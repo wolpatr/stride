@@ -130,6 +130,12 @@ class ActivityReplayPanelState extends State<ActivityReplayPanel>
       _resetPlayback();
       if (_engaged) {
         _renderMap(0, force: true);
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!mounted) {
+            return;
+          }
+          _syncPlayhead(0, ReplaySeekSource.user, force: true);
+        });
       }
     }
   }

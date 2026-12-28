@@ -520,6 +520,89 @@ void main() {
     expect(driver.recenterCalls, greaterThan(0));
   });
 
+  testWidgets('synchronizes playhead when route content is replaced', (
+    tester,
+  ) async {
+    final driver = _RecordingDriver();
+    final playheads = <ReplayPlayhead>[];
+    await pumpPanel(
+      tester,
+      panel: ActivityReplayPanel(
+        activityId: 'a1',
+        route: _replayRoute(),
+        activityType: ActivityType.run,
+        driver: driver,
+        onPlayhead: playheads.add,
+        initialReducedMotion: false,
+      ),
+    );
+    await tester.tap(find.text(l10n.activityReplayPlay));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(playheads.last.elapsedMs, greaterThan(0));
+
+    await tester.pumpWidget(
+      TestScaffoldApp(
+        child: SingleChildScrollView(
+          child: ActivityReplayPanel(
+            activityId: 'a1',
+            route: const ActivityRouteModel(
+              samples: [
+                RouteSample(
+                  lat: 5,
+                  lng: 6,
+                  offsetMs: 0,
+                  distance: 0,
+                  chartDistance: 0,
+                ),
+                RouteSample(
+                  lat: 7,
+                  lng: 8,
+                  offsetMs: 30000,
+                  distance: 1000,
+                  chartDistance: 1000,
+                ),
+                RouteSample(
+                  lat: 9,
+                  lng: 10,
+                  offsetMs: 60000,
+                  distance: 2000,
+                  chartDistance: 2000,
+                ),
+              ],
+              breaks: [0],
+              splits: [
+                RouteSplit(
+                  index: 1,
+                  sampleIndex: 1,
+                  point: LatLng(7, 8),
+                  distance: 1000,
+                  elapsedSeconds: 30,
+                ),
+              ],
+              gradients: {},
+            ),
+            activityType: ActivityType.run,
+            driver: driver,
+            onPlayhead: playheads.add,
+            initialReducedMotion: false,
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    expect(playheads.last.elapsedMs, 0);
+    expect(playheads.last.sampleIndex, 0);
+    expect(playheads.last.splitIndex, 0);
+    final state = tester.state<ActivityReplayPanelState>(
+      find.byType(ActivityReplayPanel),
+    );
+    expect(state.displayElapsedMs, 0);
+    expect(state.isPlaying, isFalse);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
   testWidgets('omits hidden channels from the HUD', (tester) async {
     final hiddenRoute = ActivityRouteModel(
       samples: [

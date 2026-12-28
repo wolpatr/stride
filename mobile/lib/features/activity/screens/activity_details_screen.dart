@@ -40,8 +40,6 @@ class ActivityDetailsScreen extends StatefulWidget {
     this.createController,
     this.tileServerUrlProvider,
     this.tileAttributionProvider,
-    this.vectorStyleUrlProvider,
-    this.vectorStyleAttributionProvider,
     this.activityStreamsService,
     this.embedded = false,
     this.onDeleted,
@@ -67,10 +65,6 @@ class ActivityDetailsScreen extends StatefulWidget {
 
   /// Resolves the attribution of a custom tile source; null for OpenStreetMap.
   final Future<String?> Function()? tileAttributionProvider;
-
-  /// Resolves the server-provided external vector style URL and attribution.
-  final Future<String?> Function()? vectorStyleUrlProvider;
-  final Future<String?> Function()? vectorStyleAttributionProvider;
 
   /// Reads bounded streams and laps of an uploaded record from the API.
   final ActivityStreamsService? activityStreamsService;
@@ -373,8 +367,6 @@ class _ActivityDetailsScreenState extends State<ActivityDetailsScreen>
       activityType: record.activityType,
       tileServerUrl: mapData.tileServerUrl,
       tileAttribution: mapData.tileAttribution,
-      vectorStyleUrl: mapData.vectorStyleUrl,
-      vectorStyleAttribution: mapData.vectorStyleAttribution,
       urlLauncher: widget.urlLauncher,
       height: height ?? ActivityRouteMap.defaultHeight,
       interactive: true,
@@ -737,6 +729,18 @@ class _ActivityDetailsScreenState extends State<ActivityDetailsScreen>
       formatter: formatter,
       locale: locale,
     );
+    final previousModel = _cachedRouteModel;
+    if (previousModel != null &&
+        !sameReplayRouteContent(previousModel, model)) {
+      _replayElapsedMs = 0;
+      if (_replayEngaged) {
+        _selectedSampleIndex = 0;
+        _selectedSplitIndex = currentSplitIndex(model, 0);
+      } else {
+        _selectedSampleIndex = null;
+        _selectedSplitIndex = null;
+      }
+    }
     _cachedRouteSource = data;
     _cachedRouteType = record.activityType;
     _cachedRouteUnits = formatter.system;
@@ -807,21 +811,13 @@ class _ActivityDetailsScreenState extends State<ActivityDetailsScreen>
                     : (localRoute.points.length - 1) * 1000,
               ),
             );
-      // Local recordings use distance-based automatic splits for the map;
-      // the stored manual laps stay listed below. Remote streams use the
-      // server's laps when available.
-      laps = const [];
+      final storedLaps = await _lapsFor(record);
+      laps = [for (final lap in storedLaps) ActivityLap.fromRecordingLap(lap)];
     }
 
     final tileServerUrl = await provider();
     final tileAttribution =
         await (widget.tileAttributionProvider?.call() ??
-            Future<String?>.value());
-    final vectorStyleUrl =
-        await (widget.vectorStyleUrlProvider?.call() ??
-            Future<String?>.value());
-    final vectorStyleAttribution =
-        await (widget.vectorStyleAttributionProvider?.call() ??
             Future<String?>.value());
     return _ActivityMapData(
       localRoute: localRoute,
@@ -829,8 +825,6 @@ class _ActivityDetailsScreenState extends State<ActivityDetailsScreen>
       laps: laps,
       tileServerUrl: tileServerUrl,
       tileAttribution: tileAttribution,
-      vectorStyleUrl: vectorStyleUrl,
-      vectorStyleAttribution: vectorStyleAttribution,
       privacy: ActivityMapPrivacy.allVisible,
       isOwner: true,
     );
@@ -883,8 +877,6 @@ class _ActivityMapData {
     required this.laps,
     required this.tileServerUrl,
     this.tileAttribution,
-    this.vectorStyleUrl,
-    this.vectorStyleAttribution,
     this.privacy = ActivityMapPrivacy.allVisible,
     this.isOwner = true,
   });
@@ -894,8 +886,6 @@ class _ActivityMapData {
   final List<ActivityLap> laps;
   final String tileServerUrl;
   final String? tileAttribution;
-  final String? vectorStyleUrl;
-  final String? vectorStyleAttribution;
   final ActivityMapPrivacy privacy;
   final bool isOwner;
 }
