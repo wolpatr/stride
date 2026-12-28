@@ -143,6 +143,7 @@ class MapStateController extends SafeNotifier {
     _positionSubscription = _locationService.getPositionStream().listen(
       _handlePositionUpdate,
       onError: _handlePositionError,
+      onDone: _handlePositionDone,
     );
   }
 
@@ -164,6 +165,15 @@ class MapStateController extends SafeNotifier {
   }
 
   void _handlePositionError(Object error, StackTrace stackTrace) {
+    _handlePositionStreamEnded();
+  }
+
+  void _handlePositionDone() {
+    _handlePositionStreamEnded();
+  }
+
+  void _handlePositionStreamEnded() {
+    _cancelPositionStream();
     _hasLocationPermission = false;
     _isLoadingLocation = false;
     notify();

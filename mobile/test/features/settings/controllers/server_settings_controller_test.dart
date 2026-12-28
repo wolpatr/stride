@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:stride/core/models/app_exception.dart';
 import 'package:stride/features/settings/controllers/server_settings_controller.dart';
 import 'package:stride/features/settings/repositories/server_settings_repository.dart';
 
@@ -58,6 +59,27 @@ void main() {
       expect(controller.username, isNull);
     });
 
+    test('a failing load clears loading and records the error', () async {
+      final repository = _FakeServerSettingsRepository(
+        settings: settingsFor(),
+        loadError: const AppException(AppErrorCode.secureStorageReadFailed),
+      );
+      final controller = controllerFor(repository);
+      addTearDown(controller.dispose);
+
+      await controller.load();
+
+      expect(controller.isLoading, isFalse);
+      expect(controller.hasLoadError, isTrue);
+
+      repository.loadError = null;
+      await controller.load();
+
+      expect(controller.hasLoadError, isFalse);
+      expect(controller.serverUrl, 'https://stride.example.test');
+      expect(controller.username, 'joao');
+    });
+
     test('logout delegates and returns the repository result', () async {
       final repository = _FakeServerSettingsRepository(
         settings: settingsFor(),
@@ -93,15 +115,22 @@ class _FakeServerSettingsRepository implements ServerSettingsRepository {
   _FakeServerSettingsRepository({
     required this.settings,
     this.logoutResult = true,
+    this.loadError,
   });
 
   final StoredServerSettings settings;
   final bool logoutResult;
+  Object? loadError;
   int logoutCallCount = 0;
   int deleteLocalDataCallCount = 0;
 
   @override
-  Future<StoredServerSettings> loadSettings() async => settings;
+  Future<StoredServerSettings> loadSettings() async {
+    if (loadError case final error?) {
+      throw error;
+    }
+    return settings;
+  }
 
   @override
   Future<bool> logout() async {

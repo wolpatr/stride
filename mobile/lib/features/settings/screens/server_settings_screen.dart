@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:stride/core/constants/ui_constants.dart';
 import 'package:stride/core/models/app_exception.dart';
 import 'package:stride/core/utils/dialog_utils.dart';
 import 'package:stride/core/utils/error_localizations.dart';
@@ -118,6 +119,26 @@ class _ServerSettingsScreenState extends State<ServerSettingsScreen>
         builder: (context, _) {
           if (_controller.isLoading) {
             return const Center(child: AdaptiveLoadingIndicator());
+          }
+          if (_controller.hasLoadError) {
+            return Center(
+              child: Padding(
+                padding: const EdgeInsets.all(UIConstants.paddingStandard),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    AdaptiveEmptyStateText(
+                      message: l10n.errorFetchServerSettingsFailed,
+                    ),
+                    const SizedBox(height: UIConstants.paddingStandard),
+                    AdaptiveButton(
+                      label: l10n.tryAgain,
+                      onPressed: () => unawaited(_controller.load()),
+                    ),
+                  ],
+                ),
+              ),
+            );
           }
           return ListView(
             padding: readableContentPadding(context),

@@ -95,6 +95,28 @@ void main() {
       expect(find.text(l10n.deleteAccount), findsNothing);
     });
 
+    testWidgets('offers a retry when the account settings cannot be loaded', (
+      tester,
+    ) async {
+      final repository = _FlakyServerSettingsRepository();
+
+      await tester.pumpWidget(
+        _SettingsTestApp(child: ServerSettingsScreen(repository: repository)),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text(l10n.errorFetchServerSettingsFailed), findsOneWidget);
+      expect(find.text(l10n.loggedIn), findsNothing);
+
+      repository.fail = false;
+      await tester.tap(find.text(l10n.tryAgain));
+      await tester.pumpAndSettle();
+
+      expect(find.text(l10n.errorFetchServerSettingsFailed), findsNothing);
+      expect(find.text(l10n.loggedIn), findsOneWidget);
+      expect(find.text('joao'), findsOneWidget);
+    });
+
     testWidgets('falls back to placeholders when nothing is stored', (
       tester,
     ) async {
@@ -317,6 +339,27 @@ class _FailingLogoutAuthService extends AuthService {
   Future<bool> logout() async {
     throw const AppException(AppErrorCode.secureStorageDeleteFailed);
   }
+}
+
+class _FlakyServerSettingsRepository implements ServerSettingsRepository {
+  bool fail = true;
+
+  @override
+  Future<StoredServerSettings> loadSettings() async {
+    if (fail) {
+      throw const AppException(AppErrorCode.secureStorageReadFailed);
+    }
+    return const StoredServerSettings(
+      serverUrl: 'https://stride.example.test',
+      username: 'joao',
+    );
+  }
+
+  @override
+  Future<bool> logout() async => true;
+
+  @override
+  Future<bool> logoutAndDeleteLocalData() async => true;
 }
 
 ServerSettingsRepository _repository(SecureStorageService storage) {

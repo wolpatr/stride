@@ -13,11 +13,16 @@ class ServerSettingsController extends SafeNotifier {
   final ServerSettingsRepository _repository;
 
   bool _isLoading = true;
+  bool _hasLoadError = false;
   String? _serverUrl;
   String? _username;
 
   /// Whether the initial [load] is still in progress.
   bool get isLoading => _isLoading;
+
+  /// Whether the last [load] failed, for example because secure storage was
+  /// locked. The screen then offers a retry instead of the account details.
+  bool get hasLoadError => _hasLoadError;
 
   /// The stored server origin, or `null` when no server is configured. The
   /// screen applies its own localized fallback for display.
@@ -29,14 +34,22 @@ class ServerSettingsController extends SafeNotifier {
 
   /// Loads the account settings, emitting a loading state first so the screen
   /// can show a spinner.
+  ///
+  /// A failure is recorded in [hasLoadError] rather than thrown.
   Future<void> load() async {
     _isLoading = true;
+    _hasLoadError = false;
     notify();
-    final settings = await _repository.loadSettings();
-    _serverUrl = settings.serverUrl;
-    _username = settings.username;
-    _isLoading = false;
-    notify();
+    try {
+      final settings = await _repository.loadSettings();
+      _serverUrl = settings.serverUrl;
+      _username = settings.username;
+    } catch (_) {
+      _hasLoadError = true;
+    } finally {
+      _isLoading = false;
+      notify();
+    }
   }
 
   /// Signs out of the server. Returns `true` when the server-side logout

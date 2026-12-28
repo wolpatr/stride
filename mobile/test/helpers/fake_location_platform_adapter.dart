@@ -51,7 +51,8 @@ class FakeLocationPlatformAdapter implements LocationPlatformAdapter {
   /// PlatformException from the native channel).
   final PlatformException? platformError;
   int openAppSettingsCallCount = 0;
-  final _positionController = StreamController<Position>.broadcast();
+  StreamController<Position> _positionController =
+      StreamController<Position>.broadcast();
   final _currentPositionCompleter = Completer<Position>();
 
   void _throwIfConfigured() {
@@ -60,6 +61,8 @@ class FakeLocationPlatformAdapter implements LocationPlatformAdapter {
       throw error;
     }
   }
+
+  bool get hasPositionListener => _positionController.hasListener;
 
   void addPosition(Position position) {
     _positionController.add(position);
@@ -73,6 +76,12 @@ class FakeLocationPlatformAdapter implements LocationPlatformAdapter {
     if (!_currentPositionCompleter.isCompleted) {
       _currentPositionCompleter.complete(currentPosition);
     }
+  }
+
+  Future<void> endPositionStream() async {
+    final ended = _positionController;
+    _positionController = StreamController<Position>.broadcast();
+    await ended.close();
   }
 
   Future<void> close() {

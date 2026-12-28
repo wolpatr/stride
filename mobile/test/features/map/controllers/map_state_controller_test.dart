@@ -169,8 +169,64 @@ void main() {
 
       expect(controller.hasLocationPermission, isFalse);
       expect(controller.isLoadingLocation, isFalse);
+      expect(platform.hasPositionListener, isFalse);
       controller.dispose();
       await platform.close();
+    });
+
+    test('resubscribes after a stream error once location recovers', () async {
+      final platform = FakeLocationPlatformAdapter(
+        currentPosition: testPosition(latitude: 41.1, longitude: -8.6),
+      );
+      final controller = MapStateController(
+        locationService: LocationService(platformAdapter: platform),
+        mapSettingsRepository: makeSettings(),
+      );
+      addTearDown(() async {
+        controller.dispose();
+        await platform.close();
+      });
+
+      await controller.initialize();
+      platform.addPositionError(StateError('stream stopped'));
+      await pumpEventQueue();
+      expect(platform.hasPositionListener, isFalse);
+
+      controller.setAppInForeground(true);
+      await pumpEventQueue();
+      expect(controller.hasLocationPermission, isTrue);
+
+      platform.addPosition(testPosition(latitude: 42.0, longitude: -9.0));
+      await pumpEventQueue();
+
+      expect(controller.currentLocation.latitude, closeTo(42.0, 0.001));
+    });
+
+    test('resubscribes after the position stream ends', () async {
+      final platform = FakeLocationPlatformAdapter(
+        currentPosition: testPosition(latitude: 41.1, longitude: -8.6),
+      );
+      final controller = MapStateController(
+        locationService: LocationService(platformAdapter: platform),
+        mapSettingsRepository: makeSettings(),
+      );
+      addTearDown(() async {
+        controller.dispose();
+        await platform.close();
+      });
+
+      await controller.initialize();
+      await platform.endPositionStream();
+      await pumpEventQueue();
+
+      controller.setAppInForeground(true);
+      await pumpEventQueue();
+      expect(controller.hasLocationPermission, isTrue);
+
+      platform.addPosition(testPosition(latitude: 42.0, longitude: -9.0));
+      await pumpEventQueue();
+
+      expect(controller.currentLocation.latitude, closeTo(42.0, 0.001));
     });
 
     test('clears the loading flag when the platform throws', () async {
