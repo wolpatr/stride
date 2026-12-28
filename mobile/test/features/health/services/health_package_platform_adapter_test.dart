@@ -857,6 +857,111 @@ void main() {
       ]);
     });
 
+    test(
+      'overlapping workout windows keep one copy of each plugin reading',
+      () async {
+        final secondStart = start.add(const Duration(seconds: 20));
+        final secondEnd = secondStart.add(const Duration(seconds: 20));
+        final diagnostics = RecordingDiagnostics();
+        final health = _FakeHealth(
+          dataByType: {
+            HealthDataType.WORKOUT: [
+              _workoutPoint(
+                start: start,
+                end: start.add(const Duration(seconds: 20)),
+                uuid: 'first',
+              ),
+              _workoutPoint(start: secondStart, end: secondEnd, uuid: 'second'),
+            ],
+            HealthDataType.HEART_RATE: [
+              _hrPoint(
+                start: start.add(const Duration(seconds: 10)),
+                end: start.add(const Duration(seconds: 10)),
+                bpm: 130,
+              ),
+              _hrPoint(
+                start: secondStart.add(const Duration(seconds: 10)),
+                end: secondStart.add(const Duration(seconds: 10)),
+                bpm: 140,
+              ),
+            ],
+          },
+        );
+        final adapter = HealthPackagePlatformAdapter(
+          health: health,
+          diagnostics: diagnostics,
+          targetPlatform: () => TargetPlatform.android,
+        );
+
+        final workouts = await adapter.readWorkouts(
+          start: start,
+          end: secondEnd,
+        );
+
+        expect(health.heartRateReadCount, 2);
+        expect(
+          workouts.map((w) => w.heartRate.map((p) => p.heartRate).toList()),
+          [
+            [130],
+            [140],
+          ],
+        );
+        expect(
+          diagnostics.single(DiagnosticsEvents.healthReadWorkouts),
+          containsPair('heart_rate_readings', 2),
+        );
+      },
+    );
+
+    test(
+      'overlapping workout windows keep one copy of each series reading',
+      () async {
+        final secondStart = start.add(const Duration(seconds: 20));
+        final secondEnd = secondStart.add(const Duration(seconds: 20));
+        final diagnostics = RecordingDiagnostics();
+        final reader = _FakeHeartRateSeriesReader([
+          _reading(start.add(const Duration(seconds: 10)), 130),
+          _reading(secondStart.add(const Duration(seconds: 10)), 140),
+        ]);
+        final health = _FakeHealth(
+          dataByType: {
+            HealthDataType.WORKOUT: [
+              _workoutPoint(
+                start: start,
+                end: start.add(const Duration(seconds: 20)),
+                uuid: 'first',
+              ),
+              _workoutPoint(start: secondStart, end: secondEnd, uuid: 'second'),
+            ],
+          },
+        );
+        final adapter = HealthPackagePlatformAdapter(
+          health: health,
+          diagnostics: diagnostics,
+          targetPlatform: () => TargetPlatform.iOS,
+          heartRateSeriesReader: reader,
+        );
+
+        final workouts = await adapter.readWorkouts(
+          start: start,
+          end: secondEnd,
+        );
+
+        expect(reader.windows, hasLength(2));
+        expect(
+          workouts.map((w) => w.heartRate.map((p) => p.heartRate).toList()),
+          [
+            [130],
+            [140],
+          ],
+        );
+        expect(
+          diagnostics.single(DiagnosticsEvents.healthReadWorkouts),
+          containsPair('heart_rate_readings', 2),
+        );
+      },
+    );
+
     test('does not read heart rate when every workout is skipped', () async {
       final health = healthWith(route: routeEverySecond(3));
       final adapter = HealthPackagePlatformAdapter(

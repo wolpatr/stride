@@ -161,7 +161,7 @@ class WorkoutRecorderTest {
             gateway.registered!!.onUpdate(
                 ExerciseSnapshot(
                     GatewayExerciseState.ACTIVE,
-                    locations = fixes(1),
+                    locations = listOf(fixAt(1)),
                     heartRates = listOf(HeartRateSample(120, BASE_TIME + 1_000)),
                 ),
             )
@@ -169,7 +169,7 @@ class WorkoutRecorderTest {
             gateway.registered!!.onUpdate(
                 ExerciseSnapshot(
                     GatewayExerciseState.AUTO_PAUSED,
-                    locations = fixes(4),
+                    locations = listOf(fixAt(4)),
                     heartRates = listOf(HeartRateSample(125, BASE_TIME + 5_000)),
                 ),
             )
@@ -177,7 +177,13 @@ class WorkoutRecorderTest {
             gateway.registered!!.onUpdate(
                 ExerciseSnapshot(
                     GatewayExerciseState.ACTIVE,
-                    locations = fixes(2, 7, 9),
+                    locations =
+                        listOf(
+                            fixAt(2),
+                            fixAt(6),
+                            fixAt(7, latitude = 38.701),
+                            fixAt(9, latitude = 38.702),
+                        ),
                     heartRates =
                         listOf(
                             HeartRateSample(122, BASE_TIME + 6_000),
@@ -762,10 +768,10 @@ class WorkoutRecorderTest {
             assertEquals(WorkoutPhase.Active(paused = false), recorder.state.value.phase)
         }
 
-    private fun fixes(vararg seconds: Int) =
-        seconds.map {
-            GatewayLocation(BASE_TIME + it * 1000L, 38.7, -9.1, Double.NaN, Double.NaN, null, null)
-        }
+    private fun fixes(vararg seconds: Int) = seconds.map { fixAt(it) }
+
+    private fun fixAt(second: Int, latitude: Double = 38.7) =
+        GatewayLocation(BASE_TIME + second * 1000L, latitude, -9.1, Double.NaN, Double.NaN, null, null)
 
     @Test
     fun pointsAreSavedOffTheCallbackInOrder() =

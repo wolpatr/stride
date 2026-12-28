@@ -95,6 +95,21 @@ final class WorkoutLiveActivityTests: XCTestCase {
     XCTAssertEqual(state.timerStart, Date(timeIntervalSince1970: 1_800_000_000 - 60))
   }
 
+  func testOnlyActiveSessionsKeepTheLiveActivity() {
+    XCTAssertTrue(
+      WorkoutLiveActivity.isRecordingActive(session(status: ActiveActivitySessionData.statusRecording))
+    )
+    XCTAssertTrue(
+      WorkoutLiveActivity.isRecordingActive(session(status: ActiveActivitySessionData.statusPaused))
+    )
+    XCTAssertFalse(
+      WorkoutLiveActivity.isRecordingActive(session(status: ActiveActivitySessionData.statusCompleted))
+    )
+    XCTAssertFalse(
+      WorkoutLiveActivity.isRecordingActive(session(status: ActiveActivitySessionData.statusFailed))
+    )
+  }
+
   func testARecordingGoesStaleUnlessTheAppRefreshesItInTime() {
     let now = Date(timeIntervalSince1970: 1_800_000_000)
     let state = WorkoutLiveActivity.contentState(

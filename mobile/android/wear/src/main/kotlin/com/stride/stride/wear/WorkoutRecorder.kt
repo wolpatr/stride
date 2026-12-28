@@ -18,6 +18,10 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.io.File
+import kotlin.math.atan2
+import kotlin.math.cos
+import kotlin.math.sin
+import kotlin.math.sqrt
 
 /**
  * Records one outdoor workout through an [ExerciseGateway] (Health Services)
@@ -162,15 +166,21 @@ class WorkoutRecorder(
     /** Stops the countdown without recording anything. */
     fun cancelCountdown() = starter.cancelCountdown()
 
-    /** Set from the user's resume until the exercise runs again, so that resume does not vibrate as an automatic one. */
-    private var resumeRequested = false
+    /** When the user asked to resume, until the exercise runs again; null for an automatic resume. */
+    private var resumeRequestedAt: Long? = null
+
+    /** The session whose fixes set [lastReliableLocation]. */
+    private var movementSessionId: String? = null
+
+    /** The newest fix accurate enough to tell movement from stillness. */
+    private var lastReliableLocation: GatewayLocation? = null
 
     fun pause() {
         scope.launchLogged("pause the exercise") { gateway.pause() }
     }
 
     fun resume() {
-        resumeRequested = true
+        resumeRequestedAt = platform.nowMillis()
         scope.launchLogged("resume the exercise") { gateway.resume() }
     }
 
@@ -222,18 +232,22 @@ class WorkoutRecorder(
     /** Applies a Health Services update; runs on the main thread, writes go through the session's writer. */
     private fun handle(snapshot: ExerciseSnapshot) {
         val current = session.recording ?: return
+        if (movementSessionId != current.sessionId) {
+            movementSessionId = current.sessionId
+            lastReliableLocation = null
+        }
         val now = platform.nowMillis()
         val pausing = snapshot.state == GatewayExerciseState.PAUSED || snapshot.state == GatewayExerciseState.AUTO_PAUSED
         val resuming = snapshot.state == GatewayExerciseState.ACTIVE && current.isPaused
-        val automaticResume = resuming && current.pausedAutomatically && !resumeRequested
+        val automaticResume = resuming && current.pausedAutomatically && resumeRequestedAt == null
         val recording =
             when {
                 pausing && !current.isPaused ->
                     current.paused(now, automatically = snapshot.state == GatewayExerciseState.AUTO_PAUSED)
-                resuming ->
-                    current.resumed(if (automaticResume) automaticResumeAt(current, snapshot, now) else now)
+                resuming -> current.resumed(resumeAt(current, snapshot, now, automaticResume))
                 else -> current
             }
+        rememberReliableLocations(snapshot.locations)
 
         var flushNeeded = false
         for (sample in snapshot.heartRates) {
@@ -264,7 +278,7 @@ class WorkoutRecorder(
             snapshot.state == GatewayExerciseState.ENDED -> scope.launch { finisher.finish() }
             pausing && !current.isPaused -> {
                 val automatically = snapshot.state == GatewayExerciseState.AUTO_PAUSED
-                resumeRequested = false
+                resumeRequestedAt = null
                 session.flushPoints()
                 session.setRecording(recording)
                 mutableState.update { it.copy(phase = WorkoutPhase.Active(paused = true)) }
@@ -272,7 +286,7 @@ class WorkoutRecorder(
                 if (automatically) platform.vibrateAutoPause()
             }
             resuming -> {
-                resumeRequested = false
+                resumeRequestedAt = null
                 session.setRecording(recording)
                 mutableState.update { it.copy(phase = WorkoutPhase.Active(paused = false)) }
                 session.updateServiceStatus()
@@ -283,19 +297,93 @@ class WorkoutRecorder(
         }
     }
 
-    private fun automaticResumeAt(
+    private fun resumeAt(
         current: WatchRecording,
         snapshot: ExerciseSnapshot,
         now: Long,
+        automatic: Boolean,
     ): Long {
         val pauseStart = current.currentPauseStartedAtMillis ?: return now
-        val trigger =
-            snapshot.locations
-                .map { it.timestampMillis }
-                .filter { it >= pauseStart }
-                .minOrNull()
-                ?: return now
-        return maxOf(pauseStart, minOf(now, trigger))
+        val start =
+            if (automatic) {
+                movementTriggerAt(pauseStart, snapshot.locations)
+            } else {
+                resumeRequestedAt
+            }
+        return maxOf(pauseStart, minOf(now, start ?: now))
+    }
+
+    private fun movementTriggerAt(
+        pauseStart: Long,
+        locations: List<GatewayLocation>,
+    ): Long? {
+        var previous = lastReliableLocation
+        for (fix in locations.sortedBy { it.timestampMillis }) {
+            if (!isReliableForMovement(fix)) continue
+            val earlier = previous
+            if (earlier == null) {
+                previous = fix
+                continue
+            }
+            if (fix.timestampMillis <= earlier.timestampMillis) continue
+            if (fix.timestampMillis >= pauseStart && isMoving(earlier, fix)) {
+                return fix.timestampMillis
+            }
+            previous = fix
+        }
+        return null
+    }
+
+    private fun rememberReliableLocations(locations: List<GatewayLocation>) {
+        for (fix in locations) {
+            if (!isReliableForMovement(fix)) continue
+            val previous = lastReliableLocation
+            if (previous == null || fix.timestampMillis > previous.timestampMillis) {
+                lastReliableLocation = fix
+            }
+        }
+    }
+
+    private fun isReliableForMovement(fix: GatewayLocation): Boolean {
+        if (!fix.latitude.isFinite() || !fix.longitude.isFinite()) return false
+        val accuracy = fix.horizontalErrorMeters ?: return true
+        return accuracy.isFinite() && accuracy >= 0.0 && accuracy <= MOVEMENT_MAX_ACCURACY_METERS
+    }
+
+    private fun isMoving(
+        previous: GatewayLocation,
+        fix: GatewayLocation,
+    ): Boolean {
+        val seconds = (fix.timestampMillis - previous.timestampMillis) / 1000.0
+        if (seconds <= 0.0) return false
+        val meters =
+            distanceMeters(
+                previous.latitude,
+                previous.longitude,
+                fix.latitude,
+                fix.longitude,
+            )
+        if (!meters.isFinite()) return false
+        val uncertainty = (previous.horizontalErrorMeters ?: 0.0) + (fix.horizontalErrorMeters ?: 0.0)
+        if (meters <= uncertainty) return false
+        return meters / seconds >= MOVEMENT_SPEED_THRESHOLD_METERS_PER_SECOND
+    }
+
+    private fun distanceMeters(
+        latitude1: Double,
+        longitude1: Double,
+        latitude2: Double,
+        longitude2: Double,
+    ): Double {
+        val deltaLatitude = Math.toRadians(latitude2 - latitude1)
+        val deltaLongitude = Math.toRadians(longitude2 - longitude1)
+        val sinLatitude = sin(deltaLatitude / 2)
+        val sinLongitude = sin(deltaLongitude / 2)
+        val a =
+            sinLatitude * sinLatitude +
+                cos(Math.toRadians(latitude1)) * cos(Math.toRadians(latitude2)) * sinLongitude * sinLongitude
+        val c = 2 * atan2(sqrt(a), sqrt(1 - a))
+        return EARTH_RADIUS_METERS * c
     }
 
     /**
@@ -336,5 +424,9 @@ class WorkoutRecorder(
 
         /** Waits between attempts to ask Health Services who owns the exercise at launch. */
         val RESTORE_BACKOFF_MILLIS = listOf(1_000L, 2_000L, 4_000L, 8_000L)
+
+        private const val EARTH_RADIUS_METERS = 6_371_000.0
+        private const val MOVING_SPEED_THRESHOLD_METERS_PER_SECOND = 0.6
+        private const val MOVEMENT_MAX_ACCURACY_METERS = 30.0
     }
 }

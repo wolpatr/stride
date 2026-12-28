@@ -65,7 +65,7 @@ final class WorkoutLiveActivity {
     func sessionDidChange(_ session: ActiveActivitySessionData?) {
         defer { keepRefreshing() }
         let activities = Activity<WorkoutActivityAttributes>.activities
-        guard let session, session.status != ActiveActivitySessionData.statusCompleted else {
+        guard let session, Self.isRecordingActive(session) else {
             end(activities)
             return
         }
@@ -107,6 +107,11 @@ final class WorkoutLiveActivity {
             // screen. The next metrics update tries again.
             Self.log.info("Live Activity not started: \(error.localizedDescription, privacy: .private)")
         }
+    }
+
+    /// Whether [session] is a recording the Live Activity should show.
+    static func isRecordingActive(_ session: ActiveActivitySessionData) -> Bool {
+        return session.isActive
     }
 
     /// The Live Activity content for [session]: its elapsed-time counter

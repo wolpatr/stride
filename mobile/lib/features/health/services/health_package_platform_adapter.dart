@@ -337,8 +337,7 @@ class HealthPackagePlatformAdapter implements HealthPlatformAdapter {
           );
           samples.addAll(heartRateSamplesFromReadings(readings));
         }
-        samples.sort(HealthHeartRateSample.byStart);
-        return (samples: samples, source: 'series');
+        return (samples: _sortedDistinctSamples(samples), source: 'series');
       } catch (error) {
         _diagnostics.recordBreadcrumbSync(
           DiagnosticsEvents.healthHeartRateSeriesFailed,
@@ -374,7 +373,20 @@ class HealthPackagePlatformAdapter implements HealthPlatformAdapter {
     } catch (error) {
       throw healthReadFailed(error);
     }
-    samples.sort(HealthHeartRateSample.byStart);
-    return samples;
+    return _sortedDistinctSamples(samples);
+  }
+
+  List<HealthHeartRateSample> _sortedDistinctSamples(
+    List<HealthHeartRateSample> samples,
+  ) {
+    final seen = <(int, int, int)>{};
+    final unique = <HealthHeartRateSample>[];
+    for (final sample in samples) {
+      if (seen.add((sample.startMs, sample.endMs, sample.bpm))) {
+        unique.add(sample);
+      }
+    }
+    unique.sort(HealthHeartRateSample.byStart);
+    return unique;
   }
 }
