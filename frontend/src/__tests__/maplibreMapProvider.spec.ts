@@ -432,6 +432,27 @@ describe('MapLibre map provider', () => {
     expect(onActivateIndex).toHaveBeenCalledExactlyOnceWith(0)
   })
 
+  it('activates a route sample when the click targets the hover selection marker', () => {
+    const onSelectIndex = vi.fn<(index: number | null) => void>()
+    const onActivateIndex = vi.fn<(index: number) => void>()
+    const { map } = mountProvider({ route, onSelectIndex, onActivateIndex })
+    const event = {
+      point: { x: 10, y: 10 },
+      lngLat: { lng: -9.1, lat: 38.7 },
+    }
+
+    map.emit('load')
+    map.emit('mousemove', event)
+    const selected = map.markers.find((element) =>
+      element.classList.contains('stride-map-selected-point'),
+    )
+    expect(selected).toBeDefined()
+
+    map.emit('click', { ...event, originalEvent: { target: selected } })
+
+    expect(onActivateIndex).toHaveBeenCalledExactlyOnceWith(0)
+  })
+
   it('adds the replay marker once and updates its position without re-adding it', () => {
     const { map, instance } = mountProvider()
 

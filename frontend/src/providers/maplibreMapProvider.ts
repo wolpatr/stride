@@ -554,7 +554,11 @@ export function createMapLibreMapProvider(config: MapLibreMapProviderConfig = {}
           return
         }
         const target = event.originalEvent?.target
-        if (target instanceof Element && target.closest('.maplibregl-marker')) {
+        if (
+          target instanceof Element &&
+          target.closest('.maplibregl-marker') &&
+          !target.closest('.stride-map-selected-point, .stride-map-replay-marker')
+        ) {
           return
         }
         if (!isPointOnRoute(map, event.point)) {

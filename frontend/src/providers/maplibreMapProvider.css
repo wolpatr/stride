@@ -50,6 +50,7 @@
 }
 
 .stride-map-selected-point {
+  pointer-events: none;
   width: 14px;
   height: 14px;
   border-radius: 9999px;
@@ -93,6 +94,7 @@
 }
 
 .stride-map-replay-marker {
+  pointer-events: none;
   width: 18px;
   height: 18px;
   border-radius: 9999px;
