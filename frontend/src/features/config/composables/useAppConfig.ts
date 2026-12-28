@@ -53,12 +53,13 @@ export async function loadAppConfig(): Promise<void> {
     if (error instanceof HttpError) {
       return
     }
+    const cached = readCachedPublicServerSettings()
+    if (cached) {
+      queryClient.setQueryData(queryKeys.public.serverSettings(), cached)
+      config.value = mapServerSettingsToAppConfig(cached)
+      return
+    }
     if (!isOnlineNow()) {
-      const cached = readCachedPublicServerSettings()
-      if (cached) {
-        queryClient.setQueryData(queryKeys.public.serverSettings(), cached)
-        config.value = mapServerSettingsToAppConfig(cached)
-      }
       return
     }
     configError.value = true

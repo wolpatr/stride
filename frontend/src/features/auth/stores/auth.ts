@@ -142,6 +142,7 @@ export const useAuthStore = defineStore('auth', () => {
   const mfaEnrolmentRequired = ref(false)
   /** Set when the app booted offline from a cached profile, so writes stay disabled. */
   const isOfflineSession = ref(false)
+  let reconnectPromise: Promise<boolean> | null = null
 
   /**
    * Enters the read-only offline session for a cached profile after the server
@@ -174,6 +175,11 @@ export const useAuthStore = defineStore('auth', () => {
     try {
       nextUser = await fetchCurrentUser()
     } catch (error) {
+      if (isOfflineSession.value && isNetworkUnavailableError(error)) {
+        clearAuthTokens()
+        sessionId.value = null
+        throw error
+      }
       // The tokens are valid but the profile fetch failed. Never leave tokens
       // in memory with no resolved user — reset to a clean logged-out state so
       // the UI doesn't get stuck half-authenticated.
@@ -331,6 +337,37 @@ export const useAuthStore = defineStore('auth', () => {
   }
 
   /**
+   * Re-establishes the real session from a read-only offline session using the
+   * HTTP-only refresh cookie. A refused session clears the local session; a
+   * transport failure leaves the offline session in place so it can be retried.
+   *
+   * @returns Whether the real session was restored.
+   */
+  async function reconnectOfflineSession(): Promise<boolean> {
+    if (!isOfflineSession.value) {
+      return false
+    }
+    reconnectPromise ??= (async () => {
+      try {
+        const response = await refreshSession()
+        if (!isWebTokenAnswer(response)) {
+          throw new UnsupportedTokenAnswerError()
+        }
+        await completeTokenLogin(response)
+        return true
+      } catch (error: unknown) {
+        if (isSessionRefused(error) || error instanceof UnsupportedTokenAnswerError) {
+          clearLocalSession()
+        }
+        return false
+      }
+    })().finally(() => {
+      reconnectPromise = null
+    })
+    return reconnectPromise
+  }
+
+  /**
    * Clears local auth state without contacting the backend. Clearing the Query
    * cache also drops the cached user profile, keeping a single source of truth.
    */
@@ -434,6 +471,7 @@ export const useAuthStore = defineStore('auth', () => {
     exchangeSsoSession,
     changePassword,
     restoreSession,
+    reconnectOfflineSession,
     handleSessionExpired,
     expireSession,
     clearLocalSession,

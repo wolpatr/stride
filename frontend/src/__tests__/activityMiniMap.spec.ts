@@ -22,6 +22,7 @@ import {
   syncOfflineServer,
 } from '@/features/activities/offline/activityOfflineCache'
 import { makeActivitySummary, activityUuid, userUuid } from './fixtures/activity'
+import { authedPinia } from './fixtures/authedPinia'
 
 vi.mock('@/services/runtime', () => ({
   getApiBaseUrl: () => 'https://stride.example/api/v1',
@@ -98,7 +99,7 @@ function mountMiniMap(activity = makeActivitySummary({ id: activityUuid(1), user
   return mount(ActivityMiniMap, {
     props: { activity, currentUserId: OWNER_ID },
     global: {
-      plugins: [i18n],
+      plugins: [authedPinia(), i18n],
       stubs: { RouterLink: { props: ['to'], template: '<a><slot /></a>' } },
     },
   })
@@ -176,7 +177,7 @@ describe('ActivityMiniMap lazy loading', () => {
         currentUserId: OTHER_ID,
       },
       global: {
-        plugins: [i18n],
+        plugins: [authedPinia(), i18n],
         stubs: { RouterLink: { props: ['to'], template: '<a><slot /></a>' } },
       },
     })
@@ -200,6 +201,49 @@ describe('ActivityMiniMap lazy loading', () => {
     await flushPromises()
 
     expect(fetchActivityStreams).not.toHaveBeenCalled()
+    await vi.waitFor(() =>
+      expect(wrapper.find('[data-testid="activity-mini-map"] svg polyline').exists()).toBe(true),
+    )
+  })
+
+  it('retries a route that could not be loaded offline when connectivity returns', async () => {
+    setNavigatorOnline(false)
+    window.dispatchEvent(new Event('offline'))
+    vi.mocked(fetchActivityStreams).mockClear()
+
+    const wrapper = mountMiniMap()
+    await flushPromises()
+    await nextTick()
+    FakeIntersectionObserver.instances[0]!.trigger(true)
+    await flushPromises()
+
+    expect(fetchActivityStreams).not.toHaveBeenCalled()
+    expect(wrapper.find('[data-testid="activity-mini-map"]').exists()).toBe(true)
+
+    setNavigatorOnline(true)
+    window.dispatchEvent(new Event('online'))
+    await vi.waitFor(() => expect(fetchActivityStreams).toHaveBeenCalledTimes(1))
+    await vi.waitFor(() =>
+      expect(wrapper.find('[data-testid="activity-mini-map"] svg polyline').exists()).toBe(true),
+    )
+  })
+
+  it('keeps the box and retries after a transient route failure while online', async () => {
+    vi.mocked(fetchActivityStreams).mockRejectedValueOnce(new TypeError('Failed to fetch'))
+    const wrapper = mountMiniMap()
+    await flushPromises()
+    await nextTick()
+    const observer = FakeIntersectionObserver.instances[0]!
+    observer.trigger(true)
+    await vi.waitFor(() => expect(fetchActivityStreams).toHaveBeenCalledTimes(1))
+    await flushPromises()
+
+    expect(wrapper.find('[data-testid="activity-mini-map"]').exists()).toBe(true)
+
+    observer.trigger(false)
+    await flushPromises()
+    observer.trigger(true)
+    await vi.waitFor(() => expect(fetchActivityStreams).toHaveBeenCalledTimes(2))
     await vi.waitFor(() =>
       expect(wrapper.find('[data-testid="activity-mini-map"] svg polyline').exists()).toBe(true),
     )

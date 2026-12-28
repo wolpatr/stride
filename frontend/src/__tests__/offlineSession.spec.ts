@@ -1,12 +1,17 @@
 import 'fake-indexeddb/auto'
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
+import { nextTick } from 'vue'
 
 import type { AuthTokenResponse } from '@/types'
 import type { User } from '@/features/auth/types'
 import type { ActivityType } from '@/features/activities/types'
 
+import i18n from '@/i18n'
+import OfflineBanner from '@/components/layout/OfflineBanner.vue'
+import { HttpError } from '@/services/http'
 import { getAccessToken } from '@/services/authTokens'
 import { queryKeys } from '@/services/queryKeys'
 import { queryClient } from '@/plugins/vueQuery'
@@ -214,6 +219,89 @@ describe('offline session and cache lifecycle', () => {
     expect(auth.isAuthenticated).toBe(true)
     expect(auth.isOfflineSession).toBe(true)
     expect(auth.restoreFailed).toBe(false)
+  })
+
+  async function enterOfflineSession() {
+    await activateOfflineScope(SERVER, authUser)
+    setNavigatorOnline(false)
+    const auth = useAuthStore()
+    await auth.restoreSession()
+    expect(auth.isOfflineSession).toBe(true)
+    return auth
+  }
+
+  it('reconnects an offline session to the real session when the refresh succeeds', async () => {
+    const auth = await enterOfflineSession()
+    setNavigatorOnline(true)
+    vi.mocked(refreshSession).mockResolvedValue(tokenResponse)
+    vi.mocked(fetchCurrentUser).mockResolvedValue(authUser)
+
+    await expect(auth.reconnectOfflineSession()).resolves.toBe(true)
+
+    expect(auth.isAuthenticated).toBe(true)
+    expect(auth.isOfflineSession).toBe(false)
+    expect(getAccessToken()).toBe('access-token')
+  })
+
+  it('clears the local session when reconnecting is refused by the server', async () => {
+    await cachePage()
+    const auth = await enterOfflineSession()
+    setNavigatorOnline(true)
+    vi.mocked(refreshSession).mockRejectedValue(new HttpError(401, 'Unauthorized'))
+
+    await expect(auth.reconnectOfflineSession()).resolves.toBe(false)
+
+    expect(auth.isAuthenticated).toBe(false)
+    expect(auth.isOfflineSession).toBe(false)
+    await vi.waitFor(async () => {
+      expect(await readOfflineUser(SERVER)).toBeNull()
+      expect(await readCachedActivitiesPage(scopeForUser(OWNER_ID), offlineParams())).toBeNull()
+    })
+  })
+
+  it('keeps an offline session retryable after a transport failure', async () => {
+    const auth = await enterOfflineSession()
+    setNavigatorOnline(true)
+    vi.mocked(refreshSession).mockRejectedValueOnce(new TypeError('Failed to fetch'))
+
+    await expect(auth.reconnectOfflineSession()).resolves.toBe(false)
+    expect(auth.isAuthenticated).toBe(true)
+    expect(auth.isOfflineSession).toBe(true)
+    expect(getAccessToken()).toBeNull()
+
+    vi.mocked(refreshSession).mockResolvedValueOnce(tokenResponse)
+    vi.mocked(fetchCurrentUser).mockRejectedValueOnce(new TypeError('Failed to fetch'))
+    await expect(auth.reconnectOfflineSession()).resolves.toBe(false)
+    expect(auth.isAuthenticated).toBe(true)
+    expect(auth.isOfflineSession).toBe(true)
+    expect(getAccessToken()).toBeNull()
+
+    vi.mocked(refreshSession).mockResolvedValueOnce(tokenResponse)
+    vi.mocked(fetchCurrentUser).mockResolvedValueOnce(authUser)
+    await expect(auth.reconnectOfflineSession()).resolves.toBe(true)
+    expect(auth.isOfflineSession).toBe(false)
+  })
+
+  it('reconnects automatically when the browser comes back online', async () => {
+    const pinia = createPinia()
+    setActivePinia(pinia)
+    setNavigatorOnline(false)
+    window.dispatchEvent(new Event('offline'))
+    await activateOfflineScope(SERVER, authUser)
+    const auth = useAuthStore()
+    await auth.restoreSession()
+    vi.mocked(refreshSession).mockResolvedValue(tokenResponse)
+    vi.mocked(fetchCurrentUser).mockResolvedValue(authUser)
+    const wrapper = mount(OfflineBanner, { global: { plugins: [pinia, i18n] } })
+    await nextTick()
+
+    setNavigatorOnline(true)
+    window.dispatchEvent(new Event('online'))
+    await flushPromises()
+    await vi.waitFor(() => expect(auth.isOfflineSession).toBe(false))
+
+    expect(auth.isAuthenticated).toBe(true)
+    wrapper.unmount()
   })
 
   it('clears local data and cache when logging out while offline', async () => {

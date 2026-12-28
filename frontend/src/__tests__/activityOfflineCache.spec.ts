@@ -228,6 +228,20 @@ describe('offline cache scoping', () => {
     expect(await readCachedActivitySummary(scope, activity.id)).toEqual(activity)
   })
 
+  it('caches the summaries of multisport legs with the parent detail', async () => {
+    const scope: OfflineScope = { server: SERVER, userId: OWNER_ID }
+    const parent = makeActivitySummary({ id: activityUuid(6), userId: OWNER_ID, name: 'Triathlon' })
+    const leg = makeActivitySummary({
+      id: activityUuid(7),
+      userId: OWNER_ID,
+      parentActivityId: parent.id,
+      name: 'Saved leg',
+    })
+    await cacheActivityDetail(scope, { ...detailFor(parent), legs: [leg] })
+
+    expect(await readCachedActivitySummary(scope, leg.id)).toEqual(leg)
+  })
+
   it('does not let a mini-map stream replace a larger cached detail stream', async () => {
     const scope: OfflineScope = { server: SERVER, userId: OWNER_ID }
     const activity = makeActivitySummary({ id: activityUuid(5), userId: OWNER_ID })

@@ -56,18 +56,16 @@ function loadRoutes(): void {
     selectedId.value = null
   }
   const token = loadToken
-  const pending: Record<string, GeoPoint[]> = {}
-  const total = loadableActivities.value.length
   for (const activity of loadableActivities.value) {
     const controller = new AbortController()
     controllers.push(controller)
     loadingCount.value += 1
-    void requestActivityRoutePoints(activity, props.currentUserId, controller.signal)
+    void requestActivityRoutePoints(activity, props.currentUserId, controller.signal, props.offline)
       .then((points) => {
-        if (token !== loadToken || points.length === 0) {
+        if (token !== loadToken || !points || points.length === 0) {
           return
         }
-        pending[activity.id] = points
+        routes.value = { ...routes.value, [activity.id]: points }
       })
       .catch(() => {
         // A failed route simply leaves that activity off the map.
@@ -78,9 +76,6 @@ function loadRoutes(): void {
         }
         loadingCount.value = Math.max(0, loadingCount.value - 1)
         attempted.value += 1
-        if (attempted.value >= total) {
-          routes.value = { ...pending }
-        }
       })
   }
 }

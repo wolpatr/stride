@@ -6,8 +6,8 @@ import { Route as RouteIcon } from '@lucide/vue'
 
 import type { ActivitySummary } from '@/features/activities/types'
 
-import { useOnline } from '@/composables/useOnline'
 import { useElementVisible } from '@/composables/useElementVisible'
+import { useOffline } from '@/features/auth/composables/useOffline'
 import { canViewField } from '@/features/activities/utils/privacy'
 import {
   MINI_MAP_ROOT_MARGIN,
@@ -24,7 +24,7 @@ const props = defineProps<{
 }>()
 
 const { t } = useI18n()
-const online = useOnline()
+const offline = useOffline()
 const root = ref<HTMLElement | null>(null)
 const thumbnailFailed = ref(false)
 
@@ -34,7 +34,7 @@ const thumbnailUrl = computed(() => {
   return url && canViewMap.value ? getBackendAssetUrl(url) : null
 })
 const showThumbnail = computed(() =>
-  Boolean(thumbnailUrl.value && online.value && !thumbnailFailed.value),
+  Boolean(thumbnailUrl.value && !offline.value && !thumbnailFailed.value),
 )
 const needsRoute = computed(() => canViewMap.value && !showThumbnail.value)
 
@@ -44,6 +44,7 @@ const { points, isLoading, hasAttempted } = useActivityMiniMapRoute(
   () => props.activity,
   () => props.currentUserId,
   routeEnabled,
+  offline,
 )
 
 const showBox = computed(

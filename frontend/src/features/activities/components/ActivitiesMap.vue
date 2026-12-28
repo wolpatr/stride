@@ -83,7 +83,7 @@ async function mountMap(): Promise<void> {
 onMounted(() => {
   void mountMap()
 })
-watch(ready, () => void mountMap())
+watch(ready, () => void mountMap(), { flush: 'post' })
 watch(
   () => props.offline,
   (offline) => {
@@ -93,6 +93,7 @@ watch(
       void mountMap()
     }
   },
+  { flush: 'post' },
 )
 watch(
   () => [props.markers, props.track] as const,

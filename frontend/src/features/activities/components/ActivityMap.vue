@@ -286,7 +286,7 @@ onMounted(() => {
   document.addEventListener('fullscreenchange', onFullscreenChange)
   void mountMap()
 })
-watch(ready, () => void mountMap())
+watch(ready, () => void mountMap(), { flush: 'post' })
 watch(
   () => props.offline,
   (offline) => {
@@ -296,6 +296,7 @@ watch(
       void mountMap()
     }
   },
+  { flush: 'post' },
 )
 watch(
   () => props.points,
@@ -308,6 +309,7 @@ watch(
       instance.update(mapOptions())
     }
   },
+  { flush: 'post' },
 )
 watch(
   () => props.route,

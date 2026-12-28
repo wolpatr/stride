@@ -105,18 +105,20 @@ function pointsFromStreams(
 /**
  * Loads a compact route for one activity: the cached stream when present, otherwise
  * a bounded stream fetch (`maxPoints` 120) that is cached for offline use. Hidden
- * maps yield no points.
+ * maps yield no points; an offline load without a cached stream yields `null`.
  *
  * @param activity - The activity summary (for privacy flags and type).
  * @param viewerId - The viewer's user id, or `null`.
  * @param signal - Optional abort signal.
- * @returns The route points, simplified to the mini-map point cap.
+ * @param offline - Whether network requests must not be attempted.
+ * @returns The route points, simplified to the mini-map point cap, or `null` when skipped offline.
  */
 export async function loadActivityRoutePoints(
   activity: ActivitySummary,
   viewerId: string | null,
   signal?: AbortSignal,
-): Promise<GeoPoint[]> {
+  offline: boolean = !isOnlineNow(),
+): Promise<GeoPoint[] | null> {
   if (!canViewField(activity, 'hideMap', viewerId)) {
     return []
   }
@@ -127,8 +129,8 @@ export async function loadActivityRoutePoints(
       return pointsFromStreams(cached, activity, viewerId)
     }
   }
-  if (!isOnlineNow()) {
-    return []
+  if (offline || !isOnlineNow()) {
+    return null
   }
   const streams = await loadActivityStreamsWithOfflineCache(activity.id, {
     authenticated: viewerId !== null,
@@ -149,29 +151,37 @@ export async function loadActivityRoutePoints(
  * @param activity - The activity to load.
  * @param viewerId - The viewer's user id, or `null`.
  * @param signal - Optional abort signal.
- * @returns The route points.
+ * @param offline - Whether network requests must not be attempted.
+ * @returns The route points, or `null` when skipped offline.
  */
 export function requestActivityRoutePoints(
   activity: ActivitySummary,
   viewerId: string | null,
   signal?: AbortSignal,
-): Promise<GeoPoint[]> {
-  return enqueueMiniMapTask(() => loadActivityRoutePoints(activity, viewerId, signal), signal)
+  offline: boolean = !isOnlineNow(),
+): Promise<GeoPoint[] | null> {
+  return enqueueMiniMapTask(
+    () => loadActivityRoutePoints(activity, viewerId, signal, offline),
+    signal,
+  )
 }
 
 /**
  * Lazy mini-map route state for one activity card. Nothing is requested until the
  * card is visible (`enabled`), and leaving the viewport aborts the pending load.
+ * Returning online retries a route that could not be loaded offline or failed.
  *
  * @param activity - Reactive activity summary.
  * @param viewerId - Reactive viewer id, or `null`.
  * @param enabled - Reactive gate combining visibility and "needs a client route".
+ * @param offline - Reactive offline gate including offline sessions.
  * @returns Route points plus loading/attempted state.
  */
 export function useActivityMiniMapRoute(
   activity: () => ActivitySummary,
   viewerId: () => string | null,
   enabled: Ref<boolean>,
+  offline: Ref<boolean>,
 ) {
   const points = shallowRef<GeoPoint[]>([])
   const isLoading = ref(false)
@@ -198,19 +208,29 @@ export function useActivityMiniMapRoute(
     controller = new AbortController()
     isLoading.value = true
     try {
-      const next = await requestActivityRoutePoints(target, viewerId(), controller.signal)
+      const next = await requestActivityRoutePoints(
+        target,
+        viewerId(),
+        controller.signal,
+        offline.value,
+      )
       if (currentId !== requestId) {
         return
       }
-      points.value = next
-      hasAttempted.value = true
+      if (next === null) {
+        points.value = []
+        hasAttempted.value = false
+      } else {
+        points.value = next
+        hasAttempted.value = true
+      }
     } catch (error) {
       if (error instanceof DOMException && error.name === 'AbortError') {
         return
       }
       if (currentId === requestId) {
         points.value = []
-        hasAttempted.value = true
+        hasAttempted.value = false
       }
     } finally {
       if (currentId === requestId) {
@@ -245,6 +265,17 @@ export function useActivityMiniMapRoute(
       }
     },
   )
+
+  watch(offline, (isOffline, wasOffline) => {
+    if (isOffline || !wasOffline || points.value.length > 0) {
+      return
+    }
+    abort()
+    hasAttempted.value = false
+    if (enabled.value) {
+      void load()
+    }
+  })
 
   onScopeDispose(abort)
 

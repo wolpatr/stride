@@ -28,8 +28,7 @@ import { Label } from '@/components/ui/label'
 import { ListPanel } from '@/components/ui/list-panel'
 import { Select } from '@/components/ui/select'
 import { Skeleton } from '@/components/ui/skeleton'
-import { useOnline } from '@/composables/useOnline'
-import { useAuthStore } from '@/features/auth/stores/auth'
+import { useOffline } from '@/features/auth/composables/useOffline'
 import { useCurrentUser } from '@/features/auth/composables/useCurrentUser'
 import { useRecordsPerPage } from '@/features/config/composables/useRecordsPerPage'
 import { useListPagination } from '@/composables/useListPagination'
@@ -61,12 +60,10 @@ const ActivitiesMapView = defineAsyncComponent(
 const { t, locale } = useI18n()
 const { data: currentUser } = useCurrentUser()
 const route = useRoute()
-const online = useOnline()
-const auth = useAuthStore()
+const isOffline = useOffline()
 
 const units = computed(() => currentUser.value?.units ?? 'metric')
 const userId = computed(() => currentUser.value?.id ?? null)
-const isOffline = computed(() => !online.value || auth.isOfflineSession === true)
 
 type ActivitiesViewMode = 'list' | 'map'
 

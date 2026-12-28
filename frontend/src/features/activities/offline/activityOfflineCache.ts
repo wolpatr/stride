@@ -28,10 +28,13 @@ import {
 const DB_NAME = 'stride-offline'
 
 /** IndexedDB schema version. */
-const DB_VERSION = 1
+const DB_VERSION = 2
 
-/** Store holding cached activity records, keyed by their scoped key. */
+/** Store holding cached activity payloads, keyed by their scoped key. */
 const ENTRIES_STORE = 'entries'
+
+/** Store holding lightweight metadata for cached entries, keyed by the entry key. */
+const ENTRY_META_STORE = 'entry-meta'
 
 /** Store holding the active server/user metadata. */
 const META_STORE = 'meta'
@@ -40,14 +43,21 @@ type CacheKind = 'page' | 'summary' | 'detail' | 'streams' | 'laps' | 'types'
 
 interface CacheEntry {
   key: string
+  data: unknown
+}
+
+interface StoredEntryMeta extends CacheEntryMeta {
+  key: string
   scopeKey: string
   server: string
   userId: string
   kind: CacheKind
   activityId: string | null
-  data: unknown
-  updatedAt: number
-  size: number
+}
+
+interface CacheEntryWrite {
+  entry: CacheEntry
+  meta: StoredEntryMeta
 }
 
 interface ServerMeta {
@@ -121,6 +131,39 @@ export function activitiesPageCacheKey(
   })
 }
 
+/** Moves the metadata of version-1 entries into the dedicated metadata store. */
+function migrateLegacyEntries(entries: IDBObjectStore, metaStore: IDBObjectStore): void {
+  const cursorRequest = entries.openCursor()
+  cursorRequest.onsuccess = () => {
+    const cursor = cursorRequest.result
+    if (!cursor) {
+      return
+    }
+    const value = cursor.value as Partial<StoredEntryMeta>
+    if (
+      typeof value.key === 'string' &&
+      typeof value.scopeKey === 'string' &&
+      typeof value.server === 'string' &&
+      typeof value.userId === 'string' &&
+      typeof value.kind === 'string' &&
+      typeof value.updatedAt === 'number' &&
+      typeof value.size === 'number'
+    ) {
+      metaStore.put({
+        key: value.key,
+        scopeKey: value.scopeKey,
+        server: value.server,
+        userId: value.userId,
+        kind: value.kind,
+        activityId: typeof value.activityId === 'string' ? value.activityId : null,
+        updatedAt: value.updatedAt,
+        size: value.size,
+      })
+    }
+    cursor.continue()
+  }
+}
+
 /** Opens (and caches) the IndexedDB connection, or resolves `null` when unavailable. */
 function openDatabase(): Promise<IDBDatabase | null> {
   if (typeof indexedDB === 'undefined') {
@@ -134,11 +177,18 @@ function openDatabase(): Promise<IDBDatabase | null> {
       resolve(null)
       return
     }
-    request.onupgradeneeded = () => {
+    request.onupgradeneeded = (event) => {
       const database = request.result
+      const transaction = request.transaction
       if (!database.objectStoreNames.contains(ENTRIES_STORE)) {
-        const store = database.createObjectStore(ENTRIES_STORE, { keyPath: 'key' })
+        database.createObjectStore(ENTRIES_STORE, { keyPath: 'key' })
+      }
+      if (!database.objectStoreNames.contains(ENTRY_META_STORE)) {
+        const store = database.createObjectStore(ENTRY_META_STORE, { keyPath: 'key' })
         store.createIndex('scopeKey', 'scopeKey', { unique: false })
+        if (transaction && event.oldVersion > 0) {
+          migrateLegacyEntries(transaction.objectStore(ENTRIES_STORE), store)
+        }
       }
       if (!database.objectStoreNames.contains(META_STORE)) {
         database.createObjectStore(META_STORE, { keyPath: 'key' })
@@ -185,22 +235,23 @@ async function readEntryRaw(key: string): Promise<CacheEntry | null> {
   }
 }
 
-async function readAllEntriesRaw(): Promise<CacheEntry[]> {
+async function readScopeMetadataRaw(scopeKey: string): Promise<StoredEntryMeta[]> {
   try {
     const database = await openDatabase()
     if (!database) {
       return []
     }
-    const transaction = database.transaction(ENTRIES_STORE, 'readonly')
-    const request = transaction.objectStore(ENTRIES_STORE).getAll() as IDBRequest<CacheEntry[]>
+    const transaction = database.transaction(ENTRY_META_STORE, 'readonly')
+    const index = transaction.objectStore(ENTRY_META_STORE).index('scopeKey')
+    const request = index.getAll(IDBKeyRange.only(scopeKey)) as IDBRequest<StoredEntryMeta[]>
     return await requestResult(request)
   } catch {
     return []
   }
 }
 
-async function writeEntriesRaw(entries: CacheEntry[]): Promise<void> {
-  if (entries.length === 0) {
+async function writeEntriesRaw(writes: CacheEntryWrite[]): Promise<void> {
+  if (writes.length === 0) {
     return
   }
   try {
@@ -208,10 +259,12 @@ async function writeEntriesRaw(entries: CacheEntry[]): Promise<void> {
     if (!database) {
       return
     }
-    const transaction = database.transaction(ENTRIES_STORE, 'readwrite')
-    const store = transaction.objectStore(ENTRIES_STORE)
-    for (const entry of entries) {
-      store.put(entry)
+    const transaction = database.transaction([ENTRIES_STORE, ENTRY_META_STORE], 'readwrite')
+    const entriesStore = transaction.objectStore(ENTRIES_STORE)
+    const metaStore = transaction.objectStore(ENTRY_META_STORE)
+    for (const { entry, meta } of writes) {
+      entriesStore.put(entry)
+      metaStore.put(meta)
     }
     await transactionDone(transaction)
   } catch {
@@ -228,10 +281,12 @@ async function deleteEntriesRaw(keys: readonly string[]): Promise<void> {
     if (!database) {
       return
     }
-    const transaction = database.transaction(ENTRIES_STORE, 'readwrite')
-    const store = transaction.objectStore(ENTRIES_STORE)
+    const transaction = database.transaction([ENTRIES_STORE, ENTRY_META_STORE], 'readwrite')
+    const entriesStore = transaction.objectStore(ENTRIES_STORE)
+    const metaStore = transaction.objectStore(ENTRY_META_STORE)
     for (const key of keys) {
-      store.delete(key)
+      entriesStore.delete(key)
+      metaStore.delete(key)
     }
     await transactionDone(transaction)
   } catch {
@@ -245,8 +300,9 @@ async function clearEntriesRaw(): Promise<void> {
     if (!database) {
       return
     }
-    const transaction = database.transaction(ENTRIES_STORE, 'readwrite')
+    const transaction = database.transaction([ENTRIES_STORE, ENTRY_META_STORE], 'readwrite')
     transaction.objectStore(ENTRIES_STORE).clear()
+    transaction.objectStore(ENTRY_META_STORE).clear()
     await transactionDone(transaction)
   } catch {
     // Best-effort cleanup.
@@ -307,21 +363,25 @@ async function putCacheEntries(scope: OfflineScope, items: NewCacheEntry[]): Pro
     return
   }
   const now = Date.now()
-  const entries: CacheEntry[] = items.map((item) => ({
-    key: entryKey(scope, item.kind, item.suffix),
-    scopeKey: scopeCacheKey(scope),
-    server: scope.server,
-    userId: scope.userId,
-    kind: item.kind,
-    activityId: item.activityId,
-    data: item.data,
-    updatedAt: now,
-    size: estimateCacheBytes(item.data),
-  }))
-  await writeEntriesRaw(entries)
-  const scopeEntries = (await readAllEntriesRaw()).filter(
-    (entry) => entry.scopeKey === scopeCacheKey(scope),
-  )
+  const scopeKey = scopeCacheKey(scope)
+  const writes: CacheEntryWrite[] = items.map((item) => {
+    const key = entryKey(scope, item.kind, item.suffix)
+    return {
+      entry: { key, data: item.data },
+      meta: {
+        key,
+        scopeKey,
+        server: scope.server,
+        userId: scope.userId,
+        kind: item.kind,
+        activityId: item.activityId,
+        updatedAt: now,
+        size: estimateCacheBytes(item.data),
+      },
+    }
+  })
+  await writeEntriesRaw(writes)
+  const scopeEntries = await readScopeMetadataRaw(scopeKey)
   const keysToDelete = planCacheEviction(
     scopeEntries.map<CacheEntryMeta>((entry) => ({
       key: entry.key,
@@ -329,7 +389,7 @@ async function putCacheEntries(scope: OfflineScope, items: NewCacheEntry[]): Pro
       size: entry.size,
     })),
     now,
-    entries[entries.length - 1]?.key,
+    writes[writes.length - 1]?.meta.key,
   )
   await deleteEntriesRaw(keysToDelete)
 }
@@ -431,6 +491,14 @@ export async function cacheActivityDetail(
       data: sanitized.laps,
     })
   }
+  for (const leg of sanitized.legs ?? []) {
+    items.push({
+      kind: 'summary',
+      suffix: leg.id,
+      activityId: leg.id,
+      data: leg,
+    })
+  }
   await putCacheEntries(scope, items)
 }
 
@@ -471,12 +539,12 @@ export async function readCachedActivitySummary(
   if (entry) {
     return entry.data as ActivitySummary
   }
-  const entries = await readAllEntriesRaw()
-  for (const candidate of entries) {
-    if (candidate.scopeKey !== scopeCacheKey(scope) || candidate.kind !== 'page') {
-      continue
-    }
-    const page = candidate.data as Partial<ActivitiesPage> | null
+  const pages = (await readScopeMetadataRaw(scopeCacheKey(scope))).filter(
+    (meta) => meta.kind === 'page',
+  )
+  for (const meta of pages) {
+    const pageEntry = await readEntryRaw(meta.key)
+    const page = pageEntry?.data as Partial<ActivitiesPage> | null | undefined
     const match = page?.records?.find((record) => record.id === activityId)
     if (match) {
       return match

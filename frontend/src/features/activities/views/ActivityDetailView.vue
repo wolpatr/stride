@@ -18,10 +18,9 @@ import { Card } from '@/components/ui/card'
 import { ErrorState } from '@/components/ui/error-state'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { useOnline } from '@/composables/useOnline'
 import { useUnitFormat } from '@/composables/useUnitFormat'
+import { useOffline } from '@/features/auth/composables/useOffline'
 import { useCurrentUser } from '@/features/auth/composables/useCurrentUser'
-import { useAuthStore } from '@/features/auth/stores/auth'
 import ActivityDetailHeader from '@/features/activities/components/ActivityDetailHeader.vue'
 import ActivityGallery from '@/features/activities/components/ActivityGallery.vue'
 import ActivityGearCard from '@/features/activities/components/ActivityGearCard.vue'
@@ -83,9 +82,7 @@ const route = useRoute()
 const { t } = useI18n()
 const { unitLabel } = useUnitFormat()
 const { data: currentUser } = useCurrentUser()
-const online = useOnline()
-const auth = useAuthStore()
-const isOffline = computed(() => !online.value || auth.isOfflineSession === true)
+const isOffline = useOffline()
 const units = useDisplayUnits()
 
 const activityId = computed(() => {

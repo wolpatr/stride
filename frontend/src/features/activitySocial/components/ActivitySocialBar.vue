@@ -8,6 +8,7 @@ import type { ActivityOwner, ActivitySummary } from '@/features/activities/types
 import { Button } from '@/components/ui/button'
 import UserAvatar from '@/components/UserAvatar.vue'
 import { useToasts } from '@/composables/useToasts'
+import { useOffline } from '@/features/auth/composables/useOffline'
 import { isActivityOwner } from '@/features/activities/utils/privacy'
 import ActivitySocialDialog, {
   type SocialTab,
@@ -44,7 +45,9 @@ const MAX_FACES = 3
 
 const { t } = useI18n()
 const toasts = useToasts()
+const offline = useOffline()
 const toggleLike = useToggleLikeMutation()
+const isReadonly = computed(() => props.readonly || offline.value)
 
 const social = computed(() => props.activity.social)
 const canLike = computed(() => !isActivityOwner(props.activity, props.currentUserId))
@@ -84,7 +87,7 @@ function onToggleLike(): void {
     data-testid="activity-social-bar"
     class="flex flex-wrap items-center gap-x-4 gap-y-0 border-t border-border pt-1"
   >
-    <template v-if="readonly">
+    <template v-if="isReadonly">
       <span
         v-if="social.likeCount > 0"
         class="inline-flex min-h-11 items-center gap-1.5 text-caption"

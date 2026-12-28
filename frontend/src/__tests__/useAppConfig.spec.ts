@@ -23,6 +23,7 @@ vi.mock('@/composables/useTelemetry', () => ({
 describe('loadAppConfig configuration-error detection', () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    localStorage.clear()
     queryClient.clear()
   })
 
@@ -74,6 +75,7 @@ describe('loadAppConfig settings cache', () => {
 
   beforeEach(() => {
     vi.clearAllMocks()
+    localStorage.clear()
     queryClient.clear()
   })
 
@@ -103,5 +105,17 @@ describe('loadAppConfig settings cache', () => {
 
     expect(queryClient.getQueryData(queryKeys.public.serverSettings())).toBeUndefined()
     expect(useAppConfig().config.value).toBe(before)
+  })
+
+  it('falls back to cached settings when the server is unreachable while the browser reports online', async () => {
+    vi.mocked(fetchPublicServerSettings).mockResolvedValueOnce(settings)
+    await loadAppConfig()
+    vi.mocked(fetchPublicServerSettings).mockRejectedValueOnce(new TypeError('Failed to fetch'))
+
+    await loadAppConfig()
+
+    expect(useAppConfig().configError.value).toBe(false)
+    expect(useAppConfig().config.value.features.signUp).toBe(settings.signup_enabled)
+    expect(queryClient.getQueryData(queryKeys.public.serverSettings())).toEqual(settings)
   })
 })
