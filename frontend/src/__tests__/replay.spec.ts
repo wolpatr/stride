@@ -621,7 +621,8 @@ describe('ActivityReplay controls', () => {
       wrapper.find(`button[aria-label="${i18n.global.t('activities.replay.play')}"]`).exists(),
     ).toBe(true)
     expect(frames.size).toBe(0)
-    const lastRoute = vi.mocked(driver.setRoute).mock.calls.at(-1)?.[0]
+    const routeCalls = vi.mocked(driver.setRoute).mock.calls
+    const lastRoute = routeCalls[routeCalls.length - 1]?.[0]
     expect(lastRoute?.travelled[0]?.[1]?.lat).toBeCloseTo(0.0016, 6)
   })
 
@@ -718,7 +719,8 @@ describe('ActivityReplay controls', () => {
       .find(`button[aria-label="${i18n.global.t('activities.replay.pause')}"]`)
       .trigger('click')
 
-    const lastRoute = vi.mocked(driver.setRoute).mock.calls.at(-1)?.[0]
+    const routeCalls = vi.mocked(driver.setRoute).mock.calls
+    const lastRoute = routeCalls[routeCalls.length - 1]?.[0]
     expect(lastRoute?.travelled[0]?.[1]?.lat).toBeCloseTo(0.0016, 6)
     expect(lastRoute?.remaining[0]?.[0]?.lat).toBeCloseTo(0.0016, 6)
   })

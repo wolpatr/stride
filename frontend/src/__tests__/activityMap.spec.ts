@@ -233,8 +233,10 @@ describe('ActivityMap', () => {
     })
     await flushPromises()
     const driver = {
-      setPosition: (point: Parameters<typeof mapWrapper.vm.setReplayPosition>[0], options?: Parameters<typeof mapWrapper.vm.setReplayPosition>[1]) =>
-        mapWrapper.vm.setReplayPosition(point, options),
+      setPosition: (
+        point: Parameters<typeof mapWrapper.vm.setReplayPosition>[0],
+        options?: Parameters<typeof mapWrapper.vm.setReplayPosition>[1],
+      ) => mapWrapper.vm.setReplayPosition(point, options),
       setRoute: (replayRoute: Parameters<typeof mapWrapper.vm.setReplayRoute>[0]) =>
         mapWrapper.vm.setReplayRoute(replayRoute),
       recenter: () => mapWrapper.vm.recenter(),

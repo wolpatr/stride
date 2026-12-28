@@ -9,10 +9,7 @@ const state = vi.hoisted(() => ({
     handlers: Map<string, Array<(event: unknown) => void>>
     images: Set<string>
     markers: HTMLElement[]
-    sources: Map<
-      string,
-      { data: unknown; setDataCalls: number; setData: (data: unknown) => void }
-    >
+    sources: Map<string, { data: unknown; setDataCalls: number; setData: (data: unknown) => void }>
     layers: Map<string, { id: string; layout?: Record<string, unknown> }>
     layoutCalls: Array<{ id: string; name: string; value: unknown }>
     sourceAdds: string[]
@@ -462,9 +459,8 @@ describe('MapLibre map provider', () => {
     instance.setReplayPosition?.({ lat: 38.72, lng: -9.14 })
 
     const replayAdds = () =>
-      state.markerAdds.filter((element) =>
-        element.classList.contains('stride-map-replay-marker'),
-      ).length
+      state.markerAdds.filter((element) => element.classList.contains('stride-map-replay-marker'))
+        .length
     expect(replayAdds()).toBe(1)
     const marker = map.markers.find((element) =>
       element.classList.contains('stride-map-replay-marker'),
