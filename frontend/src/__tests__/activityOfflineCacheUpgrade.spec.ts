@@ -65,6 +65,7 @@ describe('offline cache database upgrades', () => {
         request.onerror = () => reject(request.error)
         request.onblocked = () => reject(new Error('open upgrade blocked'))
       })
+      expect(upgraded.version).toBe(3)
       upgraded.close()
     } finally {
       await deleteDatabase()

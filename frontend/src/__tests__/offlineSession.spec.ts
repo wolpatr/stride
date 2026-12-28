@@ -296,7 +296,7 @@ describe('offline session and cache lifecycle', () => {
   it('refetches active queries after reconnecting an offline session', async () => {
     const auth = await enterOfflineSession()
     setNavigatorOnline(true)
-    const queryFn = vi.fn(async () => 'value')
+    const queryFn = vi.fn<() => Promise<string>>(async () => 'value')
     const observer = new QueryObserver(queryClient, {
       queryKey: ['reconnect-refetch'],
       queryFn,
