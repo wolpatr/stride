@@ -114,22 +114,28 @@ final class WorkoutRouteRecorder {
         }
     }
 
-    /// Adds the usable fixes of a running [recording] to the track.
+    /// Adds the usable fixes taken while [recording] ran to the track, each
+    /// in the segment active at its timestamp.
     func record(_ locations: [CLLocation], for recording: WatchRecording) {
-        let accepted = locations.filter { location in
-            Self.isUsable(location) && location.timestamp >= recording.startedAt
+        let accepted = locations.compactMap { location -> (location: CLLocation, segmentIndex: Int)? in
+            guard Self.isUsable(location),
+                  let segmentIndex = recording.segmentIndex(at: location.timestamp)
+            else {
+                return nil
+            }
+            return (location: location, segmentIndex: segmentIndex)
         }
         guard !accepted.isEmpty else { return }
-        let newPoints = accepted.map { location in
+        let newPoints = accepted.map { accepted in
             Self.point(
-                from: location,
-                segmentIndex: recording.segmentIndex,
-                heartRateBpm: freshHeartRate(at: location.timestamp)
+                from: accepted.location,
+                segmentIndex: accepted.segmentIndex,
+                heartRateBpm: freshHeartRate(at: accepted.location.timestamp)
             )
         }
         points.append(contentsOf: newPoints)
         unsavedPoints.append(contentsOf: newPoints)
-        insertIntoRoute(accepted)
+        insertIntoRoute(accepted.map(\.location))
         if unsavedPoints.count >= Self.pointFlushThreshold {
             flush()
         }

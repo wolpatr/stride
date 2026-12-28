@@ -16,6 +16,10 @@ extension WorkoutManager {
         if phase == .running {
             speed.add(locations)
             route.record(outcome.fixesToRecord, for: recording)
+        } else if awaitingAutomaticTransition {
+            resumeFixes.append(contentsOf: locations)
+        } else {
+            route.record(locations, for: recording)
         }
         guard !awaitingAutomaticTransition else { return }
         if case .autoResume = outcome.transition {

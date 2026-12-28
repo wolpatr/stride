@@ -151,6 +151,61 @@ class WorkoutRecorderTest {
         }
 
     @Test
+    fun lateAndResumeLocationsKeepTheirSegments() =
+        runTest {
+            val platform = FakePlatform { BASE_TIME + testScheduler.currentTime }
+            val recorder = recorder(this, platform)
+            recorder.start(WatchActivityType.RUN)
+            runCurrent()
+            gateway.registered!!.onUpdate(
+                ExerciseSnapshot(
+                    GatewayExerciseState.ACTIVE,
+                    locations = fixes(1),
+                    heartRates = listOf(HeartRateSample(120, BASE_TIME + 1_000)),
+                ),
+            )
+            advanceTimeBy(5_000)
+            gateway.registered!!.onUpdate(
+                ExerciseSnapshot(
+                    GatewayExerciseState.PAUSED,
+                    locations = fixes(4),
+                    heartRates = listOf(HeartRateSample(125, BASE_TIME + 5_000)),
+                ),
+            )
+            advanceTimeBy(5_000)
+            gateway.registered!!.onUpdate(
+                ExerciseSnapshot(
+                    GatewayExerciseState.ACTIVE,
+                    locations = fixes(2, 7, 10),
+                    heartRates =
+                        listOf(
+                            HeartRateSample(130, BASE_TIME + 7_000),
+                            HeartRateSample(135, BASE_TIME + 10_000),
+                        ),
+                ),
+            )
+            advanceTimeBy(1_000)
+            gateway.registered!!.onUpdate(
+                ExerciseSnapshot(GatewayExerciseState.ACTIVE, locations = fixes(3, 11)),
+            )
+            runCurrent()
+
+            val saved = store.load()!!
+            assertEquals(
+                listOf(
+                    (BASE_TIME + 1_000) to 0,
+                    (BASE_TIME + 4_000) to 0,
+                    (BASE_TIME + 2_000) to 0,
+                    (BASE_TIME + 10_000) to 1,
+                    (BASE_TIME + 3_000) to 0,
+                    (BASE_TIME + 11_000) to 1,
+                ),
+                saved.points.map { it.timestampMillis to it.segmentIndex },
+            )
+            assertEquals(listOf(120, 135), saved.heartRate.map { it.bpm })
+        }
+
+    @Test
     fun endFinishesAndQueuesTheHandoff() =
         runTest {
             val platform = FakePlatform { BASE_TIME + testScheduler.currentTime }

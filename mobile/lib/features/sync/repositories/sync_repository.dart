@@ -30,7 +30,7 @@ class SyncRepository {
   final Future<ConnectionProfile?> Function() _activeConnectionProfile;
   final DateTime Function() _now;
 
-  final Map<String, Future<void>> _inFlight = {};
+  final Map<String, _InFlightSync> _inFlight = {};
   final SerialTaskQueue _queue = SerialTaskQueue();
   int _epoch = 0;
 
@@ -44,15 +44,19 @@ class SyncRepository {
     if (profile == null) {
       return;
     }
-    final existing = _inFlight[profile.id];
-    if (existing != null) {
-      return existing;
-    }
     final epoch = _epoch;
+    final existing = _inFlight[profile.id];
+    if (existing != null && existing.epoch == epoch) {
+      return existing.future;
+    }
+    late final _InFlightSync entry;
     final future = _syncProfile(profile, epoch).whenComplete(() {
-      unawaited(_inFlight.remove(profile.id));
+      if (identical(_inFlight[profile.id], entry)) {
+        _inFlight.remove(profile.id);
+      }
     });
-    _inFlight[profile.id] = future;
+    entry = _InFlightSync(epoch: epoch, future: future);
+    _inFlight[profile.id] = entry;
     return future;
   }
 
@@ -145,7 +149,15 @@ class SyncRepository {
   Future<void> clearAll() {
     return _queue.run(() async {
       _epoch++;
+      _inFlight.clear();
       await _store.clearAll();
     });
   }
+}
+
+class _InFlightSync {
+  const _InFlightSync({required this.epoch, required this.future});
+
+  final int epoch;
+  final Future<void> future;
 }

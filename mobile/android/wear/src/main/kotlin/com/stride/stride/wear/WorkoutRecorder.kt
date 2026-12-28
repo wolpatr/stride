@@ -221,10 +221,19 @@ class WorkoutRecorder(
     /** Applies a Health Services update; runs on the main thread, writes go through the session's writer. */
     private fun handle(snapshot: ExerciseSnapshot) {
         val current = session.recording ?: return
+        val now = platform.nowMillis()
+        val pausing = snapshot.state == GatewayExerciseState.PAUSED || snapshot.state == GatewayExerciseState.AUTO_PAUSED
+        val recording =
+            when {
+                pausing && !current.isPaused ->
+                    current.paused(now, automatically = snapshot.state == GatewayExerciseState.AUTO_PAUSED)
+                snapshot.state == GatewayExerciseState.ACTIVE && current.isPaused -> current.resumed(now)
+                else -> current
+            }
 
         var flushNeeded = false
         for (sample in snapshot.heartRates) {
-            if (session.track.noteHeartRate(sample.bpm, sample.atMillis, current)) flushNeeded = true
+            if (session.track.noteHeartRate(sample.bpm, sample.atMillis, recording)) flushNeeded = true
         }
         snapshot.heartRates.lastOrNull()?.let { newest ->
             mutableState.update { it.copy(heartRateBpm = newest.bpm) }
@@ -241,23 +250,19 @@ class WorkoutRecorder(
         }
         snapshot.activeDurationMillis?.let { session.noteActiveDuration(it, snapshot.activeDurationAtMillis) }
 
-        val now = platform.nowMillis()
-        if (!current.isPaused) {
-            if (session.track.add(snapshot.locations, current)) flushNeeded = true
-        }
+        if (session.track.add(snapshot.locations, recording)) flushNeeded = true
         if (!current.isPaused && snapshot.state == GatewayExerciseState.ACTIVE) {
             session.trackSplits(now)?.let { showCard(WorkoutCard.Split(it)) }
         }
         if (flushNeeded) session.flushPoints()
 
-        val pausing = snapshot.state == GatewayExerciseState.PAUSED || snapshot.state == GatewayExerciseState.AUTO_PAUSED
         when {
             snapshot.state == GatewayExerciseState.ENDED -> scope.launch { finisher.finish() }
             pausing && !current.isPaused -> {
                 val automatically = snapshot.state == GatewayExerciseState.AUTO_PAUSED
                 resumeRequested = false
                 session.flushPoints()
-                session.setRecording(current.paused(now, automatically))
+                session.setRecording(recording)
                 mutableState.update { it.copy(phase = WorkoutPhase.Active(paused = true)) }
                 session.updateServiceStatus()
                 if (automatically) platform.vibrateAutoPause()
@@ -265,7 +270,7 @@ class WorkoutRecorder(
             snapshot.state == GatewayExerciseState.ACTIVE && current.isPaused -> {
                 val automatically = current.pausedAutomatically && !resumeRequested
                 resumeRequested = false
-                session.setRecording(current.resumed(now))
+                session.setRecording(recording)
                 mutableState.update { it.copy(phase = WorkoutPhase.Active(paused = false)) }
                 session.updateServiceStatus()
                 if (automatically) platform.vibrateStart()

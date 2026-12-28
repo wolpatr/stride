@@ -91,6 +91,13 @@ data class WatchRecording(
         return pauses.none { atMillis >= it.startMillis && atMillis < it.endMillis }
     }
 
+    /** The segment index at [atMillis], or null when the clock was not running then. */
+    fun segmentIndexAt(atMillis: Long): Int? {
+        if (!isRunningAt(atMillis)) return null
+        val base = maxOf(0, segmentIndex - pauses.size)
+        return base + pauses.count { atMillis >= it.endMillis }
+    }
+
     /** Stops the clock at [atMillis]; [automatically] says auto-pause made the pause. */
     fun paused(
         atMillis: Long,

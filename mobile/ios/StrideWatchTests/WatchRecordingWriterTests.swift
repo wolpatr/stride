@@ -221,6 +221,29 @@ final class WorkoutRouteRecorderHeartRateTests: XCTestCase {
         XCTAssertEqual(recorder.points.map { $0.heartRateBpm }, [125])
     }
 
+    func testRecordsOnlyRunningFixesInTheirOwnSegment() {
+        recording.pause(at: start.addingTimeInterval(10))
+        recording.resume(at: start.addingTimeInterval(20))
+        recorder.record([
+            fix(5),
+            fix(15),
+            fix(25),
+        ], for: recording)
+
+        XCTAssertEqual(recorder.points.map(\.timestamp), [start.addingTimeInterval(5), start.addingTimeInterval(25)])
+        XCTAssertEqual(recorder.points.map(\.segmentIndex), [0, 1])
+    }
+
+    private func fix(_ second: TimeInterval) -> CLLocation {
+        return CLLocation(
+            coordinate: CLLocationCoordinate2D(latitude: 41, longitude: -8.6),
+            altitude: 0,
+            horizontalAccuracy: 5,
+            verticalAccuracy: -1,
+            timestamp: start.addingTimeInterval(second)
+        )
+    }
+
     func testIgnoresNonPositiveReadingsAndARepeatedSample() {
         note(0, at: 1)
         note(-5, at: 2)

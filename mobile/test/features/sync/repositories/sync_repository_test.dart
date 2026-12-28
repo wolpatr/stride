@@ -301,6 +301,131 @@ void main() {
     },
   );
 
+  test(
+    'a sync started after deleting local data starts a fresh walk',
+    () async {
+      final dir = await Directory.systemTemp.createTemp('stride_sync_');
+      addTearDown(() => dir.deleteSync(recursive: true));
+      final dbPath = '${dir.path}/sync.db';
+      final session = await seedSession();
+      final store = SqfliteSyncStore(
+        databaseFactory: databaseFactoryFfi,
+        databasePath: dbPath,
+      );
+      final requests = <Uri>[];
+      final firstResponse = Completer<http.Response>();
+      final secondResponse = Completer<http.Response>();
+      final secondStarted = Completer<void>();
+      var calls = 0;
+      addTearDown(() {
+        if (!firstResponse.isCompleted) {
+          firstResponse.complete(http.Response('{}', 500));
+        }
+        if (!secondResponse.isCompleted) {
+          secondResponse.complete(http.Response('{}', 500));
+        }
+      });
+      final sessionStore = AuthSessionStore(storage: session.storage);
+      final apiClient = ApiClient(
+        storage: session.storage,
+        sessionStore: sessionStore,
+        authService: AuthService(
+          storage: session.storage,
+          sessionStore: sessionStore,
+        ),
+        baseClient: BaseHttpClient(
+          httpClient: MockClient((request) {
+            requests.add(request.url);
+            calls++;
+            if (calls == 1) {
+              return firstResponse.future;
+            }
+            if (calls == 2) {
+              secondStarted.complete();
+              return secondResponse.future;
+            }
+            return Future.value(http.Response('{}', 500));
+          }),
+        ),
+        config: const AppConfig(),
+      );
+      final repository = SyncRepository(
+        service: SyncService(
+          apiClient: apiClient,
+          endpoints: const ApiEndpoints(),
+        ),
+        store: store,
+        activeConnectionProfile: sessionStore.getConnectionProfile,
+      );
+
+      final first = repository.syncNow();
+      while (requests.isEmpty) {
+        await Future<void>.delayed(const Duration(milliseconds: 1));
+      }
+      await repository.clearAll();
+      final second = repository.syncNow();
+      final started = await Future.any<bool>([
+        secondStarted.future.then((_) => true),
+        Future<bool>.delayed(
+          const Duration(milliseconds: 200),
+          () => false,
+        ),
+      ]);
+      firstResponse.complete(
+        http.Response(
+          jsonEncode({
+            'changes': [
+              {
+                'type': 'activity',
+                'id': 'stale',
+                'changed_at': '2026-12-24T10:00:00Z',
+                'record': {'id': 'stale', 'name': 'Stale'},
+              },
+            ],
+            'next_cursor': 'stale-cursor',
+            'has_more': false,
+          }),
+          200,
+        ),
+      );
+      await first;
+      expect(started, isTrue);
+      expect(requests, hasLength(2));
+
+      // The stale walk settling must not drop the fresh walk from in-flight.
+      final third = repository.syncNow();
+      await Future<void>.delayed(const Duration(milliseconds: 10));
+      expect(requests, hasLength(2));
+      secondResponse.complete(
+        http.Response(
+          jsonEncode({
+            'changes': [
+              {
+                'type': 'activity',
+                'id': 'a1',
+                'changed_at': '2026-12-24T11:00:00Z',
+                'record': {'id': 'a1', 'name': 'Run'},
+              },
+            ],
+            'next_cursor': 'fresh-cursor',
+            'has_more': false,
+          }),
+          200,
+        ),
+      );
+      await Future.wait([second, third]);
+
+      expect(
+        await repository.readCursor(profileId: session.profileId),
+        'fresh-cursor',
+      );
+      final records = await repository.listRecords(
+        profileId: session.profileId,
+      );
+      expect(records.map((record) => record.id), ['a1']);
+    },
+  );
+
   test('does nothing without an active session', () async {
     final requests = <Uri>[];
     final storage = SecureStorageService();

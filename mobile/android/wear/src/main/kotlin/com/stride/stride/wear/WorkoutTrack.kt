@@ -62,6 +62,7 @@ internal class WorkoutTrack {
     ): Boolean {
         val newPoints =
             fixes.mapNotNull { fix ->
+                val segmentIndex = recording.segmentIndexAt(fix.timestampMillis) ?: return@mapNotNull null
                 LocationSampleMapper.point(
                     timestampMillis = fix.timestampMillis,
                     latitude = fix.latitude,
@@ -70,10 +71,10 @@ internal class WorkoutTrack {
                     bearing = fix.bearing,
                     horizontalErrorMeters = fix.horizontalErrorMeters,
                     verticalErrorMeters = fix.verticalErrorMeters,
-                    segmentIndex = recording.segmentIndex,
+                    segmentIndex = segmentIndex,
                     lastHeartRate = lastHeartRate,
                 )
-            }.filter { recording.isRunningAt(it.timestampMillis) }
+            }
         points += newPoints
         unsavedPoints += newPoints
         return unsavedPoints.size >= POINT_FLUSH_THRESHOLD

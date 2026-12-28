@@ -43,6 +43,25 @@ class WatchRecordingTest {
     }
 
     @Test
+    fun segmentIndexAtTracksRunningSegments() {
+        var recording = WatchRecording("s", WatchActivityType.RUN, START)
+        assertNull(recording.segmentIndexAt(START - 1))
+        assertEquals(0, recording.segmentIndexAt(START))
+
+        recording =
+            recording
+                .paused(START + 10_000)
+                .resumed(START + 20_000)
+                .paused(START + 30_000)
+                .resumed(START + 40_000)
+        assertEquals(0, recording.segmentIndexAt(START + 5_000))
+        assertNull(recording.segmentIndexAt(START + 15_000))
+        assertEquals(1, recording.segmentIndexAt(START + 25_000))
+        assertNull(recording.segmentIndexAt(START + 35_000))
+        assertEquals(2, recording.segmentIndexAt(START + 45_000))
+    }
+
+    @Test
     fun repeatedPauseOrResumeIsIgnored() {
         var recording = WatchRecording("s", WatchActivityType.RIDE, START).resumed(START + 10_000)
         assertEquals(0, recording.segmentIndex)

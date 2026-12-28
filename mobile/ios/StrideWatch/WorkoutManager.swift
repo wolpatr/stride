@@ -446,16 +446,22 @@ final class WorkoutManager: NSObject {
         switch state {
         case .running:
             if var recording, recording.isPaused {
-                recording.resume(at: date)
+                let resumedAt: Date
+                if awaitingAutomaticTransition, let trigger = resumeFixes.map(\.timestamp).min() {
+                    resumedAt = min(date, max(trigger, recording.pausedAt ?? date))
+                } else {
+                    resumedAt = date
+                }
+                recording.resume(at: resumedAt)
                 self.recording = recording
                 persistRecording()
                 if !awaitingAutomaticTransition {
                     // The user resumed: stillness from before the pause
                     // must not pause the workout again at once.
-                    autoPause?.restart(at: date)
+                    autoPause?.restart(at: resumedAt)
                 }
                 route.record(resumeFixes, for: recording)
-                signals.expectHeartRate(from: date)
+                signals.expectHeartRate(from: resumedAt)
             }
             resumeFixes = []
             awaitingAutomaticTransition = false

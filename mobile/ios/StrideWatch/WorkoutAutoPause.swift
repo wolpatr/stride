@@ -12,8 +12,8 @@ final class WorkoutAutoPause {
     struct Outcome {
         /// Fixes to add to the track. For a running workout the fix that
         /// triggers an automatic pause, and those after it, are left out;
-        /// for an automatic resume it is the fix that triggered it, the
-        /// first of the new segment, as on the iPhone.
+        /// for an automatic resume it is the fix that triggered it and those
+        /// after it, the new segment, as on the iPhone.
         var fixesToRecord: [CLLocation] = []
         var transition: MovementAutoPauseTransition = .none
     }
@@ -53,11 +53,11 @@ final class WorkoutAutoPause {
         guard recording.pausedAutomatically else {
             return Outcome()
         }
-        for location in locations {
+        for (index, location) in locations.enumerated() {
             let transition = detector.onAutoPausedPoint(Self.sample(location))
             if case .autoResume = transition {
                 stillSinceLastMovement = false
-                return Outcome(fixesToRecord: [location], transition: transition)
+                return Outcome(fixesToRecord: Array(locations[index...]), transition: transition)
             }
         }
         return Outcome()

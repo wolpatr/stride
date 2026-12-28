@@ -80,6 +80,16 @@ final class WorkoutAutoPauseTests: XCTestCase {
         let resumed = autoPause.handle([trigger], for: paused)
         XCTAssertEqual(resumed.transition, .autoResume)
         XCTAssertEqual(resumed.fixesToRecord, [trigger], "the fix that resumes starts the new segment")
+
+        let firstMove = fix(23, speed: 3)
+        let secondMove = fix(24, speed: 3)
+        XCTAssertEqual(autoPause.handle([firstMove, secondMove], for: paused).transition, .none)
+
+        let triggerAgain = fix(25, speed: 3)
+        let follower = fix(26, speed: 3)
+        let resumedBatch = autoPause.handle([triggerAgain, follower], for: paused)
+        XCTAssertEqual(resumedBatch.transition, .autoResume)
+        XCTAssertEqual(resumedBatch.fixesToRecord, [triggerAgain, follower])
     }
 
     func testAnAutomaticPauseIsBackDatedToTheLastMovement() {
