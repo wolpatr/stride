@@ -80,11 +80,13 @@ class _AppState extends State<App> with WidgetsBindingObserver {
       return;
     }
     setState(() => _retryingFreshInstall = true);
+    final guard = _services.infra.freshInstallGuard;
     var wiped = false;
     try {
-      await _services.infra.freshInstallGuard.run();
-      wiped = !_services.infra.freshInstallGuard.isWipePending;
+      await guard.run().timeout(const Duration(seconds: 3));
+      wiped = !guard.isWipePending;
     } catch (_) {
+      guard.blockSessionUntilWiped();
       wiped = false;
     }
     if (!mounted) {

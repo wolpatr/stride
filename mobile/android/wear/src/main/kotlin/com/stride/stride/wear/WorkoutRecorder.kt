@@ -352,7 +352,6 @@ class WorkoutRecorder(
             }
             if (speed < MOVING_SPEED_THRESHOLD_METERS_PER_SECOND) {
                 anchor = fix
-                candidate = null
             } else if (candidate == null) {
                 candidate = fix.timestampMillis
             }

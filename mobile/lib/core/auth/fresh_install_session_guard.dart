@@ -26,7 +26,9 @@ class FreshInstallSessionGuard {
   final TargetPlatform? _platform;
 
   bool _wipePending = false;
+  int _generation = 0;
   Future<bool>? _inFlight;
+  int _inFlightGeneration = -1;
 
   /// Whether session reads and the normal app are blocked for this process
   /// until the pending wipe completes.
@@ -35,42 +37,78 @@ class FreshInstallSessionGuard {
   /// Wipes secure storage on a fresh iOS install or while a previous wipe is
   /// pending, then records the install. Returns whether a wipe ran.
   ///
-  /// Concurrent calls share one attempt, so a stalled earlier wipe cannot run
-  /// again after a retry completes and wipe a newly stored session.
+  /// Concurrent calls share one attempt. A timed-out or failed attempt is
+  /// invalidated by [blockSessionUntilWiped], so the next call starts a new
+  /// attempt that the stale one cannot undo.
   Future<bool> run() {
-    return _inFlight ??= _run().whenComplete(() {
-      _inFlight = null;
+    final inFlight = _inFlight;
+    if (inFlight != null && _inFlightGeneration == _generation) {
+      return inFlight;
+    }
+    final generation = ++_generation;
+    late final Future<bool> attempt;
+    attempt = _run(generation).whenComplete(() {
+      if (identical(_inFlight, attempt)) {
+        _inFlight = null;
+      }
     });
+    _inFlight = attempt;
+    _inFlightGeneration = generation;
+    return attempt;
   }
 
-  Future<bool> _run() async {
+  Future<bool> _run(int generation) async {
     if ((_platform ?? defaultTargetPlatform) != TargetPlatform.iOS) {
       return false;
     }
+    bool isCurrent() => generation == _generation;
     final pending = await _preferences.isFreshInstallWipePending();
+    if (!isCurrent()) {
+      return false;
+    }
     final fresh = pending || await _preferences.isFreshInstall();
+    if (!isCurrent()) {
+      return false;
+    }
     if (!fresh) {
       await _preferences.markInstalled();
+      if (!isCurrent()) {
+        return false;
+      }
       _setWipePending(false);
       return false;
     }
     _setWipePending(true);
     if (!pending) {
       await _preferences.markFreshInstallWipePending();
+      if (!isCurrent()) {
+        return false;
+      }
     }
     await _secureStorage.resetAll();
+    if (!isCurrent()) {
+      return false;
+    }
     await _preferences.markInstalled();
+    if (!isCurrent()) {
+      return false;
+    }
     await _preferences.clearFreshInstallWipePending();
+    if (!isCurrent()) {
+      return false;
+    }
     _setWipePending(false);
     return true;
   }
 
   /// Keeps the session blocked for this process when a wipe attempt failed or
-  /// timed out, until [run] completes successfully.
+  /// timed out, until a new [run] completes successfully. Any attempt still in
+  /// flight is invalidated so it can no longer wipe storage or unblock reads.
   void blockSessionUntilWiped() {
     if ((_platform ?? defaultTargetPlatform) != TargetPlatform.iOS) {
       return;
     }
+    _generation++;
     _setWipePending(true);
   }
 

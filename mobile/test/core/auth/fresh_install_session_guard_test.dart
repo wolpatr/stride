@@ -50,6 +50,22 @@ class _FailPendingWipeOnceBackend extends _MemoryBackend {
   }
 }
 
+class _BlockingFirstPendingReadBackend extends _MemoryBackend {
+  final started = Completer<void>();
+  final release = Completer<void>();
+  bool _blocked = false;
+
+  @override
+  Future<String?> read(String key) async {
+    if (key == 'stride.fresh_install_wipe_pending' && !_blocked) {
+      _blocked = true;
+      started.complete();
+      await release.future;
+    }
+    return super.read(key);
+  }
+}
+
 class _BlockingDeleteAllStorage extends Fake implements FlutterSecureStorage {
   final started = Completer<void>();
   final release = Completer<void>();
@@ -285,6 +301,36 @@ void main() {
     await storage.setAuthSession('new-session');
     expect(await storage.getAuthSession(), 'new-session');
   });
+
+  test(
+    'a retry after a stalled wipe starts a new attempt and ignores the stale one',
+    () async {
+      FlutterSecureStorage.setMockInitialValues({'auth_session_v2': 'session'});
+      final blockingBackend = _BlockingFirstPendingReadBackend();
+      final blockingPreferences = AppPreferencesStore(backend: blockingBackend);
+      final storage = SecureStorageService(preferences: blockingPreferences);
+      final freshGuard = FreshInstallSessionGuard(
+        preferences: blockingPreferences,
+        secureStorage: storage,
+        platform: TargetPlatform.iOS,
+      );
+
+      final stalled = freshGuard.run();
+      await blockingBackend.started.future;
+      freshGuard.blockSessionUntilWiped();
+      final retried = freshGuard.run();
+      expect(await retried, isTrue);
+      await storage.setAuthSession('new-session');
+
+      blockingBackend.release.complete();
+      expect(await stalled, isFalse);
+
+      expect(await storage.getAuthSession(), 'new-session');
+      expect(freshGuard.isWipePending, isFalse);
+      expect(blockingBackend.values[markerKey], 'true');
+      expect(blockingBackend.values[pendingWipeKey], isNull);
+    },
+  );
 
   test(
     'keeps a failed wipe pending, blocks reads and retries next launch',

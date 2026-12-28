@@ -496,6 +496,49 @@ class WorkoutRecorderTest {
         }
 
     @Test
+    fun automaticResumeKeepsThePendingCandidateBeforeASlowerTail() =
+        runTest {
+            val platform = FakePlatform { BASE_TIME + testScheduler.currentTime }
+            val recorder = recorder(this, platform, HandoffSink { data, _ -> sent += data })
+            recorder.start(WatchActivityType.RUN)
+            runCurrent()
+            advanceTimeBy(10_000)
+            gateway.registered!!.onUpdate(
+                ExerciseSnapshot(
+                    GatewayExerciseState.AUTO_PAUSED,
+                    locations = listOf(fixAt(9, horizontalErrorMeters = 5.0)),
+                ),
+            )
+            advanceTimeBy(18_000)
+            gateway.registered!!.onUpdate(
+                ExerciseSnapshot(
+                    GatewayExerciseState.ACTIVE,
+                    locations =
+                        listOf(
+                            fixAt(11, horizontalErrorMeters = 5.0),
+                            fixAt(25, latitude = 38.7 + 9.0 / 111_195.0, horizontalErrorMeters = 5.0),
+                            fixAt(27, latitude = 38.7 + 9.1 / 111_195.0, horizontalErrorMeters = 5.0),
+                        ),
+                ),
+            )
+            recorder.end()
+            runCurrent()
+
+            val envelope = JSONObject(sent.single().toString(Charsets.UTF_8))
+            val pause = envelope.getJSONArray("pauses").getJSONObject(0)
+            assertEquals(BASE_TIME + 10_000, WatchProtocol.parseTimestamp(pause.getString("start")))
+            assertEquals(BASE_TIME + 25_000, WatchProtocol.parseTimestamp(pause.getString("end")))
+            val points = envelope.getJSONArray("points")
+            assertEquals(
+                listOf((BASE_TIME + 9_000) to 0, (BASE_TIME + 25_000) to 1, (BASE_TIME + 27_000) to 1),
+                (0 until points.length()).map {
+                    val point = points.getJSONObject(it)
+                    WatchProtocol.parseTimestamp(point.getString("t")) to point.getInt("seg")
+                },
+            )
+        }
+
+    @Test
     fun automaticResumeKeepsABatchWhoseOnlyPostPauseSampleIsHeartRate() =
         runTest {
             val platform = FakePlatform { BASE_TIME + testScheduler.currentTime }
