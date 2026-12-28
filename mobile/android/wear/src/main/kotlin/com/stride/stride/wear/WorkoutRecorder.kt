@@ -3,6 +3,7 @@ package com.stride.stride.wear
 import android.content.Context
 import android.util.Log
 import com.stride.stride.watchlink.WatchActivityType
+import com.stride.stride.watchlink.WatchRecording
 import com.stride.stride.watchlink.WatchRecordingStore
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
@@ -223,11 +224,14 @@ class WorkoutRecorder(
         val current = session.recording ?: return
         val now = platform.nowMillis()
         val pausing = snapshot.state == GatewayExerciseState.PAUSED || snapshot.state == GatewayExerciseState.AUTO_PAUSED
+        val resuming = snapshot.state == GatewayExerciseState.ACTIVE && current.isPaused
+        val automaticResume = resuming && current.pausedAutomatically && !resumeRequested
         val recording =
             when {
                 pausing && !current.isPaused ->
                     current.paused(now, automatically = snapshot.state == GatewayExerciseState.AUTO_PAUSED)
-                snapshot.state == GatewayExerciseState.ACTIVE && current.isPaused -> current.resumed(now)
+                resuming ->
+                    current.resumed(if (automaticResume) automaticResumeAt(current, snapshot, now) else now)
                 else -> current
             }
 
@@ -267,17 +271,31 @@ class WorkoutRecorder(
                 session.updateServiceStatus()
                 if (automatically) platform.vibrateAutoPause()
             }
-            snapshot.state == GatewayExerciseState.ACTIVE && current.isPaused -> {
-                val automatically = current.pausedAutomatically && !resumeRequested
+            resuming -> {
                 resumeRequested = false
                 session.setRecording(recording)
                 mutableState.update { it.copy(phase = WorkoutPhase.Active(paused = false)) }
                 session.updateServiceStatus()
-                if (automatically) platform.vibrateStart()
+                if (automaticResume) platform.vibrateStart()
             }
             // A pause or resume above already showed the new metrics.
             else -> session.updateServiceMetrics()
         }
+    }
+
+    private fun automaticResumeAt(
+        current: WatchRecording,
+        snapshot: ExerciseSnapshot,
+        now: Long,
+    ): Long {
+        val pauseStart = current.currentPauseStartedAtMillis ?: return now
+        val trigger =
+            snapshot.locations
+                .map { it.timestampMillis }
+                .filter { it >= pauseStart }
+                .minOrNull()
+                ?: return now
+        return maxOf(pauseStart, minOf(now, trigger))
     }
 
     /**

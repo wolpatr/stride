@@ -3,6 +3,7 @@ package com.stride.stride.wear
 import com.stride.stride.watchlink.WatchAccount
 import com.stride.stride.watchlink.WatchActivityType
 import com.stride.stride.watchlink.WatchHeartRateReading
+import com.stride.stride.watchlink.WatchPause
 import com.stride.stride.watchlink.WatchProtocol
 import com.stride.stride.watchlink.WatchRecordedPoint
 import com.stride.stride.watchlink.WatchRecording
@@ -167,7 +168,7 @@ class WorkoutRecorderTest {
             advanceTimeBy(5_000)
             gateway.registered!!.onUpdate(
                 ExerciseSnapshot(
-                    GatewayExerciseState.PAUSED,
+                    GatewayExerciseState.AUTO_PAUSED,
                     locations = fixes(4),
                     heartRates = listOf(HeartRateSample(125, BASE_TIME + 5_000)),
                 ),
@@ -176,33 +177,42 @@ class WorkoutRecorderTest {
             gateway.registered!!.onUpdate(
                 ExerciseSnapshot(
                     GatewayExerciseState.ACTIVE,
-                    locations = fixes(2, 7, 10),
+                    locations = fixes(2, 7, 9),
                     heartRates =
                         listOf(
+                            HeartRateSample(122, BASE_TIME + 6_000),
                             HeartRateSample(130, BASE_TIME + 7_000),
-                            HeartRateSample(135, BASE_TIME + 10_000),
+                            HeartRateSample(135, BASE_TIME + 9_000),
                         ),
                 ),
             )
             advanceTimeBy(1_000)
             gateway.registered!!.onUpdate(
-                ExerciseSnapshot(GatewayExerciseState.ACTIVE, locations = fixes(3, 11)),
+                ExerciseSnapshot(GatewayExerciseState.ACTIVE, locations = fixes(3, 11, 12, 13, 14, 15, 16, 17)),
             )
             runCurrent()
 
             val saved = store.load()!!
+            assertEquals(listOf(WatchPause(BASE_TIME + 5_000, BASE_TIME + 7_000)), saved.recording.pauses)
             assertEquals(
                 listOf(
                     (BASE_TIME + 1_000) to 0,
                     (BASE_TIME + 4_000) to 0,
                     (BASE_TIME + 2_000) to 0,
-                    (BASE_TIME + 10_000) to 1,
+                    (BASE_TIME + 7_000) to 1,
+                    (BASE_TIME + 9_000) to 1,
                     (BASE_TIME + 3_000) to 0,
                     (BASE_TIME + 11_000) to 1,
+                    (BASE_TIME + 12_000) to 1,
+                    (BASE_TIME + 13_000) to 1,
+                    (BASE_TIME + 14_000) to 1,
+                    (BASE_TIME + 15_000) to 1,
+                    (BASE_TIME + 16_000) to 1,
+                    (BASE_TIME + 17_000) to 1,
                 ),
                 saved.points.map { it.timestampMillis to it.segmentIndex },
             )
-            assertEquals(listOf(120, 135), saved.heartRate.map { it.bpm })
+            assertEquals(listOf(120, 130, 135), saved.heartRate.map { it.bpm })
         }
 
     @Test
