@@ -332,6 +332,7 @@ export const useAuthStore = defineStore('auth', () => {
       } catch (error: unknown) {
         if (isSessionRefused(error) || error instanceof UnsupportedTokenAnswerError) {
           clearLocalSession()
+          void clearOfflineUserData()
           return
         }
         if (isNetworkUnavailableError(error)) {
@@ -399,6 +400,7 @@ export const useAuthStore = defineStore('auth', () => {
   /**
    * Clears local auth state without contacting the backend. Clearing the Query
    * cache also drops the cached user profile, keeping a single source of truth.
+   * The offline cache is cleared separately by the paths that end a session.
    */
   function clearLocalSession(): void {
     isAuthenticated.value = false
@@ -409,7 +411,6 @@ export const useAuthStore = defineStore('auth', () => {
     clearUserScopedStorage()
     useRealtime().disconnect()
     queryClient.clear()
-    void clearOfflineUserData()
   }
 
   /** Records that the server requires MFA of this account, so navigation is limited to the enrolment page. */
@@ -433,6 +434,7 @@ export const useAuthStore = defineStore('auth', () => {
   function handleSessionExpired(): boolean {
     const wasAuthenticated = isAuthenticated.value
     clearLocalSession()
+    void clearOfflineUserData()
     isReady.value = true
     return wasAuthenticated
   }

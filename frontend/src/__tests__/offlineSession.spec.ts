@@ -224,6 +224,53 @@ describe('offline session and cache lifecycle', () => {
     expect(auth.restoreFailed).toBe(false)
   })
 
+  it('preserves the offline cache and falls back when the profile fetch fails transiently during restore', async () => {
+    await activateOfflineScope(SERVER, authUser)
+    await cachePage()
+    setNavigatorOnline(true)
+    vi.mocked(refreshSession).mockResolvedValue(tokenResponse)
+    vi.mocked(fetchCurrentUser).mockRejectedValueOnce(new TypeError('Failed to fetch'))
+
+    const auth = useAuthStore()
+    await auth.restoreSession()
+
+    expect(auth.isAuthenticated).toBe(true)
+    expect(auth.isOfflineSession).toBe(true)
+    expect(getAccessToken()).toBeNull()
+    expect(await readOfflineUser(SERVER)).toEqual(authUser)
+    expect(await readCachedActivitiesPage(scopeForUser(OWNER_ID), offlineParams())).not.toBeNull()
+  })
+
+  it('keeps cached data when the profile fetch fails with a transient server error during restore', async () => {
+    await activateOfflineScope(SERVER, authUser)
+    await cachePage()
+    setNavigatorOnline(true)
+    vi.mocked(refreshSession).mockResolvedValue(tokenResponse)
+    vi.mocked(fetchCurrentUser).mockRejectedValueOnce(new HttpError(503, 'Service Unavailable'))
+
+    const auth = useAuthStore()
+    await auth.restoreSession()
+
+    expect(auth.restoreFailed).toBe(true)
+    expect(await readOfflineUser(SERVER)).toEqual(authUser)
+    expect(await readCachedActivitiesPage(scopeForUser(OWNER_ID), offlineParams())).not.toBeNull()
+  })
+
+  it('clears the offline cache when restore is refused by the server', async () => {
+    await activateOfflineScope(SERVER, authUser)
+    await cachePage()
+    setNavigatorOnline(true)
+    vi.mocked(refreshSession).mockRejectedValue(new HttpError(401, 'Unauthorized'))
+
+    const auth = useAuthStore()
+    await auth.restoreSession()
+
+    await vi.waitFor(async () => {
+      expect(await readOfflineUser(SERVER)).toBeNull()
+      expect(await readCachedActivitiesPage(scopeForUser(OWNER_ID), offlineParams())).toBeNull()
+    })
+  })
+
   async function enterOfflineSession() {
     await activateOfflineScope(SERVER, authUser)
     setNavigatorOnline(false)
