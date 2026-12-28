@@ -297,11 +297,107 @@ class WorkoutRecorderTest {
             val envelope = JSONObject(sent.single().toString(Charsets.UTF_8))
             val pause = envelope.getJSONArray("pauses").getJSONObject(0)
             assertEquals(BASE_TIME + 10_000, WatchProtocol.parseTimestamp(pause.getString("start")))
-            assertTrue(WatchProtocol.parseTimestamp(pause.getString("end"))!! < BASE_TIME + 28_000)
+            assertEquals(BASE_TIME + 21_000, WatchProtocol.parseTimestamp(pause.getString("end")))
             val points = envelope.getJSONArray("points")
-            val walked =
-                (0 until points.length()).count { points.getJSONObject(it).getInt("seg") == 1 }
-            assertTrue(walked > 1)
+            assertEquals(
+                listOf((BASE_TIME + 9_000) to 0) + (21..28).map { (BASE_TIME + it * 1000L) to 1 },
+                (0 until points.length()).map {
+                    val point = points.getJSONObject(it)
+                    WatchProtocol.parseTimestamp(point.getString("t")) to point.getInt("seg")
+                },
+            )
+        }
+
+    @Test
+    fun automaticResumeSkipsAStationaryAnchorInAShortBatch() =
+        runTest {
+            val platform = FakePlatform { BASE_TIME + testScheduler.currentTime }
+            val recorder = recorder(this, platform, HandoffSink { data, _ -> sent += data })
+            recorder.start(WatchActivityType.RUN)
+            runCurrent()
+            advanceTimeBy(5_000)
+            gateway.registered!!.onUpdate(
+                ExerciseSnapshot(
+                    GatewayExerciseState.AUTO_PAUSED,
+                    locations = listOf(fixAt(4, horizontalErrorMeters = 5.0)),
+                ),
+            )
+            advanceTimeBy(5_000)
+            gateway.registered!!.onUpdate(
+                ExerciseSnapshot(
+                    GatewayExerciseState.ACTIVE,
+                    locations =
+                        listOf(
+                            fixAt(6, horizontalErrorMeters = 5.0),
+                            fixAt(7, latitude = 38.7 + 1.5 / 111_195.0, horizontalErrorMeters = 5.0),
+                            fixAt(8, latitude = 38.7 + 3.0 / 111_195.0, horizontalErrorMeters = 5.0),
+                            fixAt(9, latitude = 38.7 + 4.5 / 111_195.0, horizontalErrorMeters = 5.0),
+                        ),
+                ),
+            )
+            recorder.end()
+            runCurrent()
+
+            val envelope = JSONObject(sent.single().toString(Charsets.UTF_8))
+            val pause = envelope.getJSONArray("pauses").getJSONObject(0)
+            assertEquals(BASE_TIME + 5_000, WatchProtocol.parseTimestamp(pause.getString("start")))
+            assertEquals(BASE_TIME + 7_000, WatchProtocol.parseTimestamp(pause.getString("end")))
+            val points = envelope.getJSONArray("points")
+            assertEquals(
+                listOf(
+                    (BASE_TIME + 4_000) to 0,
+                    (BASE_TIME + 7_000) to 1,
+                    (BASE_TIME + 8_000) to 1,
+                    (BASE_TIME + 9_000) to 1,
+                ),
+                (0 until points.length()).map {
+                    val point = points.getJSONObject(it)
+                    WatchProtocol.parseTimestamp(point.getString("t")) to point.getInt("seg")
+                },
+            )
+        }
+
+    @Test
+    fun automaticResumeFallbackIgnoresUnusableSamples() =
+        runTest {
+            val platform = FakePlatform { BASE_TIME + testScheduler.currentTime }
+            val recorder = recorder(this, platform, HandoffSink { data, _ -> sent += data })
+            recorder.start(WatchActivityType.RUN)
+            runCurrent()
+            advanceTimeBy(10_000)
+            gateway.registered!!.onUpdate(
+                ExerciseSnapshot(
+                    GatewayExerciseState.AUTO_PAUSED,
+                    locations = listOf(fixAt(9, horizontalErrorMeters = 5.0)),
+                ),
+            )
+            advanceTimeBy(10_000)
+            gateway.registered!!.onUpdate(
+                ExerciseSnapshot(
+                    GatewayExerciseState.ACTIVE,
+                    locations =
+                        listOf(
+                            fixAt(11, latitude = 38.7 + 100.0 / 111_195.0, horizontalErrorMeters = 100.0),
+                            fixAt(18, horizontalErrorMeters = 5.0),
+                        ),
+                    heartRates = listOf(HeartRateSample(0, BASE_TIME + 12_000)),
+                ),
+            )
+            recorder.end()
+            runCurrent()
+
+            val envelope = JSONObject(sent.single().toString(Charsets.UTF_8))
+            val pause = envelope.getJSONArray("pauses").getJSONObject(0)
+            assertEquals(BASE_TIME + 10_000, WatchProtocol.parseTimestamp(pause.getString("start")))
+            assertEquals(BASE_TIME + 18_000, WatchProtocol.parseTimestamp(pause.getString("end")))
+            val points = envelope.getJSONArray("points")
+            assertEquals(
+                listOf((BASE_TIME + 9_000) to 0, (BASE_TIME + 18_000) to 1),
+                (0 until points.length()).map {
+                    val point = points.getJSONObject(it)
+                    WatchProtocol.parseTimestamp(point.getString("t")) to point.getInt("seg")
+                },
+            )
         }
 
     @Test

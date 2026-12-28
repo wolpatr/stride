@@ -318,51 +318,77 @@ class WorkoutRecorder(
         pauseStart: Long,
         locations: List<GatewayLocation>,
     ): Long? {
-        var baseline = lastReliableLocation
+        val reliable = locations.filter(::isReliableForMovement).sortedBy { it.timestampMillis }
+        var stillAnchor = lastReliableLocation
+        for (fix in reliable) {
+            if (fix.timestampMillis < pauseStart &&
+                (stillAnchor == null || fix.timestampMillis > stillAnchor.timestampMillis)
+            ) {
+                stillAnchor = fix
+            }
+        }
+        var anchor = stillAnchor
         var candidate: Long? = null
-        for (fix in locations.filter(::isReliableForMovement).sortedBy { it.timestampMillis }) {
-            val anchor = baseline
-            if (fix.timestampMillis < pauseStart) {
-                if (anchor == null || fix.timestampMillis > anchor.timestampMillis) {
-                    baseline = fix
-                }
+        for (fix in reliable) {
+            if (fix.timestampMillis < pauseStart) continue
+            val currentAnchor = anchor
+            if (currentAnchor == null) {
+                anchor = fix
                 continue
             }
-            if (anchor == null) {
-                baseline = fix
-                continue
-            }
-            if (fix.timestampMillis <= anchor.timestampMillis) continue
-            val seconds = (fix.timestampMillis - anchor.timestampMillis) / 1000.0
+            if (fix.timestampMillis <= currentAnchor.timestampMillis) continue
+            val seconds = (fix.timestampMillis - currentAnchor.timestampMillis) / 1000.0
             val meters =
                 distanceMeters(
-                    anchor.latitude,
-                    anchor.longitude,
+                    currentAnchor.latitude,
+                    currentAnchor.longitude,
                     fix.latitude,
                     fix.longitude,
                 )
             if (!meters.isFinite()) continue
             val speed = meters / seconds
-            val uncertainty = (anchor.horizontalErrorMeters ?: 0.0) + (fix.horizontalErrorMeters ?: 0.0)
+            val uncertainty = (currentAnchor.horizontalErrorMeters ?: 0.0) + (fix.horizontalErrorMeters ?: 0.0)
             if (meters > uncertainty && speed >= MOVING_SPEED_THRESHOLD_METERS_PER_SECOND) {
                 return candidate ?: fix.timestampMillis
             }
             if (speed < MOVING_SPEED_THRESHOLD_METERS_PER_SECOND) {
-                baseline = fix
+                anchor = fix
                 candidate = null
             } else if (candidate == null) {
                 candidate = fix.timestampMillis
             }
         }
-        return null
+        val pending = candidate ?: return null
+        val settledAnchor = anchor ?: return pending
+        if (settledAnchor.timestampMillis < pauseStart) return pending
+        val firstPostPause =
+            reliable.firstOrNull { it.timestampMillis >= pauseStart }?.timestampMillis ?: return pending
+        val reference = stillAnchor ?: return firstPostPause
+        val moved =
+            distanceMeters(
+                reference.latitude,
+                reference.longitude,
+                settledAnchor.latitude,
+                settledAnchor.longitude,
+            )
+        return if (moved.isFinite() && moved > 0.0) firstPostPause else pending
     }
 
     private fun earliestPostPauseSampleAt(
         pauseStart: Long,
         snapshot: ExerciseSnapshot,
     ): Long? {
-        val locationTime = snapshot.locations.map { it.timestampMillis }.filter { it >= pauseStart }.minOrNull()
-        val heartRateTime = snapshot.heartRates.map { it.atMillis }.filter { it >= pauseStart }.minOrNull()
+        val locationTime =
+            snapshot.locations
+                .filter {
+                    it.timestampMillis >= pauseStart &&
+                        LocationSampleMapper.isUsableLocation(it.latitude, it.longitude, it.horizontalErrorMeters)
+                }
+                .minOfOrNull { it.timestampMillis }
+        val heartRateTime =
+            snapshot.heartRates
+                .filter { it.atMillis >= pauseStart && it.bpm > 0 }
+                .minOfOrNull { it.atMillis }
         return listOfNotNull(locationTime, heartRateTime).minOrNull()
     }
 

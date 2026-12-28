@@ -23,6 +23,16 @@ object LocationSampleMapper {
     fun isUsableHorizontalError(meters: Double): Boolean =
         meters.isFinite() && meters >= 0 && meters <= MAX_HORIZONTAL_ERROR_METERS
 
+    fun isUsableLocation(
+        latitude: Double,
+        longitude: Double,
+        horizontalErrorMeters: Double?,
+    ): Boolean {
+        if (!latitude.isFinite() || !longitude.isFinite()) return false
+        if (latitude !in -90.0..90.0 || longitude !in -180.0..180.0) return false
+        return horizontalErrorMeters == null || isUsableHorizontalError(horizontalErrorMeters)
+    }
+
     fun point(
         timestampMillis: Long,
         latitude: Double,
@@ -34,9 +44,7 @@ object LocationSampleMapper {
         segmentIndex: Int,
         lastHeartRate: Pair<Int, Long>?,
     ): WatchRecordedPoint? {
-        if (!latitude.isFinite() || !longitude.isFinite()) return null
-        if (latitude !in -90.0..90.0 || longitude !in -180.0..180.0) return null
-        if (horizontalErrorMeters != null && !isUsableHorizontalError(horizontalErrorMeters)) return null
+        if (!isUsableLocation(latitude, longitude, horizontalErrorMeters)) return null
         val elevation = altitude?.takeIf { it.isFinite() }
         val heartRate =
             lastHeartRate
