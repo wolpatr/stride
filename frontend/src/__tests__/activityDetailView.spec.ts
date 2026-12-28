@@ -4,8 +4,9 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { QueryClient, VueQueryPlugin } from '@tanstack/vue-query'
 import { nextTick, ref } from 'vue'
 
-import type { ActivityDetail } from '@/features/activities/types'
+import type { Activity, ActivityDetail } from '@/features/activities/types'
 import { fetchActivityDetail, fetchActivityLegs } from '@/features/activities/services/activities'
+import { queryKeys } from '@/services/queryKeys'
 import { makeActivity, makeActivitySummary, activityUuid } from './fixtures/activity'
 
 import { fetchComments } from '@/features/activitySocial/services/activitySocial'
@@ -46,9 +47,9 @@ vi.mock('@/features/auth/composables/useCurrentUser', () => ({
   useCurrentUser: () => ({ data: ref(null) }),
 }))
 
-async function mountView() {
+async function mountView(queryClient = new QueryClient()) {
   const wrapper = mount(ActivityDetailView, {
-    global: { plugins: [i18n, [VueQueryPlugin, { queryClient: new QueryClient() }]] },
+    global: { plugins: [i18n, [VueQueryPlugin, { queryClient }]] },
   })
   await flushPromises()
   return wrapper
@@ -157,7 +158,7 @@ describe('ActivityDetailView', () => {
   })
 
   describe('split selection', () => {
-    async function mountWithRoute() {
+    async function mountWithRoute(queryClient = new QueryClient()) {
       const id = activityUuid(1)
       vi.mocked(fetchActivityDetail).mockResolvedValue({
         activity: makeActivity({ id }),
@@ -186,7 +187,7 @@ describe('ActivityDetailView', () => {
             }
           : []) as never)
       route.params = { id }
-      return mountView()
+      return mountView(queryClient)
     }
 
     beforeEach(() => {
@@ -252,6 +253,41 @@ describe('ActivityDetailView', () => {
       expect(replay.text()).toContain('30:00')
       expect(elevationChart!.props('selectedX')).toBeCloseTo(3, 6)
       expect(splitsChart!.props('selectedIndex')).toBeNull()
+    })
+
+    it('keeps replay progress when activity metadata updates with unchanged route content', async () => {
+      const queryClient = new QueryClient()
+      const wrapper = await mountWithRoute(queryClient)
+      await flushPromises()
+      await nextTick()
+      await vi.waitFor(() =>
+        expect(wrapper.find('[data-testid="activity-replay"]').exists()).toBe(true),
+      )
+      const replay = wrapper.find('[data-testid="activity-replay"]')
+      await replay.find('input[type="range"]').setValue('1200000')
+      await flushPromises()
+      await nextTick()
+
+      const charts = wrapper.findAllComponents(ActivityStreamChart)
+      const elevationChart = charts.find(
+        (chart) => chart.props('title') === i18n.global.t('activities.streams.elevation'),
+      )
+      const gallery = wrapper.findComponent(ActivityGallery)
+      expect(elevationChart!.props('selectedX')).toBeCloseTo(2, 6)
+      expect(gallery.props('selectedSplitNumber')).toBe(2)
+      expect(gallery.props('selectedIndex')).toBe(1)
+
+      const detailKey = queryKeys.activities.detail(activityUuid(1))
+      queryClient.setQueryData<Activity>(detailKey, (activity) =>
+        activity ? { ...activity, name: 'Evening run' } : activity,
+      )
+      await flushPromises()
+      await nextTick()
+
+      expect(replay.text()).toContain('20:00')
+      expect(elevationChart!.props('selectedX')).toBeCloseTo(2, 6)
+      expect(gallery.props('selectedSplitNumber')).toBe(2)
+      expect(gallery.props('selectedIndex')).toBe(1)
     })
 
     it('seeks the replay playhead only when a hovered map route sample is clicked', async () => {

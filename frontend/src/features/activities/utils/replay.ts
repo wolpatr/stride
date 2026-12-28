@@ -438,6 +438,78 @@ function buildGeometryFromSegments(
   return { travelled, remaining }
 }
 
+/** Whether two samples carry the same timeline, position and metric values. */
+function sameSample(a: MapSample, b: MapSample): boolean {
+  return (
+    a.lat === b.lat &&
+    a.lng === b.lng &&
+    a.offsetMs === b.offsetMs &&
+    a.distance === b.distance &&
+    a.chartDistance === b.chartDistance &&
+    a.elevation === b.elevation &&
+    a.speed === b.speed &&
+    a.pace === b.pace &&
+    a.heartRate === b.heartRate
+  )
+}
+
+/** Whether two splits carry the same numbers, time and location. */
+function sameSplit(a: MapSplit, b: MapSplit): boolean {
+  return (
+    a.index === b.index &&
+    a.sampleIndex === b.sampleIndex &&
+    a.point.lat === b.point.lat &&
+    a.point.lng === b.point.lng &&
+    a.distance === b.distance &&
+    a.elapsedSeconds === b.elapsedSeconds &&
+    a.pace === b.pace &&
+    a.speed === b.speed &&
+    a.hr === b.hr
+  )
+}
+
+/**
+ * Whether two route models carry identical replay content in their samples, breaks and splits.
+ *
+ * @param a - One route model, or `null`.
+ * @param b - Another route model, or `null`.
+ * @returns `true` when both are absent or their samples, breaks and splits match exactly.
+ */
+export function sameReplayRouteContent(
+  a: Pick<MapActivityRoute, 'samples' | 'breaks' | 'splits'> | null | undefined,
+  b: Pick<MapActivityRoute, 'samples' | 'breaks' | 'splits'> | null | undefined,
+): boolean {
+  if (!a || !b) {
+    return !a && !b
+  }
+  if (a === b) {
+    return true
+  }
+  if (
+    a.samples.length !== b.samples.length ||
+    a.breaks.length !== b.breaks.length ||
+    a.splits.length !== b.splits.length
+  ) {
+    return false
+  }
+  for (let index = 0; index < a.samples.length; index += 1) {
+    if (!sameSample(a.samples[index]!, b.samples[index]!)) {
+      return false
+    }
+  }
+  for (let index = 0; index < a.breaks.length; index += 1) {
+    if (a.breaks[index] !== b.breaks[index]) {
+      return false
+    }
+  }
+  for (let index = 0; index < a.splits.length; index += 1) {
+    if (!sameSplit(a.splits[index]!, b.splits[index]!)) {
+      return false
+    }
+  }
+  return true
+}
+
 /**
  * Prepares a reusable geometry builder for one route, parsing its segments once.
  *

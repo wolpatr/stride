@@ -64,7 +64,11 @@ import {
   chartBases,
   extractTrackPoints,
 } from '@/features/activities/utils/streams'
-import { currentSplitIndex, replayChartX } from '@/features/activities/utils/replay'
+import {
+  currentSplitIndex,
+  replayChartX,
+  sameReplayRouteContent,
+} from '@/features/activities/utils/replay'
 import { isUuid } from '@/utils/validation'
 
 // The replay experience is a separate chunk, only loaded on an activity detail page that has a route.
@@ -315,8 +319,8 @@ watch(activityId, () => {
   replayEngaged.value = false
   replayElapsedMs.value = 0
 })
-watch(routeMap, (route) => {
-  if (replayEngaged.value) {
+watch(routeMap, (route, previousRoute) => {
+  if (replayEngaged.value && !sameReplayRouteContent(previousRoute, route)) {
     replayElapsedMs.value = 0
     selectedSampleIndex.value = route && route.samples.length > 0 ? 0 : null
     selectedSplitIndex.value = route ? currentSplitIndex(route, 0) : null

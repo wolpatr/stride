@@ -30,6 +30,7 @@ import {
   prepareReplayGeometry,
   REPLAY_SPEEDS,
   replayDurationMs,
+  sameReplayRouteContent,
   seekReplay,
   setReplaySpeed,
   type ReplayState,
@@ -341,7 +342,10 @@ watch(
 )
 watch(
   () => props.route,
-  () => {
+  (route, previousRoute) => {
+    if (sameReplayRouteContent(previousRoute, route)) {
+      return
+    }
     resetPlayback()
     if (engaged) {
       renderMap(0, true)

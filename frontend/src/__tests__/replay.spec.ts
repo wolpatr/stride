@@ -465,7 +465,7 @@ describe('ActivityReplay controls', () => {
     ).toBe(true)
   })
 
-  it('keeps the selected speed and resets the playhead when the route changes', async () => {
+  it('keeps the selected speed and resets the playhead when the route content changes', async () => {
     const driver = makeDriver()
     const wrapper = mountReplay(driver)
     await flushPromises()
@@ -476,7 +476,9 @@ describe('ActivityReplay controls', () => {
     await double!.trigger('click')
     await wrapper.find('input[type="range"]').setValue('8000')
 
-    await wrapper.setProps({ route: replayRoute() })
+    const changed = replayRoute()
+    changed.samples[2]!.lat = 2.5
+    await wrapper.setProps({ route: changed })
     await flushPromises()
     expect((wrapper.find('input[type="range"]').element as HTMLInputElement).value).toBe('0')
     expect(driver.setPosition).toHaveBeenLastCalledWith({ lat: 0, lng: 0 }, expect.anything())
@@ -489,6 +491,43 @@ describe('ActivityReplay controls', () => {
     runFrame(1000)
     expect(driver.setPosition).toHaveBeenLastCalledWith(
       expect.objectContaining({ lat: 0.2 }),
+      expect.anything(),
+    )
+  })
+
+  it('keeps playback running when the route object is replaced with identical content', async () => {
+    const driver = makeDriver()
+    const wrapper = mountReplay(driver)
+    await flushPromises()
+
+    const double = wrapper
+      .findAll('button')
+      .find((button) => button.text() === '2x' && button.attributes('aria-pressed') === 'false')
+    await double!.trigger('click')
+    await wrapper
+      .find(`button[aria-label="${i18n.global.t('activities.replay.play')}"]`)
+      .trigger('click')
+    runFrame(0)
+    clock = 1000
+    runFrame(1000)
+    expect(driver.setPosition).toHaveBeenLastCalledWith(
+      expect.objectContaining({ lat: 0.2 }),
+      expect.anything(),
+    )
+
+    await wrapper.setProps({ route: replayRoute() })
+    await flushPromises()
+
+    expect(frames.size).toBe(1)
+    expect(
+      wrapper.find(`button[aria-label="${i18n.global.t('activities.replay.pause')}"]`).exists(),
+    ).toBe(true)
+    expect((wrapper.find('input[type="range"]').element as HTMLInputElement).value).toBe('2000')
+
+    clock = 2000
+    runFrame(2000)
+    expect(driver.setPosition).toHaveBeenLastCalledWith(
+      expect.objectContaining({ lat: 0.4 }),
       expect.anything(),
     )
   })
