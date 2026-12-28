@@ -11,6 +11,14 @@ import { mapUserProfile } from './mappers'
  * @returns The current authenticated user, mapped to the clean {@link User} model.
  * @throws {HttpError} When the access token is invalid or the profile cannot be loaded.
  */
-export async function fetchCurrentUser(signal?: AbortSignal): Promise<User> {
-  return mapUserProfile(await apiFetch<UserProfileDto>('/profile', { signal }))
+export async function fetchCurrentUser(
+  signal?: AbortSignal,
+  options: { allowOfflineSession?: boolean } = {},
+): Promise<User> {
+  return mapUserProfile(
+    await apiFetch<UserProfileDto>('/profile', {
+      signal,
+      allowOfflineSession: options.allowOfflineSession,
+    }),
+  )
 }

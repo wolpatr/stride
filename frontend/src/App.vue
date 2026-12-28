@@ -6,6 +6,7 @@ import AppNavbar from '@/components/layout/AppNavbar.vue'
 import AppBottomNav from '@/components/layout/AppBottomNav.vue'
 import AppFooter from '@/components/layout/AppFooter.vue'
 import ErrorBoundary from '@/components/layout/ErrorBoundary.vue'
+import OfflineBanner from '@/components/layout/OfflineBanner.vue'
 import ToastHost from '@/components/layout/ToastHost.vue'
 import { Card } from '@/components/ui/card'
 import SessionRestoreErrorOverlay from '@/features/auth/components/SessionRestoreErrorOverlay.vue'
@@ -40,6 +41,7 @@ const showCard = computed(() => showChrome.value && !route.meta.cardless)
   <SessionRestoreErrorOverlay v-else-if="auth.restoreFailed" />
   <div v-else class="flex min-h-svh flex-col bg-background text-foreground">
     <AppNavbar v-if="showChrome" />
+    <OfflineBanner v-if="showChrome" class="sticky top-safe-header z-30" />
     <main class="flex flex-1 flex-col">
       <div
         class="mx-auto w-full max-w-7xl px-3 py-3 sm:px-3 sm:py-3"

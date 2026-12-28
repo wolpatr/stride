@@ -6,6 +6,7 @@ import type { MapInstance, MapProvider, MapRenderOptions } from '@/composables/u
 import type { MapActivityRoute } from '@/composables/useMapProvider'
 
 import i18n from '@/i18n'
+import ActivitiesMap from '@/features/activities/components/ActivitiesMap.vue'
 import ActivityMap from '@/features/activities/components/ActivityMap.vue'
 import ActivityReplay from '@/features/activities/components/ActivityReplay.vue'
 import { activityUuid, makeActivity } from './fixtures/activity'
@@ -285,5 +286,53 @@ describe('ActivityMap', () => {
     await flushPromises()
 
     expect(wrapper.text()).toContain(i18n.global.t('activities.map.fallbackNotice'))
+  })
+
+  it('mounts the map after returning online', async () => {
+    const provider = makeFakeProvider()
+    loadProvider.mockResolvedValue({ provider, fallback: false })
+    const wrapper = mount(ActivityMap, {
+      props: {
+        points: [{ lat: 38.7, lng: -9.1 }],
+        route,
+        activity: makeActivity(),
+        offline: true,
+      },
+      global: { plugins: [i18n] },
+    })
+    await flushPromises()
+    expect(provider.mount).not.toHaveBeenCalled()
+
+    await wrapper.setProps({ offline: false })
+    await flushPromises()
+
+    expect(provider.mount).toHaveBeenCalledOnce()
+  })
+})
+
+describe('ActivitiesMap', () => {
+  beforeEach(() => {
+    options = null
+    loadProvider.mockReset()
+  })
+
+  it('mounts the map after returning online', async () => {
+    const provider = makeFakeProvider()
+    loadProvider.mockResolvedValue({ provider, fallback: false })
+    const wrapper = mount(ActivitiesMap, {
+      props: {
+        markers: [],
+        track: { points: [{ lat: 38.7, lng: -9.1 }] },
+        offline: true,
+      },
+      global: { plugins: [i18n] },
+    })
+    await flushPromises()
+    expect(provider.mount).not.toHaveBeenCalled()
+
+    await wrapper.setProps({ offline: false })
+    await flushPromises()
+
+    expect(provider.mount).toHaveBeenCalledOnce()
   })
 })

@@ -37,6 +37,7 @@ import { themeColor } from '@/lib/themeColor'
 
 import { createLeafletMapProvider } from './leafletMapProvider'
 import {
+  boundsOfMarkers,
   boundsOfRoute,
   buildGradientColorExpression,
   buildGradientLineFeatures,
@@ -161,6 +162,7 @@ export function createMapLibreMapProvider(config: MapLibreMapProviderConfig = {}
       let splitPopup: Popup | null = null
       let startFinishMarkers: Marker[] = []
       let splitMarkers: Marker[] = []
+      let activityMarkers: Marker[] = []
 
       setWorkerUrl(workerUrl)
       const map = new MapLibreMap({
@@ -210,6 +212,35 @@ export function createMapLibreMapProvider(config: MapLibreMapProviderConfig = {}
         }
         startFinishMarkers = []
         splitMarkers = []
+      }
+
+      /** Tears down the activity overview markers. */
+      const clearActivityMarkers = (): void => {
+        for (const marker of activityMarkers) {
+          marker.remove()
+        }
+        activityMarkers = []
+      }
+
+      /** Draws clickable activity markers (DOM buttons for keyboard and screen-reader access). */
+      const drawActivityMarkers = (): void => {
+        clearActivityMarkers()
+        for (const item of current.markers ?? []) {
+          const element = document.createElement('button')
+          element.type = 'button'
+          element.className = `stride-map-activity-marker${item.selected ? ' stride-map-activity-marker--selected' : ''}`
+          element.setAttribute('aria-label', item.label)
+          element.setAttribute('title', item.label)
+          element.setAttribute('aria-pressed', item.selected ? 'true' : 'false')
+          element.addEventListener('click', (event) => {
+            event.stopPropagation()
+            current.onSelectMarker?.(item.id)
+          })
+          const marker = new Marker({ element, anchor: 'center' })
+            .setLngLat([item.point.lng, item.point.lat])
+            .addTo(map)
+          activityMarkers.push(marker)
+        }
       }
 
       /** Builds the tooltip content for a route sample, if the caller provides one. */
@@ -388,6 +419,7 @@ export function createMapLibreMapProvider(config: MapLibreMapProviderConfig = {}
         updateReplaySources()
         applyReplayVisibility()
         drawMarkers()
+        drawActivityMarkers()
         renderSelection()
       }
 
@@ -509,9 +541,10 @@ export function createMapLibreMapProvider(config: MapLibreMapProviderConfig = {}
         }
       }
 
-      /** Fits the viewport to the current route, without animating. */
+      /** Fits the viewport to the current route or markers, without animating. */
       const fit = (): void => {
-        const bounds = boundsOfRoute(currentRoute, current.track)
+        const bounds =
+          boundsOfRoute(currentRoute, current.track) ?? boundsOfMarkers(current.markers ?? [])
         if (!bounds) {
           map.jumpTo({ center: [0, 0], zoom: 2 })
           return
@@ -524,21 +557,24 @@ export function createMapLibreMapProvider(config: MapLibreMapProviderConfig = {}
         map.fitBounds(toMapLibreBounds(bounds), { padding: 40, maxZoom: 17, duration: 0 })
       }
 
-      /** Identifies the geometry so updates only refit when the route changed. */
+      /** Identifies the geometry so updates only refit when the route or markers changed. */
       const fitKey = (): string => {
+        const markers = (current.markers ?? [])
+          .map((marker) => `${marker.id}:${marker.point.lat}:${marker.point.lng}`)
+          .join(',')
         const samples = currentRoute?.samples
         if (samples && samples.length > 0) {
           const first = samples[0]!
           const last = samples[samples.length - 1]!
-          return `${samples.length}:${first.lat}:${first.lng}:${last.lat}:${last.lng}`
+          return `${samples.length}:${first.lat}:${first.lng}:${last.lat}:${last.lng}:${markers}`
         }
         const points = current.track.points
         if (points.length === 0) {
-          return 'empty'
+          return markers ? `markers:${markers}` : 'empty'
         }
         const first = points[0]!
         const last = points[points.length - 1]!
-        return `${points.length}:${first.lat}:${first.lng}:${last.lat}:${last.lng}`
+        return `${points.length}:${first.lat}:${first.lng}:${last.lat}:${last.lng}:${markers}`
       }
 
       /** Handles a pointer interaction over the route. */
@@ -681,6 +717,7 @@ export function createMapLibreMapProvider(config: MapLibreMapProviderConfig = {}
         destroy(): void {
           resizeObserver?.disconnect()
           clearMarkers()
+          clearActivityMarkers()
           selectedMarker?.remove()
           replayMarker?.remove()
           tooltipPopup?.remove()

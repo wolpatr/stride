@@ -18,6 +18,7 @@ import type { Units } from '@/features/activities/utils/format'
 
 import { Button } from '@/components/ui/button'
 import { useUnitFormat } from '@/composables/useUnitFormat'
+import RouteSketch from '@/features/activities/components/RouteSketch.vue'
 import { buildSampleTooltipRows, buildSplitTooltipRows } from '@/features/activities/utils/routeMap'
 import { loadActivityMapProvider, useRenderProvidersReady } from '@/providers'
 
@@ -37,6 +38,8 @@ const props = withDefaults(
     selectedIndex?: number | null
     /** One-based number of the selected split, or `null`. */
     selectedSplitNumber?: number | null
+    /** Whether the browser is offline: skip the tile/style requests and sketch the saved route instead. */
+    offline?: boolean
   }>(),
   {
     interactive: true,
@@ -45,6 +48,7 @@ const props = withDefaults(
     units: 'metric',
     selectedIndex: null,
     selectedSplitNumber: null,
+    offline: false,
   },
 )
 
@@ -191,14 +195,21 @@ function mapOptions(): MapRenderOptions {
   }
 }
 
+/** Tears down the mounted map instance, if any. */
+function teardownMap(): void {
+  loadToken += 1
+  instance?.destroy()
+  instance = null
+}
+
 /** Mounts the map once the providers are ready and the container exists. */
 async function mountMap(): Promise<void> {
-  if (instance || !container.value || !ready.value || props.points.length === 0) {
+  if (instance || !container.value || !ready.value || props.points.length === 0 || props.offline) {
     return
   }
   const token = ++loadToken
   const { provider, fallback } = await loadActivityMapProvider()
-  if (token !== loadToken || !container.value || !props.points.length) {
+  if (token !== loadToken || !container.value || !props.points.length || props.offline) {
     return
   }
   isFallback.value = fallback
@@ -275,7 +286,18 @@ onMounted(() => {
   document.addEventListener('fullscreenchange', onFullscreenChange)
   void mountMap()
 })
-watch(ready, () => void mountMap())
+watch(ready, () => void mountMap(), { flush: 'post' })
+watch(
+  () => props.offline,
+  (offline) => {
+    if (offline) {
+      teardownMap()
+    } else {
+      void mountMap()
+    }
+  },
+  { flush: 'post' },
+)
 watch(
   () => props.points,
   async (points) => {
@@ -287,6 +309,7 @@ watch(
       instance.update(mapOptions())
     }
   },
+  { flush: 'post' },
 )
 watch(
   () => props.route,
@@ -327,10 +350,8 @@ watch(
 )
 
 onBeforeUnmount(() => {
-  loadToken += 1
   document.removeEventListener('fullscreenchange', onFullscreenChange)
-  instance?.destroy()
-  instance = null
+  teardownMap()
 })
 </script>
 
@@ -343,18 +364,37 @@ onBeforeUnmount(() => {
     class="relative isolate size-full overflow-hidden bg-muted"
     :class="isFullscreen ? 'size-full bg-background' : ''"
   >
-    <div ref="container" class="size-full" role="img" :aria-label="$t('activities.map.label')" />
+    <div
+      v-if="offline"
+      class="relative flex size-full items-center justify-center bg-muted"
+      role="status"
+      :aria-label="$t('activities.offline.mapUnavailable')"
+    >
+      <RouteSketch v-if="points.length > 0" :points="points" show-endpoints class="size-full p-4" />
+      <p
+        class="absolute inset-x-3 bottom-3 z-20 rounded-input bg-card/90 px-2.5 py-2 text-center text-hint shadow-sm backdrop-blur"
+      >
+        {{ $t('activities.offline.mapUnavailable') }}
+      </p>
+    </div>
+    <div
+      v-else
+      ref="container"
+      class="size-full"
+      role="img"
+      :aria-label="$t('activities.map.label')"
+    />
 
     <!-- Metric gradient toggle: plain route or a visible metric channel. -->
     <div
-      v-if="interactive && showMetricControls"
-      class="absolute top-3 left-3 z-20 flex flex-wrap items-center gap-1 rounded-full bg-card/85 p-1 shadow-sm backdrop-blur"
+      v-if="interactive && showMetricControls && !offline"
+      class="absolute top-3 left-3 z-20 flex max-w-[calc(100%-1.5rem)] flex-wrap items-center gap-1 rounded-full bg-card/85 p-1 shadow-sm backdrop-blur"
       role="group"
       :aria-label="$t('activities.map.metricLabel')"
     >
       <button
         type="button"
-        class="rounded-full px-2.5 py-1.5 text-meta transition-colors"
+        class="min-h-11 rounded-full px-3 text-meta transition-colors sm:min-h-8"
         :class="
           selectedMetric === null
             ? 'bg-brand text-primary-foreground'
@@ -369,7 +409,7 @@ onBeforeUnmount(() => {
         v-for="metric in availableMetrics"
         :key="metric"
         type="button"
-        class="rounded-full px-2.5 py-1.5 text-meta transition-colors"
+        class="min-h-11 rounded-full px-3 text-meta transition-colors sm:min-h-8"
         :class="
           selectedMetric === metric
             ? 'bg-brand text-primary-foreground'
@@ -409,7 +449,7 @@ onBeforeUnmount(() => {
 
     <!-- No-WebGL fallback notice. -->
     <p
-      v-if="isFallback && !contextLost"
+      v-if="isFallback && !contextLost && !offline"
       class="absolute bottom-3 z-20 max-w-xs rounded-input bg-card/90 px-2.5 py-2 text-hint shadow-sm backdrop-blur"
       :class="activeGradient ? 'right-3' : 'left-3'"
       role="status"
@@ -419,7 +459,7 @@ onBeforeUnmount(() => {
 
     <!-- Failed map style notice. -->
     <p
-      v-if="styleLoadFailed && !contextLost"
+      v-if="styleLoadFailed && !contextLost && !offline"
       class="absolute bottom-3 z-20 max-w-xs rounded-input bg-card/90 px-2.5 py-2 text-hint shadow-sm backdrop-blur"
       :class="activeGradient ? 'right-3' : 'left-3'"
       role="status"
@@ -440,10 +480,13 @@ onBeforeUnmount(() => {
     </div>
 
     <!-- Recenter and fullscreen controls. -->
-    <div v-if="interactive && points.length > 0" class="absolute top-3 right-3 z-20 flex gap-1.5">
+    <div
+      v-if="interactive && points.length > 0 && !offline"
+      class="absolute top-3 right-3 z-20 flex gap-1.5"
+    >
       <button
         type="button"
-        class="flex size-9 items-center justify-center rounded-full bg-card/80 text-foreground backdrop-blur transition-colors hover:bg-card"
+        class="flex size-11 items-center justify-center rounded-full bg-card/80 text-foreground backdrop-blur transition-colors hover:bg-card focus-visible:ring-3 focus-visible:ring-ring/40 focus-visible:outline-none"
         :aria-label="$t('activities.map.recenter')"
         :title="$t('activities.map.recenter')"
         @click="recenter"
@@ -453,7 +496,7 @@ onBeforeUnmount(() => {
       <button
         v-if="fullscreenSupported"
         type="button"
-        class="flex size-9 items-center justify-center rounded-full bg-card/80 text-foreground backdrop-blur transition-colors hover:bg-card"
+        class="flex size-11 items-center justify-center rounded-full bg-card/80 text-foreground backdrop-blur transition-colors hover:bg-card focus-visible:ring-3 focus-visible:ring-ring/40 focus-visible:outline-none"
         :aria-label="
           $t(isFullscreen ? 'activities.map.exitFullscreen' : 'activities.map.fullscreen')
         "

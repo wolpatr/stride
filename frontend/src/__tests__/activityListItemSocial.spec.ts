@@ -7,6 +7,7 @@ import { ACTIVITY_METRIC_COLUMNS } from '@/features/activities/utils/activityLis
 import i18n from '@/i18n'
 
 import { makeActivitySummary, userUuid } from './fixtures/activity'
+import { authedPinia } from './fixtures/authedPinia'
 
 const t = i18n.global.t
 const OWNER_ID = userUuid(7)
@@ -20,7 +21,7 @@ function mountItem(social: ReturnType<typeof makeActivitySummary>['social']) {
       columns: ACTIVITY_METRIC_COLUMNS,
     },
     global: {
-      plugins: [i18n, [VueQueryPlugin, { queryClient: new QueryClient() }]],
+      plugins: [authedPinia(), i18n, [VueQueryPlugin, { queryClient: new QueryClient() }]],
       stubs: { RouterLink: { props: ['to'], template: '<a><slot /></a>' } },
     },
   })

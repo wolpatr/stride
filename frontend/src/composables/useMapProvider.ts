@@ -134,10 +134,26 @@ export interface MapReplayPositionOptions {
   animate?: boolean
 }
 
+/** One activity marker on an overview map. */
+export interface MapActivityMarker {
+  /** Stable activity id. */
+  id: string
+  /** Geographic position of the marker. */
+  point: GeoPoint
+  /** Localized accessible label and title. */
+  label: string
+  /** Whether this marker is the selected activity. */
+  selected?: boolean
+}
+
 /** Options controlling a single map render. */
 export interface MapRenderOptions {
   /** The track to display. */
   track: MapTrack
+  /** Activity markers for an overview map (e.g. the activity list map view). */
+  markers?: readonly MapActivityMarker[]
+  /** Called when the user activates an activity marker. */
+  onSelectMarker?: (id: string) => void
   /** Whether the map responds to pan/zoom. Defaults to provider preference. */
   interactive?: boolean
   /** Rich activity route data; providers without rich support render {@link MapTrack}. */

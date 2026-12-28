@@ -16,6 +16,7 @@ import type {
 import { useInvalidatingMutation } from '@/composables/useInvalidatingMutation'
 import { queryKeys } from '@/services/queryKeys'
 import { useAuthStore } from '@/features/auth/stores/auth'
+import { clearOfflineUserData } from '@/features/activities/offline/activityOfflineCache'
 import {
   cancelEmailChange,
   changeEmail,
@@ -160,6 +161,7 @@ export function useForgetAllKnownDevicesMutation() {
     onSuccess: async () => {
       await router.replace({ name: 'login', query: { logoutSuccess: 'true' } })
       authStore.clearLocalSession()
+      void clearOfflineUserData()
     },
   })
 }
@@ -305,6 +307,7 @@ export function useSignOutEverywhereMutation() {
     onSuccess: async () => {
       await router.replace({ name: 'login', query: { logoutSuccess: 'true' } })
       authStore.clearLocalSession()
+      void clearOfflineUserData()
     },
   })
 }
@@ -396,6 +399,7 @@ export function useDeleteAccountMutation() {
     onSuccess: async () => {
       await router.replace({ name: 'account-deleted' })
       authStore.clearLocalSession()
+      void clearOfflineUserData()
     },
   })
 }

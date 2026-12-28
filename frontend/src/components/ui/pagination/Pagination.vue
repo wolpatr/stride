@@ -37,10 +37,14 @@ function go(page: number): void {
 </script>
 
 <template>
-  <nav class="flex items-center justify-center gap-1" :aria-label="t('app.pagination.label')">
+  <nav
+    class="flex flex-wrap items-center justify-center gap-1"
+    :aria-label="t('app.pagination.label')"
+  >
     <Button
       variant="outline"
       size="icon-sm"
+      class="size-11 sm:size-8"
       :disabled="page <= 1"
       :aria-label="t('app.pagination.previous')"
       @click="go(page - 1)"
@@ -59,6 +63,7 @@ function go(page: number): void {
         v-else
         :variant="item === page ? 'default' : 'outline'"
         size="icon-sm"
+        class="size-11 sm:size-8"
         :aria-current="item === page ? 'page' : undefined"
         :aria-label="t('app.pagination.goToPage', { page: item })"
         @click="go(item)"
@@ -70,6 +75,7 @@ function go(page: number): void {
     <Button
       variant="outline"
       size="icon-sm"
+      class="size-11 sm:size-8"
       :disabled="page >= totalPages"
       :aria-label="t('app.pagination.next')"
       @click="go(page + 1)"

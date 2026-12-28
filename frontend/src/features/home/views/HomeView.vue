@@ -19,6 +19,7 @@ import { cn } from '@/lib/utils'
 import { useToasts } from '@/composables/useToasts'
 import { useInfiniteScroll } from '@/composables/useInfiniteScroll'
 import { useCurrentUser } from '@/features/auth/composables/useCurrentUser'
+import { useOffline } from '@/features/auth/composables/useOffline'
 import { useDisplayUnits } from '@/features/activities/composables/useActivityDetail'
 import { ACTIVITY_FILE_ACCEPT } from '@/features/upload/types'
 import {
@@ -37,6 +38,7 @@ const { t } = useI18n()
 const toasts = useToasts()
 
 const { data: currentUser } = useCurrentUser()
+const offline = useOffline()
 const units = useDisplayUnits()
 const currentUserId = computed(() => currentUser.value?.id ?? null)
 
@@ -142,6 +144,9 @@ const showUploadPlaceholder = computed(
 
 /** Opens the hidden file picker. */
 function pickFile(): void {
+  if (offline.value) {
+    return
+  }
   fileInput.value?.click()
 }
 
@@ -150,7 +155,7 @@ function onFileChange(event: Event): void {
   const input = event.target as HTMLInputElement
   const file = input.files?.[0]
   input.value = ''
-  if (!file) {
+  if (!file || offline.value) {
     return
   }
   uploadMutation.mutate(file, {
@@ -164,6 +169,9 @@ const refreshMutation = useRefreshActivitiesMutation()
 
 /** Pulls fresh activities from the viewer's linked integrations. */
 function onRefresh(): void {
+  if (offline.value) {
+    return
+  }
   refreshMutation.mutate(undefined, {
     onSuccess: () => toasts.success(t('home.refresh.success')),
     onError: () => toasts.error(t('home.refresh.error')),
@@ -192,14 +200,14 @@ function onRefresh(): void {
 
       <!-- Actions -->
       <Card class="flex flex-col gap-2">
-        <Button :disabled="uploadMutation.isPending.value" @click="pickFile">
+        <Button :disabled="offline || uploadMutation.isPending.value" @click="pickFile">
           <Plus class="size-4" aria-hidden="true" />
           {{ uploadMutation.isPending.value ? t('home.upload.uploading') : t('home.addActivity') }}
         </Button>
         <Button
           v-if="canRefresh"
           variant="outline"
-          :disabled="refreshMutation.isPending.value"
+          :disabled="offline || refreshMutation.isPending.value"
           @click="onRefresh"
         >
           <RefreshCw

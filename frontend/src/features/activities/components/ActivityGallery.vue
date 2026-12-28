@@ -61,6 +61,8 @@ const props = withDefaults(
     selectedIndex?: number | null
     /** One-based number of the selected split, or `null`. */
     selectedSplitNumber?: number | null
+    /** Whether the browser is offline (the map shows a route sketch instead of tiles). */
+    offline?: boolean
   }>(),
   {
     thumbnailUrl: null,
@@ -73,6 +75,7 @@ const props = withDefaults(
     units: 'metric',
     selectedIndex: null,
     selectedSplitNumber: null,
+    offline: false,
   },
 )
 
@@ -225,7 +228,7 @@ async function confirmDelete(): Promise<void> {
 <template>
   <div
     v-if="slides.length > 0"
-    class="relative overflow-hidden rounded-card border border-border bg-muted"
+    class="relative min-w-0 overflow-hidden rounded-card border border-border bg-muted"
   >
     <!-- Every slide stays mounted (translated, never `display:none`) so the
          Leaflet map keeps its measured size as the carousel moves. -->
@@ -249,6 +252,7 @@ async function confirmDelete(): Promise<void> {
           :units="units"
           :selected-index="selectedIndex"
           :selected-split-number="selectedSplitNumber"
+          :offline="offline"
           @select-index="emit('select-index', $event)"
           @activate-index="emit('activate-index', $event)"
           @select-split="emit('select-split', $event)"
@@ -283,9 +287,9 @@ async function confirmDelete(): Promise<void> {
             />
           </button>
           <button
-            v-if="isOwner"
+            v-if="isOwner && !offline"
             type="button"
-            class="absolute right-2 bottom-2 z-10 flex size-9 items-center justify-center rounded-full bg-card/80 text-destructive backdrop-blur transition-colors hover:bg-destructive/10"
+            class="absolute right-2 bottom-2 z-10 flex size-11 items-center justify-center rounded-full bg-card/80 text-destructive backdrop-blur transition-colors hover:bg-destructive/10 focus-visible:ring-3 focus-visible:ring-ring/40 focus-visible:outline-none"
             :aria-label="t('activities.media.deleteTitle')"
             @click="requestDelete(slide.media)"
           >
@@ -298,7 +302,7 @@ async function confirmDelete(): Promise<void> {
     <template v-if="slides.length > 1">
       <button
         type="button"
-        class="absolute left-2 top-1/2 z-10 flex size-9 -translate-y-1/2 items-center justify-center rounded-full bg-card/80 text-foreground backdrop-blur transition-colors hover:bg-card disabled:opacity-40"
+        class="absolute left-2 top-1/2 z-10 flex size-11 -translate-y-1/2 items-center justify-center rounded-full bg-card/80 text-foreground backdrop-blur transition-colors hover:bg-card focus-visible:ring-3 focus-visible:ring-ring/40 focus-visible:outline-none disabled:opacity-40"
         :disabled="current === 0"
         :aria-label="t('activities.gallery.previous')"
         @click="go(current - 1)"
@@ -307,7 +311,7 @@ async function confirmDelete(): Promise<void> {
       </button>
       <button
         type="button"
-        class="absolute right-2 top-1/2 z-10 flex size-9 -translate-y-1/2 items-center justify-center rounded-full bg-card/80 text-foreground backdrop-blur transition-colors hover:bg-card disabled:opacity-40"
+        class="absolute right-2 top-1/2 z-10 flex size-11 -translate-y-1/2 items-center justify-center rounded-full bg-card/80 text-foreground backdrop-blur transition-colors hover:bg-card focus-visible:ring-3 focus-visible:ring-ring/40 focus-visible:outline-none disabled:opacity-40"
         :disabled="current === slides.length - 1"
         :aria-label="t('activities.gallery.next')"
         @click="go(current + 1)"
@@ -315,17 +319,22 @@ async function confirmDelete(): Promise<void> {
         <ChevronRight class="size-5" />
       </button>
 
-      <div class="absolute inset-x-0 bottom-3 z-10 flex justify-center gap-1.5">
+      <div class="absolute inset-x-0 bottom-0 z-10 flex flex-wrap justify-center gap-0">
         <button
           v-for="(slide, index) in slides"
           :key="slide.kind === 'photo' ? `dot-${slide.media.id}` : `dot-${slide.kind}`"
           type="button"
-          class="size-2 rounded-full transition-colors"
-          :class="index === current ? 'bg-brand' : 'bg-foreground/30 hover:bg-foreground/50'"
+          class="flex size-11 items-center justify-center rounded-full focus-visible:ring-3 focus-visible:ring-ring/40 focus-visible:outline-none"
           :aria-label="t('activities.gallery.goToSlide', { index: index + 1 })"
           :aria-current="index === current"
           @click="go(index)"
-        />
+        >
+          <span
+            class="block size-2 rounded-full transition-colors"
+            :class="index === current ? 'bg-brand' : 'bg-foreground/30 hover:bg-foreground/50'"
+            aria-hidden="true"
+          />
+        </button>
       </div>
     </template>
   </div>

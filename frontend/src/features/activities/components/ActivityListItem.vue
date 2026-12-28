@@ -12,6 +12,7 @@ import type { FormattedMetric, Units } from '@/features/activities/utils/format'
 
 import { NA_METRIC } from '@/features/activities/utils/activityListColumns'
 import { useUnitFormat } from '@/composables/useUnitFormat'
+import ActivityMiniMap from '@/features/activities/components/ActivityMiniMap.vue'
 import ActivitySocialBar from '@/features/activitySocial/components/ActivitySocialBar.vue'
 import { formatZonedDateTime } from '@/utils/datetime'
 import {
@@ -39,16 +40,21 @@ import { formatNumber } from '@/utils/formatNumber'
  * into a single compact summary line. The like and comment counts follow when the activity carries
  * them.
  */
-const props = defineProps<{
-  /** The activity to render. */
-  activity: ActivitySummary
-  /** The viewer's user id, or `null` when unauthenticated. */
-  currentUserId: string | null
-  /** The viewer's unit system. */
-  units: Units
-  /** The columns to render, shared with the list header so they line up. */
-  columns: readonly ActivityMetricColumn[]
-}>()
+const props = withDefaults(
+  defineProps<{
+    /** The activity to render. */
+    activity: ActivitySummary
+    /** The viewer's user id, or `null` when unauthenticated. */
+    currentUserId: string | null
+    /** The viewer's unit system. */
+    units: Units
+    /** The columns to render, shared with the list header so they line up. */
+    columns: readonly ActivityMetricColumn[]
+    /** Whether the row is offline/read-only, hiding write controls such as likes and comments. */
+    readonly?: boolean
+  }>(),
+  { readonly: false },
+)
 
 const { locale } = useI18n()
 const { unitLabel, formatMetric } = useUnitFormat()
@@ -139,52 +145,59 @@ const mobileSummary = computed(() => {
 </script>
 
 <template>
-  <div class="flex flex-col gap-1.5 px-4 py-3 transition-colors hover:bg-muted/50">
-    <div class="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-3">
-      <!-- Identity: type icon, linked name, date · location, mobile metric summary. -->
-      <div class="flex min-w-0 items-center gap-3 sm:flex-1">
-        <span
-          class="flex size-10 shrink-0 items-center justify-center rounded-full bg-muted text-muted-foreground"
-        >
-          <component :is="presentation.icon" class="size-6" aria-hidden="true" />
-        </span>
-        <div class="min-w-0 flex-1">
-          <RouterLink
-            :to="{ name: 'activity', params: { id: activity.id } }"
-            class="block truncate font-medium text-foreground hover:underline"
-          >
-            {{ activity.name }}
-          </RouterLink>
-          <p v-if="dateLabel || locationLabel" class="truncate text-hint">
-            <span v-if="dateLabel">{{ dateLabel }}</span>
-            <span v-if="dateLabel && locationLabel"> · </span>
-            <span v-if="locationLabel">{{ locationLabel }}</span>
-          </p>
-          <p
-            v-if="mobileSummary"
-            class="mt-0.5 truncate text-meta tabular-nums text-foreground sm:hidden"
-          >
-            {{ mobileSummary }}
-          </p>
-        </div>
-      </div>
+  <div
+    class="content-auto flex flex-col gap-2 px-3 py-3 transition-colors hover:bg-muted/50 sm:px-4"
+  >
+    <div class="flex min-w-0 items-start gap-3 sm:items-center">
+      <!-- Compact route preview: lazy thumbnail or a bounded client route sketch. -->
+      <ActivityMiniMap :activity="activity" :current-user-id="currentUserId" />
 
-      <!-- Headline metrics in fixed columns that align with the list header. -->
-      <div class="hidden shrink-0 items-baseline gap-6 sm:flex">
-        <div v-for="col in columns" :key="col.key" :class="['tabular-nums', col.cellClass]">
-          <p
-            v-if="cells[col.key].value !== '--'"
-            class="text-metric font-medium leading-tight whitespace-nowrap text-foreground"
+      <div class="flex min-w-0 flex-1 flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-3">
+        <!-- Identity: type icon, linked name, date · location, mobile metric summary. -->
+        <div class="flex min-w-0 items-center gap-3 sm:flex-1">
+          <span
+            class="flex size-10 shrink-0 items-center justify-center rounded-full bg-muted text-muted-foreground"
           >
-            {{ cells[col.key].value }}
-            <span v-if="cells[col.key].unit" class="text-hint font-normal">{{
-              cellUnit(col.key)
-            }}</span>
-          </p>
-          <p v-else class="text-metric font-medium leading-tight text-muted-foreground">—</p>
+            <component :is="presentation.icon" class="size-6" aria-hidden="true" />
+          </span>
+          <div class="min-w-0 flex-1">
+            <RouterLink
+              :to="{ name: 'activity', params: { id: activity.id } }"
+              class="line-clamp-2 min-h-11 items-center rounded-input font-medium break-words text-foreground hover:underline focus-visible:ring-3 focus-visible:ring-ring/30 focus-visible:outline-none"
+            >
+              {{ activity.name }}
+            </RouterLink>
+            <p v-if="dateLabel || locationLabel" class="truncate text-hint">
+              <span v-if="dateLabel">{{ dateLabel }}</span>
+              <span v-if="dateLabel && locationLabel"> · </span>
+              <span v-if="locationLabel">{{ locationLabel }}</span>
+            </p>
+            <p
+              v-if="mobileSummary"
+              class="mt-0.5 truncate text-meta tabular-nums text-foreground sm:hidden"
+            >
+              {{ mobileSummary }}
+            </p>
+          </div>
+        </div>
+
+        <!-- Headline metrics in fixed columns that align with the list header. -->
+        <div class="hidden shrink-0 items-baseline gap-6 sm:flex">
+          <div v-for="col in columns" :key="col.key" :class="['tabular-nums', col.cellClass]">
+            <p
+              v-if="cells[col.key].value !== '--'"
+              class="text-metric font-medium leading-tight whitespace-nowrap text-foreground"
+            >
+              {{ cells[col.key].value }}
+              <span v-if="cells[col.key].unit" class="text-hint font-normal">{{
+                cellUnit(col.key)
+              }}</span>
+            </p>
+            <p v-else class="text-metric font-medium leading-tight text-muted-foreground">—</p>
+          </div>
         </div>
       </div>
     </div>
-    <ActivitySocialBar :activity="activity" :current-user-id="currentUserId" />
+    <ActivitySocialBar :activity="activity" :current-user-id="currentUserId" :readonly="readonly" />
   </div>
 </template>

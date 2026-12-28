@@ -12,12 +12,14 @@ import type {
 } from '@/features/activities/utils/replay'
 import type { StreamChart } from '@/features/activities/utils/streams'
 
+import { Alert } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { ErrorState } from '@/components/ui/error-state'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { useUnitFormat } from '@/composables/useUnitFormat'
+import { useOffline } from '@/features/auth/composables/useOffline'
 import { useCurrentUser } from '@/features/auth/composables/useCurrentUser'
 import ActivityDetailHeader from '@/features/activities/components/ActivityDetailHeader.vue'
 import ActivityGallery from '@/features/activities/components/ActivityGallery.vue'
@@ -80,6 +82,7 @@ const route = useRoute()
 const { t } = useI18n()
 const { unitLabel } = useUnitFormat()
 const { data: currentUser } = useCurrentUser()
+const isOffline = useOffline()
 const units = useDisplayUnits()
 
 const activityId = computed(() => {
@@ -449,8 +452,8 @@ const notFound = computed(() => !isLoading.value && !isError.value && !activity.
 </script>
 
 <template>
-  <div class="flex flex-col gap-3">
-    <Button variant="ghost" size="sm" class="self-start" @click="$router.back()">
+  <div class="flex min-w-0 flex-col gap-3">
+    <Button variant="ghost" size="sm" class="min-h-11 self-start" @click="$router.back()">
       <ArrowLeft class="size-4" />
       {{ t('activities.back') }}
     </Button>
@@ -520,8 +523,12 @@ const notFound = computed(() => !isLoading.value && !isError.value && !activity.
     <!-- Network error -->
     <ErrorState
       v-else-if="isError"
-      :title="t('activities.error.title')"
-      :description="t('activities.error.description')"
+      :title="isOffline ? t('activities.offline.detailErrorTitle') : t('activities.error.title')"
+      :description="
+        isOffline
+          ? t('activities.offline.detailErrorDescription')
+          : t('activities.error.description')
+      "
     >
       <template #action="{ retry }">
         <Button
@@ -562,14 +569,17 @@ const notFound = computed(() => !isLoading.value && !isError.value && !activity.
         {{ t('activities.multisport.partOf', { name: parentActivity.name }) }}
       </RouterLink>
 
+      <Alert v-if="isOffline" kind="info">{{ t('activities.offline.detailNotice') }}</Alert>
+
       <!-- Summary: title/user + at-a-glance metrics, before the map. -->
-      <Card class="flex flex-col gap-3">
+      <Card class="flex min-w-0 flex-col gap-3">
         <ActivityDetailHeader
           :activity="activity"
           :units="units"
           :current-user-id="currentUserId"
           :owner="owner"
           :downloads="downloads"
+          :readonly="isOffline"
         />
         <div class="border-t border-border pt-4">
           <ActivityMetricsGrid :activity="activity" :units="units" :visibility="metricVisibility" />
@@ -579,6 +589,7 @@ const notFound = computed(() => !isLoading.value && !isError.value && !activity.
           :current-user-id="currentUserId"
           :owner="owner"
           :open-comments="route.hash === '#comments'"
+          :readonly="isOffline"
         />
       </Card>
 
@@ -602,6 +613,7 @@ const notFound = computed(() => !isLoading.value && !isError.value && !activity.
         :units="units"
         :selected-index="selectedSampleIndex"
         :selected-split-number="selectedSplitNumber"
+        :offline="isOffline"
         @select-index="onMapSelectIndex"
         @activate-index="onMapActivateIndex"
         @select-split="onMapSelectSplit"
@@ -645,23 +657,28 @@ const notFound = computed(() => !isLoading.value && !isError.value && !activity.
         <ActivityLegsTable v-else :legs="legs" :units="units" :current-user-id="currentUserId" />
       </Card>
 
-      <ActivityGearCard v-if="isOwner && !isMultisport" :activity="activity" />
+      <ActivityGearCard v-if="isOwner && !isMultisport && !isOffline" :activity="activity" />
 
-      <div v-if="chartPanels.length > 0" class="flex flex-col gap-3">
+      <div v-if="chartPanels.length > 0" class="flex min-w-0 flex-col gap-3">
         <!-- Both bases available → switch every chart between distance and time. -->
         <Tabs
           v-if="chartBasisOptions.length > 1"
           v-model="chartBasisModel"
-          class="self-end"
+          class="max-w-full self-end overflow-x-auto"
           data-testid="chart-basis"
         >
           <TabsList :aria-label="t('activities.streams.basisLabel')">
-            <TabsTrigger v-for="basis in chartBasisOptions" :key="basis" :value="basis">
+            <TabsTrigger
+              v-for="basis in chartBasisOptions"
+              :key="basis"
+              :value="basis"
+              class="min-h-11 sm:min-h-8"
+            >
               {{ t(CHART_BASIS_LABEL_KEY[basis]) }}
             </TabsTrigger>
           </TabsList>
         </Tabs>
-        <div class="grid gap-3 lg:grid-cols-2">
+        <div class="grid min-w-0 gap-3 lg:grid-cols-2">
           <template v-for="panel in chartPanels" :key="panel.key">
             <ActivityStreamChart
               v-if="panel.kind === 'chart'"
@@ -689,12 +706,16 @@ const notFound = computed(() => !isLoading.value && !isError.value && !activity.
         </div>
       </div>
 
-      <Card v-if="showLaps || showWorkout" class="flex flex-col gap-3">
+      <Card v-if="showLaps || showWorkout" class="flex min-w-0 flex-col gap-3">
         <!-- Both available → switch between Laps and Sets. -->
-        <Tabs v-if="showLaps && showWorkout" v-model="splitsTab">
-          <TabsList>
-            <TabsTrigger value="laps">{{ t('activities.laps.title') }}</TabsTrigger>
-            <TabsTrigger value="sets">{{ t('activities.workout.title') }}</TabsTrigger>
+        <Tabs v-if="showLaps && showWorkout" v-model="splitsTab" class="min-w-0">
+          <TabsList class="max-w-full overflow-x-auto">
+            <TabsTrigger value="laps" class="min-h-11 shrink-0 sm:min-h-8">
+              {{ t('activities.laps.title') }}
+            </TabsTrigger>
+            <TabsTrigger value="sets" class="min-h-11 shrink-0 sm:min-h-8">
+              {{ t('activities.workout.title') }}
+            </TabsTrigger>
           </TabsList>
           <TabsContent value="laps">
             <ActivityLapsTable :laps="laps ?? []" :activity="activity" :units="units" />

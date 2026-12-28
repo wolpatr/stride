@@ -21,6 +21,7 @@ import ActivityGallery from '@/features/activities/components/ActivityGallery.vu
 import ActivityMetricsGrid from '@/features/activities/components/ActivityMetricsGrid.vue'
 import ActivitySocialBar from '@/features/activitySocial/components/ActivitySocialBar.vue'
 import { INTEGRATION_LOGOS } from '@/constants/integrationLogos'
+import { useOffline } from '@/features/auth/composables/useOffline'
 import { useCurrentUser } from '@/features/auth/composables/useCurrentUser'
 import { useActivityOwnerQuery } from '@/features/activities/composables/useActivityDetail'
 import { isAwaitingThumbnail } from '@/features/upload/composables/usePendingThumbnails'
@@ -49,6 +50,7 @@ const props = defineProps<{
 const { t, locale } = useI18n()
 
 const { data: currentUser } = useCurrentUser()
+const offline = useOffline()
 const ownerQuery = useActivityOwnerQuery(() => props.activity)
 
 const isOwner = computed(() => isActivityOwner(props.activity, props.currentUserId))
@@ -213,7 +215,7 @@ const ownerRoute = computed(() =>
         >
           <img :src="INTEGRATION_LOGOS.garminApp" alt="" class="size-5 rounded object-contain" />
         </a>
-        <ActivityActionsMenu v-if="isOwner" :activity="activity" />
+        <ActivityActionsMenu v-if="isOwner && !offline" :activity="activity" />
       </div>
     </div>
 
@@ -241,9 +243,15 @@ const ownerRoute = computed(() =>
       :thumbnail-pending="thumbnailPending"
       :activity-id="activity.id"
       :is-owner="isOwner"
+      :offline="offline"
       height-class="h-65"
     />
 
-    <ActivitySocialBar :activity="activity" :current-user-id="currentUserId" :owner="owner" />
+    <ActivitySocialBar
+      :activity="activity"
+      :current-user-id="currentUserId"
+      :owner="owner"
+      :readonly="offline"
+    />
   </Card>
 </template>

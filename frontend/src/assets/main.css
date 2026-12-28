@@ -67,6 +67,17 @@
   padding-bottom: env(safe-area-inset-bottom);
 }
 
+/* Scrolls just below the sticky navbar (safe-area inset + the h-14 header). */
+@utility top-safe-header {
+  top: calc(env(safe-area-inset-top) + 3.5rem);
+}
+
+/* Lets long lists skip layout/paint for off-screen cards, keeping intrinsic size stable. */
+@utility content-auto {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 96px;
+}
+
 /*
  * Top offset that clears the sticky navbar (safe-area inset + the h-14 header)
  * plus a small gap, so floating toasts sit just below it when chrome is shown.
@@ -243,4 +254,50 @@
     -webkit-appearance: none;
     appearance: none;
   }
+}
+
+/* Activity overview markers (List map view), shared by MapLibre and Leaflet. */
+.stride-map-activity-marker {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 9999px;
+  background: transparent;
+  cursor: pointer;
+  appearance: none;
+}
+
+.stride-map-activity-marker::before {
+  content: '';
+  width: 16px;
+  height: 16px;
+  border-radius: 9999px;
+  border: 2px solid var(--color-surface-card);
+  background: var(--color-brand);
+  box-shadow: 0 1px 4px color-mix(in srgb, var(--foreground) 30%, transparent);
+  transition:
+    width 120ms ease,
+    height 120ms ease,
+    background-color 120ms ease;
+}
+
+.stride-map-activity-marker--selected::before {
+  width: 20px;
+  height: 20px;
+  background: var(--color-effort);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-effort) 35%, transparent);
+}
+
+.stride-map-activity-marker:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+
+.stride-leaflet-activity-marker {
+  border: 0;
+  background: transparent;
 }

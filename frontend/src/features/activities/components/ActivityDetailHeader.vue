@@ -24,16 +24,21 @@ import {
 import { canViewField, isActivityOwner } from '@/features/activities/utils/privacy'
 import { formatZonedDateTime } from '@/utils/datetime'
 
-const props = defineProps<{
-  activity: Activity
-  units: Units
-  /** The viewer's user id, or `null` when unauthenticated. */
-  currentUserId: string | null
-  /** Owner identity, when known (e.g. the viewer's own activity). */
-  owner?: ActivityOwner | null
-  /** The files the owner can download from the actions menu. */
-  downloads?: ActivityDownloads
-}>()
+const props = withDefaults(
+  defineProps<{
+    activity: Activity
+    units: Units
+    /** The viewer's user id, or `null` when unauthenticated. */
+    currentUserId: string | null
+    /** Owner identity, when known (e.g. the viewer's own activity). */
+    owner?: ActivityOwner | null
+    /** The files the owner can download from the actions menu. */
+    downloads?: ActivityDownloads
+    /** Whether the page is offline/read-only, hiding write actions such as edit and delete. */
+    readonly?: boolean
+  }>(),
+  { owner: null, downloads: undefined, readonly: false },
+)
 
 const { t, locale } = useI18n()
 
@@ -97,8 +102,8 @@ const showPrivateNotes = computed(
 <template>
   <header class="flex flex-col gap-3">
     <!-- Athlete photo + name + meta on the left, external links on the right. -->
-    <div class="flex items-start justify-between gap-3">
-      <div class="flex min-w-0 items-center gap-3">
+    <div class="flex min-w-0 flex-wrap items-start justify-between gap-3">
+      <div class="flex min-w-0 flex-1 items-center gap-3">
         <UserAvatar
           :src="owner?.avatarUrl"
           :alt="owner?.name ?? ''"
@@ -130,14 +135,14 @@ const showPrivateNotes = computed(
         </div>
       </div>
 
-      <div class="flex shrink-0 items-center gap-2">
+      <div class="flex shrink-0 items-center gap-1 sm:gap-2">
         <a
           v-if="isOwner && stravaUrl"
           :href="stravaUrl"
           target="_blank"
           rel="noopener noreferrer"
           :aria-label="t('activities.openInStrava')"
-          class="rounded-input p-1 hover:bg-accent"
+          class="inline-flex size-11 items-center justify-center rounded-input hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/30 focus-visible:outline-none sm:size-9"
         >
           <img :src="INTEGRATION_LOGOS.stravaMark" alt="" class="size-5 object-contain" />
         </a>
@@ -147,15 +152,19 @@ const showPrivateNotes = computed(
           target="_blank"
           rel="noopener noreferrer"
           :aria-label="t('activities.openInGarmin')"
-          class="rounded-input p-1 hover:bg-accent"
+          class="inline-flex size-11 items-center justify-center rounded-input hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/30 focus-visible:outline-none sm:size-9"
         >
           <img :src="INTEGRATION_LOGOS.garminApp" alt="" class="size-5 rounded object-contain" />
         </a>
-        <ActivityActionsMenu v-if="isOwner" :activity="activity" :downloads="downloads" />
+        <ActivityActionsMenu
+          v-if="isOwner && !readonly"
+          :activity="activity"
+          :downloads="downloads"
+        />
       </div>
     </div>
 
-    <h1 class="text-page-title">{{ activity.name }}</h1>
+    <h1 class="text-page-title break-words">{{ activity.name }}</h1>
 
     <SafeHtml
       v-if="activity.description"

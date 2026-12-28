@@ -76,9 +76,13 @@ A multisport .fit file (a Garmin triathlon, duathlon or brick workout, recorded 
 
 - **Home:** your week and month totals and goal progress, and a feed with two tabs: **My activities** and **Following** (what the people you follow share with you), newest first.
 - **Search:** find activities by name, and filter by activity category.
-- **Lists:** a user's page, and a gear's page, list their activities. Lists can be sorted by start time, name, type, location, distance, duration, pace, elevation, calories or average heart rate.
+- **Lists:** a user's page, and a gear's page, list their activities. Lists can be sorted by start time, name, type, location, distance, duration, pace, elevation, calories or average heart rate. An activity card shows a compact route preview when the activity has GPS and its map is visible: the map thumbnail, or a small route sketch when offline or no thumbnail is available, loaded as the card scrolls into view. The activities page has a **List** and **Map** switch: map view draws the routes of the activities on the current page, each with a marker that selects the activity and links to it. Map tiles are loaded only while online.
 - **Summary:** totals for a week, month, year or your whole history, optionally for one activity type. Weeks start on your first day of the week.
 - **Heatmap:** a map of where you have been, from the routes of your own activities: the more of your activities pass a place, the brighter it is. Filter it by activity type and dates; a multisport activity's legs count under their own sport and under the multisport type. Hidden and virtual activities (Zwift and the like) are left out. Only you can see your heatmap.
+
+## Offline viewing
+
+In the web app, the activity pages you view are saved in the browser's IndexedDB: each activity list page you open, the activities on it, and the details, route, laps and charts of an activity you open. While the browser cannot reach the server, Stride says so with a banner and stays read-only, showing those saved pages instead of an error; editing, uploading, likes, comments and photo changes are hidden or disabled until the connection returns. Saving a copy does not download map tiles, and the map falls back to a plain route sketch offline. Only the most recent saved data is kept (up to 60 entries within about 4 MB, with entries older than two weeks and the oldest ones removed first), and hidden activity fields stay masked for whoever signed in. Signing out, a refused or expired session, deleting your account or switching account removes the saved copy.
 
 ## Changing an activity
 

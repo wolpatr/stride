@@ -8,6 +8,7 @@ import type { ActivityOwner, ActivitySummary } from '@/features/activities/types
 import { Button } from '@/components/ui/button'
 import UserAvatar from '@/components/UserAvatar.vue'
 import { useToasts } from '@/composables/useToasts'
+import { useOffline } from '@/features/auth/composables/useOffline'
 import { isActivityOwner } from '@/features/activities/utils/privacy'
 import ActivitySocialDialog, {
   type SocialTab,
@@ -23,23 +24,30 @@ import { cn } from '@/lib/utils'
  * opens the likes when the viewer may list them, beside the faces of the latest likers) and the
  * comment count, which opens the comments. Renders nothing when the viewer gets no social data.
  */
-const props = defineProps<{
-  /** The activity whose social summary is shown. */
-  activity: ActivitySummary
-  /** The viewer's user id, or `null` when unauthenticated. */
-  currentUserId: string | null
-  /** The activity's owner for the dialog header, when the caller already has them. */
-  owner?: ActivityOwner | null
-  /** Opens the dialog on the comments tab on mount, for a page reached through a `#comments` link. */
-  openComments?: boolean
-}>()
+const props = withDefaults(
+  defineProps<{
+    /** The activity whose social summary is shown. */
+    activity: ActivitySummary
+    /** The viewer's user id, or `null` when unauthenticated. */
+    currentUserId: string | null
+    /** The activity's owner for the dialog header, when the caller already has them. */
+    owner?: ActivityOwner | null
+    /** Opens the dialog on the comments tab on mount, for a page reached through a `#comments` link. */
+    openComments?: boolean
+    /** Whether the bar is offline/read-only: counts show, but like, comment and dialog controls are hidden. */
+    readonly?: boolean
+  }>(),
+  { owner: null, openComments: false, readonly: false },
+)
 
 /** The most faces shown beside the like count. */
 const MAX_FACES = 3
 
 const { t } = useI18n()
 const toasts = useToasts()
+const offline = useOffline()
 const toggleLike = useToggleLikeMutation()
+const isReadonly = computed(() => props.readonly || offline.value)
 
 const social = computed(() => props.activity.social)
 const canLike = computed(() => !isActivityOwner(props.activity, props.currentUserId))
@@ -77,72 +85,88 @@ function onToggleLike(): void {
   <div
     v-if="social"
     data-testid="activity-social-bar"
-    class="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-border pt-2"
+    class="flex flex-wrap items-center gap-x-4 gap-y-0 border-t border-border pt-1"
   >
-    <div v-if="canLike || social.likeCount > 0" class="inline-flex items-center">
-      <Button
-        v-if="canLike"
-        type="button"
-        variant="ghost"
-        size="icon-sm"
-        :class="cn(hasLiked && 'text-primary')"
-        :aria-pressed="hasLiked"
-        :aria-label="t('activities.social.like')"
-        :title="t('activities.social.like')"
-        :disabled="toggleLike.isPending.value"
-        @click="onToggleLike"
+    <template v-if="isReadonly">
+      <span
+        v-if="social.likeCount > 0"
+        class="inline-flex min-h-11 items-center gap-1.5 text-caption"
       >
-        <ThumbsUp class="size-4" :fill="hasLiked ? 'currentColor' : 'none'" aria-hidden="true" />
-      </Button>
+        <ThumbsUp class="size-4" aria-hidden="true" />
+        {{ t('activities.social.likeCount', { count: social.likeCount }) }}
+      </span>
+      <span class="inline-flex min-h-11 items-center gap-1.5 text-caption">
+        <MessageCircle class="size-4" aria-hidden="true" />
+        {{ t('activities.social.commentCount', { count: social.commentCount }) }}
+      </span>
+    </template>
 
-      <template v-if="social.likeCount > 0">
-        <button
-          v-if="social.isLikeListVisible"
+    <template v-else>
+      <div v-if="canLike || social.likeCount > 0" class="inline-flex items-center">
+        <Button
+          v-if="canLike"
           type="button"
-          class="inline-flex items-center gap-2 rounded-input text-caption hover:underline focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
-          @click="openDialog('likes')"
+          variant="ghost"
+          size="icon-sm"
+          :class="cn('size-11 sm:size-8', hasLiked && 'text-primary')"
+          :aria-pressed="hasLiked"
+          :aria-label="t('activities.social.like')"
+          :title="t('activities.social.like')"
+          :disabled="toggleLike.isPending.value"
+          @click="onToggleLike"
         >
-          <span
-            v-if="faces.length > 0"
-            data-testid="liker-facepile"
-            class="flex -space-x-2"
-            aria-hidden="true"
+          <ThumbsUp class="size-4" :fill="hasLiked ? 'currentColor' : 'none'" aria-hidden="true" />
+        </Button>
+
+        <template v-if="social.likeCount > 0">
+          <button
+            v-if="social.isLikeListVisible"
+            type="button"
+            class="inline-flex min-h-11 items-center gap-2 rounded-input text-caption hover:underline focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+            @click="openDialog('likes')"
           >
             <span
-              v-for="face in faces"
-              :key="face.id"
-              data-testid="liker-face"
-              class="flex size-6 items-center justify-center overflow-hidden rounded-full bg-muted ring-2 ring-card"
+              v-if="faces.length > 0"
+              data-testid="liker-facepile"
+              class="flex -space-x-2"
+              aria-hidden="true"
             >
-              <UserAvatar :src="face.avatarUrl" size-class="size-6" icon-class="size-4" />
+              <span
+                v-for="face in faces"
+                :key="face.id"
+                data-testid="liker-face"
+                class="flex size-6 items-center justify-center overflow-hidden rounded-full bg-muted ring-2 ring-card"
+              >
+                <UserAvatar :src="face.avatarUrl" size-class="size-6" icon-class="size-4" />
+              </span>
             </span>
+            {{ t('activities.social.likeCount', { count: social.likeCount }) }}
+          </button>
+          <span v-else class="inline-flex min-h-11 items-center text-caption">
+            {{ t('activities.social.likeCount', { count: social.likeCount }) }}
           </span>
-          {{ t('activities.social.likeCount', { count: social.likeCount }) }}
-        </button>
-        <span v-else class="text-caption">
-          {{ t('activities.social.likeCount', { count: social.likeCount }) }}
-        </span>
-      </template>
-    </div>
+        </template>
+      </div>
 
-    <button
-      type="button"
-      class="inline-flex items-center gap-1.5 rounded-input text-caption hover:underline focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
-      @click="openDialog('comments')"
-    >
-      <MessageCircle class="size-4" aria-hidden="true" />
-      {{ t('activities.social.commentCount', { count: social.commentCount }) }}
-    </button>
+      <button
+        type="button"
+        class="inline-flex min-h-11 items-center gap-1.5 rounded-input text-caption hover:underline focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+        @click="openDialog('comments')"
+      >
+        <MessageCircle class="size-4" aria-hidden="true" />
+        {{ t('activities.social.commentCount', { count: social.commentCount }) }}
+      </button>
 
-    <ActivitySocialDialog
-      v-model:open="isDialogOpen"
-      v-model:tab="dialogTab"
-      :activity-id="activity.id"
-      :activity-name="activity.name"
-      :owner="owner ?? null"
-      :show-likes="social.isLikeListVisible"
-      :like-count="social.likeCount"
-      :comment-count="social.commentCount"
-    />
+      <ActivitySocialDialog
+        v-model:open="isDialogOpen"
+        v-model:tab="dialogTab"
+        :activity-id="activity.id"
+        :activity-name="activity.name"
+        :owner="owner ?? null"
+        :show-likes="social.isLikeListVisible"
+        :like-count="social.likeCount"
+        :comment-count="social.commentCount"
+      />
+    </template>
   </div>
 </template>

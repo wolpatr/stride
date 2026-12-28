@@ -53,6 +53,12 @@
       "title": "Активностите не можаха да се заредят",
       "description": "Нещо се обърка при зареждането на активностите ви. Моля, опитайте отново.",
       "retry": "Опитайте отново"
+    },
+    "openActivity": "Open {name}",
+    "view": {
+      "label": "List or map view",
+      "list": "List",
+      "map": "Map"
     }
   },
   "visibility": {
@@ -465,5 +471,22 @@
     "elevation": "Elevation",
     "heartRate": "Heart rate",
     "marker": "Current position"
+  },
+  "offline": {
+    "banner": "You're offline. Showing saved data read-only.",
+    "listNotice": "Offline — showing saved activities.",
+    "detailNotice": "You're offline. Showing saved data read-only.",
+    "listErrorTitle": "These activities aren't saved offline",
+    "listErrorDescription": "Reconnect to load this page. Pages you viewed while online remain available offline.",
+    "detailErrorTitle": "This activity isn't saved offline",
+    "detailErrorDescription": "View this activity while online to save it for offline reading.",
+    "mapUnavailable": "Map tiles aren't available offline. Showing the saved route."
+  },
+  "mapView": {
+    "label": "Activity map",
+    "loading": "Loading activity routes…",
+    "open": "Open activity",
+    "empty": "No activities on this page have a saved route to show on the map.",
+    "offline": "Map tiles aren't available offline. Return to the list view to read saved activities."
   }
 }

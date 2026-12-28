@@ -10,8 +10,10 @@ import {
 } from '@tanstack/vue-query'
 
 import type { GeoPoint } from '@/composables/useMapProvider'
+import type { User } from '@/features/auth/types'
 import type {
   Activity,
+  ActivityDetail,
   ActivityEditInput,
   ActivityExportFormat,
   ActivityMedia,
@@ -38,18 +40,20 @@ import {
   editActivity,
   exportActivityFile,
   fetchActivity,
-  fetchActivityDetail,
-  fetchActivityLaps,
-  fetchActivityLegs,
-  fetchActivitySets,
-  fetchActivityStreams,
-  fetchActivityWorkoutSteps,
   refetchActivityFileFromGarmin,
   setActivityGear,
 } from '@/features/activities/services/activities'
 import {
+  loadActivityDetailWithOfflineCache,
+  loadActivityLapsWithOfflineCache,
+  loadActivityLegsWithOfflineCache,
+  loadActivityMediaWithOfflineCache,
+  loadActivitySetsWithOfflineCache,
+  loadActivityStreamsWithOfflineCache,
+  loadActivityWorkoutStepsWithOfflineCache,
+} from '@/features/activities/offline/activityOfflineQueries'
+import {
   deleteActivityMedia,
-  fetchActivityMedia,
   uploadActivityMedia,
 } from '@/features/activities/services/activityMedia'
 import { activityTypeIsMultisport } from '@/features/activities/utils/activityType'
@@ -58,6 +62,45 @@ import { extractTrackPoints } from '@/features/activities/utils/streams'
 /** Resolves a reactive activity id to its string, or `''` when unavailable. */
 function resolveId(id: MaybeRefOrGetter<string | null>): string {
   return toValue(id) ?? ''
+}
+
+/** Reads the signed-in viewer's id from the profile seeded in the query cache. */
+function currentViewerId(client: QueryClient): string | null {
+  return client.getQueryData<User>(queryKeys.currentUser())?.id ?? null
+}
+
+/**
+ * Seeds the caches a detail response populates, so the page's sub-query hooks make no request.
+ *
+ * @param client - The query client.
+ * @param detail - The activity detail response.
+ * @param authenticated - Whether the viewer is signed in.
+ */
+function seedActivityDetailCaches(
+  client: QueryClient,
+  detail: ActivityDetail,
+  authenticated: boolean,
+): void {
+  const activityId = detail.activity.id
+  if (detail.activity.userId !== null) {
+    client.setQueryData(queryKeys.activities.owner(detail.activity.userId), detail.owner)
+  }
+  if (authenticated) {
+    client.setQueryData(queryKeys.activities.media(activityId), detail.activity.media)
+    client.setQueryData(queryKeys.activities.originalFile(activityId), detail.originalFileFormat)
+  }
+  if (detail.laps) {
+    client.setQueryData(queryKeys.activities.laps(activityId), detail.laps)
+  }
+  if (detail.sets) {
+    client.setQueryData(queryKeys.activities.sets(activityId), detail.sets)
+  }
+  if (detail.workoutSteps) {
+    client.setQueryData(queryKeys.activities.workoutSteps(activityId), detail.workoutSteps)
+  }
+  if (detail.legs) {
+    client.setQueryData(queryKeys.activities.legs(activityId), detail.legs)
+  }
 }
 
 /**
@@ -72,6 +115,9 @@ function resolveId(id: MaybeRefOrGetter<string | null>): string {
  * seeded for a signed-in viewer only (the media query is disabled for anonymous ones); it is empty
  * unless the viewer owns the activity, which is also what the media route answers.
  *
+ * When the request fails offline, the cached copy is returned instead (read-only); a summary cached
+ * from the activity list still renders the detail page's metadata when the full detail was not viewed.
+ *
  * @param id - Reactive activity id from the route.
  * @returns The TanStack query result; data is `null` when not found/accessible.
  */
@@ -83,35 +129,15 @@ export function useActivityQuery(id: MaybeRefOrGetter<string | null>) {
     queryKey: computed(() => queryKeys.activities.detail(resolveId(id))),
     queryFn: async ({ signal }) => {
       const activityId = resolveId(id)
-      const detail = await fetchActivityDetail(activityId, {
+      const detail = await loadActivityDetailWithOfflineCache(activityId, {
         authenticated: auth.isAuthenticated,
+        viewerId: currentViewerId(client),
         signal,
       })
       if (!detail) {
         return null
       }
-      if (detail.activity.userId !== null) {
-        client.setQueryData(queryKeys.activities.owner(detail.activity.userId), detail.owner)
-      }
-      if (auth.isAuthenticated) {
-        client.setQueryData(queryKeys.activities.media(activityId), detail.activity.media)
-        client.setQueryData(
-          queryKeys.activities.originalFile(activityId),
-          detail.originalFileFormat,
-        )
-      }
-      if (detail.laps) {
-        client.setQueryData(queryKeys.activities.laps(activityId), detail.laps)
-      }
-      if (detail.sets) {
-        client.setQueryData(queryKeys.activities.sets(activityId), detail.sets)
-      }
-      if (detail.workoutSteps) {
-        client.setQueryData(queryKeys.activities.workoutSteps(activityId), detail.workoutSteps)
-      }
-      if (detail.legs) {
-        client.setQueryData(queryKeys.activities.legs(activityId), detail.legs)
-      }
+      seedActivityDetailCaches(client, detail, auth.isAuthenticated)
       return detail.activity
     },
     enabled: computed(() => resolveId(id) !== ''),
@@ -186,11 +212,21 @@ export function useActivityStreamsQuery(
   enabled: MaybeRefOrGetter<boolean>,
 ) {
   const auth = useAuthStore()
+  const client = useQueryClient()
 
   return useQuery({
     queryKey: computed(() => queryKeys.activities.streams(resolveId(id))),
-    queryFn: ({ signal }) =>
-      fetchActivityStreams(resolveId(id), { authenticated: auth.isAuthenticated, signal }),
+    queryFn: ({ signal }) => {
+      const activityId = resolveId(id)
+      const activity =
+        client.getQueryData<Activity>(queryKeys.activities.detail(activityId)) ?? null
+      return loadActivityStreamsWithOfflineCache(activityId, {
+        authenticated: auth.isAuthenticated,
+        viewerId: currentViewerId(client),
+        activity,
+        signal,
+      })
+    },
     enabled: computed(() => resolveId(id) !== '' && toValue(enabled)),
     staleTime: 5 * 60_000,
   })
@@ -208,11 +244,21 @@ export function useActivityLapsQuery(
   enabled: MaybeRefOrGetter<boolean>,
 ) {
   const auth = useAuthStore()
+  const client = useQueryClient()
 
   return useQuery({
     queryKey: computed(() => queryKeys.activities.laps(resolveId(id))),
-    queryFn: ({ signal }) =>
-      fetchActivityLaps(resolveId(id), { authenticated: auth.isAuthenticated, signal }),
+    queryFn: ({ signal }) => {
+      const activityId = resolveId(id)
+      const activity =
+        client.getQueryData<Activity>(queryKeys.activities.detail(activityId)) ?? null
+      return loadActivityLapsWithOfflineCache(activityId, {
+        authenticated: auth.isAuthenticated,
+        viewerId: currentViewerId(client),
+        activity,
+        signal,
+      })
+    },
     enabled: computed(() => resolveId(id) !== '' && toValue(enabled)),
     staleTime: 5 * 60_000,
   })
@@ -231,11 +277,16 @@ export function useActivityLegsQuery(
   enabled: MaybeRefOrGetter<boolean>,
 ) {
   const auth = useAuthStore()
+  const client = useQueryClient()
 
   return useQuery<ActivitySummary[]>({
     queryKey: computed(() => queryKeys.activities.legs(resolveId(id))),
     queryFn: ({ signal }) =>
-      fetchActivityLegs(resolveId(id), { authenticated: auth.isAuthenticated, signal }),
+      loadActivityLegsWithOfflineCache(resolveId(id), {
+        authenticated: auth.isAuthenticated,
+        viewerId: currentViewerId(client),
+        signal,
+      }),
     enabled: computed(() => resolveId(id) !== '' && toValue(enabled)),
     staleTime: 5 * 60_000,
   })
@@ -255,13 +306,21 @@ export function useActivityLegsTrack(
   enabled: MaybeRefOrGetter<boolean>,
 ) {
   const auth = useAuthStore()
+  const client = useQueryClient()
 
   return useQueries({
     queries: computed(() =>
       toValue(legIds).map((legId) => ({
         queryKey: queryKeys.activities.streams(legId),
-        queryFn: ({ signal }: { signal: AbortSignal }) =>
-          fetchActivityStreams(legId, { authenticated: auth.isAuthenticated, signal }),
+        queryFn: ({ signal }: { signal: AbortSignal }) => {
+          const activity = client.getQueryData<Activity>(queryKeys.activities.detail(legId)) ?? null
+          return loadActivityStreamsWithOfflineCache(legId, {
+            authenticated: auth.isAuthenticated,
+            viewerId: currentViewerId(client),
+            activity,
+            signal,
+          })
+        },
         enabled: toValue(enabled),
         staleTime: 5 * 60_000,
       })),
@@ -284,11 +343,16 @@ export function useActivityWorkoutStepsQuery(
   enabled: MaybeRefOrGetter<boolean>,
 ) {
   const auth = useAuthStore()
+  const client = useQueryClient()
 
   return useQuery({
     queryKey: computed(() => queryKeys.activities.workoutSteps(resolveId(id))),
     queryFn: ({ signal }) =>
-      fetchActivityWorkoutSteps(resolveId(id), { authenticated: auth.isAuthenticated, signal }),
+      loadActivityWorkoutStepsWithOfflineCache(resolveId(id), {
+        authenticated: auth.isAuthenticated,
+        viewerId: currentViewerId(client),
+        signal,
+      }),
     enabled: computed(() => resolveId(id) !== '' && toValue(enabled)),
     staleTime: 5 * 60_000,
   })
@@ -307,11 +371,16 @@ export function useActivitySetsQuery(
   enabled: MaybeRefOrGetter<boolean>,
 ) {
   const auth = useAuthStore()
+  const client = useQueryClient()
 
   return useQuery({
     queryKey: computed(() => queryKeys.activities.sets(resolveId(id))),
     queryFn: ({ signal }) =>
-      fetchActivitySets(resolveId(id), { authenticated: auth.isAuthenticated, signal }),
+      loadActivitySetsWithOfflineCache(resolveId(id), {
+        authenticated: auth.isAuthenticated,
+        viewerId: currentViewerId(client),
+        signal,
+      }),
     enabled: computed(() => resolveId(id) !== '' && toValue(enabled)),
     staleTime: 5 * 60_000,
   })
@@ -333,7 +402,7 @@ export function useActivityGearOptionsQuery(gearType: MaybeRefOrGetter<GearType 
   return useQuery<Gear[]>({
     queryKey: computed(() => queryKeys.gears.byType(type.value ?? 'bike')),
     queryFn: ({ signal }) => fetchGearsByType(type.value as GearType, signal),
-    enabled: computed(() => auth.isAuthenticated && type.value !== null),
+    enabled: computed(() => auth.isAuthenticated && !auth.isOfflineSession && type.value !== null),
     staleTime: 5 * 60_000,
   })
 }
@@ -468,10 +537,16 @@ export function useDeleteActivityMutation() {
  */
 export function useActivityMediaQuery(id: MaybeRefOrGetter<string | null>) {
   const auth = useAuthStore()
+  const client = useQueryClient()
 
   return useQuery<ActivityMedia[]>({
     queryKey: computed(() => queryKeys.activities.media(resolveId(id))),
-    queryFn: ({ signal }) => fetchActivityMedia(resolveId(id), signal),
+    queryFn: ({ signal }) =>
+      loadActivityMediaWithOfflineCache(resolveId(id), {
+        authenticated: auth.isAuthenticated,
+        viewerId: currentViewerId(client),
+        signal,
+      }),
     enabled: computed(() => auth.isAuthenticated && resolveId(id) !== ''),
     staleTime: 5 * 60_000,
   })

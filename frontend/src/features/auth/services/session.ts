@@ -81,6 +81,7 @@ export function refreshSession(): Promise<AuthTokenResponse> {
   return apiFetch<AuthTokenResponse>('/auth/refresh', {
     method: 'POST',
     retryOnUnauthorized: false,
+    allowOfflineSession: true,
   })
 }
 
@@ -95,5 +96,6 @@ export function logoutSession(): Promise<LogoutResponse> {
   return apiFetch<LogoutResponse>('/auth/logout', {
     method: 'POST',
     retryOnUnauthorized: false,
+    allowOfflineSession: true,
   })
 }

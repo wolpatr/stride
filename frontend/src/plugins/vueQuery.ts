@@ -8,6 +8,7 @@ import {
 
 import { useTelemetry } from '@/composables/useTelemetry'
 import { HttpError } from '@/services/http'
+import { OfflineSessionError } from '@/services/offlineSession'
 
 /**
  * Default query retry policy: retry at most once, and only a transient failure.
@@ -21,6 +22,7 @@ import { HttpError } from '@/services/http'
 export function shouldRetryQuery(failureCount: number, error: unknown): boolean {
   if (failureCount >= 1) return false
   if (error instanceof HttpError) return error.status >= 500 && error.status !== 501
+  if (error instanceof OfflineSessionError) return false
   return !(error instanceof DOMException && error.name === 'AbortError')
 }
 
@@ -35,6 +37,7 @@ export function shouldRetryQuery(failureCount: number, error: unknown): boolean 
  */
 export function shouldReportError(error: unknown): boolean {
   if (error instanceof HttpError) return error.status >= 500
+  if (error instanceof OfflineSessionError) return false
   return !(error instanceof DOMException && error.name === 'AbortError')
 }
 

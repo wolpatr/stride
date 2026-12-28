@@ -1,13 +1,19 @@
 import { computed, readonly, ref } from 'vue'
 
-import type { AppConfig, FeatureFlags } from '@/features/config/types'
+import type { AppConfig, FeatureFlags, PublicServerSettings } from '@/features/config/types'
 
 import { queryClient } from '@/plugins/vueQuery'
 import { HttpError } from '@/services/http'
 import { queryKeys } from '@/services/queryKeys'
 import { DEFAULT_APP_CONFIG, mapServerSettingsToAppConfig } from '@/features/config/services/config'
-import { fetchPublicServerSettings } from '@/features/config/services/serverSettings'
+import {
+  applyPublicServerSettings,
+  fetchPublicServerSettings,
+  readCachedPublicServerSettings,
+  writeCachedPublicServerSettings,
+} from '@/features/config/services/serverSettings'
 import { useTelemetry } from '@/composables/useTelemetry'
+import { isOnlineNow } from '@/composables/useOnline'
 
 const config = ref<AppConfig>(DEFAULT_APP_CONFIG)
 
@@ -19,6 +25,12 @@ const config = ref<AppConfig>(DEFAULT_APP_CONFIG)
  * silently booting on unreachable defaults.
  */
 const configError = ref(false)
+
+function applyServerSettings(settings: PublicServerSettings): void {
+  applyPublicServerSettings(settings)
+  queryClient.setQueryData(queryKeys.public.serverSettings(), settings)
+  config.value = mapServerSettingsToAppConfig(settings)
+}
 
 /**
  * Loads runtime configuration once during bootstrap, derived from the public
@@ -41,10 +53,18 @@ export async function loadAppConfig(): Promise<void> {
   configError.value = false
   try {
     const settings = await fetchPublicServerSettings()
-    queryClient.setQueryData(queryKeys.public.serverSettings(), settings)
-    config.value = mapServerSettingsToAppConfig(settings)
+    applyServerSettings(settings)
+    writeCachedPublicServerSettings(settings)
   } catch (error) {
     if (error instanceof HttpError) {
+      return
+    }
+    const cached = readCachedPublicServerSettings()
+    if (cached) {
+      applyServerSettings(cached)
+      return
+    }
+    if (!isOnlineNow()) {
       return
     }
     configError.value = true
