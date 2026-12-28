@@ -6,4 +6,11 @@ This product is a rebranded fork of Endurain v0.22.4
 Copyright Endurain and its contributors, licensed under the
 GNU Affero General Public License v3.0.
 
+The Stride mobile app in mobile/ is a rebranded fork of the Endurain
+Flutter app v0.15.1+32
+(https://github.com/endurain-project/endurain-flutter/tree/v0.15.1+32),
+commit db150e08a9aa422f898110c0f221ce2b6fa11715, Copyright Endurain
+and its contributors, licensed under the GNU Affero General Public
+License v3.0.
+
 See ATTRIBUTION.md and LICENSE for details.

@@ -16,7 +16,7 @@ hardcode hex values, font sizes, or radii in components, reference the tokens
     inline below; the [Mobile](#mobile) section records where mobile mirrors
     the brand and where it deliberately diverges to respect platform
     conventions. The current mobile client is Flutter (mirror in
-    `lib/core/theme/`), but these rules apply to any mobile stack (native,
+    `mobile/lib/core/theme/`), but these rules apply to any mobile stack (native,
     Flutter, React Native). Bring what makes sense; do not port web-only
     patterns.
 
@@ -298,7 +298,7 @@ Mobile apps share the **brand** (palette, accents, type scale, weights, radii,
 spacing) with the web. They do **not** copy the web's chrome: they use native
 UI (Material on Android, UIKit/Cupertino on iOS) so each screen feels at home on
 its platform. The web `main.css` hex values stay canonical; mobile mirrors the
-same hex. The current client is Flutter (mirror in `lib/core/theme/`), but the
+same hex. The current client is Flutter (mirror in `mobile/lib/core/theme/`), but the
 guidance below applies to any stack (native, Flutter, React Native).
 
 ### What maps directly

@@ -1,0 +1,1938 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Estonian (`et`).
+class AppLocalizationsEt extends AppLocalizations {
+  AppLocalizationsEt([String locale = 'et']) : super(locale);
+
+  @override
+  String get error => 'Viga';
+
+  @override
+  String get ok => 'OK';
+
+  @override
+  String get cancel => 'Tühista';
+
+  @override
+  String get save => 'Salvesta';
+
+  @override
+  String get back => 'Tagasi';
+
+  @override
+  String get requiredField => 'See väli on kohustuslik';
+
+  @override
+  String get invalidUrl => 'Sisestage kehtiv URL';
+
+  @override
+  String get errorActivityUploadFailed => 'Tegevust ei õnnestunud üles laadida';
+
+  @override
+  String errorActivityUploadFailedWithDetails(String details) {
+    return 'Tegevust ei õnnestunud üles laadida: $details';
+  }
+
+  @override
+  String get errorActivityIngestionUnsupportedFormat =>
+      'Failivormingut ei toetata';
+
+  @override
+  String get errorActivityIngestionInvalidFile =>
+      'Fail on rikutud või seda ei õnnestunud lugeda';
+
+  @override
+  String get errorActivityIngestionNoActivitiesFound =>
+      'Failist ei leitud ühtegi tegevust';
+
+  @override
+  String get errorActivityIngestionProcessingFailed =>
+      'Tegevuse importimisel läks midagi valesti. Proovi uuesti.';
+
+  @override
+  String get errorActivityIngestionProviderUnavailable =>
+      'Tegevuste pakkuja ei ole praegu saadaval. Proovi hiljem uuesti.';
+
+  @override
+  String get errorActivityUploadNotConfigured =>
+      'Tegevuste üleslaadimine pole veel seadistatud';
+
+  @override
+  String get errorActivityGpxCleanupFailed =>
+      'Ajutist tegevusfaili ei õnnestunud kustutada';
+
+  @override
+  String get errorActivityGpxFileWriteFailed =>
+      'Tegevuse üleslaadimisfaili ei õnnestunud ette valmistada';
+
+  @override
+  String get errorActivityLocalActivityNotFound =>
+      'Seda kohalikku tegevust ei leitud';
+
+  @override
+  String get errorActivityLocalDeleteFailed =>
+      'Kohalikku tegevust ei õnnestunud kustutada';
+
+  @override
+  String get errorLocalDataDeleteFailed =>
+      'Välja logitud, kuid mõningaid kohalikke andmeid ei õnnestunud kustutada';
+
+  @override
+  String get errorLocalDataDeleteRecordingInProgress =>
+      'Lõpeta või loobu praegusest salvestusest enne kohalike andmete kustutamist';
+
+  @override
+  String get errorLocalDataFromNewerAppVersion =>
+      'Need andmed salvestas Stride\'i uuem versioon. Nende avamiseks värskendage rakendust.';
+
+  @override
+  String get errorAccountDeletionAlreadyPending =>
+      'Seda kontot kustutatakse juba';
+
+  @override
+  String get errorAccountDeletionFailed =>
+      'Kontot ei õnnestunud kustutada. Proovi uuesti';
+
+  @override
+  String get errorAccountDeletionLastAdministrator =>
+      'Sa oled selle serveri ainus administraator. Määra enne konto kustutamist mõni teine kasutaja administraatoriks';
+
+  @override
+  String get errorAccountDeletionLoadFailed =>
+      'Sinu konto andmeid ei õnnestunud laadida. Proovi uuesti';
+
+  @override
+  String get errorAccountDeletionStepUpFailed => 'Parool või kood on vale';
+
+  @override
+  String get errorActivityLocalGpxMissing =>
+      'Kohalik tegevuse fail pole saadaval';
+
+  @override
+  String get errorActivityLocalLoadFailed =>
+      'Kohalikke tegevusi ei õnnestunud laadida';
+
+  @override
+  String get errorActivityLocalRecordInvalid =>
+      'Seda tegevust ei õnnestunud salvestada';
+
+  @override
+  String get errorActivityLocalSaveFailed =>
+      'Tegevust ei õnnestunud kohapeal salvestada';
+
+  @override
+  String get errorFetchProvidersFailed =>
+      'Sisselogimispakkujaid ei õnnestunud laadida';
+
+  @override
+  String errorFetchProvidersFailedWithDetails(String details) {
+    return 'Sisselogimispakkujaid ei õnnestunud laadida: $details';
+  }
+
+  @override
+  String get errorFetchServerSettingsFailed =>
+      'Serveri sätteid ei õnnestunud laadida';
+
+  @override
+  String errorFetchServerSettingsFailedWithDetails(String details) {
+    return 'Serveri sätteid ei õnnestunud laadida: $details';
+  }
+
+  @override
+  String get errorHealthGpxBuildFailed =>
+      'Treeningut ei saanud tegevuse failiks teisendada';
+
+  @override
+  String get errorHealthImportFailed => 'Treeningut ei saanud importida';
+
+  @override
+  String errorHealthImportFailedWithDetails(String details) {
+    return 'Treeningut ei saanud importida: $details';
+  }
+
+  @override
+  String get errorHealthPermissionDenied =>
+      'Juurdepääs terviseandmetele keelati';
+
+  @override
+  String get errorHealthUnavailable =>
+      'Terviseandmed pole selles seadmes saadaval';
+
+  @override
+  String get errorHealthReadFailed => 'Terviseandmeid ei õnnestunud lugeda';
+
+  @override
+  String get errorHealthSaveFailed =>
+      'Treeningut ei õnnestunud terviseandmetesse salvestada';
+
+  @override
+  String get errorLoginError => 'Sisselogimine ebaõnnestus';
+
+  @override
+  String errorLoginErrorWithDetails(String details) {
+    return 'Sisselogimine ebaõnnestus: $details';
+  }
+
+  @override
+  String get errorLoginFailed => 'Sisselogimine ebaõnnestus';
+
+  @override
+  String errorLoginFailedWithDetails(String details) {
+    return 'Sisselogimine ebaõnnestus: $details';
+  }
+
+  @override
+  String get errorMfaVerificationError => 'MFA-koodi ei õnnestunud kinnitada';
+
+  @override
+  String errorMfaVerificationErrorWithDetails(String details) {
+    return 'MFA-koodi ei õnnestunud kinnitada: $details';
+  }
+
+  @override
+  String get errorMfaVerificationFailed => 'MFA kinnitamine ebaõnnestus';
+
+  @override
+  String errorMfaVerificationFailedWithDetails(String details) {
+    return 'MFA kinnitamine ebaõnnestus: $details';
+  }
+
+  @override
+  String get errorNoSessionIdReceived => 'Serverilt ei saadud seansi ID-d';
+
+  @override
+  String get errorMfaSessionMissing =>
+      'Teie sisselogimissessioon läks kaotsi. Palun logige uuesti sisse.';
+
+  @override
+  String get errorSsoCallbackFailed =>
+      'Ühekordset sisselogimist (SSO) ei õnnestunud lõpetada. Proovige uuesti.';
+
+  @override
+  String get errorNotAuthenticated => 'Te pole sisse logitud';
+
+  @override
+  String get errorPkceVerifierMissingRestartLogin =>
+      'Sisselogimise kinnitajat ei leitud. Alustage sisselogimist uuesti.';
+
+  @override
+  String get errorServerUrlNotConfigured => 'Serveri URL pole seadistatud';
+
+  @override
+  String get errorInsecureTransportNotAllowed =>
+      'See server nõuab turvalist (HTTPS) ühendust';
+
+  @override
+  String get errorSessionExpired =>
+      'Teie seanss on aegunud. Logige uuesti sisse.';
+
+  @override
+  String get errorSsoTokenExchangeError =>
+      'SSO-sisselogimist ei õnnestunud lõpule viia';
+
+  @override
+  String errorSsoTokenExchangeErrorWithDetails(String details) {
+    return 'SSO-sisselogimist ei õnnestunud lõpule viia: $details';
+  }
+
+  @override
+  String get errorTokenExchangeFailed => 'Lubade vahetus ebaõnnestus';
+
+  @override
+  String errorTokenExchangeFailedWithDetails(String details) {
+    return 'Lubade vahetus ebaõnnestus: $details';
+  }
+
+  @override
+  String get errorRequestTimeout =>
+      'Päring aegus. Kontrollige ühendust ja proovige uuesti.';
+
+  @override
+  String get errorNetworkUnavailable =>
+      'Serveriga ei saanud ühendust. Kontrollige ühendust ja serveri aadressi';
+
+  @override
+  String get errorSecureConnectionFailed =>
+      'Serveriga ei saanud turvalist ühendust luua. Kontrollige, et selle sertifikaat on kehtiv ja selles seadmes usaldusväärne ning et seadme kuupäev ja kellaaeg on õiged.';
+
+  @override
+  String get errorServerUpgradeInProgress =>
+      'Serverit uuendatakse. Proovige hiljem uuesti.';
+
+  @override
+  String errorServerVersionUnsupported(String minimumVersion) {
+    return 'See server kasutab Stride\'i vanemat versiooni. Rakendus vajab Stride\'i versiooni $minimumVersion või uuemat.';
+  }
+
+  @override
+  String get errorSecureStorageDeleteFailed =>
+      'Turvamälust ei saa kustutada. Seadme mälu ei pruugi olla saadaval.';
+
+  @override
+  String get errorSecureStorageReadFailed =>
+      'Turvamälust ei saa lugeda. Seadme mälu ei pruugi olla saadaval.';
+
+  @override
+  String get errorSecureStorageWriteFailed =>
+      'Turvamällu ei saa kirjutada. Seadme mälu ei pruugi olla saadaval.';
+
+  @override
+  String get errorUnexpectedResponseFormat =>
+      'Server tagastas ootamatu vastuse';
+
+  @override
+  String get errorUnsupportedHttpMethod => 'Toetamata HTTP-meetod';
+
+  @override
+  String errorUnsupportedHttpMethodWithDetails(String details) {
+    return 'Toetamata HTTP-meetod: $details';
+  }
+
+  @override
+  String get errorSignUpFailed => 'Kontot ei õnnestunud luua';
+
+  @override
+  String errorSignUpFailedWithDetails(String details) {
+    return 'Kontot ei õnnestunud luua: $details';
+  }
+
+  @override
+  String get errorSignUpResendFailed =>
+      'Kinnituskirja ei õnnestunud uuesti saata. Proovige hiljem uuesti.';
+
+  @override
+  String get errorSignUpUsernameTaken => 'See kasutajanimi on juba võetud';
+
+  @override
+  String get errorSignUpDisabled => 'See server ei võta uusi kontosid vastu';
+
+  @override
+  String get errorSignUpStepUnsupported =>
+      'Server vastas registreerumisele sammuga, mida see rakenduse versioon ei toeta. Värskendage rakendust ja proovige uuesti.';
+
+  @override
+  String get errorLoginInvalidCredentials =>
+      'Vale kasutajanimi või parool. Kui registreerusite hiljuti, võib teie konto alles oodata e-posti kinnitamist või administraatori heakskiitu.';
+
+  @override
+  String get loginTitle => 'Sisselogimine';
+
+  @override
+  String get login => 'Logi sisse';
+
+  @override
+  String get logout => 'Logi välja';
+
+  @override
+  String get logoutConfirmTitle => 'Logi välja';
+
+  @override
+  String get logoutConfirmMessage => 'Kas soovite kindlasti välja logida?';
+
+  @override
+  String get legacyDataTitle => 'Tegevused enne serveri uuendamist';
+
+  @override
+  String legacyDataMessageWithUsername(String username) {
+    return 'Selles seadmes on tegevusi, mis on salvestatud selle serveri kontole enne serveri uuendamist. Kas need on teie omad, $username? Kui on, laaditakse veel ootel olevad teie kontole üles.';
+  }
+
+  @override
+  String get legacyDataMessage =>
+      'Selles seadmes on tegevusi, mis on salvestatud selle serveri kontole enne serveri uuendamist. Kas need kuuluvad kontole, millega just sisse logisite? Kui jah, laaditakse veel ootel olevad sinna üles.';
+
+  @override
+  String get legacyDataConfirm => 'Need on minu omad';
+
+  @override
+  String get legacyDataDecline => 'Pole minu omad';
+
+  @override
+  String get errorActivityUploadLimit =>
+      'Serveris on liiga palju teie üleslaadimisi pooleli. Rakendus proovib hiljem uuesti.';
+
+  @override
+  String get errorPasswordChangeFailed => 'Parooli ei saanud muuta';
+
+  @override
+  String errorPasswordChangeFailedWithDetails(String details) {
+    return 'Parooli ei saanud muuta: $details';
+  }
+
+  @override
+  String get errorSignInStepUnsupported =>
+      'Server küsis sisselogimise sammu, mida see rakenduse versioon ei toeta. Uuendage rakendust ja proovige uuesti.';
+
+  @override
+  String get errorSsoEmailMissing =>
+      'Teie identiteedipakkuja ei jaganud e-posti aadressi, mis on konto loomiseks vajalik.';
+
+  @override
+  String get errorSsoEmailUnverified =>
+      'Teie identiteedipakkuja pole teie e-posti aadressi kinnitanud. Kinnitage see seal ja proovige uuesti.';
+
+  @override
+  String get errorSsoAutoCreateDisabled =>
+      'Ükski konto ei vasta sellele sisselogimisele ja see server ei loo kontosid automaatselt. Küsige oma administraatorilt.';
+
+  @override
+  String get errorSsoLinkByEmailDisabled =>
+      'Seda e-posti aadressi kasutab juba üks konto, kuid see pakkuja ei saa sellesse sisse logida. Logige sisse muul viisil või küsige oma administraatorilt.';
+
+  @override
+  String get errorSsoApprovalPending =>
+      'Teie konto ootab administraatori kinnitust.';
+
+  @override
+  String get errorSsoAccountDisabled =>
+      'See konto on keelatud. Võtke ühendust oma administraatoriga.';
+
+  @override
+  String get errorSsoRedirectNotAllowed =>
+      'See server ei luba sellest rakendusest ühekordset sisselogimist. Paluge administraatoril lisada com.stride.stride:/auth/sso/callback loendisse ALLOWED_REDIRECT_URIS.';
+
+  @override
+  String get errorActivityMfaEnrolmentRequired =>
+      'Teie administraator nõuab kaheastmelist kinnitust. Seadistage see Stridei veebirakenduses ja proovige uuesti.';
+
+  @override
+  String get errorActivityFileTooLarge =>
+      'Tegevuse fail on sellele serverile liiga suur';
+
+  @override
+  String get errorActivityUnsupportedFileType =>
+      'See server ei võta seda tüüpi tegevuse faili vastu';
+
+  @override
+  String get errorTooManyRequests =>
+      'Liiga palju katseid. Oodake hetk ja proovige uuesti.';
+
+  @override
+  String get passwordChangeTitle => 'Valige uus parool';
+
+  @override
+  String get passwordChangeMessage =>
+      'Administraator määras teie parooli. Sisselogimise lõpetamiseks valige uus.';
+
+  @override
+  String get newPassword => 'Uus parool';
+
+  @override
+  String get confirmNewPassword => 'Kinnitage uus parool';
+
+  @override
+  String get passwordsDoNotMatch => 'Paroolid ei ühti';
+
+  @override
+  String get changePassword => 'Muuda parooli';
+
+  @override
+  String get logoutServerFailedWarning =>
+      'Serverist väljalogimine ebaõnnestus, kuid väljalogimine tehti kohapeal';
+
+  @override
+  String get logoutAndDeleteLocalData =>
+      'Logi välja ja kustuta kohalikud andmed';
+
+  @override
+  String get logoutAndDeleteLocalDataConfirmMessage =>
+      'Selles seadmes salvestatud tegevused, marsruudid, terviseandmete impordid ja kella seansid kustutatakse, sealhulgas veel üles laadimata tegevused. Seda ei saa tagasi võtta.';
+
+  @override
+  String get deleteAccount => 'Kustuta konto';
+
+  @override
+  String get deleteAccountWarning =>
+      'See kustutab jäädavalt sinu Stride konto ja kõik, mida server selle kohta hoiab: tegevused, terviseandmed, varustuse ja seaded. Kustutatakse ka sellesse seadmesse salvestatud tegevused ja terviseimpordid.';
+
+  @override
+  String get deleteAccountInWebApp =>
+      'Sinu konto logib sisse identiteediteenuse pakkuja kaudu, seega kinnitatakse kustutamine uue sisselogimisega Stride veebirakenduses. Ava veebirakendus ja kustuta konto selle turvaseadetes. Seejärel kasuta siin valikut „Logi välja ja kustuta kohalikud andmed“, et eemaldada see, mida see seade hoiab.';
+
+  @override
+  String get deleteAccountOpenWebApp => 'Ava veebirakendus';
+
+  @override
+  String get deleteAccountConfirmTitle => 'Kas kustutada sinu konto?';
+
+  @override
+  String get deleteAccountConfirmMessage =>
+      'Sinu konto ja kõik selle andmed kustutatakse jäädavalt. Seda ei saa tagasi võtta.';
+
+  @override
+  String get deleteAccountDone => 'Sinu konto kustutati.';
+
+  @override
+  String get ssoBrowserLaunchFailed =>
+      'SSO-sisselogimist ei õnnestunud süsteemibrauseris avada';
+
+  @override
+  String ssoSignInWith(String provider) {
+    return 'Logi sisse teenusega $provider';
+  }
+
+  @override
+  String get ssoOrDivider => 'VÕI';
+
+  @override
+  String get next => 'Edasi';
+
+  @override
+  String get username => 'Kasutajanimi';
+
+  @override
+  String get usernameHint => 'Sisestage oma kasutajanimi';
+
+  @override
+  String get password => 'Parool';
+
+  @override
+  String get passwordHint => 'Sisestage oma parool';
+
+  @override
+  String get showPassword => 'Näita parooli';
+
+  @override
+  String get mfaTitle => 'Kaheastmeline autentimine';
+
+  @override
+  String get mfaCode => 'MFA-kood';
+
+  @override
+  String get mfaCodeHint => 'Sisestage 6-kohaline kood';
+
+  @override
+  String get mfaCodeRequired => 'Sisestage MFA-kood';
+
+  @override
+  String get mfaBackupCode => 'Varukood';
+
+  @override
+  String get mfaBackupCodeHint =>
+      'Sisestage üks oma 8-märgilistest varukoodidest';
+
+  @override
+  String get mfaUseBackupCode => 'Kasuta varukoodi';
+
+  @override
+  String get mfaUseAuthenticatorCode => 'Kasuta autentimisrakenduse koodi';
+
+  @override
+  String get verify => 'Kinnita';
+
+  @override
+  String get signUpLink => 'Pole kontot? Registreeru';
+
+  @override
+  String get signUpCreateAccount => 'Loo konto';
+
+  @override
+  String get signUpName => 'Nimi';
+
+  @override
+  String get signUpEmail => 'E-post';
+
+  @override
+  String get signUpConfirmPassword => 'Kinnitage parool';
+
+  @override
+  String get signUpPasswordFromEmail =>
+      'Valite parooli lingi kaudu, mille saadame teile e-postiga.';
+
+  @override
+  String get signUpInvalidUsername =>
+      'Kasutage ainult tähti a–z ilma täppide ja märkideta, numbreid, punkte, sidekriipse ja alakriipse';
+
+  @override
+  String get signUpInvalidEmail => 'Sisestage kehtiv e-posti aadress';
+
+  @override
+  String signUpPasswordTooShort(int min) {
+    return 'Kasutage vähemalt $min märki';
+  }
+
+  @override
+  String signUpCheckEmail(String email) {
+    return 'Kontrollige oma e-posti. Avage link, mille saatsime aadressile $email, et aadress kinnitada ja parool valida.';
+  }
+
+  @override
+  String get signUpAwaitApproval =>
+      'Teie konto on loodud. Administraator peab selle kinnitama, enne kui saate sisse logida.';
+
+  @override
+  String get signUpReady => 'Teie konto on loodud. Nüüd saate sisse logida.';
+
+  @override
+  String get signUpBackToLogin => 'Tagasi sisselogimisse';
+
+  @override
+  String get signUpResendVerification => 'Saada kinnituskiri uuesti';
+
+  @override
+  String get signUpResendSent =>
+      'Kui see aadress ootab kinnitamist, on uus e-kiri teel.';
+
+  @override
+  String get activityDiscard => 'Loobu';
+
+  @override
+  String get activityDiscardConfirmMessage =>
+      'See kustutab selle tegevuse salvestatud punktid.';
+
+  @override
+  String get activityDiscardConfirmTitle => 'Loobuda tegevusest?';
+
+  @override
+  String get activityLocationPermissionDenied =>
+      'Tegevuse salvestamiseks on vaja asukohaluba.';
+
+  @override
+  String get activityLocationPermissionDeniedForever =>
+      'Asukohaluba on blokeeritud. Avage sätted, et lubada juurdepääs asukohale.';
+
+  @override
+  String get activityLocationPrecisionRequired =>
+      'Salvestamiseks on vaja täpset asukohta. Avage sätted, et lubada täpne asukoht.';
+
+  @override
+  String get activityLocationServiceDisabled => 'Asukohateenused on keelatud.';
+
+  @override
+  String get activityLocationStreamFailed =>
+      'Asukohavärskendused peatusid ootamatult.';
+
+  @override
+  String get activityGpxGenerationFailed =>
+      'Tegevuse GPX-faili ei õnnestunud luua.';
+
+  @override
+  String get activityLocalSaveFailed =>
+      'Seda tegevust ei õnnestunud sellesse seadmesse salvestada.';
+
+  @override
+  String get activityOpenSettings => 'Ava sätted';
+
+  @override
+  String get activityPause => 'Peata';
+
+  @override
+  String get activityRecordingEmpty => 'Ühtegi GPS-punkti ei salvestatud.';
+
+  @override
+  String get activityRecordingFailed => 'Salvestamine ebaõnnestus.';
+
+  @override
+  String get activityResume => 'Jätka';
+
+  @override
+  String get activityRetryUpload => 'Proovi üleslaadimist uuesti';
+
+  @override
+  String get activityDone => 'Valmis';
+
+  @override
+  String get activityViewHistory => 'Vaata ajalugu';
+
+  @override
+  String get activityDeleteLocal => 'Kustuta kohalik koopia';
+
+  @override
+  String get activityExportFile => 'Jaga tegevuse faili';
+
+  @override
+  String get activityExportFileSubject => 'Stridei tegevus';
+
+  @override
+  String get activityDeleteLocalConfirmTitle => 'Kustutada kohalik tegevus?';
+
+  @override
+  String get activityDeleteLocalConfirmMessage =>
+      'See eemaldab kohaliku tegevuse kirje ja tegevuse faili sellest seadmest.';
+
+  @override
+  String get activityStart => 'Alusta';
+
+  @override
+  String get activityTrackingNotificationTitle => 'Tegevuse salvestamine';
+
+  @override
+  String get activityTrackingNotificationText =>
+      'Stride jälgib teie asukohta, et seda tegevust salvestada.';
+
+  @override
+  String get activityStatDistance => 'Vahemaa';
+
+  @override
+  String get activityStatDuration => 'Aeg';
+
+  @override
+  String get activityStatElapsedTime => 'Kulunud aeg';
+
+  @override
+  String get activityStatSpeed => 'Kiirus';
+
+  @override
+  String get activityStatPace => 'Tempo';
+
+  @override
+  String get activityStatMaxSpeed => 'Maks. kiirus';
+
+  @override
+  String get activityStatElevationGain => 'Tõus';
+
+  @override
+  String get activityStatHeartRate => 'Pulss';
+
+  @override
+  String get activityStatAvgHeartRate => 'Keskm. pulss';
+
+  @override
+  String get activityStatPower => 'Võimsus';
+
+  @override
+  String get activityStatAvgPower => 'Keskm. võimsus';
+
+  @override
+  String get activityStatCadence => 'Kadents';
+
+  @override
+  String get activityStatAvgCadence => 'Keskm. kadents';
+
+  @override
+  String get activityStop => 'Peata';
+
+  @override
+  String get activityStopAndSave => 'Peata ja salvesta';
+
+  @override
+  String get activityStopConfirmMessage =>
+      'Valige, kas soovite selle salvestuse säilitada või sellest loobuda.';
+
+  @override
+  String get activityStopConfirmTitle => 'Kas lõpetada tegevus?';
+
+  @override
+  String get activityStopping => 'Peatamine';
+
+  @override
+  String get activityTypeHike => 'Matk';
+
+  @override
+  String get activityTypeLabel => 'Tegevuse tüüp';
+
+  @override
+  String get activityTypeOther => 'Muu';
+
+  @override
+  String get activityTypeRide => 'Rattasõit';
+
+  @override
+  String get activityTypeRun => 'Jooks';
+
+  @override
+  String get activityTypeWalk => 'Kõnd';
+
+  @override
+  String get activityTypeTrailRun => 'Rajajooks';
+
+  @override
+  String get activityTypeTrackRun => 'Staadionijooks';
+
+  @override
+  String get activityTypeGravelRide => 'Gravel-rattasõit';
+
+  @override
+  String get activityTypeMtbRide => 'Maastikurattasõit';
+
+  @override
+  String get activityTypeCommutingRide => 'Pendeldamine rattaga';
+
+  @override
+  String get activityTypeEbikeRide => 'Elektrijalgratas';
+
+  @override
+  String get activityTypeEbikeMountainRide => 'Elektriline maastikuratas';
+
+  @override
+  String get activityTypeSnowShoeing => 'Lumekingadega matk';
+
+  @override
+  String get activityTypeSailing => 'Purjetamine';
+
+  @override
+  String get activityTypeRowing => 'Sõudmine';
+
+  @override
+  String get activityTypeKayaking => 'Süstasõit';
+
+  @override
+  String get activityTypeStandUpPaddling => 'SUP-laud';
+
+  @override
+  String get activityTypeSurf => 'Surfamine';
+
+  @override
+  String get activityTypeWindsurf => 'Purjelauasõit';
+
+  @override
+  String get activityTypeOpenWaterSwimming => 'Avaveeujumine';
+
+  @override
+  String get activityTypeAlpineSki => 'Mäesuusatamine';
+
+  @override
+  String get activityTypeNordicSki => 'Murdmaasuusatamine';
+
+  @override
+  String get activityTypeSnowboard => 'Lumelauasõit';
+
+  @override
+  String get activityTypeIceSkate => 'Uisutamine';
+
+  @override
+  String get activityTypeInlineSkating => 'Rulluisutamine';
+
+  @override
+  String get activityTypeGroupRunning => 'Jooks';
+
+  @override
+  String get activityTypeGroupCycling => 'Rattasõit';
+
+  @override
+  String get activityTypeGroupWalking => 'Kõnd ja matkamine';
+
+  @override
+  String get activityTypeGroupWater => 'Veespordid';
+
+  @override
+  String get activityTypeGroupWinter => 'Talispordid';
+
+  @override
+  String get activityTypeMore => 'Rohkem tegevusi';
+
+  @override
+  String get activityUploadFailed => 'Üleslaadimine ebaõnnestus';
+
+  @override
+  String get activityUploadCleanupFailed =>
+      'Üles laaditud, kuid puhastamine ebaõnnestus';
+
+  @override
+  String get activityUploadReady => 'Üleslaadimiseks valmis';
+
+  @override
+  String get activityUploadAwaitingSignIn =>
+      'Salvestatud sellesse seadmesse. See laaditakse üles pärast sisselogimist.';
+
+  @override
+  String get activityUploaded => 'Üles laaditud';
+
+  @override
+  String get activityUploading => 'Üleslaadimine';
+
+  @override
+  String get activityUploadStatusPending => 'Ootel';
+
+  @override
+  String get activityUploadStatusUploaded => 'Üles laaditud';
+
+  @override
+  String get activityUploadStatusFailed => 'Ebaõnnestus';
+
+  @override
+  String get activityHistoryTitle => 'Tegevuste ajalugu';
+
+  @override
+  String get activityHistorySettingsSubtitle =>
+      'Sellesse seadmesse salvestatud lõpetatud tegevused';
+
+  @override
+  String get activityRetainUploadedFiles =>
+      'Säilita üleslaaditud tegevuse failid';
+
+  @override
+  String get activityRetainUploadedFilesSubtitle =>
+      'Salvestab lõpetatud tegevuse failid pärast üleslaadimist rakenduse privaatsesse mällu.';
+
+  @override
+  String get activityAutoPauseTitle => 'Automaatne paus';
+
+  @override
+  String get activityAutoPauseSubtitle =>
+      'Peatab automaatselt, kui lõpetate liikumise';
+
+  @override
+  String get activityAutoPauseToggleLabel => 'Automaatne peatamine';
+
+  @override
+  String get activityAutoPauseToggleDescription =>
+      'Salvestus peatub automaatselt, kui lõpetate liikumise, ja jätkub, kui hakkate uuesti liikuma.';
+
+  @override
+  String get activityAutoPauseDelayHelperText =>
+      'Valige, kui kaua ilma liikumiseta enne peatamist oodata.';
+
+  @override
+  String get activityAutoPauseWearOsNote =>
+      'Wear OS-i rakendus kasutab samuti seda seadet. See peatub kohe, kui seisma jääd, ilma viivituseta.';
+
+  @override
+  String get activityAutoPauseAppleWatchNote =>
+      'Apple Watchi rakendus kasutab samuti neid seadeid.';
+
+  @override
+  String activityAutoPauseDelayOptionLabel(int seconds) {
+    return '$seconds sekundit';
+  }
+
+  @override
+  String get activityAutoPausedIndicator => 'Automaatselt peatatud';
+
+  @override
+  String get activityPausedIndicator => 'Peatatud';
+
+  @override
+  String get activityLiveActivityStale =>
+      'Avage Stride, et salvestamist jätkata';
+
+  @override
+  String get startCountdownSettingsTitle => 'Alguse loendus';
+
+  @override
+  String get startCountdownSettingsSubtitle =>
+      'Loenda enne salvestamise algust';
+
+  @override
+  String get startCountdownToggleLabel => 'Loenda enne alustamist';
+
+  @override
+  String get startCountdownToggleDescription =>
+      'Annab aega telefon ära panna enne, kui salvestamine algab.';
+
+  @override
+  String get startCountdownDurationHelperText =>
+      'Vali, kui kaua loendus kestab.';
+
+  @override
+  String startCountdownDurationOptionLabel(int seconds) {
+    return '$seconds sekundit';
+  }
+
+  @override
+  String get startCountdownVoiceLabel => 'Loe loendus ette';
+
+  @override
+  String get startCountdownVoiceDescription =>
+      'Loeb viimased sekundid ette ja teatab, kui salvestamine on alanud.';
+
+  @override
+  String get activityStartCountdownTitle => 'Salvestamise alguseni';
+
+  @override
+  String activityStartCountdownRemaining(int seconds) {
+    return 'Sekundeid jäänud: $seconds';
+  }
+
+  @override
+  String get activityStartCountdownStartNow => 'Alusta kohe';
+
+  @override
+  String activityStartCountdownAddSeconds(int seconds) {
+    return '+$seconds s';
+  }
+
+  @override
+  String get audioAnnouncementsRecordingStarted => 'Salvestamine alustatud';
+
+  @override
+  String get audioAnnouncementsAutoPaused => 'Salvestamine peatatud';
+
+  @override
+  String get audioAnnouncementsAutoResumed => 'Salvestamine jätkatud';
+
+  @override
+  String get activityHistoryEmpty =>
+      'Sellesse seadmesse pole salvestatud ühtegi lõpetatud tegevust.';
+
+  @override
+  String get activityHistoryLoadFailed =>
+      'Kohalikke tegevusi ei õnnestunud laadida.';
+
+  @override
+  String get activityHistoryRefresh => 'Värskenda';
+
+  @override
+  String get activityHistoryLocalActivities => 'Kohalikud tegevused';
+
+  @override
+  String activityHistoryEntryTitle(String activityType, String endedAt) {
+    return '$activityType • $endedAt';
+  }
+
+  @override
+  String activityHistoryDuration(String duration) {
+    return 'Kestus: $duration';
+  }
+
+  @override
+  String activityHistoryDistance(String distance) {
+    return 'Vahemaa: $distance';
+  }
+
+  @override
+  String activityHistoryUploadStatus(String status) {
+    return 'Üleslaadimine: $status';
+  }
+
+  @override
+  String get activityHistoryLoadMore => 'Laadi rohkem';
+
+  @override
+  String get activityHistoryDetailsTitle => 'Tegevuse üksikasjad';
+
+  @override
+  String get activityHistoryDetailsMissing =>
+      'See kohalik tegevus pole enam saadaval.';
+
+  @override
+  String get activityHistorySummary => 'Kokkuvõte';
+
+  @override
+  String get activityHistoryActions => 'Toimingud';
+
+  @override
+  String get activityHistoryType => 'Tüüp';
+
+  @override
+  String get activityHistoryStartedAt => 'Alustatud';
+
+  @override
+  String get activityHistoryEndedAt => 'Lõpetatud';
+
+  @override
+  String get activityHistoryDurationLabel => 'Kestus';
+
+  @override
+  String get activityHistoryDistanceLabel => 'Vahemaa';
+
+  @override
+  String get activityHistoryAverageSpeed => 'Keskmine kiirus';
+
+  @override
+  String get activityHistoryPointCount => 'GPS-punktid';
+
+  @override
+  String get activityHistoryUploadStatusLabel => 'Üleslaadimine';
+
+  @override
+  String get activityHistoryFileStatus => 'Tegevuse fail';
+
+  @override
+  String get activityRouteMapSemanticsLabel => 'Tegevuse teekonna kaart';
+
+  @override
+  String get activityHistoryFileAvailable => 'Salvestatud sellesse seadmesse';
+
+  @override
+  String get activityHistoryFileMissing => 'Selles seadmes pole saadaval';
+
+  @override
+  String get recordTab => 'Salvesta';
+
+  @override
+  String get myLocation => 'Minu asukoht';
+
+  @override
+  String get mapSemanticsLabel =>
+      'Kaart sinu asukoha ja salvestatud teekonnaga';
+
+  @override
+  String get settingsTab => 'Sätted';
+
+  @override
+  String get settingsScreen => 'Sätted';
+
+  @override
+  String get settingsSectionAccount => 'Konto';
+
+  @override
+  String get settingsSectionGeneral => 'Üldine';
+
+  @override
+  String get settingsSectionRecording => 'Salvestamine';
+
+  @override
+  String get settingsSectionDevices => 'Seadmed ja integratsioonid';
+
+  @override
+  String get settingsSectionData => 'Andmed';
+
+  @override
+  String get settingsSectionPrivacySupport => 'Privaatsus ja tugi';
+
+  @override
+  String get deviceAccessTitle => 'Seadme juurdepääs';
+
+  @override
+  String get deviceAccessSubtitle =>
+      'Hallake juurdepääsu asukoha- ja terviseandmetele';
+
+  @override
+  String get deviceAccessLocationSection => 'Asukoht';
+
+  @override
+  String get deviceAccessHealthSection => 'Terviseandmed';
+
+  @override
+  String get deviceAccessLocationTitle => 'Juurdepääs asukohale';
+
+  @override
+  String get deviceAccessBluetoothSection => 'Bluetooth';
+
+  @override
+  String get deviceAccessBluetoothTitle => 'Juurdepääs Bluetoothile';
+
+  @override
+  String get deviceAccessBluetoothAllowed => 'Lubatud';
+
+  @override
+  String get deviceAccessBluetoothOff => 'Bluetooth on välja lülitatud';
+
+  @override
+  String get deviceAccessBluetoothBlocked => 'Süsteemi seadetes blokeeritud';
+
+  @override
+  String get deviceAccessBluetoothNotAllowed => 'Pole lubatud';
+
+  @override
+  String get deviceAccessBluetoothUnavailable => 'Pole selles seadmes saadaval';
+
+  @override
+  String get deviceAccessChecking => 'Juurdepääsu kontrollimine…';
+
+  @override
+  String get deviceAccessLocationServicesOff =>
+      'Asukohateenused on välja lülitatud';
+
+  @override
+  String get deviceAccessLocationAlways => 'Lubatud kogu aeg';
+
+  @override
+  String get deviceAccessLocationWhileUsing =>
+      'Rakenduse kasutamise ajal lubatud';
+
+  @override
+  String get deviceAccessLocationApproximate =>
+      'Lubatud, ainult ligikaudne asukoht';
+
+  @override
+  String get deviceAccessLocationBlocked => 'Süsteemi seadetes blokeeritud';
+
+  @override
+  String get deviceAccessLocationNotAllowed => 'Pole lubatud';
+
+  @override
+  String get deviceAccessHealthUnavailable => 'Pole selles seadmes saadaval';
+
+  @override
+  String get deviceAccessHealthRequired => 'Nõutav on Health Connect';
+
+  @override
+  String get deviceAccessHealthSetUp =>
+      'Juurdepääs terviseandmetele seadistatud';
+
+  @override
+  String get deviceAccessHealthNeedsAttention => 'Juurdepääs vajab tähelepanu';
+
+  @override
+  String get deviceAccessHealthNotAllowed => 'Pole lubatud';
+
+  @override
+  String get language => 'Keel';
+
+  @override
+  String get languageSystemDefault => 'Süsteemi vaikeväärtus';
+
+  @override
+  String get serverSettings => 'Server';
+
+  @override
+  String get signInConnectServer => 'Logi sisse';
+
+  @override
+  String get signInConnectServerSubtitle =>
+      'Salvestage nüüd võrguühenduseta ja sünkroonige tegevused hiljem';
+
+  @override
+  String get serverSettingsTitle => 'Serveri sätted';
+
+  @override
+  String connectedToServer(String server) {
+    return 'Ühendatud serveriga $server';
+  }
+
+  @override
+  String get loggedIn => 'Sisse logitud';
+
+  @override
+  String get serverNotSecure => 'Pole turvaline (HTTP)';
+
+  @override
+  String serverVersionUnsupportedBanner(String minimumVersion) {
+    return 'Teie Stride\'i server tuleb uuendada versioonile $minimumVersion või uuemale. Seni jäävad tegevused sellesse telefoni ja laaditakse üles pärast uuendamist.';
+  }
+
+  @override
+  String get serverSignInHintBanner =>
+      'Tegevused salvestatakse sellesse telefoni. Logige oma Stride\'i serverisse sisse, et need üles laadida.';
+
+  @override
+  String get serverSignInHintDismiss => 'Peida';
+
+  @override
+  String get notConfigured => 'Pole seadistatud';
+
+  @override
+  String get notLoggedIn => 'Pole sisse logitud';
+
+  @override
+  String get serverUrl => 'Serveri URL';
+
+  @override
+  String get serverProtocol => 'Protokoll';
+
+  @override
+  String get serverUrlHint => 'https://naide.com';
+
+  @override
+  String loginDiscoveredServer(String url) {
+    return 'Sisselogimine serverisse $url';
+  }
+
+  @override
+  String get warnHttpServerUrlTitle => 'Ebaturvaline ühendus';
+
+  @override
+  String get warnHttpServerUrlMessage =>
+      'See serveri URL kasutab tavalist HTTP-d. Teie sisselogimisandmed ja andmed edastatakse ilma krüptimiseta. Jätkake ainult siis, kui mõistate ja aktsepteerite riski.';
+
+  @override
+  String get warnHttpServerUrlConfirm => 'Jätka sellegipoolest';
+
+  @override
+  String get tileServerUrl => 'Kaardipaanide serveri URL';
+
+  @override
+  String get mapTilesSettingsTitle => 'Kaardipaanid';
+
+  @override
+  String get mapTilesSettingsSubtitle =>
+      'Paaniserver, millega kaarte joonistatakse';
+
+  @override
+  String get mapTilesSettingsNote =>
+      'Kehtib, kuni olete selle serveriga ühendatud. Uuesti sisselogimisel asendatakse see teie serveri paaniseadega, kui serveril see on.';
+
+  @override
+  String get mapTilesSettingsLoadFailed =>
+      'Kaardipaanide seadet ei õnnestunud laadida.';
+
+  @override
+  String get tryAgain => 'Proovi uuesti';
+
+  @override
+  String get tileServerUrlHint => 'https://tile.openstreetmap.org/...';
+
+  @override
+  String get tileServerHostWarningTitle => 'Erinev paaniserveri host';
+
+  @override
+  String get tileServerHostWarningMessage =>
+      'Paaniserveri host erineb teie Stridei serveri hostist. Paanid laaditakse kolmanda osapoole serverist. Kas soovite jätkata?';
+
+  @override
+  String get savedSuccessfully => 'Sätted edukalt salvestatud';
+
+  @override
+  String get diagnostics => 'Diagnostika';
+
+  @override
+  String get diagnosticsSubtitle => 'Kohalik krahhikontekst';
+
+  @override
+  String get sourceCode => 'GitHub';
+
+  @override
+  String get sourceCodeSubtitle => 'github.com/wolpatr/stride';
+
+  @override
+  String get privacyPolicy => 'Privaatsuspoliitika';
+
+  @override
+  String get privacyPolicySubtitle => 'Kuidas Stride sinu andmeid käsitleb';
+
+  @override
+  String get openLinkFailed => 'Lingi avamine ebaõnnestus';
+
+  @override
+  String get diagnosticsTitle => 'Diagnostika';
+
+  @override
+  String get diagnosticsCollection => 'Kogumine';
+
+  @override
+  String get diagnosticsEnable => 'Kogu diagnostikat';
+
+  @override
+  String get diagnosticsEnableSubtitle =>
+      'Salvesta rakenduse hiljutised sündmused ja vead sellesse seadmesse';
+
+  @override
+  String get diagnosticsDisabled =>
+      'Diagnostika kogumine on välja lülitatud. Lülita see sisse, et hakata salvestama rakenduse sündmusi ja vigu sellesse seadmesse.';
+
+  @override
+  String get diagnosticsEmpty => 'Diagnostikaandmeid pole veel jäädvustatud.';
+
+  @override
+  String get diagnosticsCopy => 'Kopeeri';
+
+  @override
+  String get diagnosticsCopied => 'Diagnostika kopeeritud';
+
+  @override
+  String get diagnosticsClear => 'Tühjenda';
+
+  @override
+  String get diagnosticsCleared => 'Diagnostika tühjendatud';
+
+  @override
+  String get diagnosticsSummary => 'Kokkuvõte';
+
+  @override
+  String get diagnosticsLastUpdated => 'Viimati uuendatud';
+
+  @override
+  String diagnosticsEventsCount(int count) {
+    return 'Sündmused: $count';
+  }
+
+  @override
+  String diagnosticsErrorsCount(int count) {
+    return 'Vead: $count';
+  }
+
+  @override
+  String get diagnosticsEvents => 'Sündmused';
+
+  @override
+  String get diagnosticsNoEvents => 'Sündmusi pole jäädvustatud';
+
+  @override
+  String diagnosticsEventTitle(String event) {
+    return 'Sündmus: $event';
+  }
+
+  @override
+  String get diagnosticsErrors => 'Vead';
+
+  @override
+  String diagnosticsErrorTitle(String type) {
+    return 'Viga: $type';
+  }
+
+  @override
+  String get diagnosticsActions => 'Toimingud';
+
+  @override
+  String get diagnosticsRawReport => 'Töötlemata aruanne';
+
+  @override
+  String get healthSyncSettingsTitle => 'Tervise sünkroonimine';
+
+  @override
+  String get healthSyncSettingsSubtitle =>
+      'Treeningute importimine teie terviseplatvormilt';
+
+  @override
+  String get healthSyncScreenTitle => 'Tervise sünkroonimine';
+
+  @override
+  String get healthAccessScreenTitle => 'Juurdepääs terviseandmetele';
+
+  @override
+  String get healthAccessSettingsSubtitle =>
+      'Salvesta treeningud ja impordi treeninguid';
+
+  @override
+  String get healthAccessSaveSection => 'Salvestamine';
+
+  @override
+  String get healthAccessImportSection => 'Importimine';
+
+  @override
+  String get healthAccessImportSignedOut =>
+      'Treeningute importimiseks logige sisse Stride\'i serverisse.';
+
+  @override
+  String get healthAccessReadNoticeIos =>
+      'iOS ei ütle rakendustele, kas need tohivad Health\'i andmeid lugeda. Kui importimisel puuduvad treeningud, kontrollige rakenduses Health Stride\'i lugemisõigust.';
+
+  @override
+  String get healthAccessHowToChange => 'Kuidas juurdepääsu muuta';
+
+  @override
+  String get healthAccessHowToChangeIos =>
+      'Avage rakendus Health, puudutage oma profiilipilti, seejärel valikut Rakendused ja teenused ning valige Stride. Lülitage sisse, mida Stride tohib jagada teie treeningute salvestamiseks ja mida lugeda teie treeningute importimiseks.';
+
+  @override
+  String get healthAccessAllow => 'Luba juurdepääs';
+
+  @override
+  String get healthAccessWorkouts => 'Treeningud';
+
+  @override
+  String get healthAccessWorkoutRoutes => 'Treeningmarsruudid';
+
+  @override
+  String get healthAccessHeartRate => 'Pulss';
+
+  @override
+  String get healthAccessDistance => 'Vahemaa';
+
+  @override
+  String get healthAccessEnergy => 'Kulutatud energia';
+
+  @override
+  String get healthAccessAllowed => 'Lubatud';
+
+  @override
+  String get healthAccessNeedsAttention => 'Vajab tähelepanu';
+
+  @override
+  String get healthAccessManagedBySystem => 'Hallatakse süsteemiseadetes';
+
+  @override
+  String get healthAccessBlockedTitle =>
+      'Luba juurdepääs rakenduses Health Connect';
+
+  @override
+  String get healthAccessBlockedMessage =>
+      'Health Connect lõpetab küsimise, kui juurdepääsust on kaks korda keeldutud. Avage Health Connect ja lubage Stride\'il salvestada ning lugeda treeninguid, marsruute, vahemaad ja pulssi.';
+
+  @override
+  String get healthAccessOpenHealthConnect => 'Ava Health Connect';
+
+  @override
+  String get healthSyncAuthorize => 'Alusta importimist';
+
+  @override
+  String get healthSyncInstallProvider => 'Installi Health Connect';
+
+  @override
+  String get healthSyncInstallProviderDescription =>
+      'Treeningute sünkroonimiseks on vaja Health Connecti. Jätkamiseks installige see.';
+
+  @override
+  String get healthSyncUnsupported =>
+      'Tervise sünkroonimine pole selles seadmes saadaval.';
+
+  @override
+  String get healthSyncSelectAll => 'Vali kõik';
+
+  @override
+  String get healthSyncClearSelection => 'Tühjenda valik';
+
+  @override
+  String healthSyncImportSelected(int count) {
+    return 'Impordi valitud ($count)';
+  }
+
+  @override
+  String healthSyncImportedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Imporditud $count treeningut.',
+      one: 'Imporditud $count treening.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get healthSyncNoRouteLabel => 'GPS-i marsruuti pole';
+
+  @override
+  String get healthSyncRouteWithheldLabel => 'Vaja on juurdepääsu marsruudile';
+
+  @override
+  String get healthSyncEmptyState =>
+      'Valitud ajavahemikus ei leitud ühtegi treeningut.';
+
+  @override
+  String get healthSyncEmptyAccessHintIos =>
+      'Kui mõni treening on puudu, kontrollige rakenduses Health, kas Strideil on lubatud treeninguid lugeda. iOS ei anna Strideile teada, kui see juurdepääs on välja lülitatud.';
+
+  @override
+  String get healthSyncRouteConsentGuidance =>
+      'Mõnda treeningut ei saa importida enne, kui on antud juurdepääs treeningmarsruutidele. Avage Health Connect → Load ja lubage Strideile treeningmarsruudid.';
+
+  @override
+  String get healthSyncNoRouteHintIos =>
+      'Õues tehtud treeningud ilma GPS-marsruudita laaditakse üles ilma kaardita. Kui rakendus Health näitab mõne treeningu marsruuti, avage rakenduses Health oma profiil, seejärel Rakendused ja teenused, valige Stride ja lülitage sisse treeningmarsruudid.';
+
+  @override
+  String get healthSyncHistoryAccessGuidance =>
+      'Vanemaid treeninguid ei kuvata, sest Health Connectis pole varasematele andmetele juurdepääsu antud. Nende importimiseks lubage Health Connectis Strideile „Juurdepääs varasematele andmetele“.';
+
+  @override
+  String get healthSyncHistoryAccessGuidanceIos =>
+      'Vanemaid treeninguid ei kuvata, sest Stride tohib lugeda ainult teie hiljutist Health-i ajalugu. Nende importimiseks avage rakendus Health, puudutage oma profiilipilti, seejärel valikut Rakendused ja teenused, valige Stride ja lubage tal lugeda kogu teie ajalugu.';
+
+  @override
+  String get healthSyncReviewAccess => 'Vaata juurdepääs üle';
+
+  @override
+  String get healthSyncAutoSyncTitle => 'Impordi automaatselt';
+
+  @override
+  String get healthSyncAutoSyncSubtitle =>
+      'Uued treeningud rakenduse avamisel ja, kui see on lubatud, taustal.';
+
+  @override
+  String get healthSyncStopImporting => 'Lõpeta importimine';
+
+  @override
+  String get healthSyncStopImportingTitle =>
+      'Kas lõpetada treeningute importimine?';
+
+  @override
+  String get healthSyncStopImportingMessage =>
+      'Automaatne importimine lülitatakse välja ja see telefon unustab, milliseid treeninguid see selle serveri jaoks importis. Imporditud tegevused jäävad teie ajalukku ja Stride säilitab juurdepääsu terviseandmetele.';
+
+  @override
+  String get healthSyncBadgeNonImportable => 'Pole imporditav';
+
+  @override
+  String get healthSaveToggleLabel => 'Salvesta treeningud';
+
+  @override
+  String get healthSaveToggleDescriptionIos =>
+      'Iga selles iPhone\'is salvestatud treening lisatakse Apple Healthi koos marsruudi, distantsi ja pulsiga. Apple Watch salvestab oma treeningud ise.';
+
+  @override
+  String get healthSaveToggleDescriptionAndroid =>
+      'Iga selles telefonis või Wear OS-i kellas salvestatud treening lisatakse Health Connecti koos marsruudi, distantsi ja pulsiga.';
+
+  @override
+  String get healthSaveAccessMissing =>
+      'Strideil pole luba treeninguid salvestada.';
+
+  @override
+  String get healthSyncViewAvailable => 'Saadaval';
+
+  @override
+  String get healthSyncViewImported => 'Imporditud';
+
+  @override
+  String get healthSyncDateRange => 'Treeningute ajavahemik';
+
+  @override
+  String get healthSyncRange30Days => 'Viimased 30 päeva';
+
+  @override
+  String get healthSyncRange3Months => 'Viimased 3 kuud';
+
+  @override
+  String get healthSyncRange6Months => 'Viimased 6 kuud';
+
+  @override
+  String get healthSyncRangeYear => 'Viimane aasta';
+
+  @override
+  String get healthSyncRangeAll => 'Kogu ajalugu';
+
+  @override
+  String get healthSyncRangeCustom => 'Kohandatud ajavahemik';
+
+  @override
+  String get healthSyncImportedEmpty =>
+      'Selle ühenduse jaoks pole imporditud treeninguid.';
+
+  @override
+  String healthSyncImportedAt(String dateTime) {
+    return 'Imporditud: $dateTime';
+  }
+
+  @override
+  String get healthSyncRestore => 'Taasta';
+
+  @override
+  String get sensorsTitle => 'Andurid';
+
+  @override
+  String get sensorsSettingsSubtitle => 'Pulsimõõdikud ja muud välised andurid';
+
+  @override
+  String get sensorsHeartRateSection => 'Pulss';
+
+  @override
+  String get sensorsHeartRateHelp =>
+      'Ühenda Bluetooth-pulsimõõdik, et näha oma pulssi reaalajas.';
+
+  @override
+  String get sensorsBluetoothOff =>
+      'Bluetooth on väljas. Lülita see sisse anduri ühendamiseks.';
+
+  @override
+  String get sensorsBluetoothUnauthorized =>
+      'Lubage anduri ühendamiseks Bluetoothi juurdepääs.';
+
+  @override
+  String get sensorsBluetoothUnsupported =>
+      'See seade ei toeta Bluetooth Low Energy\'t.';
+
+  @override
+  String get sensorsScan => 'Otsi andureid';
+
+  @override
+  String get sensorsScanning => 'Otsimine…';
+
+  @override
+  String get sensorsStopScan => 'Peata';
+
+  @override
+  String get sensorsNoDevices => 'Pulsiandureid pole veel leitud.';
+
+  @override
+  String get sensorsAvailableSection => 'Saadaolevad andurid';
+
+  @override
+  String get sensorsSavedSection => 'Salvestatud andur';
+
+  @override
+  String get sensorsConnect => 'Ühenda';
+
+  @override
+  String get sensorsConnecting => 'Ühendamine…';
+
+  @override
+  String get sensorsConnected => 'Ühendatud';
+
+  @override
+  String get sensorsDisconnect => 'Katkesta ühendus';
+
+  @override
+  String get sensorsForget => 'Unusta';
+
+  @override
+  String get sensorsConnectionFailed =>
+      'Ühendamine ebaõnnestus. Proovi uuesti.';
+
+  @override
+  String get sensorsPermissionRequired =>
+      'Andurite leidmiseks on vaja Bluetoothi luba.';
+
+  @override
+  String get sensorsUnknownDevice => 'Tundmatu andur';
+
+  @override
+  String sensorsBpm(String bpm) {
+    return '$bpm bpm';
+  }
+
+  @override
+  String get sensorsPowerSection => 'Võimsus';
+
+  @override
+  String get sensorsPowerHelp =>
+      'Ühenda Bluetooth-võimsusmõõdik, et näha oma võimsust reaalajas.';
+
+  @override
+  String get sensorsNoPowerDevices => 'Võimsusmõõdikuid pole veel leitud.';
+
+  @override
+  String sensorsWatts(String watts) {
+    return '$watts W';
+  }
+
+  @override
+  String get sensorsCadenceSection => 'Kadents';
+
+  @override
+  String get sensorsCadenceHelp =>
+      'Ühenda Bluetooth-kadentsiandur, et näha oma kadentsi reaalajas.';
+
+  @override
+  String get sensorsNoCadenceDevices => 'Kadentsiandureid pole veel leitud.';
+
+  @override
+  String sensorsRpm(String rpm) {
+    return '$rpm rpm';
+  }
+
+  @override
+  String get diagnosticsRemoteTitle => 'Kaug-krahhiraportid';
+
+  @override
+  String get diagnosticsRemoteEnable => 'Saada krahhiraporteid';
+
+  @override
+  String get diagnosticsRemoteEnableSubtitle =>
+      'Saada krahhi- ja vearaporteid diagnostikaserverisse. See on eraldi kohalikust diagnostikast; võite lubada mõlemad, ühe või mitte kumbagi.';
+
+  @override
+  String get diagnosticsRemoteActive => 'Krahhiraporteid saadetakse';
+
+  @override
+  String get diagnosticsRemoteNeedsServer =>
+      'Kaug-krahhiraportid pole selles versioonis saadaval.';
+
+  @override
+  String unitMeter(String value) {
+    return '$value m';
+  }
+
+  @override
+  String unitKilometer(String value) {
+    return '$value km';
+  }
+
+  @override
+  String unitFoot(String value) {
+    return '$value ft';
+  }
+
+  @override
+  String unitMile(String value) {
+    return '$value mi';
+  }
+
+  @override
+  String unitKilometersPerHour(String value) {
+    return '$value km/h';
+  }
+
+  @override
+  String unitMilesPerHour(String value) {
+    return '$value mph';
+  }
+
+  @override
+  String unitMinutesPerKilometer(String value) {
+    return '$value min/km';
+  }
+
+  @override
+  String unitMinutesPerMile(String value) {
+    return '$value min/mi';
+  }
+
+  @override
+  String unitBpm(String value) {
+    return '$value bpm';
+  }
+
+  @override
+  String unitWatt(String value) {
+    return '$value W';
+  }
+
+  @override
+  String unitRpm(String value) {
+    return '$value rpm';
+  }
+
+  @override
+  String get unitsTitle => 'Ühikud';
+
+  @override
+  String get unitsSubtitle => 'Vahemaa, kiiruse ja kõrguse ühikud';
+
+  @override
+  String get unitsSystemDefault => 'Järgi seadme piirkonda';
+
+  @override
+  String get unitsMetric => 'Meetermõõdustik (km)';
+
+  @override
+  String get unitsImperial => 'Imperiaalne (mi)';
+
+  @override
+  String get errorInsecureRedirectRejected =>
+      'Server püüdis suunata ümber ebaturvalisele ühendusele. Päring blokeeriti teie volituste kaitsmiseks.';
+
+  @override
+  String get errorTooManyRedirects =>
+      'Server suunas liiga mitu korda ümber. Kontrollige serveri aadressi.';
+
+  @override
+  String get audioAnnouncementsTitle => 'Häälteated';
+
+  @override
+  String get audioAnnouncementsSubtitle =>
+      'Häälteated vahemaa, aja, tempo või kiiruse kohta';
+
+  @override
+  String get audioAnnouncementsMasterSwitch => 'Teata tegevuse edenemisest';
+
+  @override
+  String get audioAnnouncementsMasterSwitchSubtitle =>
+      'Ütleb salvestamise ajal valjusti teie vahemaa, aja, tempo või kiiruse';
+
+  @override
+  String get audioAnnouncementsDuckSwitch => 'Vaigista muu heli teatamise ajal';
+
+  @override
+  String get audioAnnouncementsDuckSwitchSubtitle =>
+      'Vähendab ajutiselt muu heli valjust iga teate ajal';
+
+  @override
+  String get audioAnnouncementsActivitiesHeader => 'Teata nende tegevuste ajal';
+
+  @override
+  String get audioAnnouncementsByDistance => 'Vahemaa';
+
+  @override
+  String get audioAnnouncementsByTime => 'Aeg';
+
+  @override
+  String audioAnnouncementsIntervalDistance(String value, String unit) {
+    return 'Iga $value $unit järel';
+  }
+
+  @override
+  String audioAnnouncementsIntervalTime(String minutes) {
+    return 'Iga $minutes min järel';
+  }
+
+  @override
+  String get audioAnnouncementsDecreaseInterval => 'Vähenda intervalli';
+
+  @override
+  String get audioAnnouncementsIncreaseInterval => 'Suurenda intervalli';
+
+  @override
+  String get audioAnnouncementsPreview => 'Kuula näidet';
+
+  @override
+  String get audioAnnouncementsPreviewUnavailable =>
+      'Teate näidis ei ole selles seadmes saadaval';
+
+  @override
+  String get audioAnnouncementsAppliesNextRecording =>
+      'Muudatused rakenduvad järgmisel salvestusel.';
+
+  @override
+  String get recordingViewStats => 'Statistika';
+
+  @override
+  String get activitySplitCurrent => 'Praegune lõik';
+
+  @override
+  String get activitySplitLast => 'Eelmine lõik';
+
+  @override
+  String get activityLap => 'Ring';
+
+  @override
+  String activityLapNumber(int number) {
+    return 'Ring $number';
+  }
+
+  @override
+  String get activityLapLast => 'Eelmine ring';
+
+  @override
+  String activityLapProgress(String duration, String distance) {
+    return '$duration · $distance';
+  }
+
+  @override
+  String activityLapSummary(
+    String duration,
+    String distance,
+    String paceOrSpeed,
+  ) {
+    return '$duration · $distance · $paceOrSpeed';
+  }
+
+  @override
+  String get activityLapsHeading => 'Ringid';
+
+  @override
+  String get recordingScreenSettingsTitle => 'Salvestuse ekraan';
+
+  @override
+  String get recordingScreenSettingsSubtitle =>
+      'Mida salvestus alustades näitab';
+
+  @override
+  String get recordingScreenSettingsDescription =>
+      'Vali vaade, millega uus salvestus algab. Statistika ja kaardi vahel saad igal ajal vahetada; vahetamine ei muuda seda seadet.';
+
+  @override
+  String get splitSettingsTitle => 'Lõigud';
+
+  @override
+  String get splitSettingsSubtitle => 'Lõigu pikkus iga tegevuse jaoks';
+
+  @override
+  String get splitSettingsDescription =>
+      'Lõike kuvatakse salvestamise ajal ja teated öeldakse iga lõigu lõpus.';
+
+  @override
+  String get favoriteActivitiesSettingsTitle => 'Lemmiktegevused';
+
+  @override
+  String get favoriteActivitiesSettingsSubtitle =>
+      'Esimesena kuvatavad tegevused';
+
+  @override
+  String get favoriteActivitiesSettingsDescription =>
+      'Need neli tegevust kuvatakse esimesena, kui valid tegevust, rakenduses ja kellas. Ülejäänud leiad jaotisest Rohkem tegevusi.';
+
+  @override
+  String favoriteActivitiesSlot(int position) {
+    return 'Lemmik $position';
+  }
+
+  @override
+  String get audioAnnouncementsSplitNote =>
+      'Teated öeldakse iga lõigu lõpus. Lõigu pikkuse saad määrata jaotises Lõigud.';
+
+  @override
+  String get recordingViewMap => 'Kaart';
+
+  @override
+  String audioAnnouncementsSpokenMessage(
+    String distance,
+    String duration,
+    String lapMetric,
+    String overallMetric,
+  ) {
+    return 'Vahemaa $distance. Aeg $duration. Ring: $lapMetric. Kokku: $overallMetric.';
+  }
+
+  @override
+  String get audioAnnouncementsNoPace => 'Tempo puudub';
+
+  @override
+  String audioAnnouncementsSpokenLap(
+    String lap,
+    String duration,
+    String distance,
+    String lapMetric,
+  ) {
+    return 'Ring $lap. Aeg $duration. Vahemaa $distance. $lapMetric.';
+  }
+
+  @override
+  String get errorSyncFailed => 'Serveriga ei õnnestunud sünkroonida';
+}

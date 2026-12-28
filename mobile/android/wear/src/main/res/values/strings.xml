@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="app_name" translatable="false">Stride</string>
+    <string name="activity_run">Run</string>
+    <string name="activity_ride">Ride</string>
+    <string name="activity_walk">Walk</string>
+    <string name="activity_hike">Hike</string>
+    <string name="activity_trail_run">Trail run</string>
+    <string name="activity_track_run">Track run</string>
+    <string name="activity_gravel_ride">Gravel ride</string>
+    <string name="activity_mtb_ride">Mountain bike ride</string>
+    <string name="activity_commuting_ride">Commuting ride</string>
+    <string name="activity_ebike_ride">E-bike ride</string>
+    <string name="activity_ebike_mountain_ride">E-mountain bike ride</string>
+    <string name="activity_snow_shoeing">Snowshoeing</string>
+    <string name="activity_sailing">Sailing</string>
+    <string name="activity_rowing">Rowing</string>
+    <string name="activity_kayaking">Kayaking</string>
+    <string name="activity_stand_up_paddling">Stand-up paddling</string>
+    <string name="activity_surf">Surfing</string>
+    <string name="activity_windsurf">Windsurfing</string>
+    <string name="activity_open_water_swimming">Open water swim</string>
+    <string name="activity_alpine_ski">Alpine skiing</string>
+    <string name="activity_nordic_ski">Cross-country skiing</string>
+    <string name="activity_snowboard">Snowboarding</string>
+    <string name="activity_ice_skate">Ice skating</string>
+    <string name="activity_inline_skating">Inline skating</string>
+    <string name="activity_other">Other</string>
+    <string name="activity_group_running">Running</string>
+    <string name="activity_group_cycling">Cycling</string>
+    <string name="activity_group_walking">Walking &amp; hiking</string>
+    <string name="activity_group_water">Water sports</string>
+    <string name="activity_group_winter">Winter sports</string>
+    <string name="more_activities">More activities</string>
+    <string name="pause">Pause</string>
+    <string name="resume">Resume</string>
+    <string name="end">End</string>
+    <string name="end_confirm">End this workout?</string>
+    <string name="end_workout">End workout</string>
+    <string name="cancel">Cancel</string>
+    <string name="done">Done</string>
+    <string name="ok">OK</string>
+    <string name="saving">Saving…</string>
+    <string name="workout_saved">Workout saved</string>
+    <string name="summary_uploads">Stride on your phone uploads it the next time it opens.</string>
+    <string name="summary_no_route">No GPS route was recorded. Stride on your phone uploads it without a map the next time it opens.</string>
+    <string name="waiting_for_phone">Waiting for Stride on your phone: %1$d</string>
+    <string name="permissions_needed">Stride needs precise location to record a workout.</string>
+    <string name="permissions_blocked">Location is off for Stride. Turn it on in Settings to record a workout.</string>
+    <string name="open_settings">Open settings</string>
+    <string name="start_failed">The workout could not be started.</string>
+    <string name="workout_stopped">The workout session stopped unexpectedly.</string>
+    <string name="exercise_unsupported">This watch can\'t record this activity.</string>
+    <string name="queue_failed">The workout could not be queued for your phone. It will be retried.</string>
+    <string name="notification_channel">Workout</string>
+    <string name="notification_recording">Recording a workout</string>
+    <string name="notification_starting">Starting a workout</string>
+    <string name="countdown_setting">Countdown: %1$s</string>
+    <string name="countdown_off">Off</string>
+    <string name="countdown_seconds">%1$d s</string>
+    <string name="countdown_starts_in">Recording starts in</string>
+    <string name="countdown_seconds_left">Seconds left: %1$d</string>
+    <string name="countdown_start_now">Start now</string>
+    <string name="distance_km">%1$s km</string>
+    <!-- The calories burned in a workout, in whole kilocalories. -->
+    <string name="calories_kcal">%1$s kcal</string>
+    <string name="distance_mi">%1$s mi</string>
+    <string name="pace_km">%1$s /km</string>
+    <string name="pace_mi">%1$s /mi</string>
+    <string name="speed_kmh">%1$s km/h</string>
+    <string name="speed_mph">%1$s mph</string>
+    <string name="pace_none" translatable="false">--:--</string>
+    <string name="speed_none" translatable="false">--</string>
+    <string name="gps_acquiring">Acquiring GPS…</string>
+    <string name="gps_lost">GPS signal lost</string>
+    <string name="hr_unavailable">Heart rate unavailable</string>
+    <string name="auto_paused">Auto-paused</string>
+    <string name="hr_not_recorded">Heart rate not recorded: no permission</string>
+    <string name="distance_not_recorded">Distance and speed not recorded: no permission</string>
+    <string name="restore_failed">Couldn\'t check your workout. Tap OK to try again.</string>
+    <string name="takeover_confirm">Another app is recording a workout. Starting here ends it.</string>
+    <string name="takeover_start">Start anyway</string>
+    <string name="notification_paused">Workout paused</string>
+    <string name="tile_label">Start workout</string>
+    <string name="tile_start">Start</string>
+    <string name="last_workout_none">No workouts yet</string>
+    <string name="waiting_to_sync">Waiting to sync: %1$d</string>
+    <string name="complication_label">Last workout</string>
+    <string name="complication_to_sync">To sync</string>
+    <string name="metric_separator" translatable="false">" · "</string>
+    <string name="heart_rate_display" translatable="false">♥ %1$d</string>
+    <string name="heart_rate_none" translatable="false">♥ --</string>
+    <string name="heart_rate_none_value" translatable="false">--</string>
+    <string name="calories_none" translatable="false">--</string>
+    <string name="heart_rate_description" tools:ignore="PluralsCandidate">Heart rate %1$d beats per minute</string>
+    <string name="workout_alert_channel">Workout alerts</string>
+    <string name="workout_interrupted_title">Workout interrupted</string>
+    <string name="workout_interrupted_text">Tap to return to it</string>
+    <string name="workout_ended_early_title">Workout ended early</string>
+    <string name="workout_ended_early_text">It was saved and will be sent to your phone.</string>
+    <string name="split_title">Split %1$d</string>
+    <string name="lap">Lap</string>
+    <string name="lap_title">Lap %1$d</string>
+    <string name="mark_lap">Mark lap</string>
+    <string name="last_lap">Last lap %1$s</string>
+    <string name="laps">Laps</string>
+</resources>

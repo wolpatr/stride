@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ic_launcher_background">#1D9E75</color>
+    <!-- Window and splash background before the first Flutter frame. -->
+    <color name="window_background">#FFFFFFFF</color>
+    <!-- Stride route mark of the Android 12+ splash icon (assets/logo). -->
+    <color name="splash_icon">#1D9E75</color>
+    <color name="splash_accent">#EF9F27</color>
+</resources>

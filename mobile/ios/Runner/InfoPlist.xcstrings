@@ -1,0 +1,961 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "StrideActivityRecording" : {
+      "comment" : "Purpose of the temporary precise-location prompt shown when Precise Location is off while recording.",
+      "localizations" : {
+        "bg" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stride се нуждае от вашето точно местоположение, за да запише точна следа от дейността ви."
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stride necessita la vostra ubicació precisa per enregistrar un traçat exacte de l'activitat."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stride potřebuje vaši přesnou polohu, aby mohl zaznamenat přesnou trasu vaší aktivity."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stride har brug for din præcise placering for at registrere en nøjagtig rute for din aktivitet."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stride benötigt Ihren genauen Standort, um eine präzise Strecke Ihrer Aktivität aufzuzeichnen."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Το Stride χρειάζεται την ακριβή τοποθεσία σας για να καταγράψει με ακρίβεια τη διαδρομή της δραστηριότητάς σας."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stride needs your precise location to record an accurate track of your activity."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stride necesita tu ubicación precisa para registrar un recorrido exacto de tu actividad."
+          }
+        },
+        "et" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stride vajab sinu täpset asukohta, et salvestada sinu tegevuse täpne rada."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stride tarvitsee tarkan sijaintisi tallentaakseen toiminnan reitin tarkasti."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stride a besoin de votre position précise pour enregistrer le tracé exact de votre activité."
+          }
+        },
+        "gl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stride precisa da túa localización precisa para rexistrar un percorrido exacto da túa actividade."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stride treba vašu preciznu lokaciju kako bi zabilježio točnu stazu vaše aktivnosti."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Az Stridenek szüksége van a pontos tartózkodási helyedre, hogy pontosan rögzíthesse a tevékenységed nyomvonalát."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stride ha bisogno della tua posizione precisa per registrare un tracciato accurato della tua attività."
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stride reikia tikslios jūsų vietos, kad galėtų tiksliai užfiksuoti jūsų veiklos trasą."
+          }
+        },
+        "lv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stride ir nepieciešama jūsu precīza atrašanās vieta, lai precīzi ierakstītu jūsu aktivitātes trasi."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stride trenger din nøyaktige posisjon for å registrere en presis rute for aktiviteten din."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stride heeft je exacte locatie nodig om een nauwkeurig spoor van je activiteit op te nemen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stride potrzebuje Twojej dokładnej lokalizacji, aby zapisać dokładny ślad Twojej aktywności."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Stride precisa da sua localização precisa para gravar um trajeto exato da sua atividade."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Stride precisa da sua localização precisa para gravar um trajeto exato da sua atividade."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stride are nevoie de locația ta precisă pentru a înregistra un traseu exact al activității tale."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stride potrebuje vašu presnú polohu, aby mohol zaznamenať presnú trasu vašej aktivity."
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stride potrebuje vašo natančno lokacijo, da lahko natančno zabeleži pot vaše dejavnosti."
+          }
+        },
+        "sr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stride-у је потребна ваша прецизна локација да би забележио тачну трасу ваше активности."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stride behöver din exakta position för att spela in en korrekt rutt för din aktivitet."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stride, etkinliğinizin doğru bir rotasını kaydetmek için tam konumunuza ihtiyaç duyar."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stride потрібне ваше точне розташування, щоб записати точний трек вашої активності."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stride 需要你的精确位置，以便准确记录你的活动轨迹。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stride 需要你的精確位置，以便準確記錄你的活動軌跡。"
+          }
+        }
+      }
+    },
+    "NSBluetoothAlwaysUsageDescription" : {
+      "comment" : "Bluetooth permission prompt.",
+      "localizations" : {
+        "bg" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stride се свързва с Bluetooth пулсомери и други сензори, за да записва данните ви в реално време по време на дейности."
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stride es connecta a monitors de freqüència cardíaca Bluetooth i a altres sensors per enregistrar les vostres dades en directe durant les activitats."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stride se připojuje k Bluetooth snímačům tepu a dalším senzorům, aby během aktivit zaznamenával vaše živá data."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stride forbinder til Bluetooth-pulsmålere og andre sensorer for at registrere dine live-data under aktiviteter."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stride verbindet sich mit Bluetooth-Herzfrequenzmessern und anderen Sensoren, um während Aktivitäten Ihre Live-Daten aufzuzeichnen."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Το Stride συνδέεται με μετρητές καρδιακού ρυθμού Bluetooth και άλλους αισθητήρες για να καταγράφει τα δεδομένα σας σε πραγματικό χρόνο κατά τη διάρκεια δραστηριοτήτων."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stride connects to Bluetooth heart rate monitors and other sensors to record your live data during activities."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stride se conecta a pulsómetros Bluetooth y otros sensores para registrar tus datos en directo durante las actividades."
+          }
+        },
+        "et" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stride ühendub Bluetoothi pulsikellade ja muude anduritega, et salvestada tegevuste ajal teie reaalajas andmeid."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stride muodostaa yhteyden Bluetooth-sykemittareihin ja muihin antureihin tallentaakseen reaaliaikaiset tietosi aktiviteettien aikana."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stride se connecte aux cardiofréquencemètres Bluetooth et à d’autres capteurs pour enregistrer vos données en direct pendant les activités."
+          }
+        },
+        "gl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stride conéctase a monitores de frecuencia cardíaca Bluetooth e a outros sensores para rexistrar os teus datos en directo durante as actividades."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stride se povezuje s Bluetooth mjeračima pulsa i drugim senzorima kako bi tijekom aktivnosti bilježio vaše podatke uživo."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Az Stride Bluetooth-os pulzusmérőkhöz és más érzékelőkhöz csatlakozik, hogy a tevékenységek során rögzítse az élő adatait."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stride si connette a cardiofrequenzimetri Bluetooth e ad altri sensori per registrare i tuoi dati in tempo reale durante le attività."
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stride jungiasi prie Bluetooth pulsometrų ir kitų jutiklių, kad veiklų metu įrašytų jūsų tiesioginius duomenis."
+          }
+        },
+        "lv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stride savienojas ar Bluetooth pulsometriem un citiem sensoriem, lai aktivitāšu laikā ierakstītu jūsu tiešraides datus."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stride kobler til Bluetooth-pulsmålere og andre sensorer for å registrere live-dataene dine under aktiviteter."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stride maakt verbinding met Bluetooth-hartslagmeters en andere sensoren om je live gegevens tijdens activiteiten op te nemen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stride łączy się z pulsometrami Bluetooth i innymi czujnikami, aby rejestrować Twoje dane na żywo podczas aktywności."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Stride liga-se a monitores de frequência cardíaca Bluetooth e a outros sensores para gravar os seus dados em tempo real durante as atividades."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Stride liga-se a monitores de frequência cardíaca Bluetooth e a outros sensores para gravar os seus dados em tempo real durante as atividades."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stride se conectează la senzori de ritm cardiac Bluetooth și la alți senzori pentru a înregistra datele în timp real în timpul activităților."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stride sa pripája k Bluetooth snímačom tepu a ďalším senzorom, aby počas aktivít zaznamenával vaše živé údaje."
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stride se poveže z merilniki srčnega utripa Bluetooth in drugimi senzorji, da med aktivnostmi beleži vaše podatke v živo."
+          }
+        },
+        "sr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stride се повезује са Bluetooth мерачима пулса и другим сензорима да би током активности снимао ваше податке уживо."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stride ansluter till pulsmätare och andra sensorer via Bluetooth för att spela in dina livedata under aktiviteter."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stride, etkinlikler sırasında canlı verilerinizi kaydetmek için Bluetooth nabız monitörlerine ve diğer sensörlere bağlanır."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stride підключається до Bluetooth-пульсометрів та інших датчиків, щоб записувати ваші дані в реальному часі під час активностей."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stride 会连接蓝牙心率监测器和其他传感器，以便在活动期间记录你的实时数据。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stride 會連接藍牙心率監測器和其他感測器，以便在活動期間記錄你的即時資料。"
+          }
+        }
+      }
+    },
+    "NSHealthShareUsageDescription" : {
+      "comment" : "Health read permission prompt. 'Health' is Apple's Health app.",
+      "localizations" : {
+        "bg" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stride чете тренировките ви и техните маршрути, за да ги импортира, пулса ви по време на запис, без да го запазва два пъти, и разстоянието и изгорената енергия, за да ги показва в реално време на Apple Watch."
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stride llegeix els vostres entrenaments i les seves rutes per importar-los, la vostra freqüència cardíaca durant els enregistraments sense desar-la dues vegades, i la distància i l'energia cremada per mostrar-les en directe a l'Apple Watch."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stride čte vaše tréninky a jejich trasy, aby je mohl importovat, váš tep během záznamu, aby ho neukládal dvakrát, a vzdálenost a spálenou energii, aby je živě zobrazoval na Apple Watch."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stride læser dine træninger og deres ruter for at importere dem, din puls under optagelser uden at gemme den to gange, og distance og forbrændt energi for at vise dem live på Apple Watch."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stride liest Ihre Trainings und deren Routen, um sie zu importieren, Ihre Herzfrequenz während einer Aufzeichnung, ohne sie doppelt zu speichern, sowie Distanz und verbrannte Energie, um sie live auf der Apple Watch anzuzeigen."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Το Stride διαβάζει τις προπονήσεις σας και τις διαδρομές τους για να τις εισάγει, τον καρδιακό σας ρυθμό κατά την καταγραφή χωρίς να τον αποθηκεύει δύο φορές, και την απόσταση και την ενέργεια που καίτε για να τις εμφανίζει ζωντανά στο Apple Watch."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stride reads your workouts and their routes to import them, your heart rate during recordings without saving it twice, and distance and energy burned to show them live on Apple Watch."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stride lee tus entrenamientos y sus rutas para importarlos, tu frecuencia cardíaca durante las grabaciones sin guardarla dos veces, y la distancia y la energía quemada para mostrarlas en directo en el Apple Watch."
+          }
+        },
+        "et" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stride loeb teie treeninguid ja nende marsruute, et neid importida, teie pulssi salvestamise ajal, et seda topelt mitte salvestada, ning vahemaad ja kulutatud energiat, et neid Apple Watchis reaalajas näidata."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stride lukee harjoituksesi ja niiden reitit tuodakseen ne, sykkeesi tallennuksen aikana tallentamatta sitä kahdesti sekä matkan ja kulutetun energian näyttääkseen ne reaaliajassa Apple Watchissa."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stride lit vos entraînements et leurs itinéraires pour les importer, votre fréquence cardiaque pendant un enregistrement sans la sauvegarder deux fois, ainsi que la distance et l’énergie dépensée pour les afficher en direct sur l’Apple Watch."
+          }
+        },
+        "gl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stride le os teus adestramentos e as súas rutas para importalos, a túa frecuencia cardíaca durante as gravacións sen gardala dúas veces, e a distancia e a enerxía queimada para amosalas en directo no Apple Watch."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stride čita vaše treninge i njihove rute kako bi ih uvezao, vaš puls tijekom snimanja kako ga ne bi spremio dvaput te udaljenost i potrošenu energiju kako bi ih prikazivao uživo na Apple Watchu."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Az Stride beolvassa az edzéseit és azok útvonalait az importáláshoz, a pulzusát rögzítés közben, hogy ne mentse kétszer, valamint a távolságot és az elégetett energiát, hogy élőben megjelenítse őket az Apple Watchon."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stride legge i tuoi allenamenti e i relativi percorsi per importarli, la tua frequenza cardiaca durante le registrazioni senza salvarla due volte, e la distanza e l'energia bruciata per mostrarle in tempo reale su Apple Watch."
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stride nuskaito jūsų treniruotes ir jų maršrutus, kad juos importuotų, jūsų pulsą įrašymo metu, kad neišsaugotų jo du kartus, ir atstumą bei sudegintą energiją, kad rodytų juos tiesiogiai Apple Watch."
+          }
+        },
+        "lv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stride nolasa jūsu treniņus un to maršrutus, lai tos importētu, jūsu pulsu ierakstīšanas laikā, lai to nesaglabātu divreiz, kā arī attālumu un patērēto enerģiju, lai tos rādītu reāllaikā Apple Watch."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stride leser treningene dine og rutene deres for å importere dem, pulsen din under opptak uten å lagre den to ganger, og distanse og forbrent energi for å vise dem live på Apple Watch."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stride leest je trainingen en hun routes om ze te importeren, je hartslag tijdens een opname zonder die dubbel op te slaan, en afstand en verbrande energie om ze live op je Apple Watch te tonen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stride odczytuje Twoje treningi i ich trasy, aby je importować, Twoje tętno podczas nagrywania, aby nie zapisywać go dwukrotnie, oraz dystans i spaloną energię, aby pokazywać je na żywo na Apple Watch."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Stride lê os seus treinos e os respetivos percursos para os importar, a sua frequência cardíaca durante as gravações sem a guardar duas vezes, e a distância e a energia gasta para as mostrar em tempo real no Apple Watch."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Stride lê os seus treinos e os respetivos percursos para os importar, a sua frequência cardíaca durante as gravações sem a guardar duas vezes, e a distância e a energia gasta para as mostrar em tempo real no Apple Watch."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stride citește antrenamentele și traseele lor pentru a le importa, ritmul cardiac în timpul înregistrărilor fără a-l salva de două ori, precum și distanța și energia consumată pentru a le afișa în timp real pe Apple Watch."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stride číta vaše tréningy a ich trasy, aby ich mohol importovať, váš tep počas záznamu, aby ho neukladal dvakrát, a vzdialenosť a spálenú energiu, aby ich naživo zobrazoval na Apple Watch."
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stride bere vaše vadbe in njihove poti, da jih uvozi, vaš srčni utrip med snemanjem, da ga ne shrani dvakrat, ter razdaljo in porabljeno energijo, da ju prikaže v živo na uri Apple Watch."
+          }
+        },
+        "sr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stride чита ваше вежбе и њихове руте да би их увезао, ваш пулс током снимања да га не би сачувао двапут, као и раздаљину и потрошену енергију да би их приказивао уживо на Apple Watch уређају."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stride läser dina träningspass och deras rutter för att importera dem, din puls under inspelningar utan att spara den två gånger, och sträcka och förbränd energi för att visa dem i realtid på Apple Watch."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stride; antrenmanlarınızı ve rotalarını içe aktarmak için, nabzınızı kayıt sırasında iki kez kaydetmeden kullanmak için, mesafeyi ve yakılan enerjiyi de Apple Watch’ta canlı göstermek için okur."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stride зчитує ваші тренування та їхні маршрути, щоб імпортувати їх, ваш пульс під час запису, щоб не зберігати його двічі, а також відстань і спалену енергію, щоб показувати їх наживо на Apple Watch."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stride 会读取你的体能训练及其路线以便导入，在记录期间读取你的心率且不会重复保存，并读取距离和消耗的能量以在 Apple Watch 上实时显示。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stride 會讀取你的體能訓練及其路線以便匯入，在記錄期間讀取你的心率且不會重複儲存，並讀取距離和消耗的能量以在 Apple Watch 上即時顯示。"
+          }
+        }
+      }
+    },
+    "NSHealthUpdateUsageDescription" : {
+      "comment" : "Health write permission prompt. 'Health' is Apple's Health app.",
+      "localizations" : {
+        "bg" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stride запазва тренировките, които записвате, в Здраве заедно с маршрута, разстоянието, пулса и изгорената енергия. По време на запис стартира и временна тренировъчна сесия, за да получава пулса на живо, която не се записва."
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stride desa a Salut els entrenaments que enregistreu, amb la ruta, la distància, la freqüència cardíaca i l'energia cremada. Durant un enregistrament també inicia una sessió d'entrenament temporal per rebre la freqüència cardíaca en directe, que no es desa."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stride ukládá zaznamenané tréninky do aplikace Zdraví i s trasou, vzdáleností, tepovou frekvencí a spálenou energií. Během záznamu také spouští dočasnou tréninkovou relaci pro příjem živé tepové frekvence, která se neukládá."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stride gemmer de træninger, du optager, i Sundhed med rute, distance, puls og forbrændt energi. Under en optagelse starter den også en midlertidig træningssession for at modtage puls live, som ikke gemmes."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stride speichert Ihre aufgezeichneten Trainings mit Route, Distanz, Herzfrequenz und verbrannter Energie in Health. Während einer Aufzeichnung startet es außerdem eine temporäre Trainingssitzung, um die Live-Herzfrequenz zu empfangen; diese wird nicht gesichert."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Το Stride αποθηκεύει στην Υγεία τις προπονήσεις που καταγράφετε, με τη διαδρομή, την απόσταση, τον καρδιακό ρυθμό και την ενέργεια που καίτε. Κατά την καταγραφή ξεκινά επίσης μια προσωρινή συνεδρία προπόνησης για να λαμβάνει τον καρδιακό ρυθμό ζωντανά, η οποία δεν αποθηκεύεται."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stride saves the workouts you record to Health, with their route, distance, heart rate and energy burned. During a recording it also starts a temporary workout session to receive live heart rate, which is not saved."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stride guarda en Salud los entrenamientos que grabas, con su ruta, distancia, frecuencia cardíaca y energía quemada. Durante una grabación también inicia una sesión de entrenamiento temporal para recibir la frecuencia cardiaca en directo, que no se guarda."
+          }
+        },
+        "et" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stride salvestab teie salvestatud treeningud rakendusse Tervis koos marsruudi, vahemaa, pulsi ja kulutatud energiaga. Salvestamise ajal alustab see ka ajutise treeningseansi, et saada reaalajas pulssi; seda ei salvestata."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stride tallentaa tallentamasi harjoitukset Terveys-sovellukseen reitin, matkan, sykkeen ja kulutetun energian kanssa. Tallennuksen aikana se myös aloittaa väliaikaisen treeni-istunnon saadakseen reaaliaikaisen sykkeen, jota ei tallenneta."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stride enregistre dans Santé les entraînements que vous enregistrez, avec leur itinéraire, leur distance, leur fréquence cardiaque et l’énergie dépensée. Pendant un enregistrement, il démarre aussi une séance d'entraînement temporaire pour recevoir la fréquence cardiaque en direct, qui n'est pas enregistrée."
+          }
+        },
+        "gl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stride garda en Saúde os adestramentos que gravas, coa súa ruta, distancia, frecuencia cardíaca e enerxía queimada. Durante unha gravación tamén inicia unha sesión de adestramento temporal para recibir a frecuencia cardíaca en directo, que non se garda."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stride sprema treninge koje snimite u aplikaciju Zdravlje, s rutom, udaljenošću, pulsom i potrošenom energijom. Tijekom snimanja pokreće i privremenu sesiju treninga za primanje otkucaja srca uživo, koja se ne sprema."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Az Stride az Egészség appba menti a rögzített edzéseket az útvonallal, távolsággal, pulzussal és elégetett energiával együtt. Rögzítés közben egy ideiglenes edzésmunkamenetet is indít az élő pulzus fogadásához, amelyet nem ment."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stride salva in Salute gli allenamenti che registri, con percorso, distanza, frequenza cardiaca ed energia bruciata. Durante una registrazione avvia anche una sessione di allenamento temporanea per ricevere la frequenza cardiaca in tempo reale, che non viene salvata."
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stride išsaugo jūsų įrašytas treniruotes programoje Sveikata su maršrutu, atstumu, pulsu ir sudeginta energija. Įrašymo metu ji taip pat pradeda laikiną treniruotės seansą, kad gautų pulsą realiuoju laiku; jis neįrašomas."
+          }
+        },
+        "lv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stride saglabā jūsu ierakstītos treniņus lietotnē Veselība ar maršrutu, attālumu, pulsu un patērēto enerģiju. Ieraksta laikā tā arī sāk pagaidu treniņa sesiju, lai saņemtu sirdsdarbību reāllaikā; tā netiek saglabāta."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stride lagrer øktene du tar opp, i Helse med rute, distanse, puls og forbrent energi. Under et opptak starter den også en midlertidig treningsøkt for å motta puls i sanntid, som ikke lagres."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stride slaat de trainingen die je opneemt op in Gezondheid, met route, afstand, hartslag en verbrande energie. Tijdens een opname start het ook een tijdelijke trainingssessie om je hartslag live te ontvangen; die wordt niet opgeslagen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stride zapisuje nagrane treningi w aplikacji Zdrowie wraz z trasą, dystansem, tętnem i spaloną energią. Podczas nagrywania uruchamia też tymczasową sesję treningową, aby odbierać tętno na żywo, która nie jest zapisywana."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Stride guarda na app Saúde os treinos que grava, com o percurso, a distância, a frequência cardíaca e a energia gasta. Durante uma gravação, também inicia uma sessão de treino temporária para receber a frequência cardíaca em tempo real, que não é guardada."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Stride guarda na app Saúde os treinos que grava, com o percurso, a distância, a frequência cardíaca e a energia gasta. Durante uma gravação, também inicia uma sessão de treino temporária para receber a frequência cardíaca em tempo real, que não é guardada."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stride salvează în Sănătate antrenamentele pe care le înregistrezi, cu traseul, distanța, pulsul și energia consumată. În timpul unei înregistrări pornește și o sesiune de antrenament temporară pentru a primi pulsul în timp real, care nu este salvată."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stride ukladá zaznamenané tréningy do aplikácie Zdravie aj s trasou, vzdialenosťou, tepovou frekvenciou a spálenou energiou. Počas záznamu tiež spúšťa dočasnú tréningovú reláciu na príjem živej tepovej frekvencie, ktorá sa neukladá."
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stride shrani posnete vadbe v aplikacijo Zdravje s potjo, razdaljo, srčnim utripom in porabljeno energijo. Med snemanjem zažene tudi začasno vadbeno sejo za sprejem srčnega utripa v živo, ki se ne shrani."
+          }
+        },
+        "sr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stride чува вежбе које снимите у апликацији Здравље, са рутом, раздаљином, пулсом и потрошеном енергијом. Током снимања покреће и привремену сесију вежбе да би примао пулс уживо, која се не чува."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stride sparar träningspassen du spelar in i Hälsa med rutt, sträcka, puls och förbränd energi. Under en inspelning startar den också ett tillfälligt träningspass för att ta emot puls i realtid, som inte sparas."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stride, kaydettiğiniz antrenmanları rotası, mesafesi, nabzı ve yakılan enerjiyle birlikte Sağlık uygulamasına kaydeder. Kayıt sırasında canlı nabzı almak için geçici bir antrenman oturumu da başlatır; bu oturum kaydedilmez."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stride зберігає записані тренування в застосунку «Здоровʼя» з маршрутом, відстанню, пульсом і спаленою енергією. Під час запису він також запускає тимчасовий сеанс тренування, щоб отримувати пульс наживо; цей сеанс не зберігається."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stride 会将你记录的体能训练连同路线、距离、心率和消耗的能量保存到“健康”。记录期间，它还会启动临时体能训练会话以接收实时心率，该会话不会被保存。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stride 會將你記錄的體能訓練連同路線、距離、心率和消耗的能量儲存到「健康」。記錄期間，它也會啟動臨時體能訓練工作階段以接收即時心率，該工作階段不會被儲存。"
+          }
+        }
+      }
+    },
+    "NSLocationWhenInUseUsageDescription" : {
+      "comment" : "Location permission prompt (while in use).",
+      "localizations" : {
+        "bg" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Това приложение използва местоположението, за да показва позицията ви на картата и да записва дейности, включително когато приложението е във фонов режим."
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aquesta aplicació utilitza la ubicació per mostrar la vostra posició al mapa i enregistrar activitats, fins i tot quan l'aplicació és en segon pla."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tato aplikace používá polohu k zobrazení vaší pozice na mapě a k záznamu aktivit, i když je aplikace na pozadí."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Denne app bruger din placering til at vise din position på kortet og registrere aktiviteter, også når appen kører i baggrunden."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese App verwendet den Standort, um Ihre Position auf der Karte anzuzeigen und Aktivitäten aufzuzeichnen, auch wenn die App im Hintergrund läuft."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Αυτή η εφαρμογή χρησιμοποιεί την τοποθεσία για να εμφανίζει τη θέση σας στον χάρτη και να καταγράφει δραστηριότητες, ακόμη και όταν η εφαρμογή εκτελείται στο παρασκήνιο."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This app uses location to show your position on the map and record activities, including while the app is in the background."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta app usa la ubicación para mostrar tu posición en el mapa y registrar actividades, también cuando la app está en segundo plano."
+          }
+        },
+        "et" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "See rakendus kasutab asukohta, et näidata teie asukohta kaardil ja salvestada tegevusi, sealhulgas siis, kui rakendus töötab taustal."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tämä sovellus käyttää sijaintia näyttääkseen sijaintisi kartalla ja tallentaakseen aktiviteetteja myös silloin, kun sovellus on taustalla."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette app utilise la localisation pour afficher votre position sur la carte et enregistrer des activités, y compris lorsque l’app est en arrière-plan."
+          }
+        },
+        "gl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta aplicación usa a localización para amosar a túa posición no mapa e rexistrar actividades, mesmo cando a aplicación está en segundo plano."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ova aplikacija koristi lokaciju za prikaz vašeg položaja na karti i snimanje aktivnosti, uključujući dok je aplikacija u pozadini."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ez az alkalmazás a helyadatokat arra használja, hogy megjelenítse a pozícióját a térképen és tevékenységeket rögzítsen, akkor is, amikor az alkalmazás a háttérben fut."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questa app usa la posizione per mostrare dove ti trovi sulla mappa e registrare attività, anche quando l’app è in background."
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ši programa naudoja vietą, kad parodytų jūsų padėtį žemėlapyje ir įrašytų veiklas, taip pat kai programa veikia fone."
+          }
+        },
+        "lv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Šī lietotne izmanto atrašanās vietu, lai parādītu jūsu pozīciju kartē un ierakstītu aktivitātes, arī tad, kad lietotne darbojas fonā."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Denne appen bruker posisjon til å vise hvor du er på kartet og registrere aktiviteter, også når appen er i bakgrunnen."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deze app gebruikt je locatie om je positie op de kaart te tonen en activiteiten op te nemen, ook als de app op de achtergrond draait."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ta aplikacja używa lokalizacji, aby pokazywać Twoją pozycję na mapie i rejestrować aktywności, również gdy działa w tle."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta app usa a localização para mostrar a sua posição no mapa e gravar atividades, incluindo quando a app está em segundo plano."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta app usa a localização para mostrar a sua posição no mapa e gravar atividades, incluindo quando a app está em segundo plano."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Această aplicație folosește localizarea pentru a vă afișa poziția pe hartă și a înregistra activități, inclusiv când aplicația rulează în fundal."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Táto aplikácia používa polohu na zobrazenie vašej pozície na mape a na záznam aktivít, aj keď je aplikácia na pozadí."
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ta aplikacija uporablja lokacijo za prikaz vašega položaja na zemljevidu in snemanje aktivnosti, tudi ko je aplikacija v ozadju."
+          }
+        },
+        "sr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ова апликација користи локацију да би приказала ваш положај на мапи и снимала активности, укључујући и док је апликација у позадини."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Den här appen använder platsen för att visa din position på kartan och spela in aktiviteter, även när appen är i bakgrunden."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu uygulama, konumunuzu haritada göstermek ve uygulama arka plandayken de dahil olmak üzere etkinlikleri kaydetmek için konumu kullanır."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Цей застосунок використовує геопозицію, щоб показувати ваше розташування на карті та записувати активності, зокрема коли застосунок працює у фоні."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此应用使用位置在地图上显示你的位置并记录活动，包括应用在后台运行时。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此應用程式使用位置在地圖上顯示你的位置並記錄活動，包括應用程式在背景執行時。"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

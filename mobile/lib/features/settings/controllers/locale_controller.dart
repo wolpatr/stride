@@ -1,0 +1,42 @@
+import 'dart:ui';
+
+import 'package:stride/features/settings/repositories/locale_settings_repository.dart';
+import 'package:stride/shared/state/safe_notifier.dart';
+
+/// App-wide selected [Locale], persisted as a BCP 47 tag.
+///
+/// A `null` [locale] means "follow the system locale". Owned by the composition
+/// root so the root `App` can listen and rebuild the localized widget tree when the
+/// user changes languages in Settings.
+class LocaleController extends SafeNotifier {
+  LocaleController({required this._repository});
+
+  final LocaleSettingsRepository _repository;
+
+  Locale? _locale;
+
+  /// The selected locale, or `null` to follow the system locale.
+  Locale? get locale => _locale;
+
+  /// Loads the persisted locale once at startup. On any read error the app
+  /// silently falls back to the system locale.
+  Future<void> load() async {
+    try {
+      _locale = await _repository.getLocale();
+    } catch (_) {
+      _locale = null;
+    }
+    notify();
+  }
+
+  /// Selects [locale] (or `null` for the system default), notifies listeners
+  /// immediately, then persists the choice.
+  Future<void> setLocale(Locale? locale) async {
+    if (_locale == locale) {
+      return;
+    }
+    _locale = locale;
+    notify();
+    await _repository.setLocale(locale);
+  }
+}

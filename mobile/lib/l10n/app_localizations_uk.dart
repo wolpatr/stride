@@ -1,0 +1,1933 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Ukrainian (`uk`).
+class AppLocalizationsUk extends AppLocalizations {
+  AppLocalizationsUk([String locale = 'uk']) : super(locale);
+
+  @override
+  String get error => 'Помилка';
+
+  @override
+  String get ok => 'OK';
+
+  @override
+  String get cancel => 'Скасувати';
+
+  @override
+  String get save => 'Зберегти';
+
+  @override
+  String get back => 'Назад';
+
+  @override
+  String get requiredField => 'Це поле обов\'язкове';
+
+  @override
+  String get invalidUrl => 'Введіть дійсний URL';
+
+  @override
+  String get errorActivityUploadFailed => 'Не вдалося завантажити активність';
+
+  @override
+  String errorActivityUploadFailedWithDetails(String details) {
+    return 'Не вдалося завантажити активність: $details';
+  }
+
+  @override
+  String get errorActivityIngestionUnsupportedFormat =>
+      'Формат файлу не підтримується';
+
+  @override
+  String get errorActivityIngestionInvalidFile =>
+      'Файл пошкоджено або його не вдалося прочитати';
+
+  @override
+  String get errorActivityIngestionNoActivitiesFound =>
+      'У файлі не знайдено активностей';
+
+  @override
+  String get errorActivityIngestionProcessingFailed =>
+      'Під час імпорту активності сталася помилка. Спробуйте ще раз.';
+
+  @override
+  String get errorActivityIngestionProviderUnavailable =>
+      'Постачальник активностей зараз недоступний. Спробуйте пізніше.';
+
+  @override
+  String get errorActivityUploadNotConfigured =>
+      'Завантаження активностей ще не налаштовано';
+
+  @override
+  String get errorActivityGpxCleanupFailed =>
+      'Не вдалося видалити тимчасовий файл активності';
+
+  @override
+  String get errorActivityGpxFileWriteFailed =>
+      'Не вдалося підготувати файл для завантаження активності';
+
+  @override
+  String get errorActivityLocalActivityNotFound =>
+      'Не вдалося знайти цю локальну активність';
+
+  @override
+  String get errorActivityLocalDeleteFailed =>
+      'Не вдалося видалити локальну активність';
+
+  @override
+  String get errorLocalDataDeleteFailed =>
+      'Вихід виконано, але деякі локальні дані не вдалося видалити';
+
+  @override
+  String get errorLocalDataDeleteRecordingInProgress =>
+      'Завершіть або скасуйте поточний запис, перш ніж видаляти локальні дані';
+
+  @override
+  String get errorLocalDataFromNewerAppVersion =>
+      'Ці дані збережено новішою версією Stride. Оновіть застосунок, щоб відкрити їх.';
+
+  @override
+  String get errorAccountDeletionAlreadyPending =>
+      'Цей обліковий запис уже видаляється';
+
+  @override
+  String get errorAccountDeletionFailed =>
+      'Не вдалося видалити обліковий запис. Спробуйте ще раз';
+
+  @override
+  String get errorAccountDeletionLastAdministrator =>
+      'Ви єдиний адміністратор цього сервера. Призначте адміністратором іншого користувача, перш ніж видаляти свій обліковий запис';
+
+  @override
+  String get errorAccountDeletionLoadFailed =>
+      'Не вдалося завантажити дані вашого облікового запису. Спробуйте ще раз';
+
+  @override
+  String get errorAccountDeletionStepUpFailed => 'Пароль або код неправильний';
+
+  @override
+  String get errorActivityLocalGpxMissing =>
+      'Локальний файл активності недоступний';
+
+  @override
+  String get errorActivityLocalLoadFailed =>
+      'Не вдалося завантажити локальні активності';
+
+  @override
+  String get errorActivityLocalRecordInvalid =>
+      'Не вдалося зберегти цю активність';
+
+  @override
+  String get errorActivityLocalSaveFailed =>
+      'Не вдалося зберегти активність локально';
+
+  @override
+  String get errorFetchProvidersFailed =>
+      'Не вдалося завантажити постачальників входу';
+
+  @override
+  String errorFetchProvidersFailedWithDetails(String details) {
+    return 'Не вдалося завантажити постачальників входу: $details';
+  }
+
+  @override
+  String get errorFetchServerSettingsFailed =>
+      'Не вдалося завантажити налаштування сервера';
+
+  @override
+  String errorFetchServerSettingsFailedWithDetails(String details) {
+    return 'Не вдалося завантажити налаштування сервера: $details';
+  }
+
+  @override
+  String get errorHealthGpxBuildFailed =>
+      'Не вдалося конвертувати тренування у файл активності';
+
+  @override
+  String get errorHealthImportFailed => 'Не вдалося імпортувати тренування';
+
+  @override
+  String errorHealthImportFailedWithDetails(String details) {
+    return 'Не вдалося імпортувати тренування: $details';
+  }
+
+  @override
+  String get errorHealthPermissionDenied =>
+      'У доступі до даних про здоров’я відмовлено';
+
+  @override
+  String get errorHealthUnavailable =>
+      'Дані про здоров’я недоступні на цьому пристрої';
+
+  @override
+  String get errorHealthReadFailed =>
+      'Не вдалося прочитати дані про стан здоров\'я';
+
+  @override
+  String get errorHealthSaveFailed =>
+      'Не вдалося зберегти тренування в здоров\'я';
+
+  @override
+  String get errorLoginError => 'Не вдалося увійти';
+
+  @override
+  String errorLoginErrorWithDetails(String details) {
+    return 'Не вдалося увійти: $details';
+  }
+
+  @override
+  String get errorLoginFailed => 'Помилка входу';
+
+  @override
+  String errorLoginFailedWithDetails(String details) {
+    return 'Помилка входу: $details';
+  }
+
+  @override
+  String get errorMfaVerificationError => 'Не вдалося перевірити код MFA';
+
+  @override
+  String errorMfaVerificationErrorWithDetails(String details) {
+    return 'Не вдалося перевірити код MFA: $details';
+  }
+
+  @override
+  String get errorMfaVerificationFailed => 'Помилка перевірки MFA';
+
+  @override
+  String errorMfaVerificationFailedWithDetails(String details) {
+    return 'Помилка перевірки MFA: $details';
+  }
+
+  @override
+  String get errorNoSessionIdReceived =>
+      'Сервер не повернув ідентифікатор сеансу';
+
+  @override
+  String get errorMfaSessionMissing => 'Сеанс входу втрачено. Увійдіть знову.';
+
+  @override
+  String get errorSsoCallbackFailed =>
+      'Не вдалося завершити єдиний вхід (SSO). Спробуйте ще раз.';
+
+  @override
+  String get errorNotAuthenticated => 'Ви не ввійшли';
+
+  @override
+  String get errorPkceVerifierMissingRestartLogin =>
+      'Верифікатор входу не знайдено. Почніть вхід знову.';
+
+  @override
+  String get errorServerUrlNotConfigured => 'URL сервера не налаштовано';
+
+  @override
+  String get errorInsecureTransportNotAllowed =>
+      'Цей сервер потребує безпечного (HTTPS) з\'єднання';
+
+  @override
+  String get errorSessionExpired => 'Ваш сеанс завершився. Увійдіть знову.';
+
+  @override
+  String get errorSsoTokenExchangeError =>
+      'Не вдалося завершити вхід через SSO';
+
+  @override
+  String errorSsoTokenExchangeErrorWithDetails(String details) {
+    return 'Не вдалося завершити вхід через SSO: $details';
+  }
+
+  @override
+  String get errorTokenExchangeFailed => 'Помилка обміну токенів';
+
+  @override
+  String errorTokenExchangeFailedWithDetails(String details) {
+    return 'Помилка обміну токенів: $details';
+  }
+
+  @override
+  String get errorRequestTimeout =>
+      'Час очікування запиту вичерпано. Перевірте з\'єднання й повторіть спробу.';
+
+  @override
+  String get errorNetworkUnavailable =>
+      'Не вдалося зв\'язатися із сервером. Перевірте з\'єднання й адресу сервера';
+
+  @override
+  String get errorSecureConnectionFailed =>
+      'Не вдалося встановити захищене з\'єднання із сервером. Перевірте, чи його сертифікат дійсний і довірений на цьому пристрої, а також чи правильні дата й час пристрою.';
+
+  @override
+  String get errorServerUpgradeInProgress =>
+      'Сервер оновлюється. Спробуйте ще раз пізніше.';
+
+  @override
+  String errorServerVersionUnsupported(String minimumVersion) {
+    return 'На цьому сервері працює старіша версія Stride. Застосунку потрібен Stride $minimumVersion або новіший.';
+  }
+
+  @override
+  String get errorSecureStorageDeleteFailed =>
+      'Не вдалося видалити з безпечного сховища. Сховище пристрою може бути недоступним.';
+
+  @override
+  String get errorSecureStorageReadFailed =>
+      'Не вдалося прочитати з безпечного сховища. Сховище пристрою може бути недоступним.';
+
+  @override
+  String get errorSecureStorageWriteFailed =>
+      'Не вдалося записати в безпечне сховище. Сховище пристрою може бути недоступним.';
+
+  @override
+  String get errorUnexpectedResponseFormat =>
+      'Сервер повернув неочікувану відповідь';
+
+  @override
+  String get errorUnsupportedHttpMethod => 'Непідтримуваний метод HTTP';
+
+  @override
+  String errorUnsupportedHttpMethodWithDetails(String details) {
+    return 'Непідтримуваний метод HTTP: $details';
+  }
+
+  @override
+  String get errorSignUpFailed => 'Не вдалося створити обліковий запис';
+
+  @override
+  String errorSignUpFailedWithDetails(String details) {
+    return 'Не вдалося створити обліковий запис: $details';
+  }
+
+  @override
+  String get errorSignUpResendFailed =>
+      'Не вдалося повторно надіслати лист підтвердження. Спробуйте пізніше.';
+
+  @override
+  String get errorSignUpUsernameTaken => 'Це ім\'я користувача вже зайняте';
+
+  @override
+  String get errorSignUpDisabled =>
+      'Цей сервер не приймає нові облікові записи';
+
+  @override
+  String get errorSignUpStepUnsupported =>
+      'Сервер відповів на реєстрацію кроком, який ця версія застосунку не підтримує. Оновіть застосунок і спробуйте ще раз.';
+
+  @override
+  String get errorLoginInvalidCredentials =>
+      'Неправильне ім\'я користувача або пароль. Якщо ви нещодавно зареєструвалися, ваш обліковий запис, можливо, ще очікує підтвердження пошти або схвалення адміністратора.';
+
+  @override
+  String get loginTitle => 'Вхід';
+
+  @override
+  String get login => 'Увійти';
+
+  @override
+  String get logout => 'Вийти';
+
+  @override
+  String get logoutConfirmTitle => 'Вийти';
+
+  @override
+  String get logoutConfirmMessage => 'Ви впевнені, що хочете вийти?';
+
+  @override
+  String get legacyDataTitle => 'Активності до оновлення сервера';
+
+  @override
+  String legacyDataMessageWithUsername(String username) {
+    return 'На цьому пристрої є активності, збережені для облікового запису на цьому сервері ще до його оновлення. Вони ваші, $username? Якщо так, ті, що ще очікують, буде завантажено до вашого облікового запису.';
+  }
+
+  @override
+  String get legacyDataMessage =>
+      'На цьому пристрої є активності, збережені для облікового запису на цьому сервері ще до його оновлення. Вони належать обліковому запису, у який ви щойно увійшли? Якщо так, ті, що ще очікують, буде завантажено до нього.';
+
+  @override
+  String get legacyDataConfirm => 'Вони мої';
+
+  @override
+  String get legacyDataDecline => 'Не мої';
+
+  @override
+  String get errorActivityUploadLimit =>
+      'На сервері виконується забагато ваших завантажень. Застосунок спробує знову пізніше.';
+
+  @override
+  String get errorPasswordChangeFailed => 'Не вдалося змінити пароль';
+
+  @override
+  String errorPasswordChangeFailedWithDetails(String details) {
+    return 'Не вдалося змінити пароль: $details';
+  }
+
+  @override
+  String get errorSignInStepUnsupported =>
+      'Сервер запросив крок входу, який ця версія застосунку не підтримує. Оновіть застосунок і спробуйте знову.';
+
+  @override
+  String get errorSsoEmailMissing =>
+      'Ваш постачальник ідентичності не надав адресу електронної пошти, потрібну для створення облікового запису.';
+
+  @override
+  String get errorSsoEmailUnverified =>
+      'Ваш постачальник ідентичності не підтвердив вашу адресу електронної пошти. Підтвердьте її там і спробуйте знову.';
+
+  @override
+  String get errorSsoAutoCreateDisabled =>
+      'Жоден обліковий запис не відповідає цьому входу, а цей сервер не створює облікові записи автоматично. Зверніться до адміністратора.';
+
+  @override
+  String get errorSsoLinkByEmailDisabled =>
+      'Цю адресу електронної пошти вже використовує обліковий запис, але цей постачальник не може в нього увійти. Увійдіть іншим способом або зверніться до адміністратора.';
+
+  @override
+  String get errorSsoApprovalPending =>
+      'Ваш обліковий запис очікує схвалення адміністратора.';
+
+  @override
+  String get errorSsoAccountDisabled =>
+      'Цей обліковий запис вимкнено. Зверніться до адміністратора.';
+
+  @override
+  String get errorSsoRedirectNotAllowed =>
+      'Цей сервер не дозволяє єдиний вхід із цього застосунку. Попросіть адміністратора додати com.stride.stride:/auth/sso/callback до ALLOWED_REDIRECT_URIS.';
+
+  @override
+  String get errorActivityMfaEnrolmentRequired =>
+      'Ваш адміністратор вимагає двоетапної перевірки. Налаштуйте її у вебзастосунку Stride і спробуйте знову.';
+
+  @override
+  String get errorActivityFileTooLarge =>
+      'Файл активності завеликий для цього сервера';
+
+  @override
+  String get errorActivityUnsupportedFileType =>
+      'Цей сервер не приймає такий тип файлу активності';
+
+  @override
+  String get errorTooManyRequests =>
+      'Забагато спроб. Зачекайте трохи й спробуйте знову.';
+
+  @override
+  String get passwordChangeTitle => 'Виберіть новий пароль';
+
+  @override
+  String get passwordChangeMessage =>
+      'Адміністратор установив ваш пароль. Виберіть новий, щоб завершити вхід.';
+
+  @override
+  String get newPassword => 'Новий пароль';
+
+  @override
+  String get confirmNewPassword => 'Підтвердьте новий пароль';
+
+  @override
+  String get passwordsDoNotMatch => 'Паролі не збігаються';
+
+  @override
+  String get changePassword => 'Змінити пароль';
+
+  @override
+  String get logoutServerFailedWarning =>
+      'Не вдалося вийти із сервера, але вихід виконано локально';
+
+  @override
+  String get logoutAndDeleteLocalData => 'Вийти та видалити локальні дані';
+
+  @override
+  String get logoutAndDeleteLocalDataConfirmMessage =>
+      'Активності, маршрути, імпортовані дані про здоров\'я та сеанси з годинника, збережені на цьому пристрої, буде видалено, зокрема активності, які ще не вивантажено. Цю дію неможливо скасувати.';
+
+  @override
+  String get deleteAccount => 'Видалити обліковий запис';
+
+  @override
+  String get deleteAccountWarning =>
+      'Це назавжди видаляє ваш обліковий запис Stride і все, що сервер зберігає про нього: активності, дані про здоров’я, спорядження та налаштування. Активності та імпорт даних про здоров’я, збережені на цьому пристрої, також видаляються.';
+
+  @override
+  String get deleteAccountInWebApp =>
+      'Ваш обліковий запис входить через провайдера ідентифікації, тому видалення підтверджується повторним входом у вебзастосунку Stride. Відкрийте вебзастосунок і видаліть обліковий запис у його налаштуваннях безпеки. Потім скористайтеся тут пунктом «Вийти та видалити локальні дані», щоб прибрати те, що зберігає цей пристрій.';
+
+  @override
+  String get deleteAccountOpenWebApp => 'Відкрити вебзастосунок';
+
+  @override
+  String get deleteAccountConfirmTitle => 'Видалити обліковий запис?';
+
+  @override
+  String get deleteAccountConfirmMessage =>
+      'Ваш обліковий запис і всі його дані буде видалено назавжди. Цю дію неможливо скасувати.';
+
+  @override
+  String get deleteAccountDone => 'Ваш обліковий запис видалено.';
+
+  @override
+  String get ssoBrowserLaunchFailed =>
+      'Не вдалося відкрити вхід через SSO у системному браузері';
+
+  @override
+  String ssoSignInWith(String provider) {
+    return 'Увійти через $provider';
+  }
+
+  @override
+  String get ssoOrDivider => 'АБО';
+
+  @override
+  String get next => 'Далі';
+
+  @override
+  String get username => 'Ім\'я користувача';
+
+  @override
+  String get usernameHint => 'Введіть своє ім\'я користувача';
+
+  @override
+  String get password => 'Пароль';
+
+  @override
+  String get passwordHint => 'Введіть свій пароль';
+
+  @override
+  String get showPassword => 'Показати пароль';
+
+  @override
+  String get mfaTitle => 'Двофакторна автентифікація';
+
+  @override
+  String get mfaCode => 'Код MFA';
+
+  @override
+  String get mfaCodeHint => 'Введіть 6-значний код';
+
+  @override
+  String get mfaCodeRequired => 'Введіть код MFA';
+
+  @override
+  String get mfaBackupCode => 'Резервний код';
+
+  @override
+  String get mfaBackupCodeHint =>
+      'Введіть один зі своїх 8-символьних резервних кодів';
+
+  @override
+  String get mfaUseBackupCode => 'Використати резервний код';
+
+  @override
+  String get mfaUseAuthenticatorCode =>
+      'Використати код із застосунку автентифікації';
+
+  @override
+  String get verify => 'Перевірити';
+
+  @override
+  String get signUpLink => 'Немає облікового запису? Зареєструйтеся';
+
+  @override
+  String get signUpCreateAccount => 'Створити обліковий запис';
+
+  @override
+  String get signUpName => 'Ім\'я';
+
+  @override
+  String get signUpEmail => 'Електронна пошта';
+
+  @override
+  String get signUpConfirmPassword => 'Підтвердьте пароль';
+
+  @override
+  String get signUpPasswordFromEmail =>
+      'Пароль ви оберете за посиланням, яке ми надішлемо вам електронною поштою.';
+
+  @override
+  String get signUpInvalidUsername =>
+      'Використовуйте лише латинські літери a–z без діакритики, цифри, крапки, дефіси та підкреслення';
+
+  @override
+  String get signUpInvalidEmail => 'Введіть дійсну адресу електронної пошти';
+
+  @override
+  String signUpPasswordTooShort(int min) {
+    return 'Використовуйте щонайменше $min символів';
+  }
+
+  @override
+  String signUpCheckEmail(String email) {
+    return 'Перевірте пошту. Відкрийте посилання, надіслане на $email, щоб підтвердити адресу й обрати пароль.';
+  }
+
+  @override
+  String get signUpAwaitApproval =>
+      'Обліковий запис створено. Адміністратор має схвалити його, перш ніж ви зможете увійти.';
+
+  @override
+  String get signUpReady => 'Обліковий запис створено. Тепер ви можете увійти.';
+
+  @override
+  String get signUpBackToLogin => 'Назад до входу';
+
+  @override
+  String get signUpResendVerification => 'Надіслати лист підтвердження ще раз';
+
+  @override
+  String get signUpResendSent =>
+      'Якщо ця адреса очікує підтвердження, новий лист уже в дорозі.';
+
+  @override
+  String get activityDiscard => 'Відхилити';
+
+  @override
+  String get activityDiscardConfirmMessage =>
+      'Це видалить записані точки цієї активності.';
+
+  @override
+  String get activityDiscardConfirmTitle => 'Відхилити активність?';
+
+  @override
+  String get activityLocationPermissionDenied =>
+      'Для запису активності потрібен дозвіл на доступ до геопозиції.';
+
+  @override
+  String get activityLocationPermissionDeniedForever =>
+      'Дозвіл на геопозицію заблоковано. Відкрийте налаштування, щоб дозволити доступ до геопозиції.';
+
+  @override
+  String get activityLocationPrecisionRequired =>
+      'Для запису потрібна точна геопозиція. Відкрийте налаштування, щоб дозволити точну геопозицію.';
+
+  @override
+  String get activityLocationServiceDisabled => 'Служби геопозиції вимкнено.';
+
+  @override
+  String get activityLocationStreamFailed =>
+      'Оновлення геопозиції несподівано припинилися.';
+
+  @override
+  String get activityGpxGenerationFailed =>
+      'Не вдалося створити файл GPX активності.';
+
+  @override
+  String get activityLocalSaveFailed =>
+      'Не вдалося зберегти цю активність на цьому пристрої.';
+
+  @override
+  String get activityOpenSettings => 'Відкрити налаштування';
+
+  @override
+  String get activityPause => 'Пауза';
+
+  @override
+  String get activityRecordingEmpty => 'Жодної точки GPS не записано.';
+
+  @override
+  String get activityRecordingFailed => 'Помилка запису.';
+
+  @override
+  String get activityResume => 'Продовжити';
+
+  @override
+  String get activityRetryUpload => 'Повторити завантаження';
+
+  @override
+  String get activityDone => 'Готово';
+
+  @override
+  String get activityViewHistory => 'Переглянути історію';
+
+  @override
+  String get activityDeleteLocal => 'Видалити локальну копію';
+
+  @override
+  String get activityExportFile => 'Поділитися файлом активності';
+
+  @override
+  String get activityExportFileSubject => 'Активність Stride';
+
+  @override
+  String get activityDeleteLocalConfirmTitle => 'Видалити локальну активність?';
+
+  @override
+  String get activityDeleteLocalConfirmMessage =>
+      'Це видалить запис локальної активності та файл активності із цього пристрою.';
+
+  @override
+  String get activityStart => 'Почати';
+
+  @override
+  String get activityTrackingNotificationTitle => 'Запис активності';
+
+  @override
+  String get activityTrackingNotificationText =>
+      'Stride відстежує вашу геопозицію, щоб записати цю активність.';
+
+  @override
+  String get activityStatDistance => 'Відстань';
+
+  @override
+  String get activityStatDuration => 'Час';
+
+  @override
+  String get activityStatElapsedTime => 'Минулий час';
+
+  @override
+  String get activityStatSpeed => 'Швидкість';
+
+  @override
+  String get activityStatPace => 'Темп';
+
+  @override
+  String get activityStatMaxSpeed => 'Макс. швидкість';
+
+  @override
+  String get activityStatElevationGain => 'Набір висоти';
+
+  @override
+  String get activityStatHeartRate => 'Пульс';
+
+  @override
+  String get activityStatAvgHeartRate => 'Сер. пульс';
+
+  @override
+  String get activityStatPower => 'Потужність';
+
+  @override
+  String get activityStatAvgPower => 'Сер. потужність';
+
+  @override
+  String get activityStatCadence => 'Каденс';
+
+  @override
+  String get activityStatAvgCadence => 'Сер. каденс';
+
+  @override
+  String get activityStop => 'Зупинити';
+
+  @override
+  String get activityStopAndSave => 'Зупинити та зберегти';
+
+  @override
+  String get activityStopConfirmMessage =>
+      'Виберіть, чи зберегти цей запис, чи відхилити його.';
+
+  @override
+  String get activityStopConfirmTitle => 'Завершити активність?';
+
+  @override
+  String get activityStopping => 'Зупинка';
+
+  @override
+  String get activityTypeHike => 'Похід';
+
+  @override
+  String get activityTypeLabel => 'Тип активності';
+
+  @override
+  String get activityTypeOther => 'Інше';
+
+  @override
+  String get activityTypeRide => 'Велосипед';
+
+  @override
+  String get activityTypeRun => 'Біг';
+
+  @override
+  String get activityTypeWalk => 'Ходьба';
+
+  @override
+  String get activityTypeTrailRun => 'Трейловий біг';
+
+  @override
+  String get activityTypeTrackRun => 'Біг на доріжці';
+
+  @override
+  String get activityTypeGravelRide => 'Гравійний велосипед';
+
+  @override
+  String get activityTypeMtbRide => 'Гірський велосипед';
+
+  @override
+  String get activityTypeCommutingRide => 'Велопоїздка на роботу';
+
+  @override
+  String get activityTypeEbikeRide => 'Електровелосипед';
+
+  @override
+  String get activityTypeEbikeMountainRide => 'Електричний гірський велосипед';
+
+  @override
+  String get activityTypeSnowShoeing => 'Ходьба на снігоступах';
+
+  @override
+  String get activityTypeSailing => 'Вітрильний спорт';
+
+  @override
+  String get activityTypeRowing => 'Веслування';
+
+  @override
+  String get activityTypeKayaking => 'Каякінг';
+
+  @override
+  String get activityTypeStandUpPaddling => 'Веслування стоячи (SUP)';
+
+  @override
+  String get activityTypeSurf => 'Серфінг';
+
+  @override
+  String get activityTypeWindsurf => 'Віндсерфінг';
+
+  @override
+  String get activityTypeOpenWaterSwimming => 'Плавання у відкритій воді';
+
+  @override
+  String get activityTypeAlpineSki => 'Гірськолижний спорт';
+
+  @override
+  String get activityTypeNordicSki => 'Бігові лижі';
+
+  @override
+  String get activityTypeSnowboard => 'Сноубординг';
+
+  @override
+  String get activityTypeIceSkate => 'Катання на ковзанах';
+
+  @override
+  String get activityTypeInlineSkating => 'Катання на роликах';
+
+  @override
+  String get activityTypeGroupRunning => 'Біг';
+
+  @override
+  String get activityTypeGroupCycling => 'Велосипед';
+
+  @override
+  String get activityTypeGroupWalking => 'Ходьба та походи';
+
+  @override
+  String get activityTypeGroupWater => 'Водні види спорту';
+
+  @override
+  String get activityTypeGroupWinter => 'Зимові види спорту';
+
+  @override
+  String get activityTypeMore => 'Більше активностей';
+
+  @override
+  String get activityUploadFailed => 'Помилка завантаження';
+
+  @override
+  String get activityUploadCleanupFailed =>
+      'Завантажено, але не вдалося очистити';
+
+  @override
+  String get activityUploadReady => 'Готово до завантаження';
+
+  @override
+  String get activityUploadAwaitingSignIn =>
+      'Збережено на цьому пристрої. Буде вивантажено після входу.';
+
+  @override
+  String get activityUploaded => 'Завантажено';
+
+  @override
+  String get activityUploading => 'Завантаження';
+
+  @override
+  String get activityUploadStatusPending => 'Очікує';
+
+  @override
+  String get activityUploadStatusUploaded => 'Завантажено';
+
+  @override
+  String get activityUploadStatusFailed => 'Не вдалося';
+
+  @override
+  String get activityHistoryTitle => 'Історія активностей';
+
+  @override
+  String get activityHistorySettingsSubtitle =>
+      'Завершені активності, збережені на цьому пристрої';
+
+  @override
+  String get activityRetainUploadedFiles =>
+      'Зберігати завантажені файли активностей';
+
+  @override
+  String get activityRetainUploadedFilesSubtitle =>
+      'Зберігає завершені файли активностей у приватному сховищі застосунку після завантаження.';
+
+  @override
+  String get activityAutoPauseTitle => 'Автоматична пауза';
+
+  @override
+  String get activityAutoPauseSubtitle =>
+      'Автоматично призупиняє, коли ви припиняєте рух';
+
+  @override
+  String get activityAutoPauseToggleLabel => 'Автоматично призупиняти';
+
+  @override
+  String get activityAutoPauseToggleDescription =>
+      'Запис автоматично призупиняється, коли ви припиняєте рух, і відновлюється, щойно ви знову починаєте рухатися.';
+
+  @override
+  String get activityAutoPauseDelayHelperText =>
+      'Виберіть, скільки часу без руху чекати перед призупиненням.';
+
+  @override
+  String get activityAutoPauseWearOsNote =>
+      'Застосунок для Wear OS також використовує це налаштування. Він ставить на паузу, щойно ви зупинитеся, без затримки.';
+
+  @override
+  String get activityAutoPauseAppleWatchNote =>
+      'Застосунок для Apple Watch також використовує ці налаштування.';
+
+  @override
+  String activityAutoPauseDelayOptionLabel(int seconds) {
+    return '$seconds с';
+  }
+
+  @override
+  String get activityAutoPausedIndicator => 'Автоматично призупинено';
+
+  @override
+  String get activityPausedIndicator => 'Призупинено';
+
+  @override
+  String get activityLiveActivityStale =>
+      'Відкрийте Stride, щоб продовжити запис';
+
+  @override
+  String get startCountdownSettingsTitle => 'Зворотний відлік перед стартом';
+
+  @override
+  String get startCountdownSettingsSubtitle => 'Відлік перед початком запису';
+
+  @override
+  String get startCountdownToggleLabel => 'Відлік перед стартом';
+
+  @override
+  String get startCountdownToggleDescription =>
+      'Дає час сховати телефон, перш ніж почнеться запис.';
+
+  @override
+  String get startCountdownDurationHelperText =>
+      'Виберіть, скільки триває зворотний відлік.';
+
+  @override
+  String startCountdownDurationOptionLabel(int seconds) {
+    return '$seconds с';
+  }
+
+  @override
+  String get startCountdownVoiceLabel => 'Озвучувати відлік';
+
+  @override
+  String get startCountdownVoiceDescription =>
+      'Озвучує останні секунди й повідомляє, коли запис почався.';
+
+  @override
+  String get activityStartCountdownTitle => 'Запис почнеться через';
+
+  @override
+  String activityStartCountdownRemaining(int seconds) {
+    return 'Залишилося секунд: $seconds';
+  }
+
+  @override
+  String get activityStartCountdownStartNow => 'Почати зараз';
+
+  @override
+  String activityStartCountdownAddSeconds(int seconds) {
+    return '+$seconds с';
+  }
+
+  @override
+  String get audioAnnouncementsRecordingStarted => 'Запис розпочато';
+
+  @override
+  String get audioAnnouncementsAutoPaused => 'Запис призупинено';
+
+  @override
+  String get audioAnnouncementsAutoResumed => 'Запис відновлено';
+
+  @override
+  String get activityHistoryEmpty =>
+      'На цьому пристрої немає збережених завершених активностей.';
+
+  @override
+  String get activityHistoryLoadFailed =>
+      'Не вдалося завантажити локальні активності.';
+
+  @override
+  String get activityHistoryRefresh => 'Оновити';
+
+  @override
+  String get activityHistoryLocalActivities => 'Локальні активності';
+
+  @override
+  String activityHistoryEntryTitle(String activityType, String endedAt) {
+    return '$activityType • $endedAt';
+  }
+
+  @override
+  String activityHistoryDuration(String duration) {
+    return 'Тривалість: $duration';
+  }
+
+  @override
+  String activityHistoryDistance(String distance) {
+    return 'Відстань: $distance';
+  }
+
+  @override
+  String activityHistoryUploadStatus(String status) {
+    return 'Завантаження: $status';
+  }
+
+  @override
+  String get activityHistoryLoadMore => 'Завантажити ще';
+
+  @override
+  String get activityHistoryDetailsTitle => 'Деталі активності';
+
+  @override
+  String get activityHistoryDetailsMissing =>
+      'Ця локальна активність більше недоступна.';
+
+  @override
+  String get activityHistorySummary => 'Підсумок';
+
+  @override
+  String get activityHistoryActions => 'Дії';
+
+  @override
+  String get activityHistoryType => 'Тип';
+
+  @override
+  String get activityHistoryStartedAt => 'Початок';
+
+  @override
+  String get activityHistoryEndedAt => 'Завершення';
+
+  @override
+  String get activityHistoryDurationLabel => 'Тривалість';
+
+  @override
+  String get activityHistoryDistanceLabel => 'Відстань';
+
+  @override
+  String get activityHistoryAverageSpeed => 'Середня швидкість';
+
+  @override
+  String get activityHistoryPointCount => 'Точки GPS';
+
+  @override
+  String get activityHistoryUploadStatusLabel => 'Завантаження';
+
+  @override
+  String get activityHistoryFileStatus => 'Файл активності';
+
+  @override
+  String get activityRouteMapSemanticsLabel => 'Карта маршруту активності';
+
+  @override
+  String get activityHistoryFileAvailable => 'Збережено на цьому пристрої';
+
+  @override
+  String get activityHistoryFileMissing => 'Недоступно на цьому пристрої';
+
+  @override
+  String get recordTab => 'Запис';
+
+  @override
+  String get myLocation => 'Моє місцеположення';
+
+  @override
+  String get mapSemanticsLabel =>
+      'Карта вашого місцезнаходження та записаного маршруту';
+
+  @override
+  String get settingsTab => 'Налаштування';
+
+  @override
+  String get settingsScreen => 'Налаштування';
+
+  @override
+  String get settingsSectionAccount => 'Обліковий запис';
+
+  @override
+  String get settingsSectionGeneral => 'Загальні';
+
+  @override
+  String get settingsSectionRecording => 'Запис';
+
+  @override
+  String get settingsSectionDevices => 'Пристрої та інтеграції';
+
+  @override
+  String get settingsSectionData => 'Дані';
+
+  @override
+  String get settingsSectionPrivacySupport => 'Конфіденційність і підтримка';
+
+  @override
+  String get deviceAccessTitle => 'Доступ до пристрою';
+
+  @override
+  String get deviceAccessSubtitle =>
+      'Керуйте доступом до геопозиції та даних про здоров’я';
+
+  @override
+  String get deviceAccessLocationSection => 'Геопозиція';
+
+  @override
+  String get deviceAccessHealthSection => 'Дані про здоров\'я';
+
+  @override
+  String get deviceAccessLocationTitle => 'Доступ до геопозиції';
+
+  @override
+  String get deviceAccessBluetoothSection => 'Bluetooth';
+
+  @override
+  String get deviceAccessBluetoothTitle => 'Доступ до Bluetooth';
+
+  @override
+  String get deviceAccessBluetoothAllowed => 'Дозволено';
+
+  @override
+  String get deviceAccessBluetoothOff => 'Bluetooth вимкнено';
+
+  @override
+  String get deviceAccessBluetoothBlocked =>
+      'Заблоковано в системних налаштуваннях';
+
+  @override
+  String get deviceAccessBluetoothNotAllowed => 'Не дозволено';
+
+  @override
+  String get deviceAccessBluetoothUnavailable => 'Недоступно на цьому пристрої';
+
+  @override
+  String get deviceAccessChecking => 'Перевірка доступу…';
+
+  @override
+  String get deviceAccessLocationServicesOff => 'Служби геопозиції вимкнено';
+
+  @override
+  String get deviceAccessLocationAlways => 'Завжди дозволено';
+
+  @override
+  String get deviceAccessLocationWhileUsing =>
+      'Дозволено під час використання застосунку';
+
+  @override
+  String get deviceAccessLocationApproximate =>
+      'Дозволено, лише приблизна геопозиція';
+
+  @override
+  String get deviceAccessLocationBlocked =>
+      'Заблоковано в системних налаштуваннях';
+
+  @override
+  String get deviceAccessLocationNotAllowed => 'Не дозволено';
+
+  @override
+  String get deviceAccessHealthUnavailable => 'Недоступно на цьому пристрої';
+
+  @override
+  String get deviceAccessHealthRequired => 'Потрібен Health Connect';
+
+  @override
+  String get deviceAccessHealthSetUp =>
+      'Доступ до даних про здоров’я налаштовано';
+
+  @override
+  String get deviceAccessHealthNeedsAttention => 'Доступ потребує уваги';
+
+  @override
+  String get deviceAccessHealthNotAllowed => 'Не дозволено';
+
+  @override
+  String get language => 'Мова';
+
+  @override
+  String get languageSystemDefault => 'Системна за замовчуванням';
+
+  @override
+  String get serverSettings => 'Сервер';
+
+  @override
+  String get signInConnectServer => 'Увійти';
+
+  @override
+  String get signInConnectServerSubtitle =>
+      'Записуйте офлайн зараз і синхронізуйте активності пізніше';
+
+  @override
+  String get serverSettingsTitle => 'Налаштування сервера';
+
+  @override
+  String connectedToServer(String server) {
+    return 'Підключено до $server';
+  }
+
+  @override
+  String get loggedIn => 'Ви ввійшли';
+
+  @override
+  String get serverNotSecure => 'Незахищено (HTTP)';
+
+  @override
+  String serverVersionUnsupportedBanner(String minimumVersion) {
+    return 'Ваш сервер Stride потрібно оновити до версії $minimumVersion або новішої. Доти активності залишаються на цьому телефоні й будуть вивантажені після оновлення.';
+  }
+
+  @override
+  String get serverSignInHintBanner =>
+      'Активності зберігаються на цьому телефоні. Увійдіть на свій сервер Stride, щоб вивантажити їх.';
+
+  @override
+  String get serverSignInHintDismiss => 'Сховати';
+
+  @override
+  String get notConfigured => 'Не налаштовано';
+
+  @override
+  String get notLoggedIn => 'Ви не ввійшли';
+
+  @override
+  String get serverUrl => 'URL сервера';
+
+  @override
+  String get serverProtocol => 'Протокол';
+
+  @override
+  String get serverUrlHint => 'https://example.com';
+
+  @override
+  String loginDiscoveredServer(String url) {
+    return 'Вхід на $url';
+  }
+
+  @override
+  String get warnHttpServerUrlTitle => 'Незахищене з\'єднання';
+
+  @override
+  String get warnHttpServerUrlMessage =>
+      'Цей URL сервера використовує звичайний HTTP. Ваші облікові дані та дані передаватимуться без шифрування. Продовжуйте, лише якщо ви розумієте й приймаєте ризик.';
+
+  @override
+  String get warnHttpServerUrlConfirm => 'Усе одно продовжити';
+
+  @override
+  String get tileServerUrl => 'URL сервера картографічних плиток';
+
+  @override
+  String get mapTilesSettingsTitle => 'Картографічні плитки';
+
+  @override
+  String get mapTilesSettingsSubtitle => 'Сервер плиток для відображення карт';
+
+  @override
+  String get mapTilesSettingsNote =>
+      'Діє, поки ви підключені до цього сервера. Після повторного входу замінюється налаштуванням плиток вашого сервера, якщо воно є.';
+
+  @override
+  String get mapTilesSettingsLoadFailed =>
+      'Не вдалося завантажити налаштування картографічних плиток.';
+
+  @override
+  String get tryAgain => 'Спробувати ще раз';
+
+  @override
+  String get tileServerUrlHint => 'https://tile.openstreetmap.org/...';
+
+  @override
+  String get tileServerHostWarningTitle => 'Інший хост сервера плиток';
+
+  @override
+  String get tileServerHostWarningMessage =>
+      'Хост сервера плиток відрізняється від хоста вашого сервера Stride. Плитки завантажуватимуться зі стороннього сервера. Продовжити?';
+
+  @override
+  String get savedSuccessfully => 'Налаштування успішно збережено';
+
+  @override
+  String get diagnostics => 'Діагностика';
+
+  @override
+  String get diagnosticsSubtitle => 'Локальний контекст збоїв';
+
+  @override
+  String get sourceCode => 'GitHub';
+
+  @override
+  String get sourceCodeSubtitle => 'github.com/wolpatr/stride';
+
+  @override
+  String get privacyPolicy => 'Політика конфіденційності';
+
+  @override
+  String get privacyPolicySubtitle => 'Як Stride обробляє ваші дані';
+
+  @override
+  String get openLinkFailed => 'Не вдалося відкрити посилання';
+
+  @override
+  String get diagnosticsTitle => 'Діагностика';
+
+  @override
+  String get diagnosticsCollection => 'Збір';
+
+  @override
+  String get diagnosticsEnable => 'Збирати діагностику';
+
+  @override
+  String get diagnosticsEnableSubtitle =>
+      'Зберігати останні події та помилки застосунку на цьому пристрої';
+
+  @override
+  String get diagnosticsDisabled =>
+      'Збір діагностики вимкнено. Увімкніть його, щоб почати фіксувати події та помилки застосунку на цьому пристрої.';
+
+  @override
+  String get diagnosticsEmpty => 'Ще не зібрано жодних діагностичних даних.';
+
+  @override
+  String get diagnosticsCopy => 'Копіювати';
+
+  @override
+  String get diagnosticsCopied => 'Діагностику скопійовано';
+
+  @override
+  String get diagnosticsClear => 'Очистити';
+
+  @override
+  String get diagnosticsCleared => 'Діагностику очищено';
+
+  @override
+  String get diagnosticsSummary => 'Підсумок';
+
+  @override
+  String get diagnosticsLastUpdated => 'Останнє оновлення';
+
+  @override
+  String diagnosticsEventsCount(int count) {
+    return 'Події: $count';
+  }
+
+  @override
+  String diagnosticsErrorsCount(int count) {
+    return 'Помилки: $count';
+  }
+
+  @override
+  String get diagnosticsEvents => 'Події';
+
+  @override
+  String get diagnosticsNoEvents => 'Подій не зафіксовано';
+
+  @override
+  String diagnosticsEventTitle(String event) {
+    return 'Подія: $event';
+  }
+
+  @override
+  String get diagnosticsErrors => 'Помилки';
+
+  @override
+  String diagnosticsErrorTitle(String type) {
+    return 'Помилка: $type';
+  }
+
+  @override
+  String get diagnosticsActions => 'Дії';
+
+  @override
+  String get diagnosticsRawReport => 'Необроблений звіт';
+
+  @override
+  String get healthSyncSettingsTitle => 'Синхронізація даних про здоров’я';
+
+  @override
+  String get healthSyncSettingsSubtitle =>
+      'Імпортуйте тренування зі своєї платформи здоров’я';
+
+  @override
+  String get healthSyncScreenTitle => 'Синхронізація даних про здоров’я';
+
+  @override
+  String get healthAccessScreenTitle => 'Доступ до даних про здоров’я';
+
+  @override
+  String get healthAccessSettingsSubtitle =>
+      'Зберігати записи й імпортувати тренування';
+
+  @override
+  String get healthAccessSaveSection => 'Збереження';
+
+  @override
+  String get healthAccessImportSection => 'Імпорт';
+
+  @override
+  String get healthAccessImportSignedOut =>
+      'Увійдіть на сервер Stride, щоб імпортувати тренування.';
+
+  @override
+  String get healthAccessReadNoticeIos =>
+      'iOS не повідомляє програмам, чи можуть вони читати дані «Здоровʼя». Якщо під час імпорту бракує тренувань, перевірте доступ Stride до читання в програмі «Здоровʼя».';
+
+  @override
+  String get healthAccessHowToChange => 'Як змінити доступ';
+
+  @override
+  String get healthAccessHowToChangeIos =>
+      'Відкрийте програму «Здоровʼя», торкніться свого зображення профілю, потім «Програми та служби» й виберіть Stride. Увімкніть, чим Stride може ділитися, щоб зберігати ваші записи, і що він може читати, щоб імпортувати ваші тренування.';
+
+  @override
+  String get healthAccessAllow => 'Дозволити доступ';
+
+  @override
+  String get healthAccessWorkouts => 'Тренування';
+
+  @override
+  String get healthAccessWorkoutRoutes => 'Маршрути тренувань';
+
+  @override
+  String get healthAccessHeartRate => 'Пульс';
+
+  @override
+  String get healthAccessDistance => 'Відстань';
+
+  @override
+  String get healthAccessEnergy => 'Спалена енергія';
+
+  @override
+  String get healthAccessAllowed => 'Дозволено';
+
+  @override
+  String get healthAccessNeedsAttention => 'Потребує уваги';
+
+  @override
+  String get healthAccessManagedBySystem => 'Керується в налаштуваннях системи';
+
+  @override
+  String get healthAccessBlockedTitle => 'Дозвольте доступ у Health Connect';
+
+  @override
+  String get healthAccessBlockedMessage =>
+      'Health Connect перестає питати після того, як доступ двічі відхилено. Відкрийте Health Connect, щоб дозволити Stride зберігати й читати тренування, маршрути, відстань і пульс.';
+
+  @override
+  String get healthAccessOpenHealthConnect => 'Відкрити Health Connect';
+
+  @override
+  String get healthSyncAuthorize => 'Почати імпорт';
+
+  @override
+  String get healthSyncInstallProvider => 'Встановити Health Connect';
+
+  @override
+  String get healthSyncInstallProviderDescription =>
+      'Для синхронізації тренувань потрібен Health Connect. Встановіть його, щоб продовжити.';
+
+  @override
+  String get healthSyncUnsupported =>
+      'Синхронізація даних про здоров’я недоступна на цьому пристрої.';
+
+  @override
+  String get healthSyncSelectAll => 'Вибрати все';
+
+  @override
+  String get healthSyncClearSelection => 'Очистити';
+
+  @override
+  String healthSyncImportSelected(int count) {
+    return 'Імпортувати вибрані ($count)';
+  }
+
+  @override
+  String healthSyncImportedCount(int count) {
+    return 'Імпортовано тренувань: $count.';
+  }
+
+  @override
+  String get healthSyncNoRouteLabel => 'Немає маршруту GPS';
+
+  @override
+  String get healthSyncRouteWithheldLabel => 'Потрібен доступ до маршруту';
+
+  @override
+  String get healthSyncEmptyState =>
+      'Не знайдено тренувань за вибраний період.';
+
+  @override
+  String get healthSyncEmptyAccessHintIos =>
+      'Якщо якогось тренування бракує, перевірте в програмі «Здоровʼя», чи дозволено Stride читати тренування. iOS не повідомляє Stride, коли цей доступ вимкнено.';
+
+  @override
+  String get healthSyncRouteConsentGuidance =>
+      'Деякі тренування не можна імпортувати, доки не надано доступ до маршрутів тренувань. Відкрийте Health Connect → Дозволи та дозвольте Stride доступ до маршрутів тренувань.';
+
+  @override
+  String get healthSyncNoRouteHintIos =>
+      'Тренування просто неба без маршруту GPS завантажуються без карти. Якщо програма «Здоровʼя» показує маршрут для якогось із них, відкрийте в програмі «Здоровʼя» свій профіль, потім «Програми та служби», виберіть Stride і ввімкніть «Маршрути тренувань».';
+
+  @override
+  String get healthSyncHistoryAccessGuidance =>
+      'Старіші тренування не показано, оскільки в Health Connect не надано доступ до попередніх даних. Щоб імпортувати їх, дозвольте Stride «Доступ до попередніх даних» у Health Connect.';
+
+  @override
+  String get healthSyncHistoryAccessGuidanceIos =>
+      'Старіші тренування не показано, бо Stride може читати лише вашу нещодавню історію в «Здоровʼї». Щоб імпортувати їх, відкрийте програму «Здоровʼя», торкніться свого зображення профілю, потім «Програми та служби», виберіть Stride і дозвольте йому читати всю вашу історію.';
+
+  @override
+  String get healthSyncReviewAccess => 'Перевірити доступ';
+
+  @override
+  String get healthSyncAutoSyncTitle => 'Імпортувати автоматично';
+
+  @override
+  String get healthSyncAutoSyncSubtitle =>
+      'Нові тренування під час відкриття застосунку та, якщо дозволено, у фоновому режимі.';
+
+  @override
+  String get healthSyncStopImporting => 'Припинити імпорт';
+
+  @override
+  String get healthSyncStopImportingTitle => 'Припинити імпорт тренувань?';
+
+  @override
+  String get healthSyncStopImportingMessage =>
+      'Автоматичний імпорт вимикається, і цей телефон забуває, які тренування він імпортував для цього сервера. Імпортовані активності залишаються у вашій історії, а Stride зберігає доступ до даних про здоровʼя.';
+
+  @override
+  String get healthSyncBadgeNonImportable => 'Не імпортується';
+
+  @override
+  String get healthSaveToggleLabel => 'Зберігати записи';
+
+  @override
+  String get healthSaveToggleDescriptionIos =>
+      'Кожне тренування, записане на цьому iPhone, додається до Apple Health із маршрутом, відстанню та пульсом. Apple Watch зберігає свої тренування самостійно.';
+
+  @override
+  String get healthSaveToggleDescriptionAndroid =>
+      'Кожне тренування, записане на цьому телефоні або на годиннику з Wear OS, додається до Health Connect із маршрутом, відстанню та пульсом.';
+
+  @override
+  String get healthSaveAccessMissing =>
+      'Stride не має дозволу зберігати тренування.';
+
+  @override
+  String get healthSyncViewAvailable => 'Доступні';
+
+  @override
+  String get healthSyncViewImported => 'Імпортовані';
+
+  @override
+  String get healthSyncDateRange => 'Період тренувань';
+
+  @override
+  String get healthSyncRange30Days => 'Останні 30 днів';
+
+  @override
+  String get healthSyncRange3Months => 'Останні 3 місяці';
+
+  @override
+  String get healthSyncRange6Months => 'Останні 6 місяців';
+
+  @override
+  String get healthSyncRangeYear => 'Останній рік';
+
+  @override
+  String get healthSyncRangeAll => 'Уся історія';
+
+  @override
+  String get healthSyncRangeCustom => 'Власний період';
+
+  @override
+  String get healthSyncImportedEmpty =>
+      'Немає імпортованих тренувань для цього підключення.';
+
+  @override
+  String healthSyncImportedAt(String dateTime) {
+    return 'Імпортовано: $dateTime';
+  }
+
+  @override
+  String get healthSyncRestore => 'Відновити';
+
+  @override
+  String get sensorsTitle => 'Датчики';
+
+  @override
+  String get sensorsSettingsSubtitle =>
+      'Монітори пульсу та інші зовнішні датчики';
+
+  @override
+  String get sensorsHeartRateSection => 'Пульс';
+
+  @override
+  String get sensorsHeartRateHelp =>
+      'Підключіть Bluetooth-монітор пульсу, щоб бачити свій пульс у реальному часі.';
+
+  @override
+  String get sensorsBluetoothOff =>
+      'Bluetooth вимкнено. Увімкніть його, щоб підключити датчик.';
+
+  @override
+  String get sensorsBluetoothUnauthorized =>
+      'Дозвольте доступ до Bluetooth, щоб підключити датчик.';
+
+  @override
+  String get sensorsBluetoothUnsupported =>
+      'Цей пристрій не підтримує Bluetooth Low Energy.';
+
+  @override
+  String get sensorsScan => 'Шукати датчики';
+
+  @override
+  String get sensorsScanning => 'Пошук…';
+
+  @override
+  String get sensorsStopScan => 'Зупинити';
+
+  @override
+  String get sensorsNoDevices => 'Датчиків пульсу ще не знайдено.';
+
+  @override
+  String get sensorsAvailableSection => 'Доступні датчики';
+
+  @override
+  String get sensorsSavedSection => 'Збережений датчик';
+
+  @override
+  String get sensorsConnect => 'Підключити';
+
+  @override
+  String get sensorsConnecting => 'Підключення…';
+
+  @override
+  String get sensorsConnected => 'Підключено';
+
+  @override
+  String get sensorsDisconnect => 'Відключити';
+
+  @override
+  String get sensorsForget => 'Забути';
+
+  @override
+  String get sensorsConnectionFailed =>
+      'Не вдалося підключитися. Спробуйте ще раз.';
+
+  @override
+  String get sensorsPermissionRequired =>
+      'Для пошуку датчиків потрібен дозвіл на Bluetooth.';
+
+  @override
+  String get sensorsUnknownDevice => 'Невідомий датчик';
+
+  @override
+  String sensorsBpm(String bpm) {
+    return '$bpm bpm';
+  }
+
+  @override
+  String get sensorsPowerSection => 'Потужність';
+
+  @override
+  String get sensorsPowerHelp =>
+      'Підключіть Bluetooth-вимірювач потужності, щоб бачити свою потужність у реальному часі.';
+
+  @override
+  String get sensorsNoPowerDevices => 'Вимірювачів потужності ще не знайдено.';
+
+  @override
+  String sensorsWatts(String watts) {
+    return '$watts W';
+  }
+
+  @override
+  String get sensorsCadenceSection => 'Каденс';
+
+  @override
+  String get sensorsCadenceHelp =>
+      'Підключіть Bluetooth-датчик каденсу, щоб бачити свій каденс у реальному часі.';
+
+  @override
+  String get sensorsNoCadenceDevices => 'Датчиків каденсу ще не знайдено.';
+
+  @override
+  String sensorsRpm(String rpm) {
+    return '$rpm rpm';
+  }
+
+  @override
+  String get diagnosticsRemoteTitle => 'Віддалене звітування про збої';
+
+  @override
+  String get diagnosticsRemoteEnable => 'Надсилати звіти про збої';
+
+  @override
+  String get diagnosticsRemoteEnableSubtitle =>
+      'Надсилайте звіти про збої та помилки на діагностичний сервер. Це незалежно від локальної діагностики; можна ввімкнути обидва, одне або жодного.';
+
+  @override
+  String get diagnosticsRemoteActive => 'Звіти про збої надсилаються';
+
+  @override
+  String get diagnosticsRemoteNeedsServer =>
+      'Віддалене звітування про збої недоступне в цій версії.';
+
+  @override
+  String unitMeter(String value) {
+    return '$value м';
+  }
+
+  @override
+  String unitKilometer(String value) {
+    return '$value км';
+  }
+
+  @override
+  String unitFoot(String value) {
+    return '$value фут';
+  }
+
+  @override
+  String unitMile(String value) {
+    return '$value ми';
+  }
+
+  @override
+  String unitKilometersPerHour(String value) {
+    return '$value км/год';
+  }
+
+  @override
+  String unitMilesPerHour(String value) {
+    return '$value ми/год';
+  }
+
+  @override
+  String unitMinutesPerKilometer(String value) {
+    return '$value хв/км';
+  }
+
+  @override
+  String unitMinutesPerMile(String value) {
+    return '$value хв/ми';
+  }
+
+  @override
+  String unitBpm(String value) {
+    return '$value bpm';
+  }
+
+  @override
+  String unitWatt(String value) {
+    return '$value W';
+  }
+
+  @override
+  String unitRpm(String value) {
+    return '$value rpm';
+  }
+
+  @override
+  String get unitsTitle => 'Одиниці виміру';
+
+  @override
+  String get unitsSubtitle => 'Одиниці відстані, швидкості та висоти';
+
+  @override
+  String get unitsSystemDefault => 'За регіоном пристрою';
+
+  @override
+  String get unitsMetric => 'Метричні (км)';
+
+  @override
+  String get unitsImperial => 'Імперські (ми)';
+
+  @override
+  String get errorInsecureRedirectRejected =>
+      'Сервер спробував перенаправити на незахищене з\'єднання. Запит заблоковано для захисту ваших облікових даних.';
+
+  @override
+  String get errorTooManyRedirects =>
+      'Сервер надто багато разів перенаправляв. Перевірте адресу сервера.';
+
+  @override
+  String get audioAnnouncementsTitle => 'Голосові оголошення';
+
+  @override
+  String get audioAnnouncementsSubtitle =>
+      'Голосові оновлення про відстань, час, темп або швидкість';
+
+  @override
+  String get audioAnnouncementsMasterSwitch => 'Оголошувати прогрес активності';
+
+  @override
+  String get audioAnnouncementsMasterSwitchSubtitle =>
+      'Вимовляє вашу відстань, час, темп або швидкість під час запису';
+
+  @override
+  String get audioAnnouncementsDuckSwitch =>
+      'Приглушувати інший звук під час озвучення';
+
+  @override
+  String get audioAnnouncementsDuckSwitchSubtitle =>
+      'Тимчасово знижує гучність іншого звуку під час кожного оголошення';
+
+  @override
+  String get audioAnnouncementsActivitiesHeader =>
+      'Оголошувати під час цих активностей';
+
+  @override
+  String get audioAnnouncementsByDistance => 'Відстань';
+
+  @override
+  String get audioAnnouncementsByTime => 'Час';
+
+  @override
+  String audioAnnouncementsIntervalDistance(String value, String unit) {
+    return 'Кожні $value $unit';
+  }
+
+  @override
+  String audioAnnouncementsIntervalTime(String minutes) {
+    return 'Кожні $minutes хв';
+  }
+
+  @override
+  String get audioAnnouncementsDecreaseInterval => 'Зменшити інтервал';
+
+  @override
+  String get audioAnnouncementsIncreaseInterval => 'Збільшити інтервал';
+
+  @override
+  String get audioAnnouncementsPreview => 'Прослухати приклад';
+
+  @override
+  String get audioAnnouncementsPreviewUnavailable =>
+      'Попереднє відтворення оголошення недоступне на цьому пристрої';
+
+  @override
+  String get audioAnnouncementsAppliesNextRecording =>
+      'Зміни застосуються до наступного запису.';
+
+  @override
+  String get recordingViewStats => 'Статистика';
+
+  @override
+  String get activitySplitCurrent => 'Поточний відрізок';
+
+  @override
+  String get activitySplitLast => 'Останній відрізок';
+
+  @override
+  String get activityLap => 'Коло';
+
+  @override
+  String activityLapNumber(int number) {
+    return 'Коло $number';
+  }
+
+  @override
+  String get activityLapLast => 'Останнє коло';
+
+  @override
+  String activityLapProgress(String duration, String distance) {
+    return '$duration · $distance';
+  }
+
+  @override
+  String activityLapSummary(
+    String duration,
+    String distance,
+    String paceOrSpeed,
+  ) {
+    return '$duration · $distance · $paceOrSpeed';
+  }
+
+  @override
+  String get activityLapsHeading => 'Кола';
+
+  @override
+  String get recordingScreenSettingsTitle => 'Екран запису';
+
+  @override
+  String get recordingScreenSettingsSubtitle =>
+      'Що показує запис під час старту';
+
+  @override
+  String get recordingScreenSettingsDescription =>
+      'Виберіть вигляд, з яким починається новий запис. Можна будь-коли перемикатися між статистикою та картою; перемикання не змінює це налаштування.';
+
+  @override
+  String get splitSettingsTitle => 'Відрізки';
+
+  @override
+  String get splitSettingsSubtitle => 'Довжина відрізка для кожної активності';
+
+  @override
+  String get splitSettingsDescription =>
+      'Відрізки показуються під час запису, а оголошення озвучуються наприкінці кожного відрізка.';
+
+  @override
+  String get favoriteActivitiesSettingsTitle => 'Улюблені активності';
+
+  @override
+  String get favoriteActivitiesSettingsSubtitle =>
+      'Активності, що показуються першими';
+
+  @override
+  String get favoriteActivitiesSettingsDescription =>
+      'Ці чотири активності показуються першими, коли ви вибираєте активність, у застосунку та на годиннику. Решта — у розділі «Більше активностей».';
+
+  @override
+  String favoriteActivitiesSlot(int position) {
+    return 'Улюблена $position';
+  }
+
+  @override
+  String get audioAnnouncementsSplitNote =>
+      'Оголошення озвучуються наприкінці кожного відрізка. Задайте довжину в розділі Відрізки.';
+
+  @override
+  String get recordingViewMap => 'Мапа';
+
+  @override
+  String audioAnnouncementsSpokenMessage(
+    String distance,
+    String duration,
+    String lapMetric,
+    String overallMetric,
+  ) {
+    return 'Відстань $distance. Час $duration. Коло: $lapMetric. Загалом: $overallMetric.';
+  }
+
+  @override
+  String get audioAnnouncementsNoPace => 'Немає темпу';
+
+  @override
+  String audioAnnouncementsSpokenLap(
+    String lap,
+    String duration,
+    String distance,
+    String lapMetric,
+  ) {
+    return 'Коло $lap. Час $duration. Відстань $distance. $lapMetric.';
+  }
+
+  @override
+  String get errorSyncFailed => 'Не вдалося синхронізуватися з сервером';
+}

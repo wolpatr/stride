@@ -1,0 +1,171 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.INTERNET" />
+
+    <!-- Location permissions -->
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <!-- Background collection while recording is provided by the location
+         foreground service; ACCESS_BACKGROUND_LOCATION is intentionally not
+         declared. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
+    <!-- Lets the recording foreground service keep a BLE heart-rate sensor
+         connected (Android 14+ requires this for the connectedDevice type). -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <!-- Shows the ongoing recording notification on Android 13+ -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <!-- Health Connect permissions. Only the data types Health sync imports
+         and recordings save (Play's Health Connect minimum-scope policy).
+         The app's one access request (HealthConnectAccess) asks for the read
+         and write permissions below except READ_EXERCISE_ROUTES, which Health
+         Connect grants only in its own settings or route-request screen.
+         - READ_EXERCISE: imported workout sessions.
+         - READ_EXERCISE_ROUTES: the GPS route of an imported workout.
+         - READ_HEART_RATE: heart-rate samples merged into the imported route.
+         - READ_DISTANCE: the imported workout's distance. -->
+    <uses-permission android:name="android.permission.health.READ_EXERCISE" />
+    <uses-permission android:name="android.permission.health.READ_DISTANCE" />
+    <uses-permission android:name="android.permission.health.READ_HEART_RATE" />
+    <uses-permission android:name="android.permission.health.READ_EXERCISE_ROUTES" />
+    <!-- Reads older than Health Connect's standard 30-day window; a separate
+         opt-in, asked for through the `health` plugin, not in the access
+         request. -->
+    <uses-permission android:name="android.permission.health.READ_HEALTH_DATA_HISTORY" />
+    <!-- The automatic import's periodic background reads
+         (HealthBackgroundSyncWorker); a separate opt-in, asked for through the
+         `health` plugin only when the user turns automatic import on. -->
+    <uses-permission android:name="android.permission.health.READ_HEALTH_DATA_IN_BACKGROUND" />
+    <!-- Saving recordings to Health Connect (HealthWorkoutSaveChannel): each
+         recording is written as an exercise session with its route, distance
+         and heart rate. Part of the access request. -->
+    <uses-permission android:name="android.permission.health.WRITE_EXERCISE" />
+    <uses-permission android:name="android.permission.health.WRITE_EXERCISE_ROUTE" />
+    <uses-permission android:name="android.permission.health.WRITE_DISTANCE" />
+    <uses-permission android:name="android.permission.health.WRITE_HEART_RATE" />
+
+    <!-- Bluetooth Low Energy for external sensors (e.g. heart-rate straps).
+         BLUETOOTH_SCAN declares neverForLocation so scanning does not require
+         location access on Android 12+ (API 31+); BLUETOOTH_CONNECT is needed to
+         talk to a connected sensor. The legacy BLUETOOTH/BLUETOOTH_ADMIN
+         permissions cover Android 11 and below, which scans via the existing
+         ACCESS_FINE_LOCATION permission. BLE hardware is optional so the app
+         still installs on devices without it. -->
+    <uses-permission android:name="android.permission.BLUETOOTH_SCAN" android:usesPermissionFlags="neverForLocation" />
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+    <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
+    <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30" />
+    <uses-feature android:name="android.hardware.bluetooth_le" android:required="false" />
+
+    <application
+        android:label="Stride"
+        android:name="${applicationName}"
+        android:icon="@mipmap/ic_launcher"
+        android:enableOnBackInvokedCallback="true"
+        android:networkSecurityConfig="@xml/network_security_config"
+        android:allowBackup="false"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:fullBackupContent="@xml/backup_rules">
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:launchMode="singleTop"
+            android:taskAffinity=""
+            android:theme="@style/LaunchTheme"
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode"
+            android:hardwareAccelerated="true"
+            android:windowSoftInputMode="adjustResize">
+            <!-- Specifies an Android theme to apply to this Activity as soon as
+                 the Android process has started. This theme is visible to the user
+                 while the Flutter UI initializes. After that, this theme continues
+                 to determine the Window background behind the Flutter UI. -->
+            <meta-data
+              android:name="io.flutter.embedding.android.NormalTheme"
+              android:resource="@style/NormalTheme"
+              />
+            <!-- app_links owns incoming links. Left on, Flutter would also
+                 hand the SSO callback to the router, whose redirect replaces
+                 the login screen before the callback is handled. -->
+            <meta-data
+              android:name="flutter_deeplinking_enabled"
+              android:value="false"
+              />
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <!-- SSO callback com.stride.stride:/auth/sso/callback. The
+                     address has no host, so Android ignores path attributes
+                     here; the app matches the full address itself. -->
+                <data android:scheme="com.stride.stride" />
+            </intent-filter>
+        </activity>
+        <activity
+            android:name=".HealthPermissionsRationaleActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="androidx.health.ACTION_SHOW_PERMISSIONS_RATIONALE" />
+            </intent-filter>
+        </activity>
+        <!-- Required by Health Connect on Android 14+ for the system health
+             permissions dialog. -->
+        <activity-alias
+            android:name=".ViewPermissionUsageActivity"
+            android:exported="true"
+            android:targetActivity=".HealthPermissionsRationaleActivity"
+            android:permission="android.permission.START_VIEW_PERMISSION_USAGE">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW_PERMISSION_USAGE" />
+                <category android:name="android.intent.category.HEALTH_PERMISSIONS" />
+            </intent-filter>
+        </activity-alias>
+        <!-- Background activity recording. -->
+        <service
+            android:name="com.stride.stride.activity.ActivityRecorderService"
+            android:exported="false"
+            android:foregroundServiceType="location|connectedDevice" />
+        <!-- Don't delete the meta-data below.
+             This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
+        <meta-data
+            android:name="flutterEmbedding"
+            android:value="2" />
+    </application>
+    <!-- Required to query activities that can process text, see:
+         https://developer.android.com/training/package-visibility and
+         https://developer.android.com/reference/android/content/Intent#ACTION_PROCESS_TEXT.
+
+         In particular, this is used by the Flutter engine in io.flutter.plugin.text.ProcessTextPlugin. -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.PROCESS_TEXT"/>
+            <data android:mimeType="text/plain"/>
+        </intent>
+        <!-- Required to detect whether Health Connect is installed. -->
+        <package android:name="com.google.android.apps.healthdata" />
+        <!-- Required so Health Connect can discover this app as compatible. -->
+        <intent>
+            <action android:name="androidx.health.ACTION_SHOW_PERMISSIONS_RATIONALE" />
+        </intent>
+        <!-- Required on Android 11+ package visibility so the app can tell
+             whether Health Connect's settings screens exist before opening
+             them (HealthConnectSettingsChannel): the framework screen on
+             Android 14+, the Health Connect app's before. -->
+        <intent>
+            <action android:name="android.health.connect.action.MANAGE_HEALTH_PERMISSIONS" />
+        </intent>
+        <intent>
+            <action android:name="androidx.health.ACTION_HEALTH_CONNECT_SETTINGS" />
+        </intent>
+        <!-- Required on Android 11+ (API 30+) package visibility so
+             TextToSpeech can find an installed speech engine for spoken
+             activity announcements; see AudioAnnouncer.kt. -->
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE" />
+        </intent>
+    </queries>
+</manifest>

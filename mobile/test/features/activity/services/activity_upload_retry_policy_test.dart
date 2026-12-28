@@ -1,0 +1,84 @@
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:stride/core/models/app_exception.dart';
+import 'package:stride/features/activity/services/activity_upload_retry_policy.dart';
+
+void main() {
+  group('ActivityUploadFailures.isTransient', () {
+    test('retries an unreachable server', () {
+      expect(
+        ActivityUploadFailures.isTransient(
+          const AppException(
+            AppErrorCode.networkUnavailable,
+            cause: SocketException('Connection refused'),
+          ),
+        ),
+        isTrue,
+      );
+    });
+
+    test('retries a failed secure connection', () {
+      expect(
+        ActivityUploadFailures.isTransient(
+          const AppException(
+            AppErrorCode.secureConnectionFailed,
+            cause: HandshakeException('Bad certificate'),
+          ),
+        ),
+        isTrue,
+      );
+    });
+
+    test('retries once the server has finished upgrading', () {
+      expect(
+        ActivityUploadFailures.isTransient(
+          const AppException(AppErrorCode.serverUpgradeInProgress),
+        ),
+        isTrue,
+      );
+    });
+
+    test('still retries an upload failure caused by an I/O error', () {
+      expect(
+        ActivityUploadFailures.isTransient(
+          const AppException(
+            AppErrorCode.activityUploadFailed,
+            cause: SocketException('Connection refused'),
+          ),
+        ),
+        isTrue,
+      );
+    });
+
+    for (final status in [408, 429, 500, 503]) {
+      test('retries a $status whatever text the server sent', () {
+        expect(
+          ActivityUploadFailures.isTransient(
+            AppException(
+              AppErrorCode.activityUploadFailed,
+              statusCode: status,
+              details: 'Server says no',
+            ),
+          ),
+          isTrue,
+        );
+      });
+    }
+
+    for (final status in [400, 403, 404, 422]) {
+      test('does not retry a $status', () {
+        expect(
+          ActivityUploadFailures.isTransient(
+            AppException(
+              AppErrorCode.activityUploadFailed,
+              statusCode: status,
+              details: 'HTTP 503',
+            ),
+          ),
+          isFalse,
+        );
+      });
+    }
+  });
+}

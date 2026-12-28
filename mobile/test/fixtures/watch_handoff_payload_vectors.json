@@ -1,0 +1,434 @@
+{
+  "description": "The watch handoff envelope: what the Wear OS app (WatchHandoffBuilder.kt) and the Apple Watch app (WatchHandoffBuilder.swift) write for a recording, and what the phone (WatchSessionHandoff.fromJson, Dart) reads. A recording starts at startedAt in segment 0; each pause stops the clock pausedAtSeconds after the start and each resume, resumedAtSeconds after it, starts the next segment. elapsedSeconds is the active time handed to the builder; the envelope rounds it to whole seconds. Points are given in any order and the envelope lists them by time. The envelope always lists every heart-rate reading, by time, and every pause, by time, as start and end instants; a recording that ends while paused closes its last pause at endedAt (an open pause in the input has no resumedAtSeconds). It carries distanceMeters only when it is above zero. Wear OS has no pause delay (Health Services pauses on its own) and writes 5, the phone's default; it never saves a health workout id. Payload versions: a missing version predates the field and is read as the first one; any version up to the current one is read; a newer one is neither read nor acknowledged, so the watch keeps it for an app update. Version 1 carried no heartRate or distanceMeters; a reader takes them as absent. The Wear OS Data Layer item and the Apple Watch transfer metadata carry the version too, and follow the same rule. A recording made while the phone had an account signed in names it: the input account (the connectionOrigin and connectionProfileId of the watch settings when the recording started) becomes the session's connectionOrigin and connectionProfileId, optional fields every version reads; the phone ingests a named recording only while that same account is signed in, acknowledging and dropping it otherwise, so a late delivery after sign-out deletes local data restores nothing; a recording without one carries neither, and the phone ingests it for whichever account is signed in when it arrives, acknowledging and dropping it while signed out (including a guest recording arriving on a signed-out phone). A recording's laps are its Lap presses, given as atSeconds after the start with the watch's distanceMeters then (absent when the watch had none), applied in time order together with the pauses: each becomes a mark in the session's laps list, its at the press instant, its elapsedSeconds the whole moving seconds then (fraction dropped) and its distanceMeters the watch's distance when it had one. The session carries laps only when there is a mark, as the Dart ActiveActivitySession.toJson writes it. Version 2 carried no laps; a reader takes them as absent.",
+  "currentVersion": 3,
+  "versions": [
+    { "name": "missing", "version": null, "accepted": true },
+    { "name": "older than the first", "version": 0, "accepted": true },
+    { "name": "first", "version": 1, "accepted": true },
+    { "name": "second", "version": 2, "accepted": true },
+    { "name": "current", "version": 3, "accepted": true },
+    { "name": "newer", "version": 4, "accepted": false }
+  ],
+  "payloads": [
+    {
+      "name": "Wear OS hike with a pause",
+      "platform": "wear",
+      "recording": {
+        "sessionId": "5d0c6b1e-8f3a-4b7c-9e2d-1a4f6c8b0e3d",
+        "activityType": "hike",
+        "startedAt": "2027-01-15T08:00:00.000Z",
+        "autoPauseEnabled": true,
+        "pauses": [{ "pausedAtSeconds": 30, "resumedAtSeconds": 60 }],
+        "endedAt": "2027-01-15T08:01:30.000Z",
+        "elapsedSeconds": 59.6,
+        "healthWorkoutId": null,
+        "distanceMeters": 180.4,
+        "heartRate": [
+          { "t": "2027-01-15T08:01:10.000Z", "bpm": 155 },
+          { "t": "2027-01-15T08:00:10.000Z", "bpm": 151 }
+        ],
+        "points": [
+          { "t": "2027-01-15T08:01:10.250Z", "lat": 38.701, "lon": -9.1, "seg": 1, "hAcc": 5.0 },
+          {
+            "t": "2027-01-15T08:00:10.000Z",
+            "lat": 38.7,
+            "lon": -9.1,
+            "seg": 0,
+            "ele": 12.5,
+            "hAcc": 4.0,
+            "vAcc": 3.0,
+            "head": 90.0,
+            "hr": 151
+          }
+        ]
+      },
+      "expected": {
+        "version": 3,
+        "source": "wearOs",
+        "distanceMeters": 180.4,
+        "pauses": [{ "start": "2027-01-15T08:00:30.000Z", "end": "2027-01-15T08:01:00.000Z" }],
+        "heartRate": [
+          { "t": "2027-01-15T08:00:10.000Z", "bpm": 151 },
+          { "t": "2027-01-15T08:01:10.000Z", "bpm": 155 }
+        ],
+        "session": {
+          "schemaVersion": 4,
+          "localSessionId": "5d0c6b1e-8f3a-4b7c-9e2d-1a4f6c8b0e3d",
+          "activityType": "hike",
+          "status": "completed",
+          "startedAt": "2027-01-15T08:00:00.000Z",
+          "endedAt": "2027-01-15T08:01:30.000Z",
+          "elapsedDurationSeconds": 60,
+          "currentSegmentIndex": 1,
+          "autoPauseEnabled": true,
+          "autoPauseDelaySeconds": 5,
+          "pausedAutomatically": false
+        },
+        "points": [
+          {
+            "t": "2027-01-15T08:00:10.000Z",
+            "lat": 38.7,
+            "lon": -9.1,
+            "seg": 0,
+            "ele": 12.5,
+            "hAcc": 4.0,
+            "vAcc": 3.0,
+            "head": 90.0,
+            "hr": 151
+          },
+          { "t": "2027-01-15T08:01:10.250Z", "lat": 38.701, "lon": -9.1, "seg": 1, "hAcc": 5.0 }
+        ]
+      }
+    },
+    {
+      "name": "Wear OS walk without a route",
+      "platform": "wear",
+      "recording": {
+        "sessionId": "c1",
+        "account": {
+          "connectionOrigin": "https://stride.example.test",
+          "connectionProfileId": "https://stride.example.test#0b7f1c2e-4d5a-4e6b-8c9d-1f2a3b4c5d6e"
+        },
+        "activityType": "walk",
+        "startedAt": "2027-01-15T08:00:00.000Z",
+        "autoPauseEnabled": false,
+        "pauses": [],
+        "endedAt": "2027-01-15T08:00:42.000Z",
+        "elapsedSeconds": 41.4,
+        "healthWorkoutId": null,
+        "distanceMeters": 52.3,
+        "heartRate": [
+          { "t": "2027-01-15T08:00:20.000Z", "bpm": 101 },
+          { "t": "2027-01-15T08:00:05.000Z", "bpm": 98 }
+        ],
+        "points": []
+      },
+      "expected": {
+        "version": 3,
+        "source": "wearOs",
+        "distanceMeters": 52.3,
+        "pauses": [],
+        "heartRate": [
+          { "t": "2027-01-15T08:00:05.000Z", "bpm": 98 },
+          { "t": "2027-01-15T08:00:20.000Z", "bpm": 101 }
+        ],
+        "session": {
+          "schemaVersion": 4,
+          "localSessionId": "c1",
+          "activityType": "walk",
+          "status": "completed",
+          "startedAt": "2027-01-15T08:00:00.000Z",
+          "endedAt": "2027-01-15T08:00:42.000Z",
+          "elapsedDurationSeconds": 41,
+          "currentSegmentIndex": 0,
+          "autoPauseEnabled": false,
+          "autoPauseDelaySeconds": 5,
+          "pausedAutomatically": false,
+          "connectionOrigin": "https://stride.example.test",
+          "connectionProfileId": "https://stride.example.test#0b7f1c2e-4d5a-4e6b-8c9d-1f2a3b4c5d6e"
+        },
+        "points": []
+      }
+    },
+    {
+      "name": "Apple Watch ride with a pause",
+      "platform": "apple_watch",
+      "recording": {
+        "sessionId": "0B8E6C1A-5F2D-4E7B-8A9C-3D1E2F4A5B6C",
+        "account": {
+          "connectionOrigin": "https://stride.example.test",
+          "connectionProfileId": "https://stride.example.test#0b7f1c2e-4d5a-4e6b-8c9d-1f2a3b4c5d6e"
+        },
+        "activityType": "ride",
+        "startedAt": "2027-01-15T08:00:00.000Z",
+        "autoPause": { "enabled": true, "delaySeconds": 10 },
+        "pauses": [{ "pausedAtSeconds": 30, "resumedAtSeconds": 60 }],
+        "endedAt": "2027-01-15T08:01:30.000Z",
+        "elapsedSeconds": 59.6,
+        "healthWorkoutId": "6F1C2B9E-2D4A-4C3B-9E1F-0A7B5C3D2E10",
+        "distanceMeters": null,
+        "heartRate": [{ "t": "2027-01-15T08:00:10.000Z", "bpm": 151 }],
+        "points": [
+          { "t": "2027-01-15T08:01:10.250Z", "lat": 38.701, "lon": -9.1, "seg": 1, "hAcc": 5 },
+          {
+            "t": "2027-01-15T08:00:10.000Z",
+            "lat": 38.7,
+            "lon": -9.1,
+            "seg": 0,
+            "ele": 12.5,
+            "hAcc": 4,
+            "vAcc": 3,
+            "head": 90,
+            "spd": 3.2,
+            "spdAcc": 0.5,
+            "hr": 151
+          }
+        ]
+      },
+      "expected": {
+        "version": 3,
+        "source": "appleWatch",
+        "healthWorkoutId": "6F1C2B9E-2D4A-4C3B-9E1F-0A7B5C3D2E10",
+        "heartRate": [{ "t": "2027-01-15T08:00:10.000Z", "bpm": 151 }],
+        "pauses": [{ "start": "2027-01-15T08:00:30.000Z", "end": "2027-01-15T08:01:00.000Z" }],
+        "session": {
+          "schemaVersion": 4,
+          "localSessionId": "0B8E6C1A-5F2D-4E7B-8A9C-3D1E2F4A5B6C",
+          "activityType": "ride",
+          "status": "completed",
+          "startedAt": "2027-01-15T08:00:00.000Z",
+          "endedAt": "2027-01-15T08:01:30.000Z",
+          "elapsedDurationSeconds": 60,
+          "currentSegmentIndex": 1,
+          "autoPauseEnabled": true,
+          "autoPauseDelaySeconds": 10,
+          "pausedAutomatically": false,
+          "connectionOrigin": "https://stride.example.test",
+          "connectionProfileId": "https://stride.example.test#0b7f1c2e-4d5a-4e6b-8c9d-1f2a3b4c5d6e"
+        },
+        "points": [
+          {
+            "t": "2027-01-15T08:00:10.000Z",
+            "lat": 38.7,
+            "lon": -9.1,
+            "seg": 0,
+            "ele": 12.5,
+            "hAcc": 4,
+            "vAcc": 3,
+            "head": 90,
+            "spd": 3.2,
+            "spdAcc": 0.5,
+            "hr": 151
+          },
+          { "t": "2027-01-15T08:01:10.250Z", "lat": 38.701, "lon": -9.1, "seg": 1, "hAcc": 5 }
+        ]
+      }
+    },
+    {
+      "name": "Apple Watch run interrupted before HealthKit saved it",
+      "platform": "apple_watch",
+      "recording": {
+        "sessionId": "c2",
+        "activityType": "run",
+        "startedAt": "2027-01-15T08:00:00.000Z",
+        "autoPause": { "enabled": false, "delaySeconds": 5 },
+        "pauses": [],
+        "endedAt": "2027-01-15T08:00:00.000Z",
+        "elapsedSeconds": 0.4,
+        "healthWorkoutId": null,
+        "distanceMeters": 0,
+        "heartRate": [],
+        "points": []
+      },
+      "expected": {
+        "version": 3,
+        "source": "appleWatch",
+        "heartRate": [],
+        "pauses": [],
+        "session": {
+          "schemaVersion": 4,
+          "localSessionId": "c2",
+          "activityType": "run",
+          "status": "completed",
+          "startedAt": "2027-01-15T08:00:00.000Z",
+          "endedAt": "2027-01-15T08:00:00.000Z",
+          "elapsedDurationSeconds": 0,
+          "currentSegmentIndex": 0,
+          "autoPauseEnabled": false,
+          "autoPauseDelaySeconds": 5,
+          "pausedAutomatically": false
+        },
+        "points": []
+      }
+    },
+    {
+      "name": "Apple Watch walk without a route, ended while paused",
+      "platform": "apple_watch",
+      "recording": {
+        "sessionId": "c3",
+        "activityType": "walk",
+        "startedAt": "2027-01-15T08:00:00.000Z",
+        "autoPause": {
+          "enabled": false,
+          "delaySeconds": 5
+        },
+        "pauses": [
+          {
+            "pausedAtSeconds": 20,
+            "resumedAtSeconds": 40
+          },
+          {
+            "pausedAtSeconds": 70
+          }
+        ],
+        "endedAt": "2027-01-15T08:01:30.000Z",
+        "elapsedSeconds": 50.2,
+        "healthWorkoutId": "9A2B3C4D-5E6F-4A1B-8C2D-3E4F5A6B7C8D",
+        "distanceMeters": 75.2,
+        "heartRate": [
+          {
+            "t": "2027-01-15T08:00:50.000Z",
+            "bpm": 120
+          },
+          {
+            "t": "2027-01-15T08:00:10.000Z",
+            "bpm": 110
+          }
+        ],
+        "points": []
+      },
+      "expected": {
+        "version": 3,
+        "source": "appleWatch",
+        "healthWorkoutId": "9A2B3C4D-5E6F-4A1B-8C2D-3E4F5A6B7C8D",
+        "distanceMeters": 75.2,
+        "heartRate": [
+          {
+            "t": "2027-01-15T08:00:10.000Z",
+            "bpm": 110
+          },
+          {
+            "t": "2027-01-15T08:00:50.000Z",
+            "bpm": 120
+          }
+        ],
+        "pauses": [
+          {
+            "start": "2027-01-15T08:00:20.000Z",
+            "end": "2027-01-15T08:00:40.000Z"
+          },
+          {
+            "start": "2027-01-15T08:01:10.000Z",
+            "end": "2027-01-15T08:01:30.000Z"
+          }
+        ],
+        "session": {
+          "schemaVersion": 4,
+          "localSessionId": "c3",
+          "activityType": "walk",
+          "status": "completed",
+          "startedAt": "2027-01-15T08:00:00.000Z",
+          "endedAt": "2027-01-15T08:01:30.000Z",
+          "elapsedDurationSeconds": 50,
+          "currentSegmentIndex": 1,
+          "autoPauseEnabled": false,
+          "autoPauseDelaySeconds": 5,
+          "pausedAutomatically": false
+        },
+        "points": []
+      }
+    },
+    {
+      "name": "Wear OS run with laps and a pause",
+      "platform": "wear",
+      "recording": {
+        "sessionId": "e7",
+        "activityType": "run",
+        "startedAt": "2027-01-15T09:00:00.000Z",
+        "autoPauseEnabled": false,
+        "pauses": [{ "pausedAtSeconds": 40, "resumedAtSeconds": 70 }],
+        "laps": [
+          { "atSeconds": 25, "distanceMeters": 80.5 },
+          { "atSeconds": 85, "distanceMeters": 150.25 }
+        ],
+        "endedAt": "2027-01-15T09:01:40.000Z",
+        "elapsedSeconds": 69.7,
+        "healthWorkoutId": null,
+        "distanceMeters": 210.75,
+        "heartRate": [
+          { "t": "2027-01-15T09:01:30.000Z", "bpm": 150 },
+          { "t": "2027-01-15T09:00:20.000Z", "bpm": 140 }
+        ],
+        "points": [
+          { "t": "2027-01-15T09:01:20.000Z", "lat": 38.7007, "lon": -9.1, "seg": 1, "hAcc": 5.0 },
+          { "t": "2027-01-15T09:00:10.000Z", "lat": 38.7, "lon": -9.1, "seg": 0, "hAcc": 4.0 },
+          { "t": "2027-01-15T09:01:38.000Z", "lat": 38.7012, "lon": -9.1, "seg": 1, "hAcc": 5.0 },
+          { "t": "2027-01-15T09:00:35.000Z", "lat": 38.7006, "lon": -9.1, "seg": 0, "hAcc": 4.0 }
+        ]
+      },
+      "expected": {
+        "version": 3,
+        "source": "wearOs",
+        "distanceMeters": 210.75,
+        "pauses": [{ "start": "2027-01-15T09:00:40.000Z", "end": "2027-01-15T09:01:10.000Z" }],
+        "heartRate": [
+          { "t": "2027-01-15T09:00:20.000Z", "bpm": 140 },
+          { "t": "2027-01-15T09:01:30.000Z", "bpm": 150 }
+        ],
+        "session": {
+          "schemaVersion": 4,
+          "localSessionId": "e7",
+          "activityType": "run",
+          "status": "completed",
+          "startedAt": "2027-01-15T09:00:00.000Z",
+          "endedAt": "2027-01-15T09:01:40.000Z",
+          "elapsedDurationSeconds": 70,
+          "currentSegmentIndex": 1,
+          "autoPauseEnabled": false,
+          "autoPauseDelaySeconds": 5,
+          "pausedAutomatically": false,
+          "laps": [
+            { "at": "2027-01-15T09:00:25.000Z", "elapsedSeconds": 25, "distanceMeters": 80.5 },
+            { "at": "2027-01-15T09:01:25.000Z", "elapsedSeconds": 55, "distanceMeters": 150.25 }
+          ]
+        },
+        "points": [
+          { "t": "2027-01-15T09:00:10.000Z", "lat": 38.7, "lon": -9.1, "seg": 0, "hAcc": 4.0 },
+          { "t": "2027-01-15T09:00:35.000Z", "lat": 38.7006, "lon": -9.1, "seg": 0, "hAcc": 4.0 },
+          { "t": "2027-01-15T09:01:20.000Z", "lat": 38.7007, "lon": -9.1, "seg": 1, "hAcc": 5.0 },
+          { "t": "2027-01-15T09:01:38.000Z", "lat": 38.7012, "lon": -9.1, "seg": 1, "hAcc": 5.0 }
+        ]
+      }
+    },
+    {
+      "name": "Apple Watch walk with laps, without a route",
+      "platform": "apple_watch",
+      "recording": {
+        "sessionId": "c4",
+        "activityType": "walk",
+        "startedAt": "2027-01-15T10:00:00.000Z",
+        "autoPause": { "enabled": false, "delaySeconds": 5 },
+        "pauses": [{ "pausedAtSeconds": 50, "resumedAtSeconds": 80 }],
+        "laps": [{ "atSeconds": 30, "distanceMeters": 41.5 }, { "atSeconds": 100 }],
+        "endedAt": "2027-01-15T10:02:00.000Z",
+        "elapsedSeconds": 90.4,
+        "healthWorkoutId": "1F2E3D4C-5B6A-4978-8695-A4B3C2D1E0F9",
+        "distanceMeters": 120.6,
+        "heartRate": [
+          { "t": "2027-01-15T10:00:40.000Z", "bpm": 105 },
+          { "t": "2027-01-15T10:00:10.000Z", "bpm": 98 }
+        ],
+        "points": []
+      },
+      "expected": {
+        "version": 3,
+        "source": "appleWatch",
+        "healthWorkoutId": "1F2E3D4C-5B6A-4978-8695-A4B3C2D1E0F9",
+        "distanceMeters": 120.6,
+        "heartRate": [
+          { "t": "2027-01-15T10:00:10.000Z", "bpm": 98 },
+          { "t": "2027-01-15T10:00:40.000Z", "bpm": 105 }
+        ],
+        "pauses": [{ "start": "2027-01-15T10:00:50.000Z", "end": "2027-01-15T10:01:20.000Z" }],
+        "session": {
+          "schemaVersion": 4,
+          "localSessionId": "c4",
+          "activityType": "walk",
+          "status": "completed",
+          "startedAt": "2027-01-15T10:00:00.000Z",
+          "endedAt": "2027-01-15T10:02:00.000Z",
+          "elapsedDurationSeconds": 90,
+          "currentSegmentIndex": 1,
+          "autoPauseEnabled": false,
+          "autoPauseDelaySeconds": 5,
+          "pausedAutomatically": false,
+          "laps": [
+            { "at": "2027-01-15T10:00:30.000Z", "elapsedSeconds": 30, "distanceMeters": 41.5 },
+            { "at": "2027-01-15T10:01:40.000Z", "elapsedSeconds": 70 }
+          ]
+        },
+        "points": []
+      }
+    }
+  ]
+}

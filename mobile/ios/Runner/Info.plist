@@ -1,0 +1,174 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CADisableMinimumFrameDurationOnPhone</key>
+	<true/>
+	<!-- The recheck task of automatic health import (HealthBackgroundSync.swift),
+	     run under the fetch background mode. -->
+	<key>BGTaskSchedulerPermittedIdentifiers</key>
+	<array>
+		<string>com.stride.stride.health-import</string>
+	</array>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>$(DEVELOPMENT_LANGUAGE)</string>
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>en</string>
+		<string>pt-PT</string>
+		<string>pt</string>
+		<string>bg</string>
+		<string>ca</string>
+		<string>cs</string>
+		<string>da</string>
+		<string>de</string>
+		<string>el</string>
+		<string>es</string>
+		<string>et</string>
+		<string>fi</string>
+		<string>fr</string>
+		<string>gl</string>
+		<string>hr</string>
+		<string>hu</string>
+		<string>it</string>
+		<string>lt</string>
+		<string>lv</string>
+		<string>nb</string>
+		<string>nl</string>
+		<string>pl</string>
+		<string>ro</string>
+		<string>sk</string>
+		<string>sl</string>
+		<string>sr</string>
+		<string>sv</string>
+		<string>tr</string>
+		<string>uk</string>
+		<string>zh-Hans</string>
+		<string>zh-Hant</string>
+	</array>
+	<key>CFBundleDisplayName</key>
+	<string>Stride</string>
+	<key>CFBundleExecutable</key>
+	<string>$(EXECUTABLE_NAME)</string>
+	<key>CFBundleIdentifier</key>
+	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundleName</key>
+	<string>Stride</string>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>$(FLUTTER_BUILD_NAME)</string>
+	<key>CFBundleSignature</key>
+	<string>????</string>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>com.stride.auth</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>com.stride.stride</string>
+			</array>
+		</dict>
+	</array>
+	<!-- app_links owns incoming links. Left on, Flutter would also hand the
+	     SSO callback to the router, whose redirect replaces the login screen
+	     before the callback is handled. -->
+	<key>FlutterDeepLinkingEnabled</key>
+	<false/>
+	<key>CFBundleVersion</key>
+	<string>$(FLUTTER_BUILD_NUMBER)</string>
+	<key>LSRequiresIPhoneOS</key>
+	<true/>
+	<!-- Arbitrary loads stay on because self-hosted instances are user-provided
+	     hosts that may use plain HTTP. A managed ("Stride Cloud") host, once
+	     one exists, gets an NSExceptionDomains entry here with
+	     NSExceptionAllowsInsecureHTTPLoads=false and a TLSv1.2 minimum — see
+	     android/app/src/main/res/xml/network_security_config.xml. -->
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsArbitraryLoads</key>
+		<true/>
+	</dict>
+	<key>NSBluetoothAlwaysUsageDescription</key>
+	<string>Stride connects to Bluetooth heart rate monitors and other sensors to record your live data during activities.</string>
+	<key>NSHealthShareUsageDescription</key>
+	<string>Stride reads your workouts and their routes to import them, your heart rate during recordings without saving it twice, and distance and energy burned to show them live on Apple Watch.</string>
+	<key>NSHealthUpdateUsageDescription</key>
+	<string>Stride saves the workouts you record to Health, with their route, distance, heart rate and energy burned. During a recording it also starts a temporary workout session to receive live heart rate, which is not saved.</string>
+	<!-- Only When In Use is requested: the recorder's background activity
+	     session keeps a recording going in the background and with the
+	     screen locked. Declaring the Always key would make geolocator ask
+	     for Always. -->
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>This app uses location to show your position on the map and record activities, including while the app is in the background.</string>
+	<!-- A recording in progress shows its elapsed time, distance and pace or
+	     speed on the Lock Screen and in the Dynamic Island (see
+	     WorkoutLiveActivity.swift and the StrideLiveActivity extension). -->
+	<key>NSSupportsLiveActivities</key>
+	<true/>
+	<key>NSLocationTemporaryUsageDescriptionDictionary</key>
+	<dict>
+		<key>StrideActivityRecording</key>
+		<string>Stride needs your precise location to record an accurate track of your activity.</string>
+	</dict>
+	<key>UIApplicationSceneManifest</key>
+	<dict>
+		<key>UIApplicationSupportsMultipleScenes</key>
+		<false/>
+		<key>UISceneConfigurations</key>
+		<dict>
+			<key>UIWindowSceneSessionRoleApplication</key>
+			<array>
+				<dict>
+					<key>UISceneClassName</key>
+					<string>UIWindowScene</string>
+					<key>UISceneConfigurationName</key>
+					<string>flutter</string>
+					<key>UISceneDelegateClassName</key>
+					<string>FlutterSceneDelegate</string>
+					<key>UISceneStoryboardFile</key>
+					<string>Main</string>
+				</dict>
+			</array>
+		</dict>
+	</dict>
+	<key>UIApplicationSupportsIndirectInputEvents</key>
+	<true/>
+	<!-- App Review justification for each mode:
+	     - location: GPS track capture continues while an activity is recorded
+	       with the screen off (see CoreLocationActivityRecorder.swift).
+	     - bluetooth-central: keeps a paired heart-rate/power/cadence sensor
+	       connected for the duration of that same recording.
+	     - audio: plays spoken distance/time/pace milestone announcements
+	       through AVSpeechSynthesizer while the recording is backgrounded
+	       (see AudioAnnouncer.swift). The audio session is activated only
+	       around an utterance and deactivated with
+	       notifyOthersOnDeactivation once the queue drains, so the app never
+	       holds the session while silent.
+	     - fetch: when automatic health import held back a workout whose
+	       route HealthKit may still save, a background app refresh task
+	       imports it once the hold ends (see HealthBackgroundSync.swift). -->
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>location</string>
+		<string>bluetooth-central</string>
+		<string>audio</string>
+		<string>fetch</string>
+	</array>
+	<key>UILaunchStoryboardName</key>
+	<string>LaunchScreen</string>
+	<key>UIMainStoryboardFile</key>
+	<string>Main</string>
+	<key>UISupportedInterfaceOrientations</key>
+	<array>
+		<string>UIInterfaceOrientationPortrait</string>
+		<string>UIInterfaceOrientationLandscapeLeft</string>
+		<string>UIInterfaceOrientationLandscapeRight</string>
+	</array>
+</dict>
+</plist>

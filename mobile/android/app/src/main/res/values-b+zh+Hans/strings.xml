@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="activity_recording_notification_text">正在记录活动</string>
+    <string name="activity_recording_notification_starting">正在开始记录</string>
+    <string name="activity_recording_channel_name">活动记录</string>
+    <string name="activity_recording_channel_description">记录活动时显示的持续通知。</string>
+    <string name="activity_recording_interrupted_title">记录已中断</string>
+    <string name="activity_recording_interrupted_text">点按即可继续</string>
+    <string name="activity_recording_alert_channel_name">记录提醒</string>
+    <string name="activity_recording_alert_channel_description">当 Stride 在后台运行且记录停止时显示。</string>
+    <string name="health_rationale_title">Stride 健康数据</string>
+    <string name="health_rationale_usage">Stride 读取锻炼、路线、心率和距离，仅用于导入活动：所选活动，以及开启自动导入后在后台导入的新活动。</string>
+    <string name="health_rationale_write">Stride 还会将你记录的锻炼连同路线、距离和心率写入 Health Connect。你可以在应用设置中关闭此功能。</string>
+    <string name="health_rationale_storage">所选路线数据存储在此设备上，并且只会上传到您连接的 Stride 服务器。</string>
+    <string name="health_rationale_privacy_policy">隐私政策</string>
+</resources>

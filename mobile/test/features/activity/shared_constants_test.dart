@@ -1,0 +1,48 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:stride/core/services/platform/location_platform_adapter.dart';
+import 'package:stride/features/activity/models/active_activity_session.dart';
+import 'package:stride/features/activity/models/split_interval.dart';
+import 'package:stride/features/activity/repositories/auto_pause_settings_repository.dart';
+
+/// The Dart copies of test/fixtures/shared_constants.json, which the Kotlin
+/// and Swift tests of the phone and watch apps also read.
+void main() {
+  final constants = jsonDecode(
+    File('test/fixtures/shared_constants.json').readAsStringSync(),
+  ) as Map<String, dynamic>;
+
+  test('the auto-pause default delay matches the native apps', () {
+    expect(
+      AutoPauseSettingsRepository.defaultDelaySeconds,
+      constants['autoPauseDefaultDelaySeconds'],
+    );
+  });
+
+  test('the active session schema version matches the native apps', () {
+    expect(
+      ActiveActivitySession.currentSchemaVersion,
+      constants['sessionSchemaVersion'],
+    );
+  });
+
+  test('the time announcement limits match the native recorders', () {
+    expect(
+      SplitInterval.minTimeSeconds,
+      constants['announcementMinTimeIntervalSeconds'],
+    );
+    expect(
+      SplitInterval.maxTimeSeconds,
+      constants['announcementMaxTimeIntervalSeconds'],
+    );
+  });
+
+  test('the precise location purpose key matches the iPhone recorder', () {
+    expect(
+      GeolocatorLocationPlatformAdapter.fullAccuracyPurposeKey,
+      constants['phoneFullAccuracyPurposeKey'],
+    );
+  });
+}

@@ -2,13 +2,17 @@
 
 Stride is a self-hosted, Strava-style activity tracker for running and cycling, built around
 an interactive route map that shows your progress as you move. The web app is the foundation;
-mobile is the next milestone once the foundation is solid.
+the Flutter mobile app for Android and iOS, with its Wear OS and Apple Watch companion apps,
+lives in [`mobile/`](mobile/README.md).
 
 Stride is a rebranded fork of [Endurain](https://github.com/endurain-project/endurain)
-v0.22.4, imported as the foundation for the Stride product. The application stack:
+v0.22.4, imported as the foundation for the Stride product. The server and web application
+stack is unchanged from upstream:
 
 - **Backend:** Python 3.15, FastAPI, SQLAlchemy 2, Alembic and PostgreSQL
 - **Frontend:** Vue 3, TypeScript, Vite, Tailwind CSS v4, MapLibre GL JS, Leaflet, TanStack Query and Pinia
+- **Mobile:** Flutter 3.50.3 (Dart 3.14.3), Kotlin (Android and Wear OS) and Swift (iOS and
+  watchOS)
 - **Deployment:** one multi-stage Docker image and the local Docker Compose profile
   (application + PostgreSQL; no Redis or tile server required)
 
@@ -86,6 +90,9 @@ npm ci
 npm run check
 npm run build
 ```
+
+Mobile (Flutter 3.50.3): see [`mobile/README.md`](mobile/README.md) for the Android and iOS
+toolchain requirements, build commands and checks.
 
 The repository's `.no-mistakes.yaml` runs the same lightweight backend and frontend checks;
 `no-mistakes doctor` verifies the gate configuration.

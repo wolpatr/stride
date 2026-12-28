@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="activity_recording_notification_text">Tallennetaan aktiviteettia</string>
+    <string name="activity_recording_notification_starting">Aloitetaan tallennusta</string>
+    <string name="activity_recording_channel_name">Aktiviteetin tallennus</string>
+    <string name="activity_recording_channel_description">Pysyvä ilmoitus, joka näytetään aktiviteetin tallennuksen aikana.</string>
+    <string name="activity_recording_interrupted_title">Tallennus keskeytyi</string>
+    <string name="activity_recording_interrupted_text">Jatka napauttamalla</string>
+    <string name="activity_recording_alert_channel_name">Tallennushälytykset</string>
+    <string name="activity_recording_alert_channel_description">Näytetään, kun tallennus pysähtyy Stridein ollessa taustalla.</string>
+    <string name="health_rationale_title">Stridein terveystiedot</string>
+    <string name="health_rationale_usage">Stride lukee harjoituksia, reittejä, sykettä ja matkaa vain aktiviteettien tuomiseksi: valittujen sekä automaattisen tuonnin ollessa päällä uusien taustalla.</string>
+    <string name="health_rationale_write">Stride kirjoittaa myös tallentamasi treenit reitin, matkan ja sykkeen kanssa Health Connectiin. Voit poistaa tämän käytöstä sovelluksen asetuksista.</string>
+    <string name="health_rationale_storage">Valittujen reittien tiedot tallennetaan tälle laitteelle ja ladataan vain siihen Stride-palvelimeen, johon muodostat yhteyden.</string>
+    <string name="health_rationale_privacy_policy">Tietosuojakäytäntö</string>
+</resources>

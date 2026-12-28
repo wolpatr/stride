@@ -1,0 +1,1924 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 60;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		1498D2341E8E89220040F4C2 /* GeneratedPluginRegistrant.m in Sources */ = {isa = PBXBuildFile; fileRef = 1498D2331E8E89220040F4C2 /* GeneratedPluginRegistrant.m */; };
+		331C808B294A63AB00263BE5 /* RunnerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 331C807B294A618700263BE5 /* RunnerTests.swift */; };
+		3B3967161E833CAA004F5970 /* AppFrameworkInfo.plist in Resources */ = {isa = PBXBuildFile; fileRef = 3B3967151E833CAA004F5970 /* AppFrameworkInfo.plist */; };
+		74858FAF1ED2DC5600515810 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74858FAE1ED2DC5600515810 /* AppDelegate.swift */; };
+		78A318202AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage in Frameworks */ = {isa = PBXBuildFile; productRef = 78A3181F2AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage */; };
+		97C146FC1CF9000F007C117D /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FA1CF9000F007C117D /* Main.storyboard */; };
+		97C146FE1CF9000F007C117D /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FD1CF9000F007C117D /* Assets.xcassets */; };
+		97C147011CF9000F007C117D /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FF1CF9000F007C117D /* LaunchScreen.storyboard */; };
+		AA00000000000000000000B1 /* ActiveRecordingModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000A1 /* ActiveRecordingModels.swift */; };
+		AA00000000000000000000B2 /* ActiveActivityStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000A2 /* ActiveActivityStore.swift */; };
+		AB0000000000000000000A02 /* ActivePointsLog.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000A01 /* ActivePointsLog.swift */; };
+		AA00000000000000000000B3 /* ActivityRecorderCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000A3 /* ActivityRecorderCoordinator.swift */; };
+		AA00000000000000000000B4 /* CoreLocationActivityRecorder.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000A4 /* CoreLocationActivityRecorder.swift */; };
+		AA00000000000000000000B5 /* ActivityRecorderChannel.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000A5 /* ActivityRecorderChannel.swift */; };
+		AA00000000000000000000C9 /* MovementAutoPauseDetector.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000C8 /* MovementAutoPauseDetector.swift */; };
+		BB00000000000000000000B1 /* MovementAutoPauseDetectorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB00000000000000000000A1 /* MovementAutoPauseDetectorTests.swift */; };
+		AA00000000000000000000B6 /* GeodesicDistance.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000A6 /* GeodesicDistance.swift */; };
+		AA000000000000000000010B /* AnnouncementDistanceFilter.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000010A /* AnnouncementDistanceFilter.swift */; };
+		AA00000000000000000000B7 /* AnnouncementThresholdCalculator.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000A7 /* AnnouncementThresholdCalculator.swift */; };
+		1E0000000000000000000011 /* IsoTime.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E0000000000000000000001 /* IsoTime.swift */; };
+		1E0000000000000000000012 /* LapMarkData.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E0000000000000000000002 /* LapMarkData.swift */; };
+		1E0000000000000000000021 /* IsoTime.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E0000000000000000000001 /* IsoTime.swift */; };
+		1E0000000000000000000022 /* LapMarkData.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E0000000000000000000002 /* LapMarkData.swift */; };
+		1E0000000000000000000023 /* WorkoutManager+Laps.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E0000000000000000000003 /* WorkoutManager+Laps.swift */; };
+		1E0000000000000000000024 /* WatchLapsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E0000000000000000000004 /* WatchLapsTests.swift */; };
+		1E0000000000000000000025 /* WorkoutManagerLapsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E0000000000000000000005 /* WorkoutManagerLapsTests.swift */; };
+		1E0000000000000000000026 /* WorkoutLapViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E0000000000000000000006 /* WorkoutLapViews.swift */; };
+		1E0000000000000000000027 /* WorkoutIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E0000000000000000000007 /* WorkoutIntents.swift */; };
+		AA00000000000000000000B8 /* AnnouncementModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000A8 /* AnnouncementModels.swift */; };
+		AA00000000000000000000B9 /* AnnouncementSpeechBuilder.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000A9 /* AnnouncementSpeechBuilder.swift */; };
+		AA00000000000000000000BA /* AnnouncementScheduler.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000AA /* AnnouncementScheduler.swift */; };
+		AA00000000000000000000BB /* AudioAnnouncer.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000AB /* AudioAnnouncer.swift */; };
+		AA00000000000000000000BC /* SessionTiming.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000AC /* SessionTiming.swift */; };
+		1D0000000000000000000002 /* LapMarks.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1D0000000000000000000001 /* LapMarks.swift */; };
+		1D0000000000000000000004 /* ActivityRecorderChannel+Speech.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1D0000000000000000000003 /* ActivityRecorderChannel+Speech.swift */; };
+		AA00000000000000000000E2 /* LiveLocationSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000E1 /* LiveLocationSource.swift */; };
+		AA00000000000000000000F6 /* CoreLocationActivityRecorder+AutoPause.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000F5 /* CoreLocationActivityRecorder+AutoPause.swift */; };
+		AA00000000000000000000BD /* AnnouncementDistanceFilterTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000AD /* AnnouncementDistanceFilterTests.swift */; };
+		AA00000000000000000000BE /* AnnouncementThresholdCalculatorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000AE /* AnnouncementThresholdCalculatorTests.swift */; };
+		AA00000000000000000000BF /* AnnouncementSpeechBuilderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000AF /* AnnouncementSpeechBuilderTests.swift */; };
+		AA00000000000000000000C0 /* AnnouncementModelsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000C1 /* AnnouncementModelsTests.swift */; };
+		AA00000000000000000000C2 /* AnnouncementSchedulerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000C3 /* AnnouncementSchedulerTests.swift */; };
+		AA00000000000000000000C4 /* AnnouncementStateCache.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000C5 /* AnnouncementStateCache.swift */; };
+		AA00000000000000000000C6 /* AnnouncementStateCacheTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000C7 /* AnnouncementStateCacheTests.swift */; };
+		1D0000000000000000000006 /* LapMarksTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1D0000000000000000000005 /* LapMarksTests.swift */; };
+		AA00000000000000000000CC /* HealthKitHeartRateMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000CD /* HealthKitHeartRateMonitor.swift */; };
+		AA00000000000000000000CA /* HealthKitHeartRateMonitorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000CB /* HealthKitHeartRateMonitorTests.swift */; };
+		AA00000000000000000000F2 /* HeartRateSeriesChannel.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000F1 /* HeartRateSeriesChannel.swift */; };
+		AA0000000000000000000101 /* HealthKitErrorCode.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000100 /* HealthKitErrorCode.swift */; };
+		AA0000000000000000000103 /* HealthWorkoutChangesChannel.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000102 /* HealthWorkoutChangesChannel.swift */; };
+		AA0000000000000000000105 /* HealthBackgroundSyncChannel.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000104 /* HealthBackgroundSyncChannel.swift */; };
+		AA0000000000000000000107 /* HealthBackgroundSync.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000106 /* HealthBackgroundSync.swift */; };
+		AA0000000000000000000109 /* HealthBackgroundSyncTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000108 /* HealthBackgroundSyncTests.swift */; };
+		AA00000000000000000000F4 /* HeartRateSeriesEncodingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000F3 /* HeartRateSeriesEncodingTests.swift */; };
+		DD0000000000000000000001 /* WatchProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC0000000000000000000001 /* WatchProtocol.swift */; };
+		DD0000000000000000000002 /* WatchProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC0000000000000000000001 /* WatchProtocol.swift */; };
+		DD0000000000000000000003 /* HandoffFileStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC0000000000000000000002 /* HandoffFileStore.swift */; };
+		DD0000000000000000000004 /* HandoffFileStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC0000000000000000000002 /* HandoffFileStore.swift */; };
+		DD0000000000000000000005 /* WatchRecording.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC0000000000000000000003 /* WatchRecording.swift */; };
+		DD0000000000000000000006 /* WatchRecording.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC0000000000000000000003 /* WatchRecording.swift */; };
+		DD0000000000000000000007 /* WatchHandoffBuilder.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC0000000000000000000004 /* WatchHandoffBuilder.swift */; };
+		DD0000000000000000000008 /* WatchHandoffBuilder.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC0000000000000000000004 /* WatchHandoffBuilder.swift */; };
+		DD0000000000000000000016 /* WatchStorage.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC0000000000000000000014 /* WatchStorage.swift */; };
+		DD0000000000000000000017 /* WatchStorage.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC0000000000000000000014 /* WatchStorage.swift */; };
+		DD0000000000000000000009 /* WatchConnectivityBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC0000000000000000000005 /* WatchConnectivityBridge.swift */; };
+		DD000000000000000000000A /* WatchTransportChannel.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC0000000000000000000006 /* WatchTransportChannel.swift */; };
+		DD000000000000000000000B /* WatchLinkState.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC0000000000000000000007 /* WatchLinkState.swift */; };
+		DD000000000000000000000C /* StrideWatchApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC0000000000000000000008 /* StrideWatchApp.swift */; };
+		DD000000000000000000000D /* WorkoutManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC0000000000000000000009 /* WorkoutManager.swift */; };
+		DD000000000000000000000E /* PhoneLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC000000000000000000000A /* PhoneLink.swift */; };
+		DD000000000000000000000F /* WorkoutViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC000000000000000000000B /* WorkoutViews.swift */; };
+		DD0000000000000000000010 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = CC000000000000000000000C /* Assets.xcassets */; };
+		DD0000000000000000000011 /* StrideWatch.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = CC000000000000000000000F /* StrideWatch.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		DD0000000000000000000012 /* WatchTransportTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC0000000000000000000010 /* WatchTransportTests.swift */; };
+		DD0000000000000000000013 /* InfoPlist.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = CC0000000000000000000011 /* InfoPlist.xcstrings */; };
+		DD0000000000000000000014 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = CC0000000000000000000012 /* Localizable.xcstrings */; };
+		DD0000000000000000000015 /* InfoPlist.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = CC0000000000000000000013 /* InfoPlist.xcstrings */; };
+		FF0000000000000000000101 /* LocationFixPolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF0000000000000000000001 /* LocationFixPolicy.swift */; };
+		FF0000000000000000000102 /* ActivityAnnouncementController.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF0000000000000000000002 /* ActivityAnnouncementController.swift */; };
+		FF0000000000000000000103 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = FF0000000000000000000003 /* PrivacyInfo.xcprivacy */; };
+		FF0000000000000000000104 /* WorkoutRouteRecorder.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF0000000000000000000004 /* WorkoutRouteRecorder.swift */; };
+		7C00000000000000000000A2 /* WatchRecordingWriter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C00000000000000000000A1 /* WatchRecordingWriter.swift */; };
+		7C00000000000000000000C2 /* WorkoutHeartRateSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C00000000000000000000C1 /* WorkoutHeartRateSource.swift */; };
+		FF0000000000000000000B04 /* InterruptedWorkout.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF0000000000000000000A04 /* InterruptedWorkout.swift */; };
+		FF0000000000000000000105 /* WorkoutLocationSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF0000000000000000000005 /* WorkoutLocationSource.swift */; };
+		FF0000000000000000000106 /* WorkoutHealthKit.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF0000000000000000000006 /* WorkoutHealthKit.swift */; };
+		FF0000000000000000000107 /* WorkoutCountdown.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF0000000000000000000007 /* WorkoutCountdown.swift */; };
+		FF0000000000000000000108 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = FF0000000000000000000008 /* PrivacyInfo.xcprivacy */; };
+		EE0000000000000000000A02 /* NativeSharedVectorsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE0000000000000000000A01 /* NativeSharedVectorsTests.swift */; };
+		DF0000000000000000000002 /* DurableLogFile.swift in Sources */ = {isa = PBXBuildFile; fileRef = DF0000000000000000000001 /* DurableLogFile.swift */; };
+		DF0000000000000000000003 /* DurableLogFile.swift in Sources */ = {isa = PBXBuildFile; fileRef = DF0000000000000000000001 /* DurableLogFile.swift */; };
+		AB0000000000000000000011 /* AppLogger.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000001 /* AppLogger.swift */; };
+		AB0000000000000000000021 /* AppLogger.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000001 /* AppLogger.swift */; };
+		AB0000000000000000000012 /* HealthKitActivityMapping.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000002 /* HealthKitActivityMapping.swift */; };
+		AD00000000000000000000F2 /* HealthAccessTypes.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD00000000000000000000F1 /* HealthAccessTypes.swift */; };
+		AC00000000000000000000A2 /* HealthWorkoutWriter.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC00000000000000000000A1 /* HealthWorkoutWriter.swift */; };
+		AC00000000000000000000A3 /* HealthWorkoutWriter.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC00000000000000000000A1 /* HealthWorkoutWriter.swift */; };
+		AC00000000000000000000A5 /* HealthWorkoutSaveChannel.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC00000000000000000000A4 /* HealthWorkoutSaveChannel.swift */; };
+		AC00000000000000000000A7 /* HealthWorkoutSavePayloadTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC00000000000000000000A6 /* HealthWorkoutSavePayloadTests.swift */; };
+		AB0000000000000000000022 /* HealthKitActivityMapping.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000002 /* HealthKitActivityMapping.swift */; };
+		AD00000000000000000000F3 /* HealthAccessTypes.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD00000000000000000000F1 /* HealthAccessTypes.swift */; };
+		AB0000000000000000000013 /* LocationManagerConfiguration.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000003 /* LocationManagerConfiguration.swift */; };
+		AB0000000000000000000023 /* LocationManagerConfiguration.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000003 /* LocationManagerConfiguration.swift */; };
+		5A000000000000000000000D /* WorkoutNotices.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A000000000000000000000C /* WorkoutNotices.swift */; };
+		AB0000000000000000000014 /* WorkoutManager+Recovery.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000004 /* WorkoutManager+Recovery.swift */; };
+		AB0000000000000000000015 /* WorkoutManager+Finishing.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000005 /* WorkoutManager+Finishing.swift */; };
+		AB0000000000000000000016 /* WorkoutManager+Delegates.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000006 /* WorkoutManager+Delegates.swift */; };
+		AB0000000000000000000017 /* WorkoutCountdownTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000007 /* WorkoutCountdownTests.swift */; };
+		AB0000000000000000000018 /* WatchHealthKitTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000008 /* WatchHealthKitTests.swift */; };
+		AB0000000000000000000019 /* WorkoutFormatTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000009 /* WorkoutFormatTests.swift */; };
+		AB000000000000000000001A /* PhoneLinkTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB000000000000000000000A /* PhoneLinkTests.swift */; };
+		AB000000000000000000001B /* SharedPlatformTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB000000000000000000000B /* SharedPlatformTests.swift */; };
+		1A000000000000000000000B /* WorkoutLiveActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A0000000000000000000001 /* WorkoutLiveActivity.swift */; };
+		1A000000000000000000000C /* WorkoutActivityAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A0000000000000000000002 /* WorkoutActivityAttributes.swift */; };
+		1A000000000000000000000D /* WorkoutActivityAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A0000000000000000000002 /* WorkoutActivityAttributes.swift */; };
+		1A000000000000000000000E /* StrideLiveActivityBundle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A0000000000000000000003 /* StrideLiveActivityBundle.swift */; };
+		1A000000000000000000000F /* WorkoutLiveActivityWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A0000000000000000000004 /* WorkoutLiveActivityWidget.swift */; };
+		1A0000000000000000000010 /* StrideLiveActivity.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 1A0000000000000000000006 /* StrideLiveActivity.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		1C0000000000000000000002 /* ActivityRecorderPipelineTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C0000000000000000000001 /* ActivityRecorderPipelineTests.swift */; };
+		1A0000000000000000000041 /* WorkoutLiveActivityTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A0000000000000000000040 /* WorkoutLiveActivityTests.swift */; };
+		1C0000000000000000000012 /* ActivityRecorderPipeline.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C0000000000000000000011 /* ActivityRecorderPipeline.swift */; };
+		1C0000000000000000000014 /* CoreLocationActivityRecorder+Authorization.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C0000000000000000000013 /* CoreLocationActivityRecorder+Authorization.swift */; };
+		1A0000000000000000000051 /* StartCountdownWarmUp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A0000000000000000000050 /* StartCountdownWarmUp.swift */; };
+		5A0000000000000000000002 /* MovementAutoPauseDetector.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000C8 /* MovementAutoPauseDetector.swift */; };
+		5A0000000000000000000010 /* AnnouncementThresholdCalculator.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000A7 /* AnnouncementThresholdCalculator.swift */; };
+		5A0000000000000000000003 /* MovementSample+Location.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A0000000000000000000001 /* MovementSample+Location.swift */; };
+		5A0000000000000000000004 /* MovementSample+Location.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A0000000000000000000001 /* MovementSample+Location.swift */; };
+		5A0000000000000000000006 /* WorkoutAutoPause.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A0000000000000000000005 /* WorkoutAutoPause.swift */; };
+		5A0000000000000000000008 /* WorkoutAutoPauseTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A0000000000000000000007 /* WorkoutAutoPauseTests.swift */; };
+		5A0000000000000000000009 /* MovementAutoPauseDetectorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB00000000000000000000A1 /* MovementAutoPauseDetectorTests.swift */; };
+		5A000000000000000000000B /* WatchSettingsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A000000000000000000000A /* WatchSettingsTests.swift */; };
+		7B0000000000000000000011 /* WorkoutFormat.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B0000000000000000000001 /* WorkoutFormat.swift */; };
+		7B0000000000000000000012 /* WorkoutSignals.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B0000000000000000000002 /* WorkoutSignals.swift */; };
+		7B0000000000000000000013 /* WorkoutMetricsDisplay.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B0000000000000000000003 /* WorkoutMetricsDisplay.swift */; };
+		7B0000000000000000000014 /* WorkoutManager+AutoPause.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B0000000000000000000004 /* WorkoutManager+AutoPause.swift */; };
+		7B0000000000000000000015 /* WorkoutGlance.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B0000000000000000000005 /* WorkoutGlance.swift */; };
+		7B0000000000000000000016 /* StrideWatchWidgets.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B0000000000000000000006 /* StrideWatchWidgets.swift */; };
+		7B0000000000000000000017 /* WorkoutGlance.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B0000000000000000000005 /* WorkoutGlance.swift */; };
+		7B0000000000000000000018 /* WorkoutFormat.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B0000000000000000000001 /* WorkoutFormat.swift */; };
+		7B0000000000000000000019 /* WatchActivityType.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B000000000000000000000F /* WatchActivityType.swift */; };
+		7B0000000000000000000022 /* WatchActivityType.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B000000000000000000000F /* WatchActivityType.swift */; };
+		7B0000000000000000000023 /* WatchActivityType.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B000000000000000000000F /* WatchActivityType.swift */; };
+		7B000000000000000000001B /* AppLogger.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000001 /* AppLogger.swift */; };
+		7B000000000000000000001C /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 7B0000000000000000000009 /* Localizable.xcstrings */; };
+		7B000000000000000000001D /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 7B000000000000000000000A /* PrivacyInfo.xcprivacy */; };
+		7B000000000000000000001E /* StrideWatchWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 7B000000000000000000000B /* StrideWatchWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		7B00000000000000000000F2 /* WorkoutManagerFailureTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B00000000000000000000F1 /* WorkoutManagerFailureTests.swift */; };
+		7B0000000000000000000AF2 /* InterruptedWorkoutTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B0000000000000000000AF1 /* InterruptedWorkoutTests.swift */; };
+		7B000000000000000000001F /* WorkoutSignalsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B000000000000000000000C /* WorkoutSignalsTests.swift */; };
+		7C00000000000000000000B2 /* WatchRecordingWriterTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C00000000000000000000B1 /* WatchRecordingWriterTests.swift */; };
+		7C00000000000000000000D2 /* WorkoutHeartRateSourceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C00000000000000000000D1 /* WorkoutHeartRateSourceTests.swift */; };
+		7B0000000000000000000020 /* WorkoutMetricsDisplayTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B000000000000000000000D /* WorkoutMetricsDisplayTests.swift */; };
+		FA0000000000000000000011 /* FavoriteActivityTypes.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA0000000000000000000001 /* FavoriteActivityTypes.swift */; };
+		FA0000000000000000000012 /* ActivityPickerViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA0000000000000000000002 /* ActivityPickerViews.swift */; };
+		FA0000000000000000000013 /* FavoriteActivityTypesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA0000000000000000000003 /* FavoriteActivityTypesTests.swift */; };
+		5C0000000000000000000011 /* WorkoutSplits.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C0000000000000000000001 /* WorkoutSplits.swift */; };
+		5C0000000000000000000012 /* WorkoutManager+Splits.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C0000000000000000000002 /* WorkoutManager+Splits.swift */; };
+		5C0000000000000000000013 /* WatchSplitsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C0000000000000000000003 /* WatchSplitsTests.swift */; };
+		5C0000000000000000000014 /* WorkoutManagerSplitsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C0000000000000000000004 /* WorkoutManagerSplitsTests.swift */; };
+		7B0000000000000000000021 /* WorkoutGlanceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B000000000000000000000E /* WorkoutGlanceTests.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		AB0000000000000000000039 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 97C146E61CF9000F007C117D /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = EE0000000000000000000001;
+			remoteInfo = StrideWatch;
+		};
+		331C8085294A63A400263BE5 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 97C146E61CF9000F007C117D /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 97C146ED1CF9000F007C117D;
+			remoteInfo = Runner;
+		};
+		EE0000000000000000000009 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 97C146E61CF9000F007C117D /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = EE0000000000000000000001;
+			remoteInfo = StrideWatch;
+		};
+		1A0000000000000000000019 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 97C146E61CF9000F007C117D /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 1A0000000000000000000014;
+			remoteInfo = StrideLiveActivity;
+		};
+		7B0000000000000000000039 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 97C146E61CF9000F007C117D /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 7B0000000000000000000031;
+			remoteInfo = StrideWatchWidgets;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		9705A1C41CF9048500538489 /* Embed Frameworks */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 10;
+			files = (
+			);
+			name = "Embed Frameworks";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		EE000000000000000000000B /* Embed Watch Content */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "$(CONTENTS_FOLDER_PATH)/Watch";
+			dstSubfolderSpec = 16;
+			files = (
+				DD0000000000000000000011 /* StrideWatch.app in Embed Watch Content */,
+			);
+			name = "Embed Watch Content";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		1A0000000000000000000018 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				1A0000000000000000000010 /* StrideLiveActivity.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		7B000000000000000000003B /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				7B000000000000000000001E /* StrideWatchWidgets.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		DF0000000000000000000001 /* DurableLogFile.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Platform/DurableLogFile.swift; sourceTree = "<group>"; };
+		AB0000000000000000000001 /* AppLogger.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Platform/AppLogger.swift; sourceTree = "<group>"; };
+		AB0000000000000000000002 /* HealthKitActivityMapping.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Platform/HealthKitActivityMapping.swift; sourceTree = "<group>"; };
+		AD00000000000000000000F1 /* HealthAccessTypes.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Platform/HealthAccessTypes.swift; sourceTree = "<group>"; };
+		AC00000000000000000000A1 /* HealthWorkoutWriter.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Platform/HealthWorkoutWriter.swift; sourceTree = "<group>"; };
+		AC00000000000000000000A4 /* HealthWorkoutSaveChannel.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Health/HealthWorkoutSaveChannel.swift; sourceTree = "<group>"; };
+		AC00000000000000000000A6 /* HealthWorkoutSavePayloadTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = HealthWorkoutSavePayloadTests.swift; sourceTree = "<group>"; };
+		AB0000000000000000000003 /* LocationManagerConfiguration.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Platform/LocationManagerConfiguration.swift; sourceTree = "<group>"; };
+		5A000000000000000000000C /* WorkoutNotices.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = WorkoutNotices.swift; sourceTree = "<group>"; };
+		AB0000000000000000000004 /* WorkoutManager+Recovery.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "WorkoutManager+Recovery.swift"; sourceTree = "<group>"; };
+		AB0000000000000000000005 /* WorkoutManager+Finishing.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "WorkoutManager+Finishing.swift"; sourceTree = "<group>"; };
+		AB0000000000000000000006 /* WorkoutManager+Delegates.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "WorkoutManager+Delegates.swift"; sourceTree = "<group>"; };
+		AB0000000000000000000007 /* WorkoutCountdownTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = WorkoutCountdownTests.swift; sourceTree = "<group>"; };
+		AB0000000000000000000008 /* WatchHealthKitTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = WatchHealthKitTests.swift; sourceTree = "<group>"; };
+		AB0000000000000000000009 /* WorkoutFormatTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = WorkoutFormatTests.swift; sourceTree = "<group>"; };
+		AB000000000000000000000A /* PhoneLinkTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = PhoneLinkTests.swift; sourceTree = "<group>"; };
+		AB000000000000000000000B /* SharedPlatformTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SharedPlatformTests.swift; sourceTree = "<group>"; };
+		AB000000000000000000003A /* StrideWatchTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = StrideWatchTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		1498D2321E8E86230040F4C2 /* GeneratedPluginRegistrant.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = GeneratedPluginRegistrant.h; sourceTree = "<group>"; };
+		1498D2331E8E89220040F4C2 /* GeneratedPluginRegistrant.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = GeneratedPluginRegistrant.m; sourceTree = "<group>"; };
+		331C807B294A618700263BE5 /* RunnerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RunnerTests.swift; sourceTree = "<group>"; };
+		BB00000000000000000000A1 /* MovementAutoPauseDetectorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MovementAutoPauseDetectorTests.swift; sourceTree = "<group>"; };
+		331C8081294A63A400263BE5 /* RunnerTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = RunnerTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		3B3967151E833CAA004F5970 /* AppFrameworkInfo.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = AppFrameworkInfo.plist; path = Flutter/AppFrameworkInfo.plist; sourceTree = "<group>"; };
+		74858FAD1ED2DC5600515810 /* Runner-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "Runner-Bridging-Header.h"; sourceTree = "<group>"; };
+		74858FAE1ED2DC5600515810 /* AppDelegate.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
+		78E0A7A72DC9AD7400C4905E /* FlutterGeneratedPluginSwiftPackage */ = {isa = PBXFileReference; lastKnownFileType = wrapper; name = FlutterGeneratedPluginSwiftPackage; path = Flutter/ephemeral/Packages/FlutterGeneratedPluginSwiftPackage; sourceTree = "<group>"; };
+		7AFA3C8E1D35360C0083082E /* Release.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = Release.xcconfig; path = Flutter/Release.xcconfig; sourceTree = "<group>"; };
+		9740EEB21CF90195004384FC /* Debug.xcconfig */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.xcconfig; name = Debug.xcconfig; path = Flutter/Debug.xcconfig; sourceTree = "<group>"; };
+		9740EEB31CF90195004384FC /* Generated.xcconfig */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.xcconfig; name = Generated.xcconfig; path = Flutter/Generated.xcconfig; sourceTree = "<group>"; };
+		97C146EE1CF9000F007C117D /* Runner.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Runner.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		97C146FB1CF9000F007C117D /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/Main.storyboard; sourceTree = "<group>"; };
+		97C146FD1CF9000F007C117D /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		97C147001CF9000F007C117D /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/LaunchScreen.storyboard; sourceTree = "<group>"; };
+		97C147021CF9000F007C117D /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		AA00000000000000000000A1 /* ActiveRecordingModels.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Activity/ActiveRecordingModels.swift; sourceTree = "<group>"; };
+		AA00000000000000000000A2 /* ActiveActivityStore.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Activity/ActiveActivityStore.swift; sourceTree = "<group>"; };
+		AB0000000000000000000A01 /* ActivePointsLog.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Activity/ActivePointsLog.swift; sourceTree = "<group>"; };
+		AA00000000000000000000A3 /* ActivityRecorderCoordinator.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Activity/ActivityRecorderCoordinator.swift; sourceTree = "<group>"; };
+		AA00000000000000000000A4 /* CoreLocationActivityRecorder.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Activity/CoreLocationActivityRecorder.swift; sourceTree = "<group>"; };
+		AA00000000000000000000A5 /* ActivityRecorderChannel.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Activity/ActivityRecorderChannel.swift; sourceTree = "<group>"; };
+		AA00000000000000000000C8 /* MovementAutoPauseDetector.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Activity/MovementAutoPauseDetector.swift; sourceTree = "<group>"; };
+		AA00000000000000000000A6 /* GeodesicDistance.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Activity/GeodesicDistance.swift; sourceTree = "<group>"; };
+		AA000000000000000000010A /* AnnouncementDistanceFilter.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Activity/AnnouncementDistanceFilter.swift; sourceTree = "<group>"; };
+		AA00000000000000000000A7 /* AnnouncementThresholdCalculator.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Activity/AnnouncementThresholdCalculator.swift; sourceTree = "<group>"; };
+		1E0000000000000000000001 /* IsoTime.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Activity/IsoTime.swift; sourceTree = "<group>"; };
+		1E0000000000000000000002 /* LapMarkData.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Activity/LapMarkData.swift; sourceTree = "<group>"; };
+		1E0000000000000000000003 /* WorkoutManager+Laps.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "WorkoutManager+Laps.swift"; sourceTree = "<group>"; };
+		1E0000000000000000000006 /* WorkoutLapViews.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = WorkoutLapViews.swift; sourceTree = "<group>"; };
+		1E0000000000000000000007 /* WorkoutIntents.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = WorkoutIntents.swift; sourceTree = "<group>"; };
+		1E0000000000000000000004 /* WatchLapsTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = WatchLapsTests.swift; sourceTree = "<group>"; };
+		1E0000000000000000000005 /* WorkoutManagerLapsTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = WorkoutManagerLapsTests.swift; sourceTree = "<group>"; };
+		AA00000000000000000000A8 /* AnnouncementModels.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Activity/AnnouncementModels.swift; sourceTree = "<group>"; };
+		AA00000000000000000000A9 /* AnnouncementSpeechBuilder.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Activity/AnnouncementSpeechBuilder.swift; sourceTree = "<group>"; };
+		AA00000000000000000000AA /* AnnouncementScheduler.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Activity/AnnouncementScheduler.swift; sourceTree = "<group>"; };
+		AA00000000000000000000AB /* AudioAnnouncer.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Activity/AudioAnnouncer.swift; sourceTree = "<group>"; };
+		AA00000000000000000000AC /* SessionTiming.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Activity/SessionTiming.swift; sourceTree = "<group>"; };
+		1D0000000000000000000001 /* LapMarks.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Activity/LapMarks.swift; sourceTree = "<group>"; };
+		1D0000000000000000000003 /* ActivityRecorderChannel+Speech.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "Activity/ActivityRecorderChannel+Speech.swift"; sourceTree = "<group>"; };
+		AA00000000000000000000E1 /* LiveLocationSource.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Activity/LiveLocationSource.swift; sourceTree = "<group>"; };
+		AA00000000000000000000F5 /* CoreLocationActivityRecorder+AutoPause.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "Activity/CoreLocationActivityRecorder+AutoPause.swift"; sourceTree = "<group>"; };
+		AA00000000000000000000AD /* AnnouncementDistanceFilterTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = AnnouncementDistanceFilterTests.swift; sourceTree = "<group>"; };
+		AA00000000000000000000AE /* AnnouncementThresholdCalculatorTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = AnnouncementThresholdCalculatorTests.swift; sourceTree = "<group>"; };
+		AA00000000000000000000AF /* AnnouncementSpeechBuilderTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = AnnouncementSpeechBuilderTests.swift; sourceTree = "<group>"; };
+		AA00000000000000000000C1 /* AnnouncementModelsTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = AnnouncementModelsTests.swift; sourceTree = "<group>"; };
+		AA00000000000000000000C3 /* AnnouncementSchedulerTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = AnnouncementSchedulerTests.swift; sourceTree = "<group>"; };
+		AA00000000000000000000C5 /* AnnouncementStateCache.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Activity/AnnouncementStateCache.swift; sourceTree = "<group>"; };
+		AA00000000000000000000C7 /* AnnouncementStateCacheTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = AnnouncementStateCacheTests.swift; sourceTree = "<group>"; };
+		1D0000000000000000000005 /* LapMarksTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = LapMarksTests.swift; sourceTree = "<group>"; };
+		AA00000000000000000000CD /* HealthKitHeartRateMonitor.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Activity/HealthKitHeartRateMonitor.swift; sourceTree = "<group>"; };
+		AA00000000000000000000CB /* HealthKitHeartRateMonitorTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = HealthKitHeartRateMonitorTests.swift; sourceTree = "<group>"; };
+		AA00000000000000000000F1 /* HeartRateSeriesChannel.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Health/HeartRateSeriesChannel.swift; sourceTree = "<group>"; };
+		AA0000000000000000000100 /* HealthKitErrorCode.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Health/HealthKitErrorCode.swift; sourceTree = "<group>"; };
+		AA0000000000000000000102 /* HealthWorkoutChangesChannel.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Health/HealthWorkoutChangesChannel.swift; sourceTree = "<group>"; };
+		AA0000000000000000000104 /* HealthBackgroundSyncChannel.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Health/HealthBackgroundSyncChannel.swift; sourceTree = "<group>"; };
+		AA0000000000000000000106 /* HealthBackgroundSync.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Health/HealthBackgroundSync.swift; sourceTree = "<group>"; };
+		AA0000000000000000000108 /* HealthBackgroundSyncTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = HealthBackgroundSyncTests.swift; sourceTree = "<group>"; };
+		AA00000000000000000000F3 /* HeartRateSeriesEncodingTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = HeartRateSeriesEncodingTests.swift; sourceTree = "<group>"; };
+		CC0000000000000000000001 /* WatchProtocol.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Watch/WatchProtocol.swift; sourceTree = "<group>"; };
+		CC0000000000000000000002 /* HandoffFileStore.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Watch/HandoffFileStore.swift; sourceTree = "<group>"; };
+		CC0000000000000000000003 /* WatchRecording.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Watch/WatchRecording.swift; sourceTree = "<group>"; };
+		CC0000000000000000000004 /* WatchHandoffBuilder.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Watch/WatchHandoffBuilder.swift; sourceTree = "<group>"; };
+		CC0000000000000000000014 /* WatchStorage.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Watch/WatchStorage.swift; sourceTree = "<group>"; };
+		CC0000000000000000000005 /* WatchConnectivityBridge.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Watch/WatchConnectivityBridge.swift; sourceTree = "<group>"; };
+		CC0000000000000000000006 /* WatchTransportChannel.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Watch/WatchTransportChannel.swift; sourceTree = "<group>"; };
+		CC0000000000000000000007 /* WatchLinkState.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Watch/WatchLinkState.swift; sourceTree = "<group>"; };
+		CC0000000000000000000008 /* StrideWatchApp.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = StrideWatchApp.swift; sourceTree = "<group>"; };
+		CC0000000000000000000009 /* WorkoutManager.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = WorkoutManager.swift; sourceTree = "<group>"; };
+		CC000000000000000000000A /* PhoneLink.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = PhoneLink.swift; sourceTree = "<group>"; };
+		CC000000000000000000000B /* WorkoutViews.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = WorkoutViews.swift; sourceTree = "<group>"; };
+		CC000000000000000000000C /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		CC000000000000000000000D /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		CC000000000000000000000E /* StrideWatch.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = StrideWatch.entitlements; sourceTree = "<group>"; };
+		CC000000000000000000000F /* StrideWatch.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = StrideWatch.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		CC0000000000000000000010 /* WatchTransportTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = WatchTransportTests.swift; sourceTree = "<group>"; };
+		CC0000000000000000000011 /* InfoPlist.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = InfoPlist.xcstrings; sourceTree = "<group>"; };
+		CC0000000000000000000012 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
+		CC0000000000000000000013 /* InfoPlist.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = InfoPlist.xcstrings; sourceTree = "<group>"; };
+		FF0000000000000000000001 /* LocationFixPolicy.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Activity/LocationFixPolicy.swift; sourceTree = "<group>"; };
+		FF0000000000000000000002 /* ActivityAnnouncementController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Activity/ActivityAnnouncementController.swift; sourceTree = "<group>"; };
+		FF0000000000000000000003 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		FF0000000000000000000004 /* WorkoutRouteRecorder.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = WorkoutRouteRecorder.swift; sourceTree = "<group>"; };
+		7C00000000000000000000A1 /* WatchRecordingWriter.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = WatchRecordingWriter.swift; sourceTree = "<group>"; };
+		7C00000000000000000000C1 /* WorkoutHeartRateSource.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = WorkoutHeartRateSource.swift; sourceTree = "<group>"; };
+		FF0000000000000000000A04 /* InterruptedWorkout.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = InterruptedWorkout.swift; sourceTree = "<group>"; };
+		FF0000000000000000000005 /* WorkoutLocationSource.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = WorkoutLocationSource.swift; sourceTree = "<group>"; };
+		FF0000000000000000000006 /* WorkoutHealthKit.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = WorkoutHealthKit.swift; sourceTree = "<group>"; };
+		FF0000000000000000000007 /* WorkoutCountdown.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = WorkoutCountdown.swift; sourceTree = "<group>"; };
+		FF0000000000000000000008 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		EE0000000000000000000A01 /* NativeSharedVectorsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeSharedVectorsTests.swift; sourceTree = "<group>"; };
+		1A0000000000000000000001 /* WorkoutLiveActivity.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Activity/WorkoutLiveActivity.swift; sourceTree = "<group>"; };
+		1A0000000000000000000002 /* WorkoutActivityAttributes.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = LiveActivity/WorkoutActivityAttributes.swift; sourceTree = "<group>"; };
+		1A0000000000000000000003 /* StrideLiveActivityBundle.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = StrideLiveActivityBundle.swift; sourceTree = "<group>"; };
+		1A0000000000000000000004 /* WorkoutLiveActivityWidget.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = WorkoutLiveActivityWidget.swift; sourceTree = "<group>"; };
+		1A0000000000000000000005 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		1A0000000000000000000006 /* StrideLiveActivity.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = StrideLiveActivity.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		1A0000000000000000000040 /* WorkoutLiveActivityTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = WorkoutLiveActivityTests.swift; sourceTree = "<group>"; };
+		1A0000000000000000000050 /* StartCountdownWarmUp.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Activity/StartCountdownWarmUp.swift; sourceTree = "<group>"; };
+		5A0000000000000000000001 /* MovementSample+Location.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "Activity/MovementSample+Location.swift"; sourceTree = "<group>"; };
+		5A0000000000000000000005 /* WorkoutAutoPause.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = WorkoutAutoPause.swift; sourceTree = "<group>"; };
+		5A0000000000000000000007 /* WorkoutAutoPauseTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = WorkoutAutoPauseTests.swift; sourceTree = "<group>"; };
+		5A000000000000000000000A /* WatchSettingsTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = WatchSettingsTests.swift; sourceTree = "<group>"; };
+		7B0000000000000000000001 /* WorkoutFormat.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = WorkoutFormat.swift; sourceTree = "<group>"; };
+		7B0000000000000000000002 /* WorkoutSignals.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = WorkoutSignals.swift; sourceTree = "<group>"; };
+		7B0000000000000000000003 /* WorkoutMetricsDisplay.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = WorkoutMetricsDisplay.swift; sourceTree = "<group>"; };
+		7B0000000000000000000004 /* WorkoutManager+AutoPause.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "WorkoutManager+AutoPause.swift"; sourceTree = "<group>"; };
+		7B0000000000000000000005 /* WorkoutGlance.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = WorkoutGlance.swift; sourceTree = "<group>"; };
+		7B0000000000000000000006 /* StrideWatchWidgets.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = StrideWatchWidgets.swift; sourceTree = "<group>"; };
+		7B0000000000000000000007 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		7B0000000000000000000008 /* StrideWatchWidgets.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = StrideWatchWidgets.entitlements; sourceTree = "<group>"; };
+		7B0000000000000000000009 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
+		7B000000000000000000000A /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		7B000000000000000000000B /* StrideWatchWidgets.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = StrideWatchWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		7B00000000000000000000F1 /* WorkoutManagerFailureTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = WorkoutManagerFailureTests.swift; sourceTree = "<group>"; };
+		7B0000000000000000000AF1 /* InterruptedWorkoutTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = InterruptedWorkoutTests.swift; sourceTree = "<group>"; };
+		7B000000000000000000000C /* WorkoutSignalsTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = WorkoutSignalsTests.swift; sourceTree = "<group>"; };
+		7C00000000000000000000B1 /* WatchRecordingWriterTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = WatchRecordingWriterTests.swift; sourceTree = "<group>"; };
+		7C00000000000000000000D1 /* WorkoutHeartRateSourceTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = WorkoutHeartRateSourceTests.swift; sourceTree = "<group>"; };
+		7B000000000000000000000D /* WorkoutMetricsDisplayTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = WorkoutMetricsDisplayTests.swift; sourceTree = "<group>"; };
+		FA0000000000000000000001 /* FavoriteActivityTypes.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = FavoriteActivityTypes.swift; sourceTree = "<group>"; };
+		FA0000000000000000000002 /* ActivityPickerViews.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ActivityPickerViews.swift; sourceTree = "<group>"; };
+		FA0000000000000000000003 /* FavoriteActivityTypesTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = FavoriteActivityTypesTests.swift; sourceTree = "<group>"; };
+		5C0000000000000000000001 /* WorkoutSplits.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = WorkoutSplits.swift; sourceTree = "<group>"; };
+		5C0000000000000000000002 /* WorkoutManager+Splits.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "WorkoutManager+Splits.swift"; sourceTree = "<group>"; };
+		5C0000000000000000000003 /* WatchSplitsTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = WatchSplitsTests.swift; sourceTree = "<group>"; };
+		5C0000000000000000000004 /* WorkoutManagerSplitsTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = WorkoutManagerSplitsTests.swift; sourceTree = "<group>"; };
+		7B000000000000000000000E /* WorkoutGlanceTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = WorkoutGlanceTests.swift; sourceTree = "<group>"; };
+		7B000000000000000000000F /* WatchActivityType.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Watch/WatchActivityType.swift; sourceTree = "<group>"; };
+		1C0000000000000000000001 /* ActivityRecorderPipelineTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ActivityRecorderPipelineTests.swift; sourceTree = "<group>"; };
+		1C0000000000000000000011 /* ActivityRecorderPipeline.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Activity/ActivityRecorderPipeline.swift; sourceTree = "<group>"; };
+		1C0000000000000000000013 /* CoreLocationActivityRecorder+Authorization.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "Activity/CoreLocationActivityRecorder+Authorization.swift"; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		AB0000000000000000000036 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		962F67536EE3F171BF6862FD /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		97C146EB1CF9000F007C117D /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				78A318202AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		EE0000000000000000000003 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		1A0000000000000000000016 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		7B0000000000000000000033 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		AB000000000000000000003B /* StrideWatchTests */ = {
+			isa = PBXGroup;
+			children = (
+				AB0000000000000000000007 /* WorkoutCountdownTests.swift */,
+				AB0000000000000000000008 /* WatchHealthKitTests.swift */,
+				AB0000000000000000000009 /* WorkoutFormatTests.swift */,
+				AB000000000000000000000A /* PhoneLinkTests.swift */,
+				5A0000000000000000000007 /* WorkoutAutoPauseTests.swift */,
+				7B00000000000000000000F1 /* WorkoutManagerFailureTests.swift */,
+				7B0000000000000000000AF1 /* InterruptedWorkoutTests.swift */,
+				7B000000000000000000000C /* WorkoutSignalsTests.swift */,
+				7C00000000000000000000B1 /* WatchRecordingWriterTests.swift */,
+				7C00000000000000000000D1 /* WorkoutHeartRateSourceTests.swift */,
+				7B000000000000000000000D /* WorkoutMetricsDisplayTests.swift */,
+				5C0000000000000000000003 /* WatchSplitsTests.swift */,
+				FA0000000000000000000003 /* FavoriteActivityTypesTests.swift */,
+				5C0000000000000000000004 /* WorkoutManagerSplitsTests.swift */,
+				1E0000000000000000000004 /* WatchLapsTests.swift */,
+				1E0000000000000000000005 /* WorkoutManagerLapsTests.swift */,
+				7B000000000000000000000E /* WorkoutGlanceTests.swift */,
+			);
+			path = StrideWatchTests;
+			sourceTree = "<group>";
+		};
+		331C8082294A63A400263BE5 /* RunnerTests */ = {
+			isa = PBXGroup;
+			children = (
+				331C807B294A618700263BE5 /* RunnerTests.swift */,
+				BB00000000000000000000A1 /* MovementAutoPauseDetectorTests.swift */,
+				AA00000000000000000000AD /* AnnouncementDistanceFilterTests.swift */,
+				EE0000000000000000000A01 /* NativeSharedVectorsTests.swift */,
+				AA00000000000000000000AE /* AnnouncementThresholdCalculatorTests.swift */,
+				AA00000000000000000000AF /* AnnouncementSpeechBuilderTests.swift */,
+				AA00000000000000000000C1 /* AnnouncementModelsTests.swift */,
+				AA00000000000000000000C3 /* AnnouncementSchedulerTests.swift */,
+				AA00000000000000000000C7 /* AnnouncementStateCacheTests.swift */,
+				1D0000000000000000000005 /* LapMarksTests.swift */,
+				AA00000000000000000000CB /* HealthKitHeartRateMonitorTests.swift */,
+				AA00000000000000000000F3 /* HeartRateSeriesEncodingTests.swift */,
+				AC00000000000000000000A6 /* HealthWorkoutSavePayloadTests.swift */,
+				AA0000000000000000000108 /* HealthBackgroundSyncTests.swift */,
+				CC0000000000000000000010 /* WatchTransportTests.swift */,
+				5A000000000000000000000A /* WatchSettingsTests.swift */,
+				AB000000000000000000000B /* SharedPlatformTests.swift */,
+				1A0000000000000000000040 /* WorkoutLiveActivityTests.swift */,
+				1C0000000000000000000001 /* ActivityRecorderPipelineTests.swift */,
+			);
+			path = RunnerTests;
+			sourceTree = "<group>";
+		};
+		9740EEB11CF90186004384FC /* Flutter */ = {
+			isa = PBXGroup;
+			children = (
+				78E0A7A72DC9AD7400C4905E /* FlutterGeneratedPluginSwiftPackage */,
+				3B3967151E833CAA004F5970 /* AppFrameworkInfo.plist */,
+				9740EEB21CF90195004384FC /* Debug.xcconfig */,
+				7AFA3C8E1D35360C0083082E /* Release.xcconfig */,
+				9740EEB31CF90195004384FC /* Generated.xcconfig */,
+			);
+			name = Flutter;
+			sourceTree = "<group>";
+		};
+		97C146E51CF9000F007C117D = {
+			isa = PBXGroup;
+			children = (
+				9740EEB11CF90186004384FC /* Flutter */,
+				97C146F01CF9000F007C117D /* Runner */,
+				EE000000000000000000000D /* Shared */,
+				EE000000000000000000000C /* StrideWatch */,
+				1A000000000000000000001B /* StrideLiveActivity */,
+				AB000000000000000000003B /* StrideWatchTests */,
+				7B0000000000000000000030 /* StrideWatchWidgets */,
+				97C146EF1CF9000F007C117D /* Products */,
+				331C8082294A63A400263BE5 /* RunnerTests */,
+			);
+			sourceTree = "<group>";
+		};
+		97C146EF1CF9000F007C117D /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				97C146EE1CF9000F007C117D /* Runner.app */,
+				331C8081294A63A400263BE5 /* RunnerTests.xctest */,
+				CC000000000000000000000F /* StrideWatch.app */,
+				AB000000000000000000003A /* StrideWatchTests.xctest */,
+				1A0000000000000000000006 /* StrideLiveActivity.appex */,
+				7B000000000000000000000B /* StrideWatchWidgets.appex */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		97C146F01CF9000F007C117D /* Runner */ = {
+			isa = PBXGroup;
+			children = (
+				97C146FA1CF9000F007C117D /* Main.storyboard */,
+				97C146FD1CF9000F007C117D /* Assets.xcassets */,
+				97C146FF1CF9000F007C117D /* LaunchScreen.storyboard */,
+				97C147021CF9000F007C117D /* Info.plist */,
+				CC0000000000000000000011 /* InfoPlist.xcstrings */,
+				1498D2321E8E86230040F4C2 /* GeneratedPluginRegistrant.h */,
+				1498D2331E8E89220040F4C2 /* GeneratedPluginRegistrant.m */,
+				74858FAE1ED2DC5600515810 /* AppDelegate.swift */,
+				AA00000000000000000000A1 /* ActiveRecordingModels.swift */,
+				AA00000000000000000000A2 /* ActiveActivityStore.swift */,
+				AB0000000000000000000A01 /* ActivePointsLog.swift */,
+				AA00000000000000000000A3 /* ActivityRecorderCoordinator.swift */,
+				AA00000000000000000000A4 /* CoreLocationActivityRecorder.swift */,
+				AA00000000000000000000A5 /* ActivityRecorderChannel.swift */,
+				AA00000000000000000000A6 /* GeodesicDistance.swift */,
+				AA000000000000000000010A /* AnnouncementDistanceFilter.swift */,
+				AA00000000000000000000A8 /* AnnouncementModels.swift */,
+				AA00000000000000000000A9 /* AnnouncementSpeechBuilder.swift */,
+				AA00000000000000000000AA /* AnnouncementScheduler.swift */,
+				AA00000000000000000000AB /* AudioAnnouncer.swift */,
+				AA00000000000000000000AC /* SessionTiming.swift */,
+				1D0000000000000000000001 /* LapMarks.swift */,
+				1D0000000000000000000003 /* ActivityRecorderChannel+Speech.swift */,
+				AA00000000000000000000E1 /* LiveLocationSource.swift */,
+				1A0000000000000000000050 /* StartCountdownWarmUp.swift */,
+				1C0000000000000000000013 /* CoreLocationActivityRecorder+Authorization.swift */,
+				1C0000000000000000000011 /* ActivityRecorderPipeline.swift */,
+				AA00000000000000000000F5 /* CoreLocationActivityRecorder+AutoPause.swift */,
+				AA00000000000000000000C5 /* AnnouncementStateCache.swift */,
+				AA00000000000000000000CD /* HealthKitHeartRateMonitor.swift */,
+				AA00000000000000000000F1 /* HeartRateSeriesChannel.swift */,
+				AA0000000000000000000100 /* HealthKitErrorCode.swift */,
+				AA0000000000000000000102 /* HealthWorkoutChangesChannel.swift */,
+				AC00000000000000000000A4 /* HealthWorkoutSaveChannel.swift */,
+				AA0000000000000000000104 /* HealthBackgroundSyncChannel.swift */,
+				AA0000000000000000000106 /* HealthBackgroundSync.swift */,
+				CC0000000000000000000005 /* WatchConnectivityBridge.swift */,
+				CC0000000000000000000006 /* WatchTransportChannel.swift */,
+				CC0000000000000000000007 /* WatchLinkState.swift */,
+				FF0000000000000000000003 /* PrivacyInfo.xcprivacy */,
+				FF0000000000000000000002 /* ActivityAnnouncementController.swift */,
+				FF0000000000000000000001 /* LocationFixPolicy.swift */,
+				1A0000000000000000000001 /* WorkoutLiveActivity.swift */,
+				74858FAD1ED2DC5600515810 /* Runner-Bridging-Header.h */,
+			);
+			path = Runner;
+			sourceTree = "<group>";
+		};
+		EE000000000000000000000C /* StrideWatch */ = {
+			isa = PBXGroup;
+			children = (
+				CC0000000000000000000008 /* StrideWatchApp.swift */,
+				CC0000000000000000000009 /* WorkoutManager.swift */,
+				AB0000000000000000000004 /* WorkoutManager+Recovery.swift */,
+				5A000000000000000000000C /* WorkoutNotices.swift */,
+				AB0000000000000000000005 /* WorkoutManager+Finishing.swift */,
+				AB0000000000000000000006 /* WorkoutManager+Delegates.swift */,
+				CC000000000000000000000A /* PhoneLink.swift */,
+				CC000000000000000000000B /* WorkoutViews.swift */,
+				FF0000000000000000000008 /* PrivacyInfo.xcprivacy */,
+				FF0000000000000000000007 /* WorkoutCountdown.swift */,
+				FF0000000000000000000006 /* WorkoutHealthKit.swift */,
+				FF0000000000000000000005 /* WorkoutLocationSource.swift */,
+				FF0000000000000000000004 /* WorkoutRouteRecorder.swift */,
+				7C00000000000000000000A1 /* WatchRecordingWriter.swift */,
+				7C00000000000000000000C1 /* WorkoutHeartRateSource.swift */,
+				FF0000000000000000000A04 /* InterruptedWorkout.swift */,
+				5A0000000000000000000005 /* WorkoutAutoPause.swift */,
+				7B0000000000000000000004 /* WorkoutManager+AutoPause.swift */,
+				7B0000000000000000000001 /* WorkoutFormat.swift */,
+				7B0000000000000000000002 /* WorkoutSignals.swift */,
+				7B0000000000000000000003 /* WorkoutMetricsDisplay.swift */,
+				5C0000000000000000000001 /* WorkoutSplits.swift */,
+				FA0000000000000000000001 /* FavoriteActivityTypes.swift */,
+				FA0000000000000000000002 /* ActivityPickerViews.swift */,
+				5C0000000000000000000002 /* WorkoutManager+Splits.swift */,
+				1E0000000000000000000003 /* WorkoutManager+Laps.swift */,
+				1E0000000000000000000006 /* WorkoutLapViews.swift */,
+				1E0000000000000000000007 /* WorkoutIntents.swift */,
+				7B0000000000000000000005 /* WorkoutGlance.swift */,
+				CC000000000000000000000C /* Assets.xcassets */,
+				CC000000000000000000000D /* Info.plist */,
+				CC0000000000000000000013 /* InfoPlist.xcstrings */,
+				CC0000000000000000000012 /* Localizable.xcstrings */,
+				CC000000000000000000000E /* StrideWatch.entitlements */,
+			);
+			path = StrideWatch;
+			sourceTree = "<group>";
+		};
+		EE000000000000000000000D /* Shared */ = {
+			isa = PBXGroup;
+			children = (
+				CC0000000000000000000001 /* WatchProtocol.swift */,
+				CC0000000000000000000002 /* HandoffFileStore.swift */,
+				CC0000000000000000000003 /* WatchRecording.swift */,
+				7B000000000000000000000F /* WatchActivityType.swift */,
+				CC0000000000000000000004 /* WatchHandoffBuilder.swift */,
+				CC0000000000000000000014 /* WatchStorage.swift */,
+				AB0000000000000000000001 /* AppLogger.swift */,
+				DF0000000000000000000001 /* DurableLogFile.swift */,
+				AB0000000000000000000002 /* HealthKitActivityMapping.swift */,
+				AD00000000000000000000F1 /* HealthAccessTypes.swift */,
+				AC00000000000000000000A1 /* HealthWorkoutWriter.swift */,
+				AB0000000000000000000003 /* LocationManagerConfiguration.swift */,
+				1A0000000000000000000002 /* WorkoutActivityAttributes.swift */,
+				AA00000000000000000000C8 /* MovementAutoPauseDetector.swift */,
+				AA00000000000000000000A7 /* AnnouncementThresholdCalculator.swift */,
+				1E0000000000000000000001 /* IsoTime.swift */,
+				1E0000000000000000000002 /* LapMarkData.swift */,
+				5A0000000000000000000001 /* MovementSample+Location.swift */,
+			);
+			path = Shared;
+			sourceTree = "<group>";
+		};
+		1A000000000000000000001B /* StrideLiveActivity */ = {
+			isa = PBXGroup;
+			children = (
+				1A0000000000000000000003 /* StrideLiveActivityBundle.swift */,
+				1A0000000000000000000004 /* WorkoutLiveActivityWidget.swift */,
+				1A0000000000000000000005 /* Info.plist */,
+			);
+			path = StrideLiveActivity;
+			sourceTree = "<group>";
+		};
+		7B0000000000000000000030 /* StrideWatchWidgets */ = {
+			isa = PBXGroup;
+			children = (
+				7B0000000000000000000006 /* StrideWatchWidgets.swift */,
+				7B0000000000000000000007 /* Info.plist */,
+				7B0000000000000000000008 /* StrideWatchWidgets.entitlements */,
+				7B0000000000000000000009 /* Localizable.xcstrings */,
+				7B000000000000000000000A /* PrivacyInfo.xcprivacy */,
+			);
+			path = StrideWatchWidgets;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		331C8080294A63A400263BE5 /* RunnerTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 331C8087294A63A400263BE5 /* Build configuration list for PBXNativeTarget "RunnerTests" */;
+			buildPhases = (
+				331C807D294A63A400263BE5 /* Sources */,
+				331C807F294A63A400263BE5 /* Resources */,
+				962F67536EE3F171BF6862FD /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				331C8086294A63A400263BE5 /* PBXTargetDependency */,
+			);
+			name = RunnerTests;
+			productName = RunnerTests;
+			productReference = 331C8081294A63A400263BE5 /* RunnerTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		97C146ED1CF9000F007C117D /* Runner */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 97C147051CF9000F007C117D /* Build configuration list for PBXNativeTarget "Runner" */;
+			buildPhases = (
+				9740EEB61CF901F6004384FC /* Run Script */,
+				97C146EA1CF9000F007C117D /* Sources */,
+				97C146EB1CF9000F007C117D /* Frameworks */,
+				97C146EC1CF9000F007C117D /* Resources */,
+				9705A1C41CF9048500538489 /* Embed Frameworks */,
+				EE000000000000000000000B /* Embed Watch Content */,
+				1A0000000000000000000018 /* Embed Foundation Extensions */,
+				3B06AD1E1E4923F5004D2608 /* Thin Binary */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				EE000000000000000000000A /* PBXTargetDependency */,
+				1A000000000000000000001A /* PBXTargetDependency */,
+			);
+			name = Runner;
+			packageProductDependencies = (
+				78A3181F2AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage */,
+			);
+			productName = Runner;
+			productReference = 97C146EE1CF9000F007C117D /* Runner.app */;
+			productType = "com.apple.product-type.application";
+		};
+		EE0000000000000000000001 /* StrideWatch */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = EE0000000000000000000005 /* Build configuration list for PBXNativeTarget "StrideWatch" */;
+			buildPhases = (
+				EE0000000000000000000002 /* Sources */,
+				EE0000000000000000000003 /* Frameworks */,
+				EE0000000000000000000004 /* Resources */,
+				7B000000000000000000003B /* Embed Foundation Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				7B000000000000000000003A /* PBXTargetDependency */,
+			);
+			name = StrideWatch;
+			productName = StrideWatch;
+			productReference = CC000000000000000000000F /* StrideWatch.app */;
+			productType = "com.apple.product-type.application";
+		};
+		AB0000000000000000000030 /* StrideWatchTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = AB0000000000000000000031 /* Build configuration list for PBXNativeTarget "StrideWatchTests" */;
+			buildPhases = (
+				AB0000000000000000000035 /* Sources */,
+				AB0000000000000000000037 /* Resources */,
+				AB0000000000000000000036 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				AB0000000000000000000038 /* PBXTargetDependency */,
+			);
+			name = StrideWatchTests;
+			productName = StrideWatchTests;
+			productReference = AB000000000000000000003A /* StrideWatchTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		1A0000000000000000000014 /* StrideLiveActivity */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 1A000000000000000000001C /* Build configuration list for PBXNativeTarget "StrideLiveActivity" */;
+			buildPhases = (
+				1A0000000000000000000015 /* Sources */,
+				1A0000000000000000000016 /* Frameworks */,
+				1A0000000000000000000017 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = StrideLiveActivity;
+			productName = StrideLiveActivity;
+			productReference = 1A0000000000000000000006 /* StrideLiveActivity.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		7B0000000000000000000031 /* StrideWatchWidgets */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 7B0000000000000000000035 /* Build configuration list for PBXNativeTarget "StrideWatchWidgets" */;
+			buildPhases = (
+				7B0000000000000000000032 /* Sources */,
+				7B0000000000000000000033 /* Frameworks */,
+				7B0000000000000000000034 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = StrideWatchWidgets;
+			productName = StrideWatchWidgets;
+			productReference = 7B000000000000000000000B /* StrideWatchWidgets.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		97C146E61CF9000F007C117D /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1510;
+				ORGANIZATIONNAME = "";
+				TargetAttributes = {
+					331C8080294A63A400263BE5 = {
+						CreatedOnToolsVersion = 14.0;
+						TestTargetID = 97C146ED1CF9000F007C117D;
+					};
+					97C146ED1CF9000F007C117D = {
+						CreatedOnToolsVersion = 7.3.1;
+						LastSwiftMigration = 1100;
+					};
+					EE0000000000000000000001 = {
+						CreatedOnToolsVersion = 27.2;
+					};
+					AB0000000000000000000030 = {
+						CreatedOnToolsVersion = 27.2;
+						TestTargetID = EE0000000000000000000001;
+					};
+					1A0000000000000000000014 = {
+						CreatedOnToolsVersion = 27.2;
+					};
+					7B0000000000000000000031 = {
+						CreatedOnToolsVersion = 27.2;
+					};
+				};
+			};
+			buildConfigurationList = 97C146E91CF9000F007C117D /* Build configuration list for PBXProject "Runner" */;
+			compatibilityVersion = "Xcode 9.3";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+				"pt-PT",
+				pt,
+				bg,
+				ca,
+				cs,
+				da,
+				de,
+				el,
+				es,
+				et,
+				fi,
+				fr,
+				gl,
+				hr,
+				hu,
+				it,
+				lt,
+				lv,
+				nb,
+				nl,
+				pl,
+				ro,
+				sk,
+				sl,
+				sr,
+				sv,
+				tr,
+				uk,
+				"zh-Hans",
+				"zh-Hant",
+			);
+			mainGroup = 97C146E51CF9000F007C117D;
+			packageReferences = (
+				781AD8BC2B33823900A9FFBB /* XCLocalSwiftPackageReference "FlutterGeneratedPluginSwiftPackage" */,
+			);
+			productRefGroup = 97C146EF1CF9000F007C117D /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				97C146ED1CF9000F007C117D /* Runner */,
+				331C8080294A63A400263BE5 /* RunnerTests */,
+				EE0000000000000000000001 /* StrideWatch */,
+				AB0000000000000000000030 /* StrideWatchTests */,
+				1A0000000000000000000014 /* StrideLiveActivity */,
+				7B0000000000000000000031 /* StrideWatchWidgets */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		AB0000000000000000000037 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		331C807F294A63A400263BE5 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		97C146EC1CF9000F007C117D /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				97C147011CF9000F007C117D /* LaunchScreen.storyboard in Resources */,
+				3B3967161E833CAA004F5970 /* AppFrameworkInfo.plist in Resources */,
+				97C146FE1CF9000F007C117D /* Assets.xcassets in Resources */,
+				97C146FC1CF9000F007C117D /* Main.storyboard in Resources */,
+				DD0000000000000000000013 /* InfoPlist.xcstrings in Resources */,
+				FF0000000000000000000103 /* PrivacyInfo.xcprivacy in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		EE0000000000000000000004 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				DD0000000000000000000010 /* Assets.xcassets in Resources */,
+				DD0000000000000000000014 /* Localizable.xcstrings in Resources */,
+				DD0000000000000000000015 /* InfoPlist.xcstrings in Resources */,
+				FF0000000000000000000108 /* PrivacyInfo.xcprivacy in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		1A0000000000000000000017 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		7B0000000000000000000034 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				7B000000000000000000001C /* Localizable.xcstrings in Resources */,
+				7B000000000000000000001D /* PrivacyInfo.xcprivacy in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		3B06AD1E1E4923F5004D2608 /* Thin Binary */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputPaths = (
+				"${TARGET_BUILD_DIR}/${INFOPLIST_PATH}",
+			);
+			name = "Thin Binary";
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "/bin/sh \"$FLUTTER_ROOT/packages/flutter_tools/bin/xcode_backend.sh\" embed_and_thin";
+		};
+		9740EEB61CF901F6004384FC /* Run Script */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputPaths = (
+			);
+			name = "Run Script";
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "/bin/sh \"$FLUTTER_ROOT/packages/flutter_tools/bin/xcode_backend.sh\" build";
+		};
+/* End PBXShellScriptBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		AB0000000000000000000035 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				AB0000000000000000000017 /* WorkoutCountdownTests.swift in Sources */,
+				AB0000000000000000000018 /* WatchHealthKitTests.swift in Sources */,
+				AB0000000000000000000019 /* WorkoutFormatTests.swift in Sources */,
+				AB000000000000000000001A /* PhoneLinkTests.swift in Sources */,
+				5A0000000000000000000008 /* WorkoutAutoPauseTests.swift in Sources */,
+				5A0000000000000000000009 /* MovementAutoPauseDetectorTests.swift in Sources */,
+				7B00000000000000000000F2 /* WorkoutManagerFailureTests.swift in Sources */,
+				7B0000000000000000000AF2 /* InterruptedWorkoutTests.swift in Sources */,
+				7B000000000000000000001F /* WorkoutSignalsTests.swift in Sources */,
+				7C00000000000000000000B2 /* WatchRecordingWriterTests.swift in Sources */,
+				7C00000000000000000000D2 /* WorkoutHeartRateSourceTests.swift in Sources */,
+				7B0000000000000000000020 /* WorkoutMetricsDisplayTests.swift in Sources */,
+				5C0000000000000000000013 /* WatchSplitsTests.swift in Sources */,
+				FA0000000000000000000013 /* FavoriteActivityTypesTests.swift in Sources */,
+				5C0000000000000000000014 /* WorkoutManagerSplitsTests.swift in Sources */,
+				1E0000000000000000000024 /* WatchLapsTests.swift in Sources */,
+				1E0000000000000000000025 /* WorkoutManagerLapsTests.swift in Sources */,
+				7B0000000000000000000021 /* WorkoutGlanceTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		331C807D294A63A400263BE5 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				331C808B294A63AB00263BE5 /* RunnerTests.swift in Sources */,
+				BB00000000000000000000B1 /* MovementAutoPauseDetectorTests.swift in Sources */,
+				AA00000000000000000000BD /* AnnouncementDistanceFilterTests.swift in Sources */,
+				EE0000000000000000000A02 /* NativeSharedVectorsTests.swift in Sources */,
+				AA00000000000000000000BE /* AnnouncementThresholdCalculatorTests.swift in Sources */,
+				AA00000000000000000000BF /* AnnouncementSpeechBuilderTests.swift in Sources */,
+				AA00000000000000000000C0 /* AnnouncementModelsTests.swift in Sources */,
+				AA00000000000000000000C2 /* AnnouncementSchedulerTests.swift in Sources */,
+				AA00000000000000000000C6 /* AnnouncementStateCacheTests.swift in Sources */,
+				1D0000000000000000000006 /* LapMarksTests.swift in Sources */,
+				AA00000000000000000000CA /* HealthKitHeartRateMonitorTests.swift in Sources */,
+				AA00000000000000000000F4 /* HeartRateSeriesEncodingTests.swift in Sources */,
+				AC00000000000000000000A7 /* HealthWorkoutSavePayloadTests.swift in Sources */,
+				AA0000000000000000000109 /* HealthBackgroundSyncTests.swift in Sources */,
+				DD0000000000000000000012 /* WatchTransportTests.swift in Sources */,
+				5A000000000000000000000B /* WatchSettingsTests.swift in Sources */,
+				AB000000000000000000001B /* SharedPlatformTests.swift in Sources */,
+				1A0000000000000000000041 /* WorkoutLiveActivityTests.swift in Sources */,
+				1C0000000000000000000002 /* ActivityRecorderPipelineTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		97C146EA1CF9000F007C117D /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				74858FAF1ED2DC5600515810 /* AppDelegate.swift in Sources */,
+				AA00000000000000000000B1 /* ActiveRecordingModels.swift in Sources */,
+				AA00000000000000000000B2 /* ActiveActivityStore.swift in Sources */,
+				AB0000000000000000000A02 /* ActivePointsLog.swift in Sources */,
+				AA00000000000000000000B3 /* ActivityRecorderCoordinator.swift in Sources */,
+				AA00000000000000000000B4 /* CoreLocationActivityRecorder.swift in Sources */,
+				AA00000000000000000000B5 /* ActivityRecorderChannel.swift in Sources */,
+				AA00000000000000000000C9 /* MovementAutoPauseDetector.swift in Sources */,
+				5A0000000000000000000003 /* MovementSample+Location.swift in Sources */,
+				AA00000000000000000000B6 /* GeodesicDistance.swift in Sources */,
+				AA000000000000000000010B /* AnnouncementDistanceFilter.swift in Sources */,
+				AA00000000000000000000B7 /* AnnouncementThresholdCalculator.swift in Sources */,
+				1E0000000000000000000011 /* IsoTime.swift in Sources */,
+				1E0000000000000000000012 /* LapMarkData.swift in Sources */,
+				AA00000000000000000000B8 /* AnnouncementModels.swift in Sources */,
+				AA00000000000000000000B9 /* AnnouncementSpeechBuilder.swift in Sources */,
+				AA00000000000000000000BA /* AnnouncementScheduler.swift in Sources */,
+				AA00000000000000000000BB /* AudioAnnouncer.swift in Sources */,
+				AA00000000000000000000BC /* SessionTiming.swift in Sources */,
+				1D0000000000000000000002 /* LapMarks.swift in Sources */,
+				1D0000000000000000000004 /* ActivityRecorderChannel+Speech.swift in Sources */,
+				AA00000000000000000000E2 /* LiveLocationSource.swift in Sources */,
+				1A0000000000000000000051 /* StartCountdownWarmUp.swift in Sources */,
+				1C0000000000000000000014 /* CoreLocationActivityRecorder+Authorization.swift in Sources */,
+				1C0000000000000000000012 /* ActivityRecorderPipeline.swift in Sources */,
+				AA00000000000000000000F6 /* CoreLocationActivityRecorder+AutoPause.swift in Sources */,
+				AA00000000000000000000C4 /* AnnouncementStateCache.swift in Sources */,
+				AA00000000000000000000CC /* HealthKitHeartRateMonitor.swift in Sources */,
+				AA00000000000000000000F2 /* HeartRateSeriesChannel.swift in Sources */,
+				AA0000000000000000000101 /* HealthKitErrorCode.swift in Sources */,
+				AA0000000000000000000103 /* HealthWorkoutChangesChannel.swift in Sources */,
+				AA0000000000000000000105 /* HealthBackgroundSyncChannel.swift in Sources */,
+				AA0000000000000000000107 /* HealthBackgroundSync.swift in Sources */,
+				DD0000000000000000000001 /* WatchProtocol.swift in Sources */,
+				DD0000000000000000000003 /* HandoffFileStore.swift in Sources */,
+				DD0000000000000000000005 /* WatchRecording.swift in Sources */,
+				DF0000000000000000000002 /* DurableLogFile.swift in Sources */,
+				7B0000000000000000000022 /* WatchActivityType.swift in Sources */,
+				DD0000000000000000000007 /* WatchHandoffBuilder.swift in Sources */,
+				DD0000000000000000000016 /* WatchStorage.swift in Sources */,
+				DD0000000000000000000009 /* WatchConnectivityBridge.swift in Sources */,
+				DD000000000000000000000A /* WatchTransportChannel.swift in Sources */,
+				DD000000000000000000000B /* WatchLinkState.swift in Sources */,
+				AB0000000000000000000011 /* AppLogger.swift in Sources */,
+				AB0000000000000000000012 /* HealthKitActivityMapping.swift in Sources */,
+				AD00000000000000000000F2 /* HealthAccessTypes.swift in Sources */,
+				AC00000000000000000000A2 /* HealthWorkoutWriter.swift in Sources */,
+				AC00000000000000000000A5 /* HealthWorkoutSaveChannel.swift in Sources */,
+				AB0000000000000000000013 /* LocationManagerConfiguration.swift in Sources */,
+				FF0000000000000000000102 /* ActivityAnnouncementController.swift in Sources */,
+				FF0000000000000000000101 /* LocationFixPolicy.swift in Sources */,
+				1A000000000000000000000B /* WorkoutLiveActivity.swift in Sources */,
+				1A000000000000000000000C /* WorkoutActivityAttributes.swift in Sources */,
+				1498D2341E8E89220040F4C2 /* GeneratedPluginRegistrant.m in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		EE0000000000000000000002 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				DD0000000000000000000002 /* WatchProtocol.swift in Sources */,
+				DD0000000000000000000004 /* HandoffFileStore.swift in Sources */,
+				DD0000000000000000000006 /* WatchRecording.swift in Sources */,
+				DF0000000000000000000003 /* DurableLogFile.swift in Sources */,
+				7B0000000000000000000023 /* WatchActivityType.swift in Sources */,
+				DD0000000000000000000008 /* WatchHandoffBuilder.swift in Sources */,
+				DD0000000000000000000017 /* WatchStorage.swift in Sources */,
+				AB0000000000000000000021 /* AppLogger.swift in Sources */,
+				AB0000000000000000000022 /* HealthKitActivityMapping.swift in Sources */,
+				AD00000000000000000000F3 /* HealthAccessTypes.swift in Sources */,
+				AC00000000000000000000A3 /* HealthWorkoutWriter.swift in Sources */,
+				AB0000000000000000000023 /* LocationManagerConfiguration.swift in Sources */,
+				DD000000000000000000000C /* StrideWatchApp.swift in Sources */,
+				DD000000000000000000000D /* WorkoutManager.swift in Sources */,
+				AB0000000000000000000014 /* WorkoutManager+Recovery.swift in Sources */,
+				5A000000000000000000000D /* WorkoutNotices.swift in Sources */,
+				AB0000000000000000000015 /* WorkoutManager+Finishing.swift in Sources */,
+				AB0000000000000000000016 /* WorkoutManager+Delegates.swift in Sources */,
+				DD000000000000000000000E /* PhoneLink.swift in Sources */,
+				DD000000000000000000000F /* WorkoutViews.swift in Sources */,
+				FF0000000000000000000107 /* WorkoutCountdown.swift in Sources */,
+				FF0000000000000000000106 /* WorkoutHealthKit.swift in Sources */,
+				FF0000000000000000000105 /* WorkoutLocationSource.swift in Sources */,
+				FF0000000000000000000104 /* WorkoutRouteRecorder.swift in Sources */,
+				7C00000000000000000000A2 /* WatchRecordingWriter.swift in Sources */,
+				7C00000000000000000000C2 /* WorkoutHeartRateSource.swift in Sources */,
+				FF0000000000000000000B04 /* InterruptedWorkout.swift in Sources */,
+				5A0000000000000000000006 /* WorkoutAutoPause.swift in Sources */,
+				5A0000000000000000000002 /* MovementAutoPauseDetector.swift in Sources */,
+				5A0000000000000000000010 /* AnnouncementThresholdCalculator.swift in Sources */,
+				1E0000000000000000000021 /* IsoTime.swift in Sources */,
+				1E0000000000000000000022 /* LapMarkData.swift in Sources */,
+				5A0000000000000000000004 /* MovementSample+Location.swift in Sources */,
+				7B0000000000000000000011 /* WorkoutFormat.swift in Sources */,
+				7B0000000000000000000012 /* WorkoutSignals.swift in Sources */,
+				7B0000000000000000000013 /* WorkoutMetricsDisplay.swift in Sources */,
+				7B0000000000000000000014 /* WorkoutManager+AutoPause.swift in Sources */,
+				5C0000000000000000000011 /* WorkoutSplits.swift in Sources */,
+				FA0000000000000000000011 /* FavoriteActivityTypes.swift in Sources */,
+				FA0000000000000000000012 /* ActivityPickerViews.swift in Sources */,
+				5C0000000000000000000012 /* WorkoutManager+Splits.swift in Sources */,
+				1E0000000000000000000023 /* WorkoutManager+Laps.swift in Sources */,
+				1E0000000000000000000026 /* WorkoutLapViews.swift in Sources */,
+				1E0000000000000000000027 /* WorkoutIntents.swift in Sources */,
+				7B0000000000000000000015 /* WorkoutGlance.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		1A0000000000000000000015 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				1A000000000000000000000D /* WorkoutActivityAttributes.swift in Sources */,
+				1A000000000000000000000E /* StrideLiveActivityBundle.swift in Sources */,
+				1A000000000000000000000F /* WorkoutLiveActivityWidget.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		7B0000000000000000000032 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				7B0000000000000000000016 /* StrideWatchWidgets.swift in Sources */,
+				7B0000000000000000000017 /* WorkoutGlance.swift in Sources */,
+				7B0000000000000000000018 /* WorkoutFormat.swift in Sources */,
+				7B0000000000000000000019 /* WatchActivityType.swift in Sources */,
+				7B000000000000000000001B /* AppLogger.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		AB0000000000000000000038 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = EE0000000000000000000001 /* StrideWatch */;
+			targetProxy = AB0000000000000000000039 /* PBXContainerItemProxy */;
+		};
+		331C8086294A63A400263BE5 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 97C146ED1CF9000F007C117D /* Runner */;
+			targetProxy = 331C8085294A63A400263BE5 /* PBXContainerItemProxy */;
+		};
+		EE000000000000000000000A /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = EE0000000000000000000001 /* StrideWatch */;
+			targetProxy = EE0000000000000000000009 /* PBXContainerItemProxy */;
+		};
+		1A000000000000000000001A /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 1A0000000000000000000014 /* StrideLiveActivity */;
+			targetProxy = 1A0000000000000000000019 /* PBXContainerItemProxy */;
+		};
+		7B000000000000000000003A /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 7B0000000000000000000031 /* StrideWatchWidgets */;
+			targetProxy = 7B0000000000000000000039 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin PBXVariantGroup section */
+		97C146FA1CF9000F007C117D /* Main.storyboard */ = {
+			isa = PBXVariantGroup;
+			children = (
+				97C146FB1CF9000F007C117D /* Base */,
+			);
+			name = Main.storyboard;
+			sourceTree = "<group>";
+		};
+		97C146FF1CF9000F007C117D /* LaunchScreen.storyboard */ = {
+			isa = PBXVariantGroup;
+			children = (
+				97C147001CF9000F007C117D /* Base */,
+			);
+			name = LaunchScreen.storyboard;
+			sourceTree = "<group>";
+		};
+/* End PBXVariantGroup section */
+
+/* Begin XCBuildConfiguration section */
+		249021D3217E4FDB00AE95B9 /* Profile */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++0x";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Developer";
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				GCC_C_LANGUAGE_STANDARD = gnu99;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Profile;
+		};
+		249021D4217E4FDB00AE95B9 /* Profile */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 7AFA3C8E1D35360C0083082E /* Release.xcconfig */;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = AppIcon;
+				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_ENTITLEMENTS = Runner/Runner.entitlements;
+				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
+				DEVELOPMENT_TEAM = R6G3846D66;
+				ENABLE_BITCODE = NO;
+				INFOPLIST_FILE = Runner/Info.plist;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.healthcare-fitness";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.stride.stride;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_OBJC_BRIDGING_HEADER = "Runner/Runner-Bridging-Header.h";
+				SWIFT_VERSION = 6.0;
+				VERSIONING_SYSTEM = "apple-generic";
+			};
+			name = Profile;
+		};
+		331C8088294A63A400263BE5 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.stride.stride.RunnerTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 6.0;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Runner.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Runner";
+			};
+			name = Debug;
+		};
+		331C8089294A63A400263BE5 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.stride.stride.RunnerTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 6.0;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Runner.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Runner";
+			};
+			name = Release;
+		};
+		331C808A294A63A400263BE5 /* Profile */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.stride.stride.RunnerTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 6.0;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Runner.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Runner";
+			};
+			name = Profile;
+		};
+		97C147031CF9000F007C117D /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = AppIcon;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++0x";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Developer";
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				GCC_C_LANGUAGE_STANDARD = gnu99;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		97C147041CF9000F007C117D /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = AppIcon;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++0x";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Developer";
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				GCC_C_LANGUAGE_STANDARD = gnu99;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				TARGETED_DEVICE_FAMILY = 1;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		97C147061CF9000F007C117D /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 9740EEB21CF90195004384FC /* Debug.xcconfig */;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = AppIcon;
+				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_ENTITLEMENTS = Runner/Runner.entitlements;
+				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
+				DEVELOPMENT_TEAM = R6G3846D66;
+				ENABLE_BITCODE = NO;
+				INFOPLIST_FILE = Runner/Info.plist;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.healthcare-fitness";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.stride.stride;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_OBJC_BRIDGING_HEADER = "Runner/Runner-Bridging-Header.h";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 6.0;
+				VERSIONING_SYSTEM = "apple-generic";
+			};
+			name = Debug;
+		};
+		97C147071CF9000F007C117D /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 7AFA3C8E1D35360C0083082E /* Release.xcconfig */;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = AppIcon;
+				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_ENTITLEMENTS = Runner/Runner.entitlements;
+				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
+				DEVELOPMENT_TEAM = R6G3846D66;
+				ENABLE_BITCODE = NO;
+				INFOPLIST_FILE = Runner/Info.plist;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.healthcare-fitness";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.stride.stride;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_OBJC_BRIDGING_HEADER = "Runner/Runner-Bridging-Header.h";
+				SWIFT_VERSION = 6.0;
+				VERSIONING_SYSTEM = "apple-generic";
+			};
+			name = Release;
+		};
+		EE0000000000000000000006 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 9740EEB21CF90195004384FC /* Debug.xcconfig */;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = StrideWatch/StrideWatch.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
+				DEVELOPMENT_TEAM = R6G3846D66;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = StrideWatch/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = "$(FLUTTER_BUILD_NAME)";
+				PRODUCT_BUNDLE_IDENTIFIER = com.stride.stride.watchkitapp;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "watchos watchsimulator";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
+			};
+			name = Debug;
+		};
+		EE0000000000000000000007 /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 7AFA3C8E1D35360C0083082E /* Release.xcconfig */;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = StrideWatch/StrideWatch.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
+				DEVELOPMENT_TEAM = R6G3846D66;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = StrideWatch/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = "$(FLUTTER_BUILD_NAME)";
+				PRODUCT_BUNDLE_IDENTIFIER = com.stride.stride.watchkitapp;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "watchos watchsimulator";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
+			};
+			name = Release;
+		};
+		EE0000000000000000000008 /* Profile */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 7AFA3C8E1D35360C0083082E /* Release.xcconfig */;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = StrideWatch/StrideWatch.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
+				DEVELOPMENT_TEAM = R6G3846D66;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = StrideWatch/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = "$(FLUTTER_BUILD_NAME)";
+				PRODUCT_BUNDLE_IDENTIFIER = com.stride.stride.watchkitapp;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "watchos watchsimulator";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
+			};
+			name = Profile;
+		};
+		AB0000000000000000000032 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.stride.stride.watchkitapp.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				SUPPORTED_PLATFORMS = "watchos watchsimulator";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/StrideWatch.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/StrideWatch";
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
+			};
+			name = Debug;
+		};
+		AB0000000000000000000033 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.stride.stride.watchkitapp.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				SUPPORTED_PLATFORMS = "watchos watchsimulator";
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/StrideWatch.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/StrideWatch";
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
+			};
+			name = Release;
+		};
+		AB0000000000000000000034 /* Profile */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.stride.stride.watchkitapp.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				SUPPORTED_PLATFORMS = "watchos watchsimulator";
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/StrideWatch.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/StrideWatch";
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
+			};
+			name = Profile;
+		};
+		1A000000000000000000001D /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 9740EEB21CF90195004384FC /* Debug.xcconfig */;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
+				DEVELOPMENT_TEAM = R6G3846D66;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = StrideLiveActivity/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = "$(FLUTTER_BUILD_NAME)";
+				PRODUCT_BUNDLE_IDENTIFIER = com.stride.stride.LiveActivity;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		1A000000000000000000001E /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 7AFA3C8E1D35360C0083082E /* Release.xcconfig */;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
+				DEVELOPMENT_TEAM = R6G3846D66;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = StrideLiveActivity/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = "$(FLUTTER_BUILD_NAME)";
+				PRODUCT_BUNDLE_IDENTIFIER = com.stride.stride.LiveActivity;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		1A000000000000000000001F /* Profile */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 7AFA3C8E1D35360C0083082E /* Release.xcconfig */;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
+				DEVELOPMENT_TEAM = R6G3846D66;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = StrideLiveActivity/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = "$(FLUTTER_BUILD_NAME)";
+				PRODUCT_BUNDLE_IDENTIFIER = com.stride.stride.LiveActivity;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Profile;
+		};
+		7B0000000000000000000036 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 9740EEB21CF90195004384FC /* Debug.xcconfig */;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = StrideWatchWidgets/StrideWatchWidgets.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
+				DEVELOPMENT_TEAM = R6G3846D66;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = StrideWatchWidgets/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = "$(FLUTTER_BUILD_NAME)";
+				PRODUCT_BUNDLE_IDENTIFIER = com.stride.stride.watchkitapp.widgets;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "watchos watchsimulator";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
+			};
+			name = Debug;
+		};
+		7B0000000000000000000037 /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 7AFA3C8E1D35360C0083082E /* Release.xcconfig */;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = StrideWatchWidgets/StrideWatchWidgets.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
+				DEVELOPMENT_TEAM = R6G3846D66;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = StrideWatchWidgets/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = "$(FLUTTER_BUILD_NAME)";
+				PRODUCT_BUNDLE_IDENTIFIER = com.stride.stride.watchkitapp.widgets;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "watchos watchsimulator";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
+			};
+			name = Release;
+		};
+		7B0000000000000000000038 /* Profile */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 7AFA3C8E1D35360C0083082E /* Release.xcconfig */;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = StrideWatchWidgets/StrideWatchWidgets.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
+				DEVELOPMENT_TEAM = R6G3846D66;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = StrideWatchWidgets/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = "$(FLUTTER_BUILD_NAME)";
+				PRODUCT_BUNDLE_IDENTIFIER = com.stride.stride.watchkitapp.widgets;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "watchos watchsimulator";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
+			};
+			name = Profile;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		AB0000000000000000000031 /* Build configuration list for PBXNativeTarget "StrideWatchTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				AB0000000000000000000032 /* Debug */,
+				AB0000000000000000000033 /* Release */,
+				AB0000000000000000000034 /* Profile */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		331C8087294A63A400263BE5 /* Build configuration list for PBXNativeTarget "RunnerTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				331C8088294A63A400263BE5 /* Debug */,
+				331C8089294A63A400263BE5 /* Release */,
+				331C808A294A63A400263BE5 /* Profile */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		97C146E91CF9000F007C117D /* Build configuration list for PBXProject "Runner" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				97C147031CF9000F007C117D /* Debug */,
+				97C147041CF9000F007C117D /* Release */,
+				249021D3217E4FDB00AE95B9 /* Profile */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		97C147051CF9000F007C117D /* Build configuration list for PBXNativeTarget "Runner" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				97C147061CF9000F007C117D /* Debug */,
+				97C147071CF9000F007C117D /* Release */,
+				249021D4217E4FDB00AE95B9 /* Profile */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		EE0000000000000000000005 /* Build configuration list for PBXNativeTarget "StrideWatch" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				EE0000000000000000000006 /* Debug */,
+				EE0000000000000000000007 /* Release */,
+				EE0000000000000000000008 /* Profile */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		1A000000000000000000001C /* Build configuration list for PBXNativeTarget "StrideLiveActivity" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				1A000000000000000000001D /* Debug */,
+				1A000000000000000000001E /* Release */,
+				1A000000000000000000001F /* Profile */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		7B0000000000000000000035 /* Build configuration list for PBXNativeTarget "StrideWatchWidgets" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				7B0000000000000000000036 /* Debug */,
+				7B0000000000000000000037 /* Release */,
+				7B0000000000000000000038 /* Profile */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		781AD8BC2B33823900A9FFBB /* XCLocalSwiftPackageReference "FlutterGeneratedPluginSwiftPackage" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Flutter/ephemeral/Packages/FlutterGeneratedPluginSwiftPackage;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		78A3181F2AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = FlutterGeneratedPluginSwiftPackage;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = 97C146E61CF9000F007C117D /* Project object */;
+}

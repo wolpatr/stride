@@ -1,0 +1,1969 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Romanian Moldavian Moldovan (`ro`).
+class AppLocalizationsRo extends AppLocalizations {
+  AppLocalizationsRo([String locale = 'ro']) : super(locale);
+
+  @override
+  String get error => 'Eroare';
+
+  @override
+  String get ok => 'OK';
+
+  @override
+  String get cancel => 'Anulează';
+
+  @override
+  String get save => 'Salvează';
+
+  @override
+  String get back => 'Înapoi';
+
+  @override
+  String get requiredField => 'Acest câmp este obligatoriu';
+
+  @override
+  String get invalidUrl => 'Introduceți un URL valid';
+
+  @override
+  String get errorActivityUploadFailed => 'Nu s-a putut încărca activitatea';
+
+  @override
+  String errorActivityUploadFailedWithDetails(String details) {
+    return 'Nu s-a putut încărca activitatea: $details';
+  }
+
+  @override
+  String get errorActivityIngestionUnsupportedFormat =>
+      'Formatul fișierului nu este acceptat';
+
+  @override
+  String get errorActivityIngestionInvalidFile =>
+      'Fișierul este corupt sau nu a putut fi citit';
+
+  @override
+  String get errorActivityIngestionNoActivitiesFound =>
+      'Nu s-au găsit activități în fișier';
+
+  @override
+  String get errorActivityIngestionProcessingFailed =>
+      'A apărut o eroare la importarea activității. Încercați din nou.';
+
+  @override
+  String get errorActivityIngestionProviderUnavailable =>
+      'Furnizorul de activități nu este disponibil momentan. Încercați din nou mai târziu.';
+
+  @override
+  String get errorActivityUploadNotConfigured =>
+      'Încărcarea activităților nu este încă configurată';
+
+  @override
+  String get errorActivityGpxCleanupFailed =>
+      'Nu s-a putut șterge fișierul temporar al activității';
+
+  @override
+  String get errorActivityGpxFileWriteFailed =>
+      'Nu s-a putut pregăti fișierul pentru încărcarea activității';
+
+  @override
+  String get errorActivityLocalActivityNotFound =>
+      'Această activitate locală nu a putut fi găsită';
+
+  @override
+  String get errorActivityLocalDeleteFailed =>
+      'Activitatea locală nu a putut fi ștearsă';
+
+  @override
+  String get errorLocalDataDeleteFailed =>
+      'V-ați deconectat, dar unele date locale nu au putut fi șterse';
+
+  @override
+  String get errorLocalDataDeleteRecordingInProgress =>
+      'Finalizați sau renunțați la înregistrarea curentă înainte de a șterge datele locale';
+
+  @override
+  String get errorLocalDataFromNewerAppVersion =>
+      'Aceste date au fost salvate de o versiune mai nouă a Stride. Actualizați aplicația pentru a le deschide.';
+
+  @override
+  String get errorAccountDeletionAlreadyPending =>
+      'Acest cont este deja în curs de ștergere';
+
+  @override
+  String get errorAccountDeletionFailed =>
+      'Contul nu a putut fi șters. Încercați din nou';
+
+  @override
+  String get errorAccountDeletionLastAdministrator =>
+      'Sunteți singurul administrator al acestui server. Numiți alt utilizator administrator înainte de a vă șterge contul';
+
+  @override
+  String get errorAccountDeletionLoadFailed =>
+      'Detaliile contului dvs. nu au putut fi încărcate. Încercați din nou';
+
+  @override
+  String get errorAccountDeletionStepUpFailed =>
+      'Parola sau codul este incorect';
+
+  @override
+  String get errorActivityLocalGpxMissing =>
+      'Fișierul de activitate local nu este disponibil';
+
+  @override
+  String get errorActivityLocalLoadFailed =>
+      'Activitățile locale nu au putut fi încărcate';
+
+  @override
+  String get errorActivityLocalRecordInvalid =>
+      'Această activitate nu a putut fi salvată';
+
+  @override
+  String get errorActivityLocalSaveFailed =>
+      'Activitatea nu a putut fi salvată local';
+
+  @override
+  String get errorFetchProvidersFailed =>
+      'Furnizorii de autentificare nu au putut fi încărcați';
+
+  @override
+  String errorFetchProvidersFailedWithDetails(String details) {
+    return 'Furnizorii de autentificare nu au putut fi încărcați: $details';
+  }
+
+  @override
+  String get errorFetchServerSettingsFailed =>
+      'Setările serverului nu au putut fi încărcate';
+
+  @override
+  String errorFetchServerSettingsFailedWithDetails(String details) {
+    return 'Setările serverului nu au putut fi încărcate: $details';
+  }
+
+  @override
+  String get errorHealthGpxBuildFailed =>
+      'Nu s-a putut converti antrenamentul într-un fișier de activitate';
+
+  @override
+  String get errorHealthImportFailed => 'Nu s-a putut importa antrenamentul';
+
+  @override
+  String errorHealthImportFailedWithDetails(String details) {
+    return 'Nu s-a putut importa antrenamentul: $details';
+  }
+
+  @override
+  String get errorHealthPermissionDenied =>
+      'Accesul la datele de sănătate a fost refuzat';
+
+  @override
+  String get errorHealthUnavailable =>
+      'Datele de sănătate nu sunt disponibile pe acest dispozitiv';
+
+  @override
+  String get errorHealthReadFailed => 'Nu s-au putut citi datele de sănătate';
+
+  @override
+  String get errorHealthSaveFailed =>
+      'Antrenamentul nu a putut fi salvat în sănătate';
+
+  @override
+  String get errorLoginError => 'Autentificarea nu a reușit';
+
+  @override
+  String errorLoginErrorWithDetails(String details) {
+    return 'Autentificarea nu a reușit: $details';
+  }
+
+  @override
+  String get errorLoginFailed => 'Autentificare eșuată';
+
+  @override
+  String errorLoginFailedWithDetails(String details) {
+    return 'Autentificare eșuată: $details';
+  }
+
+  @override
+  String get errorMfaVerificationError => 'Codul MFA nu a putut fi verificat';
+
+  @override
+  String errorMfaVerificationErrorWithDetails(String details) {
+    return 'Codul MFA nu a putut fi verificat: $details';
+  }
+
+  @override
+  String get errorMfaVerificationFailed => 'Verificarea MFA a eșuat';
+
+  @override
+  String errorMfaVerificationFailedWithDetails(String details) {
+    return 'Verificarea MFA a eșuat: $details';
+  }
+
+  @override
+  String get errorNoSessionIdReceived =>
+      'Nu s-a primit niciun ID de sesiune de la server';
+
+  @override
+  String get errorMfaSessionMissing =>
+      'Sesiunea dvs. de autentificare s-a pierdut. Autentificați-vă din nou.';
+
+  @override
+  String get errorSsoCallbackFailed =>
+      'Autentificarea unică (SSO) nu a putut fi finalizată. Încercați din nou.';
+
+  @override
+  String get errorNotAuthenticated => 'Nu sunteți autentificat';
+
+  @override
+  String get errorPkceVerifierMissingRestartLogin =>
+      'Verificatorul de autentificare nu a fost găsit. Reîncepeți autentificarea.';
+
+  @override
+  String get errorServerUrlNotConfigured =>
+      'URL-ul serverului nu este configurat';
+
+  @override
+  String get errorInsecureTransportNotAllowed =>
+      'Acest server necesită o conexiune securizată (HTTPS)';
+
+  @override
+  String get errorSessionExpired =>
+      'Sesiunea dvs. a expirat. Autentificați-vă din nou.';
+
+  @override
+  String get errorSsoTokenExchangeError =>
+      'Autentificarea SSO nu a putut fi finalizată';
+
+  @override
+  String errorSsoTokenExchangeErrorWithDetails(String details) {
+    return 'Autentificarea SSO nu a putut fi finalizată: $details';
+  }
+
+  @override
+  String get errorTokenExchangeFailed => 'Schimbul de token-uri a eșuat';
+
+  @override
+  String errorTokenExchangeFailedWithDetails(String details) {
+    return 'Schimbul de token-uri a eșuat: $details';
+  }
+
+  @override
+  String get errorRequestTimeout =>
+      'Cererea a expirat. Verificați conexiunea și încercați din nou.';
+
+  @override
+  String get errorNetworkUnavailable =>
+      'Serverul nu a putut fi contactat. Verificați conexiunea și adresa serverului';
+
+  @override
+  String get errorSecureConnectionFailed =>
+      'Nu s-a putut stabili o conexiune securizată cu serverul. Verificați dacă certificatul său este valid și de încredere pe acest dispozitiv și dacă data și ora dispozitivului sunt corecte.';
+
+  @override
+  String get errorServerUpgradeInProgress =>
+      'Serverul este în curs de actualizare. Încercați din nou mai târziu.';
+
+  @override
+  String errorServerVersionUnsupported(String minimumVersion) {
+    return 'Acest server rulează o versiune mai veche de Stride. Aplicația necesită Stride $minimumVersion sau mai nou.';
+  }
+
+  @override
+  String get errorSecureStorageDeleteFailed =>
+      'Nu se poate șterge din stocarea securizată. Este posibil ca stocarea dispozitivului să nu fie disponibilă.';
+
+  @override
+  String get errorSecureStorageReadFailed =>
+      'Nu se poate citi din stocarea securizată. Este posibil ca stocarea dispozitivului să nu fie disponibilă.';
+
+  @override
+  String get errorSecureStorageWriteFailed =>
+      'Nu se poate scrie în stocarea securizată. Este posibil ca stocarea dispozitivului să nu fie disponibilă.';
+
+  @override
+  String get errorUnexpectedResponseFormat =>
+      'Serverul a returnat un răspuns neahteptat';
+
+  @override
+  String get errorUnsupportedHttpMethod => 'Metodă HTTP neacceptată';
+
+  @override
+  String errorUnsupportedHttpMethodWithDetails(String details) {
+    return 'Metodă HTTP neacceptată: $details';
+  }
+
+  @override
+  String get errorSignUpFailed => 'Contul nu a putut fi creat';
+
+  @override
+  String errorSignUpFailedWithDetails(String details) {
+    return 'Contul nu a putut fi creat: $details';
+  }
+
+  @override
+  String get errorSignUpResendFailed =>
+      'E-mailul de verificare nu a putut fi retrimis. Încercați din nou mai târziu.';
+
+  @override
+  String get errorSignUpUsernameTaken =>
+      'Acest nume de utilizator este deja folosit';
+
+  @override
+  String get errorSignUpDisabled => 'Acest server nu acceptă conturi noi';
+
+  @override
+  String get errorSignUpStepUnsupported =>
+      'Serverul a răspuns la înregistrare cu un pas pe care această versiune a aplicației nu îl acceptă. Actualizați aplicația și încercați din nou.';
+
+  @override
+  String get errorLoginInvalidCredentials =>
+      'Nume de utilizator sau parolă incorecte. Dacă v-ați înregistrat recent, contul poate încă aștepta verificarea e-mailului sau aprobarea unui administrator.';
+
+  @override
+  String get loginTitle => 'Autentificare';
+
+  @override
+  String get login => 'Autentificare';
+
+  @override
+  String get logout => 'Deconectare';
+
+  @override
+  String get logoutConfirmTitle => 'Deconectare';
+
+  @override
+  String get logoutConfirmMessage => 'Sigur doriți să vă deconectați?';
+
+  @override
+  String get legacyDataTitle =>
+      'Activități de dinainte de actualizarea serverului';
+
+  @override
+  String legacyDataMessageWithUsername(String username) {
+    return 'Pe acest dispozitiv există activități salvate pentru un cont de pe acest server de dinainte de actualizarea lui. Sunt ale dumneavoastră, $username? Dacă da, cele care încă așteaptă vor fi încărcate în contul dumneavoastră.';
+  }
+
+  @override
+  String get legacyDataMessage =>
+      'Pe acest dispozitiv există activități salvate pentru un cont de pe acest server de dinainte de actualizarea lui. Aparțin contului cu care tocmai v-ați conectat? Dacă da, cele care încă așteaptă vor fi încărcate în el.';
+
+  @override
+  String get legacyDataConfirm => 'Sunt ale mele';
+
+  @override
+  String get legacyDataDecline => 'Nu sunt ale mele';
+
+  @override
+  String get errorActivityUploadLimit =>
+      'Serverul are prea multe încărcări ale dumneavoastră în curs. Aplicația va încerca din nou mai târziu.';
+
+  @override
+  String get errorPasswordChangeFailed => 'Parola nu a putut fi schimbată';
+
+  @override
+  String errorPasswordChangeFailedWithDetails(String details) {
+    return 'Parola nu a putut fi schimbată: $details';
+  }
+
+  @override
+  String get errorSignInStepUnsupported =>
+      'Serverul a cerut un pas de conectare pe care această versiune a aplicației nu îl acceptă. Actualizați aplicația și încercați din nou.';
+
+  @override
+  String get errorSsoEmailMissing =>
+      'Furnizorul de identitate nu a partajat o adresă de e-mail, necesară pentru crearea contului.';
+
+  @override
+  String get errorSsoEmailUnverified =>
+      'Furnizorul de identitate nu a verificat adresa dumneavoastră de e-mail. Verificați-o acolo și încercați din nou.';
+
+  @override
+  String get errorSsoAutoCreateDisabled =>
+      'Niciun cont nu corespunde acestei conectări, iar acest server nu creează conturi automat. Întrebați administratorul.';
+
+  @override
+  String get errorSsoLinkByEmailDisabled =>
+      'Un cont folosește deja această adresă de e-mail, dar acest furnizor nu se poate conecta la el. Conectați-vă în alt mod sau întrebați administratorul.';
+
+  @override
+  String get errorSsoApprovalPending =>
+      'Contul dumneavoastră așteaptă aprobarea unui administrator.';
+
+  @override
+  String get errorSsoAccountDisabled =>
+      'Acest cont este dezactivat. Contactați administratorul.';
+
+  @override
+  String get errorSsoRedirectNotAllowed =>
+      'Acest server nu permite autentificarea unică din această aplicație. Cereți administratorului să adauge com.stride.stride:/auth/sso/callback la ALLOWED_REDIRECT_URIS.';
+
+  @override
+  String get errorActivityMfaEnrolmentRequired =>
+      'Administratorul dumneavoastră cere verificarea în doi pași. Configurați-o în aplicația web Stride și încercați din nou.';
+
+  @override
+  String get errorActivityFileTooLarge =>
+      'Fișierul activității este prea mare pentru acest server';
+
+  @override
+  String get errorActivityUnsupportedFileType =>
+      'Acest server nu acceptă acest tip de fișier de activitate';
+
+  @override
+  String get errorTooManyRequests =>
+      'Prea multe încercări. Așteptați puțin și încercați din nou.';
+
+  @override
+  String get passwordChangeTitle => 'Alegeți o parolă nouă';
+
+  @override
+  String get passwordChangeMessage =>
+      'Un administrator v-a setat parola. Alegeți una nouă pentru a finaliza conectarea.';
+
+  @override
+  String get newPassword => 'Parolă nouă';
+
+  @override
+  String get confirmNewPassword => 'Confirmați parola nouă';
+
+  @override
+  String get passwordsDoNotMatch => 'Parolele nu se potrivesc';
+
+  @override
+  String get changePassword => 'Schimbați parola';
+
+  @override
+  String get logoutServerFailedWarning =>
+      'Deconectarea de la server nu a reușit, dar v-ați deconectat local';
+
+  @override
+  String get logoutAndDeleteLocalData =>
+      'Deconectare și ștergerea datelor locale';
+
+  @override
+  String get logoutAndDeleteLocalDataConfirmMessage =>
+      'Activitățile, traseele, importurile de sănătate și sesiunile de pe ceas stocate pe acest dispozitiv vor fi șterse, inclusiv activitățile care nu au fost încă încărcate. Această acțiune nu poate fi anulată.';
+
+  @override
+  String get deleteAccount => 'Șterge contul';
+
+  @override
+  String get deleteAccountWarning =>
+      'Aceasta șterge definitiv contul dvs. Stride și tot ce păstrează serverul pentru el: activități, date de sănătate, echipament și setări. Sunt șterse și activitățile și importurile de sănătate stocate pe acest dispozitiv.';
+
+  @override
+  String get deleteAccountInWebApp =>
+      'Contul dvs. se autentifică printr-un furnizor de identitate, așadar ștergerea se confirmă cu o nouă autentificare în aplicația web Stride. Deschideți aplicația web și ștergeți contul din setările ei de securitate. Apoi folosiți aici „Deconectare și ștergerea datelor locale” pentru a elimina ce păstrează acest dispozitiv.';
+
+  @override
+  String get deleteAccountOpenWebApp => 'Deschide aplicația web';
+
+  @override
+  String get deleteAccountConfirmTitle => 'Ștergeți contul?';
+
+  @override
+  String get deleteAccountConfirmMessage =>
+      'Contul dvs. și toate datele sale vor fi șterse definitiv. Acțiunea nu poate fi anulată.';
+
+  @override
+  String get deleteAccountDone => 'Contul dvs. a fost șters.';
+
+  @override
+  String get ssoBrowserLaunchFailed =>
+      'Autentificarea SSO nu a putut fi deschisă în browserul de sistem';
+
+  @override
+  String ssoSignInWith(String provider) {
+    return 'Autentificare cu $provider';
+  }
+
+  @override
+  String get ssoOrDivider => 'SAU';
+
+  @override
+  String get next => 'Înainte';
+
+  @override
+  String get username => 'Nume de utilizator';
+
+  @override
+  String get usernameHint => 'Introduceți numele de utilizator';
+
+  @override
+  String get password => 'Parolă';
+
+  @override
+  String get passwordHint => 'Introduceți parola';
+
+  @override
+  String get showPassword => 'Afișează parola';
+
+  @override
+  String get mfaTitle => 'Autentificare cu doi factori';
+
+  @override
+  String get mfaCode => 'Cod MFA';
+
+  @override
+  String get mfaCodeHint => 'Introduceți codul din 6 cifre';
+
+  @override
+  String get mfaCodeRequired => 'Introduceți codul MFA';
+
+  @override
+  String get mfaBackupCode => 'Cod de rezervă';
+
+  @override
+  String get mfaBackupCodeHint =>
+      'Introduceți unul dintre codurile de rezervă de 8 caractere';
+
+  @override
+  String get mfaUseBackupCode => 'Folosește un cod de rezervă';
+
+  @override
+  String get mfaUseAuthenticatorCode =>
+      'Folosește un cod din aplicația de autentificare';
+
+  @override
+  String get verify => 'Verifică';
+
+  @override
+  String get signUpLink => 'Nu aveți cont? Înregistrați-vă';
+
+  @override
+  String get signUpCreateAccount => 'Creați un cont';
+
+  @override
+  String get signUpName => 'Nume';
+
+  @override
+  String get signUpEmail => 'E-mail';
+
+  @override
+  String get signUpConfirmPassword => 'Confirmați parola';
+
+  @override
+  String get signUpPasswordFromEmail =>
+      'Veți alege parola din linkul pe care vi-l trimitem prin e-mail.';
+
+  @override
+  String get signUpInvalidUsername =>
+      'Folosiți doar literele a–z fără diacritice, cifre, puncte, cratime și caractere de subliniere';
+
+  @override
+  String get signUpInvalidEmail => 'Introduceți o adresă de e-mail validă';
+
+  @override
+  String signUpPasswordTooShort(int min) {
+    return 'Folosiți cel puțin $min caractere';
+  }
+
+  @override
+  String signUpCheckEmail(String email) {
+    return 'Verificați e-mailul. Deschideți linkul trimis la $email pentru a confirma adresa și a alege parola.';
+  }
+
+  @override
+  String get signUpAwaitApproval =>
+      'Contul a fost creat. Un administrator trebuie să-l aprobe înainte să vă puteți autentifica.';
+
+  @override
+  String get signUpReady => 'Contul a fost creat. Acum vă puteți autentifica.';
+
+  @override
+  String get signUpBackToLogin => 'Înapoi la autentificare';
+
+  @override
+  String get signUpResendVerification => 'Retrimiteți e-mailul de verificare';
+
+  @override
+  String get signUpResendSent =>
+      'Dacă această adresă așteaptă verificarea, un e-mail nou este pe drum.';
+
+  @override
+  String get activityDiscard => 'Renunță';
+
+  @override
+  String get activityDiscardConfirmMessage =>
+      'Aceasta va șterge punctele înregistrate ale acestei activități.';
+
+  @override
+  String get activityDiscardConfirmTitle => 'Renunțați la activitate?';
+
+  @override
+  String get activityLocationPermissionDenied =>
+      'Permisiunea de localizare este necesară pentru a înregistra o activitate.';
+
+  @override
+  String get activityLocationPermissionDeniedForever =>
+      'Permisiunea de localizare este blocată. Deschideți setările pentru a permite accesul la locație.';
+
+  @override
+  String get activityLocationPrecisionRequired =>
+      'Înregistrarea necesită locația exactă. Deschideți setările pentru a permite locația exactă.';
+
+  @override
+  String get activityLocationServiceDisabled =>
+      'Serviciile de localizare sunt dezactivate.';
+
+  @override
+  String get activityLocationStreamFailed =>
+      'Actualizările de locație s-au oprit neașteptat.';
+
+  @override
+  String get activityGpxGenerationFailed =>
+      'Nu s-a putut crea fișierul GPX al activității.';
+
+  @override
+  String get activityLocalSaveFailed =>
+      'Această activitate nu a putut fi salvată pe acest dispozitiv.';
+
+  @override
+  String get activityOpenSettings => 'Deschide setările';
+
+  @override
+  String get activityPause => 'Pauză';
+
+  @override
+  String get activityRecordingEmpty =>
+      'Nu a fost înregistrat niciun punct GPS.';
+
+  @override
+  String get activityRecordingFailed => 'Înregistrarea a eșuat.';
+
+  @override
+  String get activityResume => 'Reia';
+
+  @override
+  String get activityRetryUpload => 'Reîncearcă încărcarea';
+
+  @override
+  String get activityDone => 'Gata';
+
+  @override
+  String get activityViewHistory => 'Vezi istoricul';
+
+  @override
+  String get activityDeleteLocal => 'Șterge copia locală';
+
+  @override
+  String get activityExportFile => 'Partajează fișierul de activitate';
+
+  @override
+  String get activityExportFileSubject => 'Activitate Stride';
+
+  @override
+  String get activityDeleteLocalConfirmTitle => 'Ștergeți activitatea locală?';
+
+  @override
+  String get activityDeleteLocalConfirmMessage =>
+      'Aceasta elimină înregistrarea activității locale și fișierul de activitate de pe acest dispozitiv.';
+
+  @override
+  String get activityStart => 'Începe';
+
+  @override
+  String get activityTrackingNotificationTitle =>
+      'Se înregistrează activitatea';
+
+  @override
+  String get activityTrackingNotificationText =>
+      'Stride vă urmărește locația pentru a înregistra această activitate.';
+
+  @override
+  String get activityStatDistance => 'Distanță';
+
+  @override
+  String get activityStatDuration => 'Timp';
+
+  @override
+  String get activityStatElapsedTime => 'Timp scurs';
+
+  @override
+  String get activityStatSpeed => 'Viteză';
+
+  @override
+  String get activityStatPace => 'Ritm';
+
+  @override
+  String get activityStatMaxSpeed => 'Viteză maximă';
+
+  @override
+  String get activityStatElevationGain => 'Urcare';
+
+  @override
+  String get activityStatHeartRate => 'Ritm cardiac';
+
+  @override
+  String get activityStatAvgHeartRate => 'Ritm cardiac mediu';
+
+  @override
+  String get activityStatPower => 'Putere';
+
+  @override
+  String get activityStatAvgPower => 'Putere medie';
+
+  @override
+  String get activityStatCadence => 'Cadență';
+
+  @override
+  String get activityStatAvgCadence => 'Cadență medie';
+
+  @override
+  String get activityStop => 'Oprește';
+
+  @override
+  String get activityStopAndSave => 'Oprește și salvează';
+
+  @override
+  String get activityStopConfirmMessage =>
+      'Alegeți dacă doriți să păstrați această înregistrare sau să renunțați la ea.';
+
+  @override
+  String get activityStopConfirmTitle => 'Încheiați activitatea?';
+
+  @override
+  String get activityStopping => 'Se oprește';
+
+  @override
+  String get activityTypeHike => 'Drumeție';
+
+  @override
+  String get activityTypeLabel => 'Tip de activitate';
+
+  @override
+  String get activityTypeOther => 'Altele';
+
+  @override
+  String get activityTypeRide => 'Ciclism';
+
+  @override
+  String get activityTypeRun => 'Alergare';
+
+  @override
+  String get activityTypeWalk => 'Mers pe jos';
+
+  @override
+  String get activityTypeTrailRun => 'Alergare pe trasee';
+
+  @override
+  String get activityTypeTrackRun => 'Alergare pe pistă';
+
+  @override
+  String get activityTypeGravelRide => 'Ciclism gravel';
+
+  @override
+  String get activityTypeMtbRide => 'Ciclism montan';
+
+  @override
+  String get activityTypeCommutingRide => 'Ciclism de navetă';
+
+  @override
+  String get activityTypeEbikeRide => 'Bicicletă electrică';
+
+  @override
+  String get activityTypeEbikeMountainRide => 'Bicicletă montană electrică';
+
+  @override
+  String get activityTypeSnowShoeing => 'Drumeție cu rachete de zăpadă';
+
+  @override
+  String get activityTypeSailing => 'Navigație';
+
+  @override
+  String get activityTypeRowing => 'Canotaj';
+
+  @override
+  String get activityTypeKayaking => 'Caiac';
+
+  @override
+  String get activityTypeStandUpPaddling => 'Stand-up paddle';
+
+  @override
+  String get activityTypeSurf => 'Surf';
+
+  @override
+  String get activityTypeWindsurf => 'Windsurf';
+
+  @override
+  String get activityTypeOpenWaterSwimming => 'Înot în ape deschise';
+
+  @override
+  String get activityTypeAlpineSki => 'Schi alpin';
+
+  @override
+  String get activityTypeNordicSki => 'Schi fond';
+
+  @override
+  String get activityTypeSnowboard => 'Snowboard';
+
+  @override
+  String get activityTypeIceSkate => 'Patinaj pe gheață';
+
+  @override
+  String get activityTypeInlineSkating => 'Patinaj cu rolele';
+
+  @override
+  String get activityTypeGroupRunning => 'Alergare';
+
+  @override
+  String get activityTypeGroupCycling => 'Ciclism';
+
+  @override
+  String get activityTypeGroupWalking => 'Mers și drumeții';
+
+  @override
+  String get activityTypeGroupWater => 'Sporturi nautice';
+
+  @override
+  String get activityTypeGroupWinter => 'Sporturi de iarnă';
+
+  @override
+  String get activityTypeMore => 'Mai multe activități';
+
+  @override
+  String get activityUploadFailed => 'Încărcarea a eșuat';
+
+  @override
+  String get activityUploadCleanupFailed => 'Încărcat, dar curățarea a eșuat';
+
+  @override
+  String get activityUploadReady => 'Gata de încărcare';
+
+  @override
+  String get activityUploadAwaitingSignIn =>
+      'Salvată pe acest dispozitiv. Va fi încărcată după ce vă conectați.';
+
+  @override
+  String get activityUploaded => 'Încărcat';
+
+  @override
+  String get activityUploading => 'Se încarcă';
+
+  @override
+  String get activityUploadStatusPending => 'În așteptare';
+
+  @override
+  String get activityUploadStatusUploaded => 'Încărcat';
+
+  @override
+  String get activityUploadStatusFailed => 'Eșuat';
+
+  @override
+  String get activityHistoryTitle => 'Istoricul activităților';
+
+  @override
+  String get activityHistorySettingsSubtitle =>
+      'Activități finalizate salvate pe acest dispozitiv';
+
+  @override
+  String get activityRetainUploadedFiles =>
+      'Păstrează fișierele de activitate încărcate';
+
+  @override
+  String get activityRetainUploadedFilesSubtitle =>
+      'Salvează fișierele de activitate finalizate în stocarea privată a aplicației după încărcare.';
+
+  @override
+  String get activityAutoPauseTitle => 'Pauză automată';
+
+  @override
+  String get activityAutoPauseSubtitle =>
+      'Pune automat pauză când vă opriți din mișcare';
+
+  @override
+  String get activityAutoPauseToggleLabel => 'Pauză automată';
+
+  @override
+  String get activityAutoPauseToggleDescription =>
+      'Înregistrarea este pusă automat pe pauză când vă opriți din mișcare și este reluată imediat ce vă mișcați din nou.';
+
+  @override
+  String get activityAutoPauseDelayHelperText =>
+      'Alegeți cât timp fără mișcare se așteaptă înainte de pauză.';
+
+  @override
+  String get activityAutoPauseWearOsNote =>
+      'Aplicația Wear OS folosește și ea această setare. Pune pauză imediat ce te oprești, fără întârziere.';
+
+  @override
+  String get activityAutoPauseAppleWatchNote =>
+      'Aplicația Apple Watch folosește și ea aceste setări.';
+
+  @override
+  String activityAutoPauseDelayOptionLabel(int seconds) {
+    String _temp0 = intl.Intl.pluralLogic(
+      seconds,
+      locale: localeName,
+      other: '$seconds de secunde',
+      few: '$seconds secunde',
+      one: '$seconds secundă',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get activityAutoPausedIndicator => 'În pauză automată';
+
+  @override
+  String get activityPausedIndicator => 'În pauză';
+
+  @override
+  String get activityLiveActivityStale =>
+      'Deschideți Stride pentru a continua înregistrarea';
+
+  @override
+  String get startCountdownSettingsTitle => 'Numărătoare inversă la start';
+
+  @override
+  String get startCountdownSettingsSubtitle =>
+      'Numărătoare inversă înainte de înregistrare';
+
+  @override
+  String get startCountdownToggleLabel =>
+      'Numărătoare inversă înainte de start';
+
+  @override
+  String get startCountdownToggleDescription =>
+      'Vă lasă timp să puneți telefonul deoparte înainte să înceapă înregistrarea.';
+
+  @override
+  String get startCountdownDurationHelperText =>
+      'Alegeți cât durează numărătoarea inversă.';
+
+  @override
+  String startCountdownDurationOptionLabel(int seconds) {
+    String _temp0 = intl.Intl.pluralLogic(
+      seconds,
+      locale: localeName,
+      other: '$seconds de secunde',
+      few: '$seconds secunde',
+      one: '$seconds secundă',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get startCountdownVoiceLabel => 'Rostește numărătoarea inversă';
+
+  @override
+  String get startCountdownVoiceDescription =>
+      'Rostește ultimele secunde și anunță când a început înregistrarea.';
+
+  @override
+  String get activityStartCountdownTitle => 'Înregistrarea începe în';
+
+  @override
+  String activityStartCountdownRemaining(int seconds) {
+    return 'Secunde rămase: $seconds';
+  }
+
+  @override
+  String get activityStartCountdownStartNow => 'Pornește acum';
+
+  @override
+  String activityStartCountdownAddSeconds(int seconds) {
+    return '+$seconds s';
+  }
+
+  @override
+  String get audioAnnouncementsRecordingStarted => 'Înregistrare pornită';
+
+  @override
+  String get audioAnnouncementsAutoPaused => 'Înregistrare întreruptă';
+
+  @override
+  String get audioAnnouncementsAutoResumed => 'Înregistrare reluată';
+
+  @override
+  String get activityHistoryEmpty =>
+      'Nicio activitate finalizată salvată pe acest dispozitiv.';
+
+  @override
+  String get activityHistoryLoadFailed =>
+      'Activitățile locale nu au putut fi încărcate.';
+
+  @override
+  String get activityHistoryRefresh => 'Reîmprospătează';
+
+  @override
+  String get activityHistoryLocalActivities => 'Activități locale';
+
+  @override
+  String activityHistoryEntryTitle(String activityType, String endedAt) {
+    return '$activityType • $endedAt';
+  }
+
+  @override
+  String activityHistoryDuration(String duration) {
+    return 'Durată: $duration';
+  }
+
+  @override
+  String activityHistoryDistance(String distance) {
+    return 'Distanță: $distance';
+  }
+
+  @override
+  String activityHistoryUploadStatus(String status) {
+    return 'Încărcare: $status';
+  }
+
+  @override
+  String get activityHistoryLoadMore => 'Încarcă mai multe';
+
+  @override
+  String get activityHistoryDetailsTitle => 'Detalii activitate';
+
+  @override
+  String get activityHistoryDetailsMissing =>
+      'Această activitate locală nu mai este disponibilă.';
+
+  @override
+  String get activityHistorySummary => 'Rezumat';
+
+  @override
+  String get activityHistoryActions => 'Acțiuni';
+
+  @override
+  String get activityHistoryType => 'Tip';
+
+  @override
+  String get activityHistoryStartedAt => 'Început';
+
+  @override
+  String get activityHistoryEndedAt => 'Încheiat';
+
+  @override
+  String get activityHistoryDurationLabel => 'Durată';
+
+  @override
+  String get activityHistoryDistanceLabel => 'Distanță';
+
+  @override
+  String get activityHistoryAverageSpeed => 'Viteză medie';
+
+  @override
+  String get activityHistoryPointCount => 'Puncte GPS';
+
+  @override
+  String get activityHistoryUploadStatusLabel => 'Încărcare';
+
+  @override
+  String get activityHistoryFileStatus => 'Fișier de activitate';
+
+  @override
+  String get activityRouteMapSemanticsLabel => 'Harta traseului activității';
+
+  @override
+  String get activityHistoryFileAvailable => 'Salvat pe acest dispozitiv';
+
+  @override
+  String get activityHistoryFileMissing => 'Indisponibil pe acest dispozitiv';
+
+  @override
+  String get recordTab => 'Înregistrează';
+
+  @override
+  String get myLocation => 'Locația mea';
+
+  @override
+  String get mapSemanticsLabel =>
+      'Harta locației tale și a traseului înregistrat';
+
+  @override
+  String get settingsTab => 'Setări';
+
+  @override
+  String get settingsScreen => 'Setări';
+
+  @override
+  String get settingsSectionAccount => 'Cont';
+
+  @override
+  String get settingsSectionGeneral => 'General';
+
+  @override
+  String get settingsSectionRecording => 'Înregistrare';
+
+  @override
+  String get settingsSectionDevices => 'Dispozitive și integrări';
+
+  @override
+  String get settingsSectionData => 'Date';
+
+  @override
+  String get settingsSectionPrivacySupport => 'Confidențialitate și asistență';
+
+  @override
+  String get deviceAccessTitle => 'Acces la dispozitiv';
+
+  @override
+  String get deviceAccessSubtitle =>
+      'Gestionați locația și accesul la datele de sănătate';
+
+  @override
+  String get deviceAccessLocationSection => 'Locație';
+
+  @override
+  String get deviceAccessHealthSection => 'Date de sănătate';
+
+  @override
+  String get deviceAccessLocationTitle => 'Acces la locație';
+
+  @override
+  String get deviceAccessBluetoothSection => 'Bluetooth';
+
+  @override
+  String get deviceAccessBluetoothTitle => 'Acces la Bluetooth';
+
+  @override
+  String get deviceAccessBluetoothAllowed => 'Permis';
+
+  @override
+  String get deviceAccessBluetoothOff => 'Bluetooth este dezactivat';
+
+  @override
+  String get deviceAccessBluetoothBlocked => 'Blocat în setările sistemului';
+
+  @override
+  String get deviceAccessBluetoothNotAllowed => 'Nu este permis';
+
+  @override
+  String get deviceAccessBluetoothUnavailable =>
+      'Nu este disponibil pe acest dispozitiv';
+
+  @override
+  String get deviceAccessChecking => 'Se verifică accesul...';
+
+  @override
+  String get deviceAccessLocationServicesOff =>
+      'Serviciile de localizare sunt dezactivate';
+
+  @override
+  String get deviceAccessLocationAlways => 'Permis tot timpul';
+
+  @override
+  String get deviceAccessLocationWhileUsing =>
+      'Permis în timpul utilizării aplicației';
+
+  @override
+  String get deviceAccessLocationApproximate =>
+      'Permis, doar locația aproximativă';
+
+  @override
+  String get deviceAccessLocationBlocked => 'Blocat în setările sistemului';
+
+  @override
+  String get deviceAccessLocationNotAllowed => 'Nu este permis';
+
+  @override
+  String get deviceAccessHealthUnavailable =>
+      'Nu este disponibil pe acest dispozitiv';
+
+  @override
+  String get deviceAccessHealthRequired => 'Health Connect este necesar';
+
+  @override
+  String get deviceAccessHealthSetUp =>
+      'Acces la datele de sănătate configurat';
+
+  @override
+  String get deviceAccessHealthNeedsAttention => 'Accesul necesită atenție';
+
+  @override
+  String get deviceAccessHealthNotAllowed => 'Nu este permis';
+
+  @override
+  String get language => 'Limbă';
+
+  @override
+  String get languageSystemDefault => 'Implicit de sistem';
+
+  @override
+  String get serverSettings => 'Server';
+
+  @override
+  String get signInConnectServer => 'Autentificare';
+
+  @override
+  String get signInConnectServerSubtitle =>
+      'Înregistrați offline acum și sincronizați activitățile mai târziu';
+
+  @override
+  String get serverSettingsTitle => 'Setările serverului';
+
+  @override
+  String connectedToServer(String server) {
+    return 'Conectat la $server';
+  }
+
+  @override
+  String get loggedIn => 'Autentificat';
+
+  @override
+  String get serverNotSecure => 'Nesecurizat (HTTP)';
+
+  @override
+  String serverVersionUnsupportedBanner(String minimumVersion) {
+    return 'Serverul dvs. Stride trebuie actualizat la versiunea $minimumVersion sau mai nouă. Până atunci, activitățile rămân pe acest telefon și vor fi încărcate după actualizare.';
+  }
+
+  @override
+  String get serverSignInHintBanner =>
+      'Activitățile sunt salvate pe acest telefon. Autentificați-vă pe serverul dvs. Stride pentru a le încărca.';
+
+  @override
+  String get serverSignInHintDismiss => 'Ascunde';
+
+  @override
+  String get notConfigured => 'Neconfigurat';
+
+  @override
+  String get notLoggedIn => 'Neautentificat';
+
+  @override
+  String get serverUrl => 'URL server';
+
+  @override
+  String get serverProtocol => 'Protocol de server';
+
+  @override
+  String get serverUrlHint => 'https://exemplu.com';
+
+  @override
+  String loginDiscoveredServer(String url) {
+    return 'Conectare la $url';
+  }
+
+  @override
+  String get warnHttpServerUrlTitle => 'Conexiune nesecurizată';
+
+  @override
+  String get warnHttpServerUrlMessage =>
+      'Acest URL de server folosește HTTP necriptat. Datele dvs. de autentificare și datele vor fi transmise fără criptare. Continuați doar dacă înțelegeți și acceptați riscul.';
+
+  @override
+  String get warnHttpServerUrlConfirm => 'Continuă oricum';
+
+  @override
+  String get tileServerUrl => 'URL server de dale pentru hartă';
+
+  @override
+  String get mapTilesSettingsTitle => 'Dale pentru hartă';
+
+  @override
+  String get mapTilesSettingsSubtitle =>
+      'Serverul de dale folosit pentru desenarea hărților';
+
+  @override
+  String get mapTilesSettingsNote =>
+      'Se aplică cât timp sunteți conectat la acest server. La o nouă autentificare este înlocuită de setarea de dale a serverului, dacă există.';
+
+  @override
+  String get mapTilesSettingsLoadFailed =>
+      'Setarea dalelor pentru hartă nu a putut fi încărcată.';
+
+  @override
+  String get tryAgain => 'Încearcă din nou';
+
+  @override
+  String get tileServerUrlHint => 'https://tile.openstreetmap.org/...';
+
+  @override
+  String get tileServerHostWarningTitle =>
+      'Gazdă diferită a serverului de dale';
+
+  @override
+  String get tileServerHostWarningMessage =>
+      'Gazda serverului de dale este diferită de gazda serverului dvs. Stride. Dalele vor fi încărcate de la un server terț. Doriți să continuați?';
+
+  @override
+  String get savedSuccessfully => 'Setările au fost salvate cu succes';
+
+  @override
+  String get diagnostics => 'Diagnosticare';
+
+  @override
+  String get diagnosticsSubtitle => 'Context local de blocare';
+
+  @override
+  String get sourceCode => 'GitHub';
+
+  @override
+  String get sourceCodeSubtitle => 'github.com/wolpatr/stride';
+
+  @override
+  String get privacyPolicy => 'Politica de confidențialitate';
+
+  @override
+  String get privacyPolicySubtitle => 'Cum gestionează Stride datele dvs.';
+
+  @override
+  String get openLinkFailed => 'Linkul nu a putut fi deschis';
+
+  @override
+  String get diagnosticsTitle => 'Diagnosticare';
+
+  @override
+  String get diagnosticsCollection => 'Colectare';
+
+  @override
+  String get diagnosticsEnable => 'Colectează diagnostice';
+
+  @override
+  String get diagnosticsEnableSubtitle =>
+      'Stochează evenimentele și erorile recente ale aplicației pe acest dispozitiv';
+
+  @override
+  String get diagnosticsDisabled =>
+      'Colectarea diagnosticelor este dezactivată. Activați-o pentru a începe să înregistrați evenimentele și erorile aplicației pe acest dispozitiv.';
+
+  @override
+  String get diagnosticsEmpty =>
+      'Nu au fost capturate încă date de diagnosticare.';
+
+  @override
+  String get diagnosticsCopy => 'Copiază';
+
+  @override
+  String get diagnosticsCopied => 'Diagnosticare copiată';
+
+  @override
+  String get diagnosticsClear => 'Șterge';
+
+  @override
+  String get diagnosticsCleared => 'Diagnosticare ștearsă';
+
+  @override
+  String get diagnosticsSummary => 'Rezumat';
+
+  @override
+  String get diagnosticsLastUpdated => 'Ultima actualizare';
+
+  @override
+  String diagnosticsEventsCount(int count) {
+    return 'Evenimente: $count';
+  }
+
+  @override
+  String diagnosticsErrorsCount(int count) {
+    return 'Erori: $count';
+  }
+
+  @override
+  String get diagnosticsEvents => 'Evenimente';
+
+  @override
+  String get diagnosticsNoEvents => 'Niciun eveniment capturat';
+
+  @override
+  String diagnosticsEventTitle(String event) {
+    return 'Eveniment: $event';
+  }
+
+  @override
+  String get diagnosticsErrors => 'Erori';
+
+  @override
+  String diagnosticsErrorTitle(String type) {
+    return 'Eroare: $type';
+  }
+
+  @override
+  String get diagnosticsActions => 'Acțiuni';
+
+  @override
+  String get diagnosticsRawReport => 'Raport brut';
+
+  @override
+  String get healthSyncSettingsTitle => 'Sincronizare date de sănătate';
+
+  @override
+  String get healthSyncSettingsSubtitle =>
+      'Importați antrenamente de pe platforma dvs. de sănătate';
+
+  @override
+  String get healthSyncScreenTitle => 'Sincronizare date de sănătate';
+
+  @override
+  String get healthAccessScreenTitle => 'Acces la datele de sănătate';
+
+  @override
+  String get healthAccessSettingsSubtitle =>
+      'Salvează înregistrările și importă antrenamente';
+
+  @override
+  String get healthAccessSaveSection => 'Salvare';
+
+  @override
+  String get healthAccessImportSection => 'Import';
+
+  @override
+  String get healthAccessImportSignedOut =>
+      'Conectați-vă la un server Stride pentru a importa antrenamente.';
+
+  @override
+  String get healthAccessReadNoticeIos =>
+      'iOS nu le spune aplicațiilor dacă pot citi datele din Sănătate. Dacă lipsesc antrenamente la import, verificați accesul de citire al Stride în aplicația Sănătate.';
+
+  @override
+  String get healthAccessHowToChange => 'Cum modificați accesul';
+
+  @override
+  String get healthAccessHowToChangeIos =>
+      'Deschideți aplicația Sănătate, atingeți fotografia de profil, apoi Aplicații și servicii și selectați Stride. Activați ce poate partaja Stride pentru a vă salva înregistrările și ce poate citi pentru a vă importa antrenamentele.';
+
+  @override
+  String get healthAccessAllow => 'Permite accesul';
+
+  @override
+  String get healthAccessWorkouts => 'Antrenamente';
+
+  @override
+  String get healthAccessWorkoutRoutes => 'Trasee de antrenament';
+
+  @override
+  String get healthAccessHeartRate => 'Ritm cardiac';
+
+  @override
+  String get healthAccessDistance => 'Distanță';
+
+  @override
+  String get healthAccessEnergy => 'Energie consumată';
+
+  @override
+  String get healthAccessAllowed => 'Permis';
+
+  @override
+  String get healthAccessNeedsAttention => 'Necesită atenție';
+
+  @override
+  String get healthAccessManagedBySystem => 'Gestionat în setările sistemului';
+
+  @override
+  String get healthAccessBlockedTitle => 'Permite accesul în Health Connect';
+
+  @override
+  String get healthAccessBlockedMessage =>
+      'Health Connect nu mai întreabă după ce accesul a fost refuzat de două ori. Deschideți Health Connect pentru a permite Stride să salveze și să citească antrenamente, trasee, distanță și ritm cardiac.';
+
+  @override
+  String get healthAccessOpenHealthConnect => 'Deschide Health Connect';
+
+  @override
+  String get healthSyncAuthorize => 'Începe importul';
+
+  @override
+  String get healthSyncInstallProvider => 'Instalați Health Connect';
+
+  @override
+  String get healthSyncInstallProviderDescription =>
+      'Health Connect este necesar pentru a sincroniza antrenamentele. Instalați-l pentru a continua.';
+
+  @override
+  String get healthSyncUnsupported =>
+      'Sincronizarea datelor de sănătate nu este disponibilă pe acest dispozitiv.';
+
+  @override
+  String get healthSyncSelectAll => 'Selectați toate';
+
+  @override
+  String get healthSyncClearSelection => 'Deselectați';
+
+  @override
+  String healthSyncImportSelected(int count) {
+    return 'Importați selecția ($count)';
+  }
+
+  @override
+  String healthSyncImportedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Au fost importate $count de antrenamente.',
+      few: 'Au fost importate $count antrenamente.',
+      one: 'A fost importat $count antrenament.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get healthSyncNoRouteLabel => 'Fără traseu GPS';
+
+  @override
+  String get healthSyncRouteWithheldLabel => 'Este necesar accesul la traseu';
+
+  @override
+  String get healthSyncEmptyState =>
+      'Nu s-au găsit antrenamente în perioada selectată.';
+
+  @override
+  String get healthSyncEmptyAccessHintIos =>
+      'Dacă lipsește un antrenament, verificați în aplicația Sănătate că Stride are permisiunea de a citi antrenamentele. iOS nu anunță Stride când acest acces este dezactivat.';
+
+  @override
+  String get healthSyncRouteConsentGuidance =>
+      'Unele antrenamente nu pot fi importate până când nu este acordat accesul la traseele exercițiilor. Deschideți Health Connect → Permisiuni și permiteți traseele exercițiilor pentru Stride.';
+
+  @override
+  String get healthSyncNoRouteHintIos =>
+      'Antrenamentele în aer liber fără traseu GPS sunt încărcate fără hartă. Dacă aplicația Sănătate afișează un traseu pentru unul dintre ele, în aplicația Sănătate deschideți profilul, apoi Aplicații și servicii, selectați Stride și activați Trasee de antrenament.';
+
+  @override
+  String get healthSyncHistoryAccessGuidance =>
+      'Antrenamentele mai vechi nu sunt afișate deoarece nu a fost acordat accesul la datele anterioare în Health Connect. Permiteți „Acces la datele anterioare” pentru Stride în Health Connect pentru a le importa.';
+
+  @override
+  String get healthSyncHistoryAccessGuidanceIos =>
+      'Antrenamentele mai vechi nu sunt afișate deoarece Stride poate citi doar istoricul recent din Sănătate. Pentru a le importa, deschideți aplicația Sănătate, atingeți fotografia de profil, apoi Aplicații și servicii, selectați Stride și permiteți-i să citească tot istoricul.';
+
+  @override
+  String get healthSyncReviewAccess => 'Verificați accesul';
+
+  @override
+  String get healthSyncAutoSyncTitle => 'Importă automat';
+
+  @override
+  String get healthSyncAutoSyncSubtitle =>
+      'Antrenamentele noi, la deschiderea aplicației și, dacă este permis, în fundal.';
+
+  @override
+  String get healthSyncStopImporting => 'Oprește importul';
+
+  @override
+  String get healthSyncStopImportingTitle => 'Opriți importul antrenamentelor?';
+
+  @override
+  String get healthSyncStopImportingMessage =>
+      'Importul automat se dezactivează, iar acest telefon uită ce antrenamente a importat pentru acest server. Activitățile importate rămân în istoric, iar Stride își păstrează accesul la datele de sănătate.';
+
+  @override
+  String get healthSyncBadgeNonImportable => 'Neimportabil';
+
+  @override
+  String get healthSaveToggleLabel => 'Salvează înregistrările';
+
+  @override
+  String get healthSaveToggleDescriptionIos =>
+      'Fiecare antrenament înregistrat pe acest iPhone este adăugat în Apple Health, cu traseul, distanța și pulsul. Apple Watch își salvează singur antrenamentele.';
+
+  @override
+  String get healthSaveToggleDescriptionAndroid =>
+      'Fiecare antrenament înregistrat pe acest telefon sau pe ceasul Wear OS este adăugat în Health Connect, cu traseul, distanța și pulsul.';
+
+  @override
+  String get healthSaveAccessMissing =>
+      'Stride nu are permisiunea de a salva antrenamente.';
+
+  @override
+  String get healthSyncViewAvailable => 'Disponibile';
+
+  @override
+  String get healthSyncViewImported => 'Importate';
+
+  @override
+  String get healthSyncDateRange => 'Perioada antrenamentelor';
+
+  @override
+  String get healthSyncRange30Days => 'Ultimele 30 de zile';
+
+  @override
+  String get healthSyncRange3Months => 'Ultimele 3 luni';
+
+  @override
+  String get healthSyncRange6Months => 'Ultimele 6 luni';
+
+  @override
+  String get healthSyncRangeYear => 'Ultimul an';
+
+  @override
+  String get healthSyncRangeAll => 'Tot istoricul';
+
+  @override
+  String get healthSyncRangeCustom => 'Perioadă personalizată';
+
+  @override
+  String get healthSyncImportedEmpty =>
+      'Nu există antrenamente importate pentru această conexiune.';
+
+  @override
+  String healthSyncImportedAt(String dateTime) {
+    return 'Importat: $dateTime';
+  }
+
+  @override
+  String get healthSyncRestore => 'Restaurează';
+
+  @override
+  String get sensorsTitle => 'Senzori';
+
+  @override
+  String get sensorsSettingsSubtitle =>
+      'Monitoare de ritm cardiac și alți senzori externi';
+
+  @override
+  String get sensorsHeartRateSection => 'Ritm cardiac';
+
+  @override
+  String get sensorsHeartRateHelp =>
+      'Asociați un monitor de ritm cardiac Bluetooth pentru a vă vedea ritmul cardiac în timp real.';
+
+  @override
+  String get sensorsBluetoothOff =>
+      'Bluetooth este dezactivat. Activați-l pentru a conecta un senzor.';
+
+  @override
+  String get sensorsBluetoothUnauthorized =>
+      'Permiteți accesul la Bluetooth pentru a conecta un senzor.';
+
+  @override
+  String get sensorsBluetoothUnsupported =>
+      'Acest dispozitiv nu acceptă Bluetooth Low Energy.';
+
+  @override
+  String get sensorsScan => 'Caută senzori';
+
+  @override
+  String get sensorsScanning => 'Se caută…';
+
+  @override
+  String get sensorsStopScan => 'Oprește';
+
+  @override
+  String get sensorsNoDevices => 'Nu s-au găsit încă senzori de ritm cardiac.';
+
+  @override
+  String get sensorsAvailableSection => 'Senzori disponibili';
+
+  @override
+  String get sensorsSavedSection => 'Senzor salvat';
+
+  @override
+  String get sensorsConnect => 'Conectează';
+
+  @override
+  String get sensorsConnecting => 'Se conectează…';
+
+  @override
+  String get sensorsConnected => 'Conectat';
+
+  @override
+  String get sensorsDisconnect => 'Deconectează';
+
+  @override
+  String get sensorsForget => 'Uită';
+
+  @override
+  String get sensorsConnectionFailed =>
+      'Conectarea a eșuat. Încercați din nou.';
+
+  @override
+  String get sensorsPermissionRequired =>
+      'Este necesară permisiunea Bluetooth pentru a găsi senzori.';
+
+  @override
+  String get sensorsUnknownDevice => 'Senzor necunoscut';
+
+  @override
+  String sensorsBpm(String bpm) {
+    return '$bpm bpm';
+  }
+
+  @override
+  String get sensorsPowerSection => 'Putere';
+
+  @override
+  String get sensorsPowerHelp =>
+      'Asociați un senzor de putere Bluetooth pentru a vă vedea puterea în timp real.';
+
+  @override
+  String get sensorsNoPowerDevices => 'Nu s-au găsit încă senzori de putere.';
+
+  @override
+  String sensorsWatts(String watts) {
+    return '$watts W';
+  }
+
+  @override
+  String get sensorsCadenceSection => 'Cadență';
+
+  @override
+  String get sensorsCadenceHelp =>
+      'Asociați un senzor de cadență Bluetooth pentru a vă vedea cadența în timp real.';
+
+  @override
+  String get sensorsNoCadenceDevices =>
+      'Nu s-au găsit încă senzori de cadență.';
+
+  @override
+  String sensorsRpm(String rpm) {
+    return '$rpm rpm';
+  }
+
+  @override
+  String get diagnosticsRemoteTitle => 'Raportare de la distanță a blocărilor';
+
+  @override
+  String get diagnosticsRemoteEnable => 'Trimite rapoarte de blocare';
+
+  @override
+  String get diagnosticsRemoteEnableSubtitle =>
+      'Trimite rapoarte de blocare și de eroare către un server de diagnosticare. Este independent de diagnosticarea locală; puteți activa ambele, una sau niciuna.';
+
+  @override
+  String get diagnosticsRemoteActive => 'Rapoartele de blocare sunt trimise';
+
+  @override
+  String get diagnosticsRemoteNeedsServer =>
+      'Raportarea de la distanță a blocărilor nu este disponibilă în această versiune.';
+
+  @override
+  String unitMeter(String value) {
+    return '$value m';
+  }
+
+  @override
+  String unitKilometer(String value) {
+    return '$value km';
+  }
+
+  @override
+  String unitFoot(String value) {
+    return '$value ft';
+  }
+
+  @override
+  String unitMile(String value) {
+    return '$value mi';
+  }
+
+  @override
+  String unitKilometersPerHour(String value) {
+    return '$value km/h';
+  }
+
+  @override
+  String unitMilesPerHour(String value) {
+    return '$value mph';
+  }
+
+  @override
+  String unitMinutesPerKilometer(String value) {
+    return '$value min/km';
+  }
+
+  @override
+  String unitMinutesPerMile(String value) {
+    return '$value min/mi';
+  }
+
+  @override
+  String unitBpm(String value) {
+    return '$value bpm';
+  }
+
+  @override
+  String unitWatt(String value) {
+    return '$value W';
+  }
+
+  @override
+  String unitRpm(String value) {
+    return '$value rpm';
+  }
+
+  @override
+  String get unitsTitle => 'Unități';
+
+  @override
+  String get unitsSubtitle => 'Unități de distanță, viteză și altitudine';
+
+  @override
+  String get unitsSystemDefault => 'Urmează regiunea dispozitivului';
+
+  @override
+  String get unitsMetric => 'Metric (km)';
+
+  @override
+  String get unitsImperial => 'Imperial (mi)';
+
+  @override
+  String get errorInsecureRedirectRejected =>
+      'Serverul a încercat să redirecționeze către o conexiune nesigură. Solicitarea a fost blocată pentru a vă proteja datele de autentificare.';
+
+  @override
+  String get errorTooManyRedirects =>
+      'Serverul a redirecționat de prea multe ori. Verificați adresa serverului.';
+
+  @override
+  String get audioAnnouncementsTitle => 'Anunțuri vocale';
+
+  @override
+  String get audioAnnouncementsSubtitle =>
+      'Actualizări vocale despre distanță, timp, ritm sau viteză';
+
+  @override
+  String get audioAnnouncementsMasterSwitch => 'Anunță progresul activității';
+
+  @override
+  String get audioAnnouncementsMasterSwitchSubtitle =>
+      'Rostește distanța, timpul, ritmul sau viteza în timpul unei înregistrări';
+
+  @override
+  String get audioAnnouncementsDuckSwitch =>
+      'Reduce alte sunete în timpul vorbirii';
+
+  @override
+  String get audioAnnouncementsDuckSwitchSubtitle =>
+      'Reduce temporar volumul altor sunete în timpul fiecărui anunț';
+
+  @override
+  String get audioAnnouncementsActivitiesHeader =>
+      'Anunță în timpul acestor activități';
+
+  @override
+  String get audioAnnouncementsByDistance => 'Distanță';
+
+  @override
+  String get audioAnnouncementsByTime => 'Timp';
+
+  @override
+  String audioAnnouncementsIntervalDistance(String value, String unit) {
+    return 'La fiecare $value $unit';
+  }
+
+  @override
+  String audioAnnouncementsIntervalTime(String minutes) {
+    return 'La fiecare $minutes min';
+  }
+
+  @override
+  String get audioAnnouncementsDecreaseInterval => 'Micșorează intervalul';
+
+  @override
+  String get audioAnnouncementsIncreaseInterval => 'Mărește intervalul';
+
+  @override
+  String get audioAnnouncementsPreview => 'Ascultă un exemplu';
+
+  @override
+  String get audioAnnouncementsPreviewUnavailable =>
+      'Previzualizarea anunțului nu este disponibilă pe acest dispozitiv';
+
+  @override
+  String get audioAnnouncementsAppliesNextRecording =>
+      'Modificările se aplică la următoarea înregistrare.';
+
+  @override
+  String get recordingViewStats => 'Statistici';
+
+  @override
+  String get activitySplitCurrent => 'Segmentul curent';
+
+  @override
+  String get activitySplitLast => 'Ultimul segment';
+
+  @override
+  String get activityLap => 'Tură';
+
+  @override
+  String activityLapNumber(int number) {
+    return 'Tura $number';
+  }
+
+  @override
+  String get activityLapLast => 'Ultima tură';
+
+  @override
+  String activityLapProgress(String duration, String distance) {
+    return '$duration · $distance';
+  }
+
+  @override
+  String activityLapSummary(
+    String duration,
+    String distance,
+    String paceOrSpeed,
+  ) {
+    return '$duration · $distance · $paceOrSpeed';
+  }
+
+  @override
+  String get activityLapsHeading => 'Ture';
+
+  @override
+  String get recordingScreenSettingsTitle => 'Ecranul de înregistrare';
+
+  @override
+  String get recordingScreenSettingsSubtitle =>
+      'Ce afișează o înregistrare la pornire';
+
+  @override
+  String get recordingScreenSettingsDescription =>
+      'Alege vizualizarea cu care începe o înregistrare nouă. Poți comuta oricând între statistici și hartă; comutarea nu modifică această setare.';
+
+  @override
+  String get splitSettingsTitle => 'Segmente';
+
+  @override
+  String get splitSettingsSubtitle =>
+      'Lungimea unui segment pentru fiecare activitate';
+
+  @override
+  String get splitSettingsDescription =>
+      'Segmentele sunt afișate în timpul înregistrării, iar anunțurile sunt rostite la finalul fiecărui segment.';
+
+  @override
+  String get favoriteActivitiesSettingsTitle => 'Activități preferate';
+
+  @override
+  String get favoriteActivitiesSettingsSubtitle =>
+      'Activitățile afișate primele';
+
+  @override
+  String get favoriteActivitiesSettingsDescription =>
+      'Aceste patru activități sunt afișate primele când alegi o activitate, în aplicație și pe ceas. Celelalte sunt la Mai multe activități.';
+
+  @override
+  String favoriteActivitiesSlot(int position) {
+    return 'Preferata $position';
+  }
+
+  @override
+  String get audioAnnouncementsSplitNote =>
+      'Anunțurile sunt rostite la finalul fiecărui segment. Setează lungimea în Segmente.';
+
+  @override
+  String get recordingViewMap => 'Hartă';
+
+  @override
+  String audioAnnouncementsSpokenMessage(
+    String distance,
+    String duration,
+    String lapMetric,
+    String overallMetric,
+  ) {
+    return 'Distanță $distance. Timp $duration. Tură: $lapMetric. Total: $overallMetric.';
+  }
+
+  @override
+  String get audioAnnouncementsNoPace => 'Fără ritm';
+
+  @override
+  String audioAnnouncementsSpokenLap(
+    String lap,
+    String duration,
+    String distance,
+    String lapMetric,
+  ) {
+    return 'Tura $lap. Timp $duration. Distanță $distance. $lapMetric.';
+  }
+
+  @override
+  String get errorSyncFailed => 'Nu s-a putut sincroniza cu serverul';
+}

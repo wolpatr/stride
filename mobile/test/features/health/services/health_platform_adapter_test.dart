@@ -1,0 +1,76 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:stride/core/models/app_exception.dart';
+import 'package:stride/features/health/models/health_sdk_status.dart';
+import 'package:stride/features/health/services/health_access_adapter.dart';
+import 'package:stride/features/health/services/health_platform_adapter.dart';
+
+void main() {
+  group('UnsupportedHealthPlatformAdapter', () {
+    const adapter = UnsupportedHealthPlatformAdapter();
+
+    test('getSdkStatus returns unsupported', () async {
+      expect(await adapter.getSdkStatus(), HealthSdkStatus.unsupported);
+    });
+
+    test('reports no route consent denials', () {
+      expect(adapter.routeConsentDeniedCount, 0);
+    });
+
+    test('install completes without platform calls', () async {
+      await adapter.installHealthConnect();
+    });
+
+    test('readWorkouts returns empty list', () async {
+      final workouts = await adapter.readWorkouts(
+        start: DateTime.utc(2025, 6, 1),
+        end: DateTime.utc(2025, 6, 2),
+      );
+      expect(workouts, isEmpty);
+    });
+
+    test('reports no declined history access', () {
+      expect(adapter.historyAccessDeclined, isFalse);
+    });
+
+    test('has no workout changes to read', () async {
+      await expectLater(
+        adapter.workoutChangesToken(),
+        throwsA(
+          isA<AppException>().having(
+            (e) => e.code,
+            'code',
+            AppErrorCode.healthUnavailable,
+          ),
+        ),
+      );
+      await expectLater(
+        adapter.workoutChangesSince('token'),
+        throwsA(
+          isA<AppException>().having(
+            (e) => e.code,
+            'code',
+            AppErrorCode.healthUnavailable,
+          ),
+        ),
+      );
+    });
+
+    test('has no background read access and cannot ask for it', () async {
+      expect(await adapter.hasBackgroundReadAccess(), isFalse);
+      expect(await adapter.requestBackgroundReadAccess(), isFalse);
+    });
+  });
+
+  group('UnsupportedHealthAccessAdapter', () {
+    const adapter = UnsupportedHealthAccessAdapter();
+
+    test('allows nothing and never asks', () async {
+      final grants = await adapter.grants();
+
+      expect(grants.read.kinds, isEmpty);
+      expect(grants.write.kinds, isEmpty);
+      expect(await adapter.needsRequest(), isFalse);
+      await adapter.request();
+    });
+  });
+}

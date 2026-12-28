@@ -1,0 +1,1947 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Dutch Flemish (`nl`).
+class AppLocalizationsNl extends AppLocalizations {
+  AppLocalizationsNl([String locale = 'nl']) : super(locale);
+
+  @override
+  String get error => 'Fout';
+
+  @override
+  String get ok => 'OK';
+
+  @override
+  String get cancel => 'Annuleren';
+
+  @override
+  String get save => 'Opslaan';
+
+  @override
+  String get back => 'Terug';
+
+  @override
+  String get requiredField => 'Dit veld is verplicht';
+
+  @override
+  String get invalidUrl => 'Voer een geldige URL in';
+
+  @override
+  String get errorActivityUploadFailed => 'Kan activiteit niet uploaden';
+
+  @override
+  String errorActivityUploadFailedWithDetails(String details) {
+    return 'Kan activiteit niet uploaden: $details';
+  }
+
+  @override
+  String get errorActivityIngestionUnsupportedFormat =>
+      'Het bestandsformaat wordt niet ondersteund';
+
+  @override
+  String get errorActivityIngestionInvalidFile =>
+      'Het bestand is beschadigd of kon niet worden gelezen';
+
+  @override
+  String get errorActivityIngestionNoActivitiesFound =>
+      'Er zijn geen activiteiten gevonden in het bestand';
+
+  @override
+  String get errorActivityIngestionProcessingFailed =>
+      'Er is iets misgegaan bij het importeren van de activiteit. Probeer het opnieuw.';
+
+  @override
+  String get errorActivityIngestionProviderUnavailable =>
+      'De activiteitenprovider is momenteel niet beschikbaar. Probeer het later opnieuw.';
+
+  @override
+  String get errorActivityUploadNotConfigured =>
+      'Het uploaden van activiteiten is nog niet geconfigureerd';
+
+  @override
+  String get errorActivityGpxCleanupFailed =>
+      'Kan het tijdelijke activiteitsbestand niet verwijderen';
+
+  @override
+  String get errorActivityGpxFileWriteFailed =>
+      'Kan het bestand voor het uploaden van de activiteit niet voorbereiden';
+
+  @override
+  String get errorActivityLocalActivityNotFound =>
+      'Kan deze lokale activiteit niet vinden';
+
+  @override
+  String get errorActivityLocalDeleteFailed =>
+      'Kan de lokale activiteit niet verwijderen';
+
+  @override
+  String get errorLocalDataDeleteFailed =>
+      'Afgemeld, maar sommige lokale gegevens konden niet worden verwijderd';
+
+  @override
+  String get errorLocalDataDeleteRecordingInProgress =>
+      'Voltooi of verwijder de huidige opname voordat je lokale gegevens verwijdert';
+
+  @override
+  String get errorLocalDataFromNewerAppVersion =>
+      'Deze gegevens zijn opgeslagen door een nieuwere versie van Stride. Werk de app bij om ze te openen.';
+
+  @override
+  String get errorAccountDeletionAlreadyPending =>
+      'Dit account wordt al verwijderd';
+
+  @override
+  String get errorAccountDeletionFailed =>
+      'Het account kan niet worden verwijderd. Probeer het opnieuw';
+
+  @override
+  String get errorAccountDeletionLastAdministrator =>
+      'Je bent de enige beheerder van deze server. Maak een andere gebruiker beheerder voordat je je account verwijdert';
+
+  @override
+  String get errorAccountDeletionLoadFailed =>
+      'Je accountgegevens konden niet worden geladen. Probeer het opnieuw';
+
+  @override
+  String get errorAccountDeletionStepUpFailed =>
+      'Het wachtwoord of de code is onjuist';
+
+  @override
+  String get errorActivityLocalGpxMissing =>
+      'Het lokale activiteitsbestand is niet beschikbaar';
+
+  @override
+  String get errorActivityLocalLoadFailed =>
+      'Kan lokale activiteiten niet laden';
+
+  @override
+  String get errorActivityLocalRecordInvalid =>
+      'Kan deze activiteit niet opslaan';
+
+  @override
+  String get errorActivityLocalSaveFailed =>
+      'Kan de activiteit niet lokaal opslaan';
+
+  @override
+  String get errorFetchProvidersFailed => 'Kan aanmeldproviders niet laden';
+
+  @override
+  String errorFetchProvidersFailedWithDetails(String details) {
+    return 'Kan aanmeldproviders niet laden: $details';
+  }
+
+  @override
+  String get errorFetchServerSettingsFailed =>
+      'Kan serverinstellingen niet laden';
+
+  @override
+  String errorFetchServerSettingsFailedWithDetails(String details) {
+    return 'Kan serverinstellingen niet laden: $details';
+  }
+
+  @override
+  String get errorHealthGpxBuildFailed =>
+      'Kan training niet converteren naar een activiteitsbestand';
+
+  @override
+  String get errorHealthImportFailed => 'Kan training niet importeren';
+
+  @override
+  String errorHealthImportFailedWithDetails(String details) {
+    return 'Kan training niet importeren: $details';
+  }
+
+  @override
+  String get errorHealthPermissionDenied =>
+      'Toegang tot gezondheidsgegevens werd geweigerd';
+
+  @override
+  String get errorHealthUnavailable =>
+      'Gezondheidsgegevens zijn niet beschikbaar op dit apparaat';
+
+  @override
+  String get errorHealthReadFailed => 'Kan gezondheidsgegevens niet lezen';
+
+  @override
+  String get errorHealthSaveFailed =>
+      'Kan de training niet opslaan in gezondheid';
+
+  @override
+  String get errorLoginError => 'Kan niet aanmelden';
+
+  @override
+  String errorLoginErrorWithDetails(String details) {
+    return 'Kan niet aanmelden: $details';
+  }
+
+  @override
+  String get errorLoginFailed => 'Aanmelden mislukt';
+
+  @override
+  String errorLoginFailedWithDetails(String details) {
+    return 'Aanmelden mislukt: $details';
+  }
+
+  @override
+  String get errorMfaVerificationError => 'Kan MFA-code niet verifiëren';
+
+  @override
+  String errorMfaVerificationErrorWithDetails(String details) {
+    return 'Kan MFA-code niet verifiëren: $details';
+  }
+
+  @override
+  String get errorMfaVerificationFailed => 'MFA-verificatie mislukt';
+
+  @override
+  String errorMfaVerificationFailedWithDetails(String details) {
+    return 'MFA-verificatie mislukt: $details';
+  }
+
+  @override
+  String get errorNoSessionIdReceived =>
+      'Er is geen sessie-ID van de server ontvangen';
+
+  @override
+  String get errorMfaSessionMissing =>
+      'Je inlogsessie is verloren gegaan. Meld je opnieuw aan.';
+
+  @override
+  String get errorSsoCallbackFailed =>
+      'Eenmalige aanmelding (SSO) kon niet worden voltooid. Probeer het opnieuw.';
+
+  @override
+  String get errorNotAuthenticated => 'Je bent niet aangemeld';
+
+  @override
+  String get errorPkceVerifierMissingRestartLogin =>
+      'De aanmeldverifier is niet gevonden. Start het aanmelden opnieuw.';
+
+  @override
+  String get errorServerUrlNotConfigured => 'Server-URL is niet geconfigureerd';
+
+  @override
+  String get errorInsecureTransportNotAllowed =>
+      'Deze server vereist een beveiligde (HTTPS-)verbinding';
+
+  @override
+  String get errorSessionExpired =>
+      'Je sessie is verlopen. Meld je opnieuw aan.';
+
+  @override
+  String get errorSsoTokenExchangeError => 'Kan SSO-aanmelding niet voltooien';
+
+  @override
+  String errorSsoTokenExchangeErrorWithDetails(String details) {
+    return 'Kan SSO-aanmelding niet voltooien: $details';
+  }
+
+  @override
+  String get errorTokenExchangeFailed => 'Tokenuitwisseling mislukt';
+
+  @override
+  String errorTokenExchangeFailedWithDetails(String details) {
+    return 'Tokenuitwisseling mislukt: $details';
+  }
+
+  @override
+  String get errorRequestTimeout =>
+      'De aanvraag is verlopen. Controleer je verbinding en probeer het opnieuw.';
+
+  @override
+  String get errorNetworkUnavailable =>
+      'Kan de server niet bereiken. Controleer je verbinding en het serveradres';
+
+  @override
+  String get errorSecureConnectionFailed =>
+      'Kan geen beveiligde verbinding met de server maken. Controleer of het certificaat geldig is en door dit apparaat wordt vertrouwd, en of de datum en tijd van het apparaat kloppen.';
+
+  @override
+  String get errorServerUpgradeInProgress =>
+      'De server wordt bijgewerkt. Probeer het later opnieuw.';
+
+  @override
+  String errorServerVersionUnsupported(String minimumVersion) {
+    return 'Deze server draait een oudere versie van Stride. De app heeft Stride $minimumVersion of nieuwer nodig.';
+  }
+
+  @override
+  String get errorSecureStorageDeleteFailed =>
+      'Kan niet verwijderen uit beveiligde opslag. De opslag van je apparaat is mogelijk niet beschikbaar.';
+
+  @override
+  String get errorSecureStorageReadFailed =>
+      'Kan niet lezen uit beveiligde opslag. De opslag van je apparaat is mogelijk niet beschikbaar.';
+
+  @override
+  String get errorSecureStorageWriteFailed =>
+      'Kan niet schrijven naar beveiligde opslag. De opslag van je apparaat is mogelijk niet beschikbaar.';
+
+  @override
+  String get errorUnexpectedResponseFormat =>
+      'De server gaf een onverwacht antwoord';
+
+  @override
+  String get errorUnsupportedHttpMethod => 'Niet-ondersteunde HTTP-methode';
+
+  @override
+  String errorUnsupportedHttpMethodWithDetails(String details) {
+    return 'Niet-ondersteunde HTTP-methode: $details';
+  }
+
+  @override
+  String get errorSignUpFailed => 'Het account kon niet worden aangemaakt';
+
+  @override
+  String errorSignUpFailedWithDetails(String details) {
+    return 'Het account kon niet worden aangemaakt: $details';
+  }
+
+  @override
+  String get errorSignUpResendFailed =>
+      'De verificatie-e-mail kon niet opnieuw worden verstuurd. Probeer het later opnieuw.';
+
+  @override
+  String get errorSignUpUsernameTaken => 'Die gebruikersnaam is al in gebruik';
+
+  @override
+  String get errorSignUpDisabled =>
+      'Deze server accepteert geen nieuwe accounts';
+
+  @override
+  String get errorSignUpStepUnsupported =>
+      'De server beantwoordde de registratie met een stap die deze versie van de app niet ondersteunt. Werk de app bij en probeer het opnieuw.';
+
+  @override
+  String get errorLoginInvalidCredentials =>
+      'Onjuiste gebruikersnaam of wachtwoord. Als je je net hebt geregistreerd, wacht je account misschien nog op bevestiging van het e-mailadres of goedkeuring door een beheerder.';
+
+  @override
+  String get loginTitle => 'Aanmelden';
+
+  @override
+  String get login => 'Aanmelden';
+
+  @override
+  String get logout => 'Afmelden';
+
+  @override
+  String get logoutConfirmTitle => 'Afmelden';
+
+  @override
+  String get logoutConfirmMessage => 'Weet je zeker dat je je wilt afmelden?';
+
+  @override
+  String get legacyDataTitle => 'Activiteiten van vóór de serverupdate';
+
+  @override
+  String legacyDataMessageWithUsername(String username) {
+    return 'Op dit apparaat staan activiteiten die zijn opgeslagen voor een account op deze server van vóór de update van de server. Zijn ze van jou, $username? Zo ja, dan worden de activiteiten die nog wachten naar je account geüpload.';
+  }
+
+  @override
+  String get legacyDataMessage =>
+      'Op dit apparaat staan activiteiten die zijn opgeslagen voor een account op deze server van vóór de update van de server. Horen ze bij het account waarmee je net bent ingelogd? Zo ja, dan worden de activiteiten die nog wachten daarnaar geüpload.';
+
+  @override
+  String get legacyDataConfirm => 'Ze zijn van mij';
+
+  @override
+  String get legacyDataDecline => 'Niet van mij';
+
+  @override
+  String get errorActivityUploadLimit =>
+      'De server heeft te veel uploads van je in behandeling. De app probeert het later opnieuw.';
+
+  @override
+  String get errorPasswordChangeFailed => 'Kan het wachtwoord niet wijzigen';
+
+  @override
+  String errorPasswordChangeFailedWithDetails(String details) {
+    return 'Kan het wachtwoord niet wijzigen: $details';
+  }
+
+  @override
+  String get errorSignInStepUnsupported =>
+      'Deze server vroeg om een inlogstap die deze versie van de app niet ondersteunt. Werk de app bij en probeer het opnieuw.';
+
+  @override
+  String get errorSsoEmailMissing =>
+      'Je identiteitsprovider heeft geen e-mailadres gedeeld, en dat is nodig om je account aan te maken.';
+
+  @override
+  String get errorSsoEmailUnverified =>
+      'Je identiteitsprovider heeft je e-mailadres niet geverifieerd. Verifieer het daar en probeer het opnieuw.';
+
+  @override
+  String get errorSsoAutoCreateDisabled =>
+      'Geen enkel account past bij deze aanmelding en deze server maakt niet automatisch accounts aan. Vraag het je beheerder.';
+
+  @override
+  String get errorSsoLinkByEmailDisabled =>
+      'Een account gebruikt dit e-mailadres al, maar deze provider kan daarop niet inloggen. Log op een andere manier in of vraag het je beheerder.';
+
+  @override
+  String get errorSsoApprovalPending =>
+      'Je account wacht op goedkeuring door een beheerder.';
+
+  @override
+  String get errorSsoAccountDisabled =>
+      'Dit account is uitgeschakeld. Neem contact op met je beheerder.';
+
+  @override
+  String get errorSsoRedirectNotAllowed =>
+      'Deze server staat single sign-on vanuit deze app niet toe. Vraag je beheerder om com.stride.stride:/auth/sso/callback toe te voegen aan ALLOWED_REDIRECT_URIS.';
+
+  @override
+  String get errorActivityMfaEnrolmentRequired =>
+      'Je beheerder vereist verificatie in twee stappen. Stel die in via de Stride-webapp en probeer het opnieuw.';
+
+  @override
+  String get errorActivityFileTooLarge =>
+      'Het activiteitsbestand is te groot voor deze server';
+
+  @override
+  String get errorActivityUnsupportedFileType =>
+      'Deze server accepteert dit soort activiteitsbestand niet';
+
+  @override
+  String get errorTooManyRequests =>
+      'Te veel pogingen. Wacht even en probeer het opnieuw.';
+
+  @override
+  String get passwordChangeTitle => 'Kies een nieuw wachtwoord';
+
+  @override
+  String get passwordChangeMessage =>
+      'Een beheerder heeft je wachtwoord ingesteld. Kies een nieuw wachtwoord om het inloggen af te ronden.';
+
+  @override
+  String get newPassword => 'Nieuw wachtwoord';
+
+  @override
+  String get confirmNewPassword => 'Bevestig nieuw wachtwoord';
+
+  @override
+  String get passwordsDoNotMatch => 'De wachtwoorden komen niet overeen';
+
+  @override
+  String get changePassword => 'Wachtwoord wijzigen';
+
+  @override
+  String get logoutServerFailedWarning =>
+      'Kan niet afmelden bij de server, maar lokaal afgemeld';
+
+  @override
+  String get logoutAndDeleteLocalData =>
+      'Afmelden en lokale gegevens verwijderen';
+
+  @override
+  String get logoutAndDeleteLocalDataConfirmMessage =>
+      'Activiteiten, routes, gezondheidsimports en horlogesessies die op dit apparaat zijn opgeslagen, worden verwijderd, ook activiteiten die nog niet zijn geüpload. Dit kan niet ongedaan worden gemaakt.';
+
+  @override
+  String get deleteAccount => 'Account verwijderen';
+
+  @override
+  String get deleteAccountWarning =>
+      'Hiermee worden je Stride-account en alles wat de server ervoor bewaart definitief verwijderd: activiteiten, gezondheidsgegevens, uitrusting en instellingen. De activiteiten en gezondheidsimports die op dit apparaat zijn opgeslagen, worden ook verwijderd.';
+
+  @override
+  String get deleteAccountInWebApp =>
+      'Je account meldt zich aan via een identiteitsprovider, dus het verwijderen wordt bevestigd met een nieuwe aanmelding in de Stride-webapp. Open de webapp en verwijder het account in de beveiligingsinstellingen. Gebruik hier daarna “Afmelden en lokale gegevens verwijderen” om te wissen wat dit apparaat bewaart.';
+
+  @override
+  String get deleteAccountOpenWebApp => 'Webapp openen';
+
+  @override
+  String get deleteAccountConfirmTitle => 'Je account verwijderen?';
+
+  @override
+  String get deleteAccountConfirmMessage =>
+      'Je account en alle bijbehorende gegevens worden definitief verwijderd. Dit kan niet ongedaan worden gemaakt.';
+
+  @override
+  String get deleteAccountDone => 'Je account is verwijderd.';
+
+  @override
+  String get ssoBrowserLaunchFailed =>
+      'Kan SSO-aanmelding niet openen in de systeembrowser';
+
+  @override
+  String ssoSignInWith(String provider) {
+    return 'Aanmelden met $provider';
+  }
+
+  @override
+  String get ssoOrDivider => 'OF';
+
+  @override
+  String get next => 'Volgende';
+
+  @override
+  String get username => 'Gebruikersnaam';
+
+  @override
+  String get usernameHint => 'Voer je gebruikersnaam in';
+
+  @override
+  String get password => 'Wachtwoord';
+
+  @override
+  String get passwordHint => 'Voer je wachtwoord in';
+
+  @override
+  String get showPassword => 'Wachtwoord tonen';
+
+  @override
+  String get mfaTitle => 'Tweestapsverificatie';
+
+  @override
+  String get mfaCode => 'MFA-code';
+
+  @override
+  String get mfaCodeHint => 'Voer de 6-cijferige code in';
+
+  @override
+  String get mfaCodeRequired => 'Voer de MFA-code in';
+
+  @override
+  String get mfaBackupCode => 'Back-upcode';
+
+  @override
+  String get mfaBackupCodeHint =>
+      'Voer een van je back-upcodes van 8 tekens in';
+
+  @override
+  String get mfaUseBackupCode => 'Een back-upcode gebruiken';
+
+  @override
+  String get mfaUseAuthenticatorCode =>
+      'Een code uit je authenticator-app gebruiken';
+
+  @override
+  String get verify => 'Verifiëren';
+
+  @override
+  String get signUpLink => 'Nog geen account? Registreer je';
+
+  @override
+  String get signUpCreateAccount => 'Account aanmaken';
+
+  @override
+  String get signUpName => 'Naam';
+
+  @override
+  String get signUpEmail => 'E-mail';
+
+  @override
+  String get signUpConfirmPassword => 'Wachtwoord bevestigen';
+
+  @override
+  String get signUpPasswordFromEmail =>
+      'Je kiest je wachtwoord via de link die we je per e-mail sturen.';
+
+  @override
+  String get signUpInvalidUsername =>
+      'Gebruik alleen de letters a–z zonder accenten, cijfers, punten, koppeltekens en underscores';
+
+  @override
+  String get signUpInvalidEmail => 'Voer een geldig e-mailadres in';
+
+  @override
+  String signUpPasswordTooShort(int min) {
+    return 'Gebruik minstens $min tekens';
+  }
+
+  @override
+  String signUpCheckEmail(String email) {
+    return 'Controleer je e-mail. Open de link die we naar $email hebben gestuurd om je adres te bevestigen en je wachtwoord te kiezen.';
+  }
+
+  @override
+  String get signUpAwaitApproval =>
+      'Je account is aangemaakt. Een beheerder moet het goedkeuren voordat je kunt aanmelden.';
+
+  @override
+  String get signUpReady => 'Je account is aangemaakt. Je kunt nu aanmelden.';
+
+  @override
+  String get signUpBackToLogin => 'Terug naar aanmelden';
+
+  @override
+  String get signUpResendVerification => 'Verificatie-e-mail opnieuw sturen';
+
+  @override
+  String get signUpResendSent =>
+      'Als dit adres op verificatie wacht, is er een nieuwe e-mail onderweg.';
+
+  @override
+  String get activityDiscard => 'Weggooien';
+
+  @override
+  String get activityDiscardConfirmMessage =>
+      'Hiermee worden de opgenomen punten van deze activiteit verwijderd.';
+
+  @override
+  String get activityDiscardConfirmTitle => 'Activiteit weggooien?';
+
+  @override
+  String get activityLocationPermissionDenied =>
+      'Locatietoestemming is vereist om een activiteit op te nemen.';
+
+  @override
+  String get activityLocationPermissionDeniedForever =>
+      'Locatietoestemming is geblokkeerd. Open de instellingen om locatietoegang toe te staan.';
+
+  @override
+  String get activityLocationPrecisionRequired =>
+      'Opnemen vereist een exacte locatie. Open de instellingen om exacte locatie toe te staan.';
+
+  @override
+  String get activityLocationServiceDisabled =>
+      'Locatievoorzieningen zijn uitgeschakeld.';
+
+  @override
+  String get activityLocationStreamFailed =>
+      'Locatie-updates zijn onverwacht gestopt.';
+
+  @override
+  String get activityGpxGenerationFailed =>
+      'Kan het GPX-bestand van de activiteit niet aanmaken.';
+
+  @override
+  String get activityLocalSaveFailed =>
+      'Kan deze activiteit niet op dit apparaat opslaan.';
+
+  @override
+  String get activityOpenSettings => 'Instellingen openen';
+
+  @override
+  String get activityPause => 'Pauzeren';
+
+  @override
+  String get activityRecordingEmpty => 'Er zijn geen GPS-punten opgenomen.';
+
+  @override
+  String get activityRecordingFailed => 'Opname mislukt.';
+
+  @override
+  String get activityResume => 'Hervatten';
+
+  @override
+  String get activityRetryUpload => 'Upload opnieuw proberen';
+
+  @override
+  String get activityDone => 'Klaar';
+
+  @override
+  String get activityViewHistory => 'Geschiedenis bekijken';
+
+  @override
+  String get activityDeleteLocal => 'Lokale kopie verwijderen';
+
+  @override
+  String get activityExportFile => 'Activiteitsbestand delen';
+
+  @override
+  String get activityExportFileSubject => 'Stride-activiteit';
+
+  @override
+  String get activityDeleteLocalConfirmTitle =>
+      'Lokale activiteit verwijderen?';
+
+  @override
+  String get activityDeleteLocalConfirmMessage =>
+      'Hiermee worden het lokale activiteitsrecord en het activiteitsbestand van dit apparaat verwijderd.';
+
+  @override
+  String get activityStart => 'Starten';
+
+  @override
+  String get activityTrackingNotificationTitle => 'Activiteit opnemen';
+
+  @override
+  String get activityTrackingNotificationText =>
+      'Stride volgt je locatie om deze activiteit op te nemen.';
+
+  @override
+  String get activityStatDistance => 'Afstand';
+
+  @override
+  String get activityStatDuration => 'Tijd';
+
+  @override
+  String get activityStatElapsedTime => 'Verstreken tijd';
+
+  @override
+  String get activityStatSpeed => 'Snelheid';
+
+  @override
+  String get activityStatPace => 'Tempo';
+
+  @override
+  String get activityStatMaxSpeed => 'Max. snelheid';
+
+  @override
+  String get activityStatElevationGain => 'Stijging';
+
+  @override
+  String get activityStatHeartRate => 'Hartslag';
+
+  @override
+  String get activityStatAvgHeartRate => 'Gem. hartslag';
+
+  @override
+  String get activityStatPower => 'Vermogen';
+
+  @override
+  String get activityStatAvgPower => 'Gem. vermogen';
+
+  @override
+  String get activityStatCadence => 'Cadans';
+
+  @override
+  String get activityStatAvgCadence => 'Gem. cadans';
+
+  @override
+  String get activityStop => 'Stoppen';
+
+  @override
+  String get activityStopAndSave => 'Stoppen en opslaan';
+
+  @override
+  String get activityStopConfirmMessage =>
+      'Kies of je deze opname wilt bewaren of weggooien.';
+
+  @override
+  String get activityStopConfirmTitle => 'Activiteit beëindigen?';
+
+  @override
+  String get activityStopping => 'Bezig met stoppen';
+
+  @override
+  String get activityTypeHike => 'Wandeltocht';
+
+  @override
+  String get activityTypeLabel => 'Activiteitstype';
+
+  @override
+  String get activityTypeOther => 'Overig';
+
+  @override
+  String get activityTypeRide => 'Fietsen';
+
+  @override
+  String get activityTypeRun => 'Hardlopen';
+
+  @override
+  String get activityTypeWalk => 'Wandelen';
+
+  @override
+  String get activityTypeTrailRun => 'Traillopen';
+
+  @override
+  String get activityTypeTrackRun => 'Baanlopen';
+
+  @override
+  String get activityTypeGravelRide => 'Gravelfietsen';
+
+  @override
+  String get activityTypeMtbRide => 'Mountainbiken';
+
+  @override
+  String get activityTypeCommutingRide => 'Woon-werkfietsen';
+
+  @override
+  String get activityTypeEbikeRide => 'E-biken';
+
+  @override
+  String get activityTypeEbikeMountainRide => 'E-mountainbiken';
+
+  @override
+  String get activityTypeSnowShoeing => 'Sneeuwschoenwandelen';
+
+  @override
+  String get activityTypeSailing => 'Zeilen';
+
+  @override
+  String get activityTypeRowing => 'Roeien';
+
+  @override
+  String get activityTypeKayaking => 'Kajakken';
+
+  @override
+  String get activityTypeStandUpPaddling => 'Suppen';
+
+  @override
+  String get activityTypeSurf => 'Surfen';
+
+  @override
+  String get activityTypeWindsurf => 'Windsurfen';
+
+  @override
+  String get activityTypeOpenWaterSwimming => 'Openwaterzwemmen';
+
+  @override
+  String get activityTypeAlpineSki => 'Alpineskiën';
+
+  @override
+  String get activityTypeNordicSki => 'Langlaufen';
+
+  @override
+  String get activityTypeSnowboard => 'Snowboarden';
+
+  @override
+  String get activityTypeIceSkate => 'Schaatsen';
+
+  @override
+  String get activityTypeInlineSkating => 'Skeeleren';
+
+  @override
+  String get activityTypeGroupRunning => 'Hardlopen';
+
+  @override
+  String get activityTypeGroupCycling => 'Fietsen';
+
+  @override
+  String get activityTypeGroupWalking => 'Wandelen';
+
+  @override
+  String get activityTypeGroupWater => 'Watersport';
+
+  @override
+  String get activityTypeGroupWinter => 'Wintersport';
+
+  @override
+  String get activityTypeMore => 'Meer activiteiten';
+
+  @override
+  String get activityUploadFailed => 'Uploaden mislukt';
+
+  @override
+  String get activityUploadCleanupFailed => 'Geüpload, maar opschonen mislukt';
+
+  @override
+  String get activityUploadReady => 'Klaar om te uploaden';
+
+  @override
+  String get activityUploadAwaitingSignIn =>
+      'Opgeslagen op dit apparaat. Wordt geüpload nadat je bent ingelogd.';
+
+  @override
+  String get activityUploaded => 'Geüpload';
+
+  @override
+  String get activityUploading => 'Bezig met uploaden';
+
+  @override
+  String get activityUploadStatusPending => 'In behandeling';
+
+  @override
+  String get activityUploadStatusUploaded => 'Geüpload';
+
+  @override
+  String get activityUploadStatusFailed => 'Mislukt';
+
+  @override
+  String get activityHistoryTitle => 'Activiteitengeschiedenis';
+
+  @override
+  String get activityHistorySettingsSubtitle =>
+      'Voltooide activiteiten opgeslagen op dit apparaat';
+
+  @override
+  String get activityRetainUploadedFiles =>
+      'Geüploade activiteitsbestanden bewaren';
+
+  @override
+  String get activityRetainUploadedFilesSubtitle =>
+      'Bewaart voltooide activiteitsbestanden na het uploaden in de privéopslag van de app.';
+
+  @override
+  String get activityAutoPauseTitle => 'Automatisch pauzeren';
+
+  @override
+  String get activityAutoPauseSubtitle =>
+      'Pauzeert automatisch wanneer je stopt met bewegen';
+
+  @override
+  String get activityAutoPauseToggleLabel => 'Automatisch pauzeren';
+
+  @override
+  String get activityAutoPauseToggleDescription =>
+      'Pauzeert de opname wanneer je stopt met bewegen en hervat zodra je weer beweegt.';
+
+  @override
+  String get activityAutoPauseDelayHelperText =>
+      'Kies hoe lang zonder beweging gewacht moet worden voordat er wordt gepauzeerd.';
+
+  @override
+  String get activityAutoPauseWearOsNote =>
+      'De Wear OS-app gebruikt deze instelling ook. Die pauzeert zodra je stilstaat, zonder de vertraging.';
+
+  @override
+  String get activityAutoPauseAppleWatchNote =>
+      'De Apple Watch-app gebruikt deze instellingen ook.';
+
+  @override
+  String activityAutoPauseDelayOptionLabel(int seconds) {
+    return '$seconds seconden';
+  }
+
+  @override
+  String get activityAutoPausedIndicator => 'Automatisch gepauzeerd';
+
+  @override
+  String get activityPausedIndicator => 'Gepauzeerd';
+
+  @override
+  String get activityLiveActivityStale =>
+      'Open Stride om de opname voort te zetten';
+
+  @override
+  String get startCountdownSettingsTitle => 'Startaftelling';
+
+  @override
+  String get startCountdownSettingsSubtitle =>
+      'Aftellen voordat de opname begint';
+
+  @override
+  String get startCountdownToggleLabel => 'Aftellen voor het starten';
+
+  @override
+  String get startCountdownToggleDescription =>
+      'Geeft je tijd om je telefoon weg te stoppen voordat de opname begint.';
+
+  @override
+  String get startCountdownDurationHelperText =>
+      'Kies hoe lang het aftellen duurt.';
+
+  @override
+  String startCountdownDurationOptionLabel(int seconds) {
+    return '$seconds seconden';
+  }
+
+  @override
+  String get startCountdownVoiceLabel => 'Aftellen uitspreken';
+
+  @override
+  String get startCountdownVoiceDescription =>
+      'Spreekt de laatste seconden uit en meldt wanneer de opname is begonnen.';
+
+  @override
+  String get activityStartCountdownTitle => 'Opname begint over';
+
+  @override
+  String activityStartCountdownRemaining(int seconds) {
+    return 'Resterende seconden: $seconds';
+  }
+
+  @override
+  String get activityStartCountdownStartNow => 'Nu starten';
+
+  @override
+  String activityStartCountdownAddSeconds(int seconds) {
+    return '+$seconds s';
+  }
+
+  @override
+  String get audioAnnouncementsRecordingStarted => 'Opname gestart';
+
+  @override
+  String get audioAnnouncementsAutoPaused => 'Opname gepauzeerd';
+
+  @override
+  String get audioAnnouncementsAutoResumed => 'Opname hervat';
+
+  @override
+  String get activityHistoryEmpty =>
+      'Geen voltooide activiteiten opgeslagen op dit apparaat.';
+
+  @override
+  String get activityHistoryLoadFailed => 'Kan lokale activiteiten niet laden.';
+
+  @override
+  String get activityHistoryRefresh => 'Vernieuwen';
+
+  @override
+  String get activityHistoryLocalActivities => 'Lokale activiteiten';
+
+  @override
+  String activityHistoryEntryTitle(String activityType, String endedAt) {
+    return '$activityType • $endedAt';
+  }
+
+  @override
+  String activityHistoryDuration(String duration) {
+    return 'Duur: $duration';
+  }
+
+  @override
+  String activityHistoryDistance(String distance) {
+    return 'Afstand: $distance';
+  }
+
+  @override
+  String activityHistoryUploadStatus(String status) {
+    return 'Upload: $status';
+  }
+
+  @override
+  String get activityHistoryLoadMore => 'Meer laden';
+
+  @override
+  String get activityHistoryDetailsTitle => 'Activiteitsdetails';
+
+  @override
+  String get activityHistoryDetailsMissing =>
+      'Deze lokale activiteit is niet meer beschikbaar.';
+
+  @override
+  String get activityHistorySummary => 'Samenvatting';
+
+  @override
+  String get activityHistoryActions => 'Acties';
+
+  @override
+  String get activityHistoryType => 'Type';
+
+  @override
+  String get activityHistoryStartedAt => 'Gestart';
+
+  @override
+  String get activityHistoryEndedAt => 'Beëindigd';
+
+  @override
+  String get activityHistoryDurationLabel => 'Duur';
+
+  @override
+  String get activityHistoryDistanceLabel => 'Afstand';
+
+  @override
+  String get activityHistoryAverageSpeed => 'Gemiddelde snelheid';
+
+  @override
+  String get activityHistoryPointCount => 'GPS-punten';
+
+  @override
+  String get activityHistoryUploadStatusLabel => 'Upload';
+
+  @override
+  String get activityHistoryFileStatus => 'Activiteitsbestand';
+
+  @override
+  String get activityRouteMapSemanticsLabel =>
+      'Kaart van de route van de activiteit';
+
+  @override
+  String get activityHistoryFileAvailable => 'Opgeslagen op dit apparaat';
+
+  @override
+  String get activityHistoryFileMissing => 'Niet beschikbaar op dit apparaat';
+
+  @override
+  String get recordTab => 'Opnemen';
+
+  @override
+  String get myLocation => 'Mijn locatie';
+
+  @override
+  String get mapSemanticsLabel => 'Kaart van je locatie en de opgenomen route';
+
+  @override
+  String get settingsTab => 'Instellingen';
+
+  @override
+  String get settingsScreen => 'Instellingen';
+
+  @override
+  String get settingsSectionAccount => 'Account';
+
+  @override
+  String get settingsSectionGeneral => 'Algemeen';
+
+  @override
+  String get settingsSectionRecording => 'Opnemen';
+
+  @override
+  String get settingsSectionDevices => 'Apparaten en integraties';
+
+  @override
+  String get settingsSectionData => 'Gegevens';
+
+  @override
+  String get settingsSectionPrivacySupport => 'Privacy en ondersteuning';
+
+  @override
+  String get deviceAccessTitle => 'Toegang tot apparaat';
+
+  @override
+  String get deviceAccessSubtitle =>
+      'Toegang tot locatie- en gezondheidsgegevens beheren';
+
+  @override
+  String get deviceAccessLocationSection => 'Locatie';
+
+  @override
+  String get deviceAccessHealthSection => 'Gezondheidsgegevens';
+
+  @override
+  String get deviceAccessLocationTitle => 'Toegang tot locatie';
+
+  @override
+  String get deviceAccessBluetoothSection => 'Bluetooth';
+
+  @override
+  String get deviceAccessBluetoothTitle => 'Toegang tot Bluetooth';
+
+  @override
+  String get deviceAccessBluetoothAllowed => 'Toegestaan';
+
+  @override
+  String get deviceAccessBluetoothOff => 'Bluetooth staat uit';
+
+  @override
+  String get deviceAccessBluetoothBlocked =>
+      'Geblokkeerd in systeeminstellingen';
+
+  @override
+  String get deviceAccessBluetoothNotAllowed => 'Niet toegestaan';
+
+  @override
+  String get deviceAccessBluetoothUnavailable =>
+      'Niet beschikbaar op dit apparaat';
+
+  @override
+  String get deviceAccessChecking => 'Toegang wordt gecontroleerd…';
+
+  @override
+  String get deviceAccessLocationServicesOff =>
+      'Locatieservices zijn uitgeschakeld';
+
+  @override
+  String get deviceAccessLocationAlways => 'Altijd toegestaan';
+
+  @override
+  String get deviceAccessLocationWhileUsing =>
+      'Toegestaan tijdens het gebruik van de app';
+
+  @override
+  String get deviceAccessLocationApproximate =>
+      'Toegestaan, alleen geschatte locatie';
+
+  @override
+  String get deviceAccessLocationBlocked =>
+      'Geblokkeerd in systeeminstellingen';
+
+  @override
+  String get deviceAccessLocationNotAllowed => 'Niet toegestaan';
+
+  @override
+  String get deviceAccessHealthUnavailable =>
+      'Niet beschikbaar op dit apparaat';
+
+  @override
+  String get deviceAccessHealthRequired => 'Health Connect is vereist';
+
+  @override
+  String get deviceAccessHealthSetUp =>
+      'Toegang tot gezondheidsgegevens ingesteld';
+
+  @override
+  String get deviceAccessHealthNeedsAttention => 'Toegang heeft aandacht nodig';
+
+  @override
+  String get deviceAccessHealthNotAllowed => 'Niet toegestaan';
+
+  @override
+  String get language => 'Taal';
+
+  @override
+  String get languageSystemDefault => 'Systeemstandaard';
+
+  @override
+  String get serverSettings => 'Server';
+
+  @override
+  String get signInConnectServer => 'Aanmelden';
+
+  @override
+  String get signInConnectServerSubtitle =>
+      'Neem nu offline op en synchroniseer je activiteiten later';
+
+  @override
+  String get serverSettingsTitle => 'Serverinstellingen';
+
+  @override
+  String connectedToServer(String server) {
+    return 'Verbonden met $server';
+  }
+
+  @override
+  String get loggedIn => 'Aangemeld';
+
+  @override
+  String get serverNotSecure => 'Niet beveiligd (HTTP)';
+
+  @override
+  String serverVersionUnsupportedBanner(String minimumVersion) {
+    return 'Je Stride-server moet worden bijgewerkt naar $minimumVersion of nieuwer. Tot die tijd blijven activiteiten op deze telefoon en worden ze na de update geüpload.';
+  }
+
+  @override
+  String get serverSignInHintBanner =>
+      'Activiteiten worden op deze telefoon opgeslagen. Meld je aan bij je Stride-server om ze te uploaden.';
+
+  @override
+  String get serverSignInHintDismiss => 'Verbergen';
+
+  @override
+  String get notConfigured => 'Niet geconfigureerd';
+
+  @override
+  String get notLoggedIn => 'Niet aangemeld';
+
+  @override
+  String get serverUrl => 'Server-URL';
+
+  @override
+  String get serverProtocol => 'Serverprotocol';
+
+  @override
+  String get serverUrlHint => 'https://voorbeeld.com';
+
+  @override
+  String loginDiscoveredServer(String url) {
+    return 'Inloggen bij $url';
+  }
+
+  @override
+  String get warnHttpServerUrlTitle => 'Onveilige verbinding';
+
+  @override
+  String get warnHttpServerUrlMessage =>
+      'Deze server-URL gebruikt gewone HTTP. Je aanmeldgegevens en gegevens worden zonder versleuteling verzonden. Ga alleen door als je het risico begrijpt en accepteert.';
+
+  @override
+  String get warnHttpServerUrlConfirm => 'Toch doorgaan';
+
+  @override
+  String get tileServerUrl => 'URL van kaarttegelserver';
+
+  @override
+  String get mapTilesSettingsTitle => 'Kaarttegels';
+
+  @override
+  String get mapTilesSettingsSubtitle =>
+      'Tegelserver voor het tekenen van kaarten';
+
+  @override
+  String get mapTilesSettingsNote =>
+      'Geldt zolang je met deze server verbonden bent. Opnieuw inloggen vervangt deze door de tegelinstelling van je server, als die er een heeft.';
+
+  @override
+  String get mapTilesSettingsLoadFailed =>
+      'De kaarttegelinstelling kon niet worden geladen.';
+
+  @override
+  String get tryAgain => 'Opnieuw proberen';
+
+  @override
+  String get tileServerUrlHint => 'https://tile.openstreetmap.org/...';
+
+  @override
+  String get tileServerHostWarningTitle => 'Andere tegelserverhost';
+
+  @override
+  String get tileServerHostWarningMessage =>
+      'De host van de tegelserver verschilt van de host van je Stride-server. Tegels worden geladen van een externe server. Wil je doorgaan?';
+
+  @override
+  String get savedSuccessfully => 'Instellingen opgeslagen';
+
+  @override
+  String get diagnostics => 'Diagnostiek';
+
+  @override
+  String get diagnosticsSubtitle => 'Lokale crashcontext';
+
+  @override
+  String get sourceCode => 'GitHub';
+
+  @override
+  String get sourceCodeSubtitle => 'github.com/wolpatr/stride';
+
+  @override
+  String get privacyPolicy => 'Privacybeleid';
+
+  @override
+  String get privacyPolicySubtitle => 'Hoe Stride met je gegevens omgaat';
+
+  @override
+  String get openLinkFailed => 'Kan de link niet openen';
+
+  @override
+  String get diagnosticsTitle => 'Diagnostiek';
+
+  @override
+  String get diagnosticsCollection => 'Verzameling';
+
+  @override
+  String get diagnosticsEnable => 'Diagnostiek verzamelen';
+
+  @override
+  String get diagnosticsEnableSubtitle =>
+      'Recente app-gebeurtenissen en fouten op dit apparaat opslaan';
+
+  @override
+  String get diagnosticsDisabled =>
+      'Het verzamelen van diagnostiek staat uit. Schakel het in om app-gebeurtenissen en fouten op dit apparaat vast te leggen.';
+
+  @override
+  String get diagnosticsEmpty =>
+      'Er is nog geen diagnostische informatie vastgelegd.';
+
+  @override
+  String get diagnosticsCopy => 'Kopiëren';
+
+  @override
+  String get diagnosticsCopied => 'Diagnostiek gekopieerd';
+
+  @override
+  String get diagnosticsClear => 'Wissen';
+
+  @override
+  String get diagnosticsCleared => 'Diagnostiek gewist';
+
+  @override
+  String get diagnosticsSummary => 'Samenvatting';
+
+  @override
+  String get diagnosticsLastUpdated => 'Laatst bijgewerkt';
+
+  @override
+  String diagnosticsEventsCount(int count) {
+    return 'Gebeurtenissen: $count';
+  }
+
+  @override
+  String diagnosticsErrorsCount(int count) {
+    return 'Fouten: $count';
+  }
+
+  @override
+  String get diagnosticsEvents => 'Gebeurtenissen';
+
+  @override
+  String get diagnosticsNoEvents => 'Geen gebeurtenissen vastgelegd';
+
+  @override
+  String diagnosticsEventTitle(String event) {
+    return 'Gebeurtenis: $event';
+  }
+
+  @override
+  String get diagnosticsErrors => 'Fouten';
+
+  @override
+  String diagnosticsErrorTitle(String type) {
+    return 'Fout: $type';
+  }
+
+  @override
+  String get diagnosticsActions => 'Acties';
+
+  @override
+  String get diagnosticsRawReport => 'Ruw rapport';
+
+  @override
+  String get healthSyncSettingsTitle => 'Gezondheidssynchronisatie';
+
+  @override
+  String get healthSyncSettingsSubtitle =>
+      'Trainingen importeren van je gezondheidsplatform';
+
+  @override
+  String get healthSyncScreenTitle => 'Gezondheidssynchronisatie';
+
+  @override
+  String get healthAccessScreenTitle => 'Toegang tot gezondheidsgegevens';
+
+  @override
+  String get healthAccessSettingsSubtitle =>
+      'Opnames opslaan en trainingen importeren';
+
+  @override
+  String get healthAccessSaveSection => 'Opslaan';
+
+  @override
+  String get healthAccessImportSection => 'Importeren';
+
+  @override
+  String get healthAccessImportSignedOut =>
+      'Log in op een Stride-server om trainingen te importeren.';
+
+  @override
+  String get healthAccessReadNoticeIos =>
+      'iOS vertelt apps niet of ze Gezondheid-gegevens mogen lezen. Ontbreken er trainingen bij het importeren, controleer dan de leestoegang van Stride in de Gezondheid-app.';
+
+  @override
+  String get healthAccessHowToChange => 'Toegang wijzigen';
+
+  @override
+  String get healthAccessHowToChangeIos =>
+      'Open de Gezondheid-app, tik op je profielfoto, dan op Apps en services, en selecteer Stride. Zet aan wat Stride mag delen om je opnames op te slaan en wat het mag lezen om je trainingen te importeren.';
+
+  @override
+  String get healthAccessAllow => 'Toegang toestaan';
+
+  @override
+  String get healthAccessWorkouts => 'Trainingen';
+
+  @override
+  String get healthAccessWorkoutRoutes => 'Trainingsroutes';
+
+  @override
+  String get healthAccessHeartRate => 'Hartslag';
+
+  @override
+  String get healthAccessDistance => 'Afstand';
+
+  @override
+  String get healthAccessEnergy => 'Verbrande energie';
+
+  @override
+  String get healthAccessAllowed => 'Toegestaan';
+
+  @override
+  String get healthAccessNeedsAttention => 'Heeft aandacht nodig';
+
+  @override
+  String get healthAccessManagedBySystem => 'Beheerd in systeeminstellingen';
+
+  @override
+  String get healthAccessBlockedTitle => 'Sta toegang toe in Health Connect';
+
+  @override
+  String get healthAccessBlockedMessage =>
+      'Health Connect vraagt niet meer nadat toegang twee keer is geweigerd. Open Health Connect om Stride toe te staan trainingen, routes, afstand en hartslag op te slaan en te lezen.';
+
+  @override
+  String get healthAccessOpenHealthConnect => 'Health Connect openen';
+
+  @override
+  String get healthSyncAuthorize => 'Importeren starten';
+
+  @override
+  String get healthSyncInstallProvider => 'Health Connect installeren';
+
+  @override
+  String get healthSyncInstallProviderDescription =>
+      'Health Connect is vereist om trainingen te synchroniseren. Installeer het om door te gaan.';
+
+  @override
+  String get healthSyncUnsupported =>
+      'Gezondheidssynchronisatie is niet beschikbaar op dit apparaat.';
+
+  @override
+  String get healthSyncSelectAll => 'Alles selecteren';
+
+  @override
+  String get healthSyncClearSelection => 'Selectie wissen';
+
+  @override
+  String healthSyncImportSelected(int count) {
+    return 'Selectie importeren ($count)';
+  }
+
+  @override
+  String healthSyncImportedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count trainingen geïmporteerd.',
+      one: '$count training geïmporteerd.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get healthSyncNoRouteLabel => 'Geen GPS-route';
+
+  @override
+  String get healthSyncRouteWithheldLabel => 'Toegang tot route vereist';
+
+  @override
+  String get healthSyncEmptyState =>
+      'Geen trainingen gevonden in de geselecteerde periode.';
+
+  @override
+  String get healthSyncEmptyAccessHintIos =>
+      'Als er een training ontbreekt, controleer dan in de Gezondheid-app of Stride trainingen mag lezen. iOS laat Stride niet weten wanneer deze toegang uitstaat.';
+
+  @override
+  String get healthSyncRouteConsentGuidance =>
+      'Sommige trainingen kunnen niet worden geïmporteerd totdat toegang tot trainingsroutes is verleend. Open Health Connect → Rechten en sta trainingsroutes toe voor Stride.';
+
+  @override
+  String get healthSyncNoRouteHintIos =>
+      'Buitentrainingen zonder GPS-route worden zonder kaart geüpload. Als de Gezondheid-app voor een training wel een route toont, open je in de Gezondheid-app je profiel en vervolgens Apps en services, selecteer je Stride en zet je Trainingsroutes aan.';
+
+  @override
+  String get healthSyncHistoryAccessGuidance =>
+      'Oudere trainingen worden niet getoond omdat geen toegang tot eerdere gegevens in Health Connect is verleend. Sta \'Toegang tot eerdere gegevens\' toe voor Stride in Health Connect om ze te importeren.';
+
+  @override
+  String get healthSyncHistoryAccessGuidanceIos =>
+      'Oudere trainingen worden niet getoond omdat Stride alleen je recente Gezondheid-geschiedenis mag lezen. Om ze te importeren, open je de Gezondheid-app, tik je op je profielfoto, dan op Apps en services, selecteer je Stride en laat je het je hele geschiedenis lezen.';
+
+  @override
+  String get healthSyncReviewAccess => 'Toegang controleren';
+
+  @override
+  String get healthSyncAutoSyncTitle => 'Automatisch importeren';
+
+  @override
+  String get healthSyncAutoSyncSubtitle =>
+      'Nieuwe trainingen bij het openen van de app en, indien toegestaan, op de achtergrond.';
+
+  @override
+  String get healthSyncStopImporting => 'Stoppen met importeren';
+
+  @override
+  String get healthSyncStopImportingTitle =>
+      'Stoppen met het importeren van trainingen?';
+
+  @override
+  String get healthSyncStopImportingMessage =>
+      'Automatisch importeren wordt uitgeschakeld en deze telefoon vergeet welke trainingen hij voor deze server heeft geïmporteerd. Geïmporteerde activiteiten blijven in je geschiedenis en Stride behoudt zijn toegang tot gezondheidsgegevens.';
+
+  @override
+  String get healthSyncBadgeNonImportable => 'Niet-importeerbaar';
+
+  @override
+  String get healthSaveToggleLabel => 'Opnames opslaan';
+
+  @override
+  String get healthSaveToggleDescriptionIos =>
+      'Elke training die je op deze iPhone opneemt, wordt met route, afstand en hartslag aan Apple Health toegevoegd. De Apple Watch slaat zijn eigen trainingen op.';
+
+  @override
+  String get healthSaveToggleDescriptionAndroid =>
+      'Elke training die je op deze telefoon of op je Wear OS-horloge opneemt, wordt met route, afstand en hartslag aan Health Connect toegevoegd.';
+
+  @override
+  String get healthSaveAccessMissing => 'Stride mag geen trainingen opslaan.';
+
+  @override
+  String get healthSyncViewAvailable => 'Beschikbaar';
+
+  @override
+  String get healthSyncViewImported => 'Geïmporteerd';
+
+  @override
+  String get healthSyncDateRange => 'Trainingsperiode';
+
+  @override
+  String get healthSyncRange30Days => 'Laatste 30 dagen';
+
+  @override
+  String get healthSyncRange3Months => 'Laatste 3 maanden';
+
+  @override
+  String get healthSyncRange6Months => 'Laatste 6 maanden';
+
+  @override
+  String get healthSyncRangeYear => 'Afgelopen jaar';
+
+  @override
+  String get healthSyncRangeAll => 'Volledige geschiedenis';
+
+  @override
+  String get healthSyncRangeCustom => 'Aangepaste periode';
+
+  @override
+  String get healthSyncImportedEmpty =>
+      'Geen geïmporteerde trainingen voor deze verbinding.';
+
+  @override
+  String healthSyncImportedAt(String dateTime) {
+    return 'Geïmporteerd: $dateTime';
+  }
+
+  @override
+  String get healthSyncRestore => 'Herstellen';
+
+  @override
+  String get sensorsTitle => 'Sensoren';
+
+  @override
+  String get sensorsSettingsSubtitle =>
+      'Hartslagmeters en andere externe sensoren';
+
+  @override
+  String get sensorsHeartRateSection => 'Hartslag';
+
+  @override
+  String get sensorsHeartRateHelp =>
+      'Koppel een bluetooth-hartslagmeter om je hartslag live te zien.';
+
+  @override
+  String get sensorsBluetoothOff =>
+      'Bluetooth staat uit. Schakel het in om een sensor te verbinden.';
+
+  @override
+  String get sensorsBluetoothUnauthorized =>
+      'Geef toegang tot bluetooth om een sensor te verbinden.';
+
+  @override
+  String get sensorsBluetoothUnsupported =>
+      'Dit apparaat ondersteunt geen Bluetooth Low Energy.';
+
+  @override
+  String get sensorsScan => 'Naar sensoren zoeken';
+
+  @override
+  String get sensorsScanning => 'Zoeken…';
+
+  @override
+  String get sensorsStopScan => 'Stoppen';
+
+  @override
+  String get sensorsNoDevices => 'Nog geen hartslagsensoren gevonden.';
+
+  @override
+  String get sensorsAvailableSection => 'Beschikbare sensoren';
+
+  @override
+  String get sensorsSavedSection => 'Opgeslagen sensor';
+
+  @override
+  String get sensorsConnect => 'Verbinden';
+
+  @override
+  String get sensorsConnecting => 'Verbinden…';
+
+  @override
+  String get sensorsConnected => 'Verbonden';
+
+  @override
+  String get sensorsDisconnect => 'Verbinding verbreken';
+
+  @override
+  String get sensorsForget => 'Vergeten';
+
+  @override
+  String get sensorsConnectionFailed =>
+      'Verbinden mislukt. Probeer het opnieuw.';
+
+  @override
+  String get sensorsPermissionRequired =>
+      'Bluetooth-toestemming is vereist om sensoren te vinden.';
+
+  @override
+  String get sensorsUnknownDevice => 'Onbekende sensor';
+
+  @override
+  String sensorsBpm(String bpm) {
+    return '$bpm bpm';
+  }
+
+  @override
+  String get sensorsPowerSection => 'Vermogen';
+
+  @override
+  String get sensorsPowerHelp =>
+      'Koppel een bluetooth-vermogensmeter om je vermogen live te zien.';
+
+  @override
+  String get sensorsNoPowerDevices => 'Nog geen vermogensmeters gevonden.';
+
+  @override
+  String sensorsWatts(String watts) {
+    return '$watts W';
+  }
+
+  @override
+  String get sensorsCadenceSection => 'Cadans';
+
+  @override
+  String get sensorsCadenceHelp =>
+      'Koppel een bluetooth-cadanssensor om je cadans live te zien.';
+
+  @override
+  String get sensorsNoCadenceDevices => 'Nog geen cadanssensoren gevonden.';
+
+  @override
+  String sensorsRpm(String rpm) {
+    return '$rpm rpm';
+  }
+
+  @override
+  String get diagnosticsRemoteTitle => 'Externe crashrapportage';
+
+  @override
+  String get diagnosticsRemoteEnable => 'Crashrapporten verzenden';
+
+  @override
+  String get diagnosticsRemoteEnableSubtitle =>
+      'Verstuur crash- en foutrapporten naar een diagnoseserver. Dit staat los van lokale diagnostiek; je kunt beide, één of geen van beide inschakelen.';
+
+  @override
+  String get diagnosticsRemoteActive => 'Crashrapporten worden verzonden';
+
+  @override
+  String get diagnosticsRemoteNeedsServer =>
+      'Externe crashrapportage is niet beschikbaar in deze versie.';
+
+  @override
+  String unitMeter(String value) {
+    return '$value m';
+  }
+
+  @override
+  String unitKilometer(String value) {
+    return '$value km';
+  }
+
+  @override
+  String unitFoot(String value) {
+    return '$value ft';
+  }
+
+  @override
+  String unitMile(String value) {
+    return '$value mi';
+  }
+
+  @override
+  String unitKilometersPerHour(String value) {
+    return '$value km/h';
+  }
+
+  @override
+  String unitMilesPerHour(String value) {
+    return '$value mph';
+  }
+
+  @override
+  String unitMinutesPerKilometer(String value) {
+    return '$value min/km';
+  }
+
+  @override
+  String unitMinutesPerMile(String value) {
+    return '$value min/mi';
+  }
+
+  @override
+  String unitBpm(String value) {
+    return '$value bpm';
+  }
+
+  @override
+  String unitWatt(String value) {
+    return '$value W';
+  }
+
+  @override
+  String unitRpm(String value) {
+    return '$value rpm';
+  }
+
+  @override
+  String get unitsTitle => 'Eenheden';
+
+  @override
+  String get unitsSubtitle => 'Eenheden voor afstand, snelheid en hoogte';
+
+  @override
+  String get unitsSystemDefault => 'Regio van apparaat volgen';
+
+  @override
+  String get unitsMetric => 'Metrisch (km)';
+
+  @override
+  String get unitsImperial => 'Imperiaal (mi)';
+
+  @override
+  String get errorInsecureRedirectRejected =>
+      'De server probeerde door te verwijzen naar een onveilige verbinding. Het verzoek is geblokkeerd om je inloggegevens te beschermen.';
+
+  @override
+  String get errorTooManyRedirects =>
+      'De server heeft te vaak doorverwezen. Controleer het serveradres.';
+
+  @override
+  String get audioAnnouncementsTitle => 'Audiomeldingen';
+
+  @override
+  String get audioAnnouncementsSubtitle =>
+      'Gesproken updates over afstand, tijd, tempo of snelheid';
+
+  @override
+  String get audioAnnouncementsMasterSwitch =>
+      'Voortgang van activiteit aankondigen';
+
+  @override
+  String get audioAnnouncementsMasterSwitchSubtitle =>
+      'Spreekt tijdens een opname je afstand, tijd, tempo of snelheid uit';
+
+  @override
+  String get audioAnnouncementsDuckSwitch =>
+      'Ander geluid dempen tijdens het spreken';
+
+  @override
+  String get audioAnnouncementsDuckSwitchSubtitle =>
+      'Verlaagt tijdelijk het volume van ander geluid tijdens elke melding';
+
+  @override
+  String get audioAnnouncementsActivitiesHeader =>
+      'Aankondigen tijdens deze activiteiten';
+
+  @override
+  String get audioAnnouncementsByDistance => 'Afstand';
+
+  @override
+  String get audioAnnouncementsByTime => 'Tijd';
+
+  @override
+  String audioAnnouncementsIntervalDistance(String value, String unit) {
+    return 'Elke $value $unit';
+  }
+
+  @override
+  String audioAnnouncementsIntervalTime(String minutes) {
+    return 'Elke $minutes min';
+  }
+
+  @override
+  String get audioAnnouncementsDecreaseInterval => 'Interval verkleinen';
+
+  @override
+  String get audioAnnouncementsIncreaseInterval => 'Interval vergroten';
+
+  @override
+  String get audioAnnouncementsPreview => 'Voorbeeld afspelen';
+
+  @override
+  String get audioAnnouncementsPreviewUnavailable =>
+      'Een voorbeeld van de melding is niet beschikbaar op dit apparaat';
+
+  @override
+  String get audioAnnouncementsAppliesNextRecording =>
+      'Wijzigingen gelden vanaf je volgende opname.';
+
+  @override
+  String get recordingViewStats => 'Statistieken';
+
+  @override
+  String get activitySplitCurrent => 'Huidige split';
+
+  @override
+  String get activitySplitLast => 'Laatste split';
+
+  @override
+  String get activityLap => 'Ronde';
+
+  @override
+  String activityLapNumber(int number) {
+    return 'Ronde $number';
+  }
+
+  @override
+  String get activityLapLast => 'Laatste ronde';
+
+  @override
+  String activityLapProgress(String duration, String distance) {
+    return '$duration · $distance';
+  }
+
+  @override
+  String activityLapSummary(
+    String duration,
+    String distance,
+    String paceOrSpeed,
+  ) {
+    return '$duration · $distance · $paceOrSpeed';
+  }
+
+  @override
+  String get activityLapsHeading => 'Rondes';
+
+  @override
+  String get recordingScreenSettingsTitle => 'Opnamescherm';
+
+  @override
+  String get recordingScreenSettingsSubtitle =>
+      'Wat een opname toont bij het starten';
+
+  @override
+  String get recordingScreenSettingsDescription =>
+      'Kies de weergave waarmee een nieuwe opname begint. Je kunt op elk moment wisselen tussen statistieken en kaart; wisselen verandert deze instelling niet.';
+
+  @override
+  String get splitSettingsTitle => 'Splits';
+
+  @override
+  String get splitSettingsSubtitle => 'Lengte van een split per activiteit';
+
+  @override
+  String get splitSettingsDescription =>
+      'Splits worden getoond tijdens de opname en meldingen worden uitgesproken aan het einde van elke split.';
+
+  @override
+  String get favoriteActivitiesSettingsTitle => 'Favoriete activiteiten';
+
+  @override
+  String get favoriteActivitiesSettingsSubtitle =>
+      'De activiteiten die als eerste worden getoond';
+
+  @override
+  String get favoriteActivitiesSettingsDescription =>
+      'Deze vier activiteiten worden als eerste getoond wanneer je een activiteit kiest, in de app en op je horloge. De andere staan onder Meer activiteiten.';
+
+  @override
+  String favoriteActivitiesSlot(int position) {
+    return 'Favoriet $position';
+  }
+
+  @override
+  String get audioAnnouncementsSplitNote =>
+      'Meldingen worden uitgesproken aan het einde van elke split. Stel de lengte in bij Splits.';
+
+  @override
+  String get recordingViewMap => 'Kaart';
+
+  @override
+  String audioAnnouncementsSpokenMessage(
+    String distance,
+    String duration,
+    String lapMetric,
+    String overallMetric,
+  ) {
+    return 'Afstand $distance. Tijd $duration. Ronde: $lapMetric. Totaal: $overallMetric.';
+  }
+
+  @override
+  String get audioAnnouncementsNoPace => 'Geen tempo';
+
+  @override
+  String audioAnnouncementsSpokenLap(
+    String lap,
+    String duration,
+    String distance,
+    String lapMetric,
+  ) {
+    return 'Ronde $lap. Tijd $duration. Afstand $distance. $lapMetric.';
+  }
+
+  @override
+  String get errorSyncFailed => 'Kan niet synchroniseren met de server';
+}

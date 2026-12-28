@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="activity_recording_notification_text">Spelar in aktivitet</string>
+    <string name="activity_recording_notification_starting">Startar en inspelning</string>
+    <string name="activity_recording_channel_name">Aktivitetsinspelning</string>
+    <string name="activity_recording_channel_description">Permanent avisering som visas medan en aktivitet spelas in.</string>
+    <string name="activity_recording_interrupted_title">Inspelningen avbröts</string>
+    <string name="activity_recording_interrupted_text">Tryck för att återuppta</string>
+    <string name="activity_recording_alert_channel_name">Inspelningsvarningar</string>
+    <string name="activity_recording_alert_channel_description">Visas när en inspelning stoppas medan Stride körs i bakgrunden.</string>
+    <string name="health_rationale_title">Hälsodata i Stride</string>
+    <string name="health_rationale_usage">Stride läser träningspass, rutter, puls och distans endast för att importera aktiviteter: valda och, när automatisk import är på, nya i bakgrunden.</string>
+    <string name="health_rationale_write">Stride skriver också träningspassen du spelar in, med rutt, distans och puls, till Health Connect. Du kan stänga av det i appens inställningar.</string>
+    <string name="health_rationale_storage">Data för valda rutter lagras på den här enheten och laddas bara upp till den Stride-server du ansluter till.</string>
+    <string name="health_rationale_privacy_policy">Integritetspolicy</string>
+</resources>

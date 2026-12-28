@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="activity_recording_notification_text">Etkinlik kaydediliyor</string>
+    <string name="activity_recording_notification_starting">Kayıt başlatılıyor</string>
+    <string name="activity_recording_channel_name">Etkinlik kaydı</string>
+    <string name="activity_recording_channel_description">Bir etkinlik kaydedilirken gösterilen kalıcı bildirim.</string>
+    <string name="activity_recording_interrupted_title">Kayıt kesintiye uğradı</string>
+    <string name="activity_recording_interrupted_text">Sürdürmek için dokunun</string>
+    <string name="activity_recording_alert_channel_name">Kayıt uyarıları</string>
+    <string name="activity_recording_alert_channel_description">Stride arka plandayken bir kayıt durduğunda gösterilir.</string>
+    <string name="health_rationale_title">Stride sağlık verileri</string>
+    <string name="health_rationale_usage">Stride antrenmanları, rotaları, nabzı ve mesafeyi yalnızca etkinlikleri içe aktarmak için okur: seçilenleri ve otomatik içe aktarma açıkken yenilerini arka planda.</string>
+    <string name="health_rationale_write">Stride kaydettiğin antrenmanları rotası, mesafesi ve nabzıyla birlikte Health Connect\'e de yazar. Bunu uygulamanın ayarlarından kapatabilirsin.</string>
+    <string name="health_rationale_storage">Seçilen rota verileri bu cihazda saklanır ve yalnızca bağlandığınız Stride sunucusuna yüklenir.</string>
+    <string name="health_rationale_privacy_policy">Gizlilik politikası</string>
+</resources>
