@@ -12,6 +12,7 @@ import type {
 } from '@/features/activities/types'
 
 import { HttpError } from '@/services/http'
+import { OfflineSessionError } from '@/services/offlineSession'
 import { useAuthStore } from '@/features/auth/stores/auth'
 import {
   fetchActivityDetail,
@@ -378,7 +379,7 @@ describe('retryable offline session reads', () => {
     expect(await loadActivitiesPageWithOfflineCache(params())).toEqual(page)
   })
 
-  it('throws a network-style failure when the offline session has no cached copy', async () => {
+  it('throws an offline session error when the offline session has no cached copy', async () => {
     const auth = useAuthStore()
     auth.isAuthenticated = true
     auth.isOfflineSession = true
@@ -388,7 +389,7 @@ describe('retryable offline session reads', () => {
         authenticated: true,
         viewerId: OWNER_ID,
       }),
-    ).rejects.toBeInstanceOf(TypeError)
+    ).rejects.toBeInstanceOf(OfflineSessionError)
     expect(fetchActivityStreams).not.toHaveBeenCalled()
   })
 })

@@ -13,7 +13,7 @@ import type { OfflineScope } from './offlineCachePolicy'
 import type { ActivityListParams } from '@/features/activities/services/activities'
 
 import { HttpError } from '@/services/http'
-import { isOfflineSessionActive } from '@/services/offlineSession'
+import { isOfflineSessionActive, OfflineSessionError } from '@/services/offlineSession'
 import {
   fetchActivityDetail,
   fetchActivityLaps,
@@ -57,10 +57,6 @@ export function isOfflineReadError(error: unknown): boolean {
   )
 }
 
-function offlineCacheMiss(): Error {
-  return new TypeError('Offline session has no cached data')
-}
-
 async function loadWithOfflineCache<T>(
   scope: OfflineScope | null,
   fetch: () => Promise<T>,
@@ -72,7 +68,7 @@ async function loadWithOfflineCache<T>(
     if (cached !== null) {
       return cached
     }
-    throw offlineCacheMiss()
+    throw new OfflineSessionError()
   }
   try {
     const value = await fetch()
