@@ -290,6 +290,47 @@ describe('ActivityDetailView', () => {
       expect(gallery.props('selectedIndex')).toBe(1)
     })
 
+    it('resets replay engagement when the map is hidden so hover selection drives the chart after remount', async () => {
+      const queryClient = new QueryClient()
+      const wrapper = await mountWithRoute(queryClient)
+      await flushPromises()
+      await nextTick()
+      await vi.waitFor(() =>
+        expect(wrapper.find('[data-testid="activity-replay"]').exists()).toBe(true),
+      )
+      await wrapper.find('[data-testid="activity-replay"] input[type="range"]').setValue('1200000')
+      await flushPromises()
+      await nextTick()
+
+      const detailKey = queryKeys.activities.detail(activityUuid(1))
+      queryClient.setQueryData<Activity>(detailKey, (activity) =>
+        activity ? { ...activity, privacy: { ...activity.privacy, hideMap: true } } : activity,
+      )
+      await flushPromises()
+      await nextTick()
+      expect(wrapper.find('[data-testid="activity-replay"]').exists()).toBe(false)
+
+      queryClient.setQueryData<Activity>(detailKey, (activity) =>
+        activity ? { ...activity, privacy: { ...activity.privacy, hideMap: false } } : activity,
+      )
+      await flushPromises()
+      await nextTick()
+      await vi.waitFor(() =>
+        expect(wrapper.find('[data-testid="activity-replay"]').exists()).toBe(true),
+      )
+
+      const elevationChart = wrapper
+        .findAllComponents(ActivityStreamChart)
+        .find((chart) => chart.props('title') === i18n.global.t('activities.streams.elevation'))
+      const gallery = wrapper.findComponent(ActivityGallery)
+      gallery.vm.$emit('select-index', 1)
+      await flushPromises()
+      await nextTick()
+
+      expect(wrapper.find('[data-testid="activity-replay"]').text()).toContain('00:00')
+      expect(elevationChart!.props('selectedX')).toBeCloseTo(1.5, 6)
+    })
+
     it('seeks the replay playhead only when a hovered map route sample is clicked', async () => {
       const wrapper = await mountWithRoute()
       await flushPromises()

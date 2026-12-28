@@ -313,6 +313,12 @@ function onReplayPlayhead(update: ReplayPlayhead): void {
   }
 }
 
+watch(showReplay, (visible) => {
+  if (!visible) {
+    replayEngaged.value = false
+    replayElapsedMs.value = 0
+  }
+})
 watch(activityId, () => {
   selectedSampleIndex.value = null
   selectedSplitIndex.value = null

@@ -10,6 +10,8 @@ vi.mock('leaflet', async (importOriginal) => {
   return { ...actual, tileLayer: tileLayerSpy, polyline: polylineSpy }
 })
 
+import { Map as LeafletMap } from 'leaflet'
+
 import type { MapViewport } from '@/composables/useMapProvider'
 
 import { setMapProvider, useMapProvider } from '@/composables/useMapProvider'
@@ -186,6 +188,53 @@ describe('createLeafletMapProvider', () => {
 
     instance.setReplayRoute?.(null)
     expect(polylineSpy).toHaveBeenCalledTimes(3)
+    instance.destroy()
+  })
+
+  it('skips redrawing and refitting when update carries unchanged track geometry', () => {
+    const fitBounds = vi.spyOn(LeafletMap.prototype, 'fitBounds')
+    polylineSpy.mockClear()
+    const provider = createLeafletMapProvider()
+    const instance = provider.mount(document.createElement('div'), {
+      track: {
+        points: [
+          { lat: 0, lng: 0 },
+          { lat: 1, lng: 1 },
+        ],
+        start: { lat: 0, lng: 0 },
+        finish: { lat: 1, lng: 1 },
+      },
+    })
+    expect(polylineSpy).toHaveBeenCalledTimes(1)
+    expect(fitBounds).toHaveBeenCalledTimes(1)
+    fitBounds.mockClear()
+
+    instance.update({
+      track: {
+        points: [
+          { lat: 0, lng: 0 },
+          { lat: 1, lng: 1 },
+        ],
+        start: { lat: 0, lng: 0 },
+        finish: { lat: 1, lng: 1 },
+      },
+    })
+    expect(polylineSpy).toHaveBeenCalledTimes(1)
+    expect(fitBounds).not.toHaveBeenCalled()
+
+    instance.update({
+      track: {
+        points: [
+          { lat: 0, lng: 0 },
+          { lat: 2, lng: 2 },
+        ],
+        start: { lat: 0, lng: 0 },
+        finish: { lat: 2, lng: 2 },
+      },
+    })
+    expect(polylineSpy).toHaveBeenCalledTimes(2)
+    expect(fitBounds).toHaveBeenCalledTimes(1)
+    fitBounds.mockRestore()
     instance.destroy()
   })
 

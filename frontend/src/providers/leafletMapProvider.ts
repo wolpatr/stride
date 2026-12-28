@@ -219,6 +219,27 @@ export function createLeafletMapProvider(config: LeafletMapProviderConfig = {}):
         }
       }
 
+      /** Whether two tracks carry the same points and endpoint markers. */
+      const sameTrack = (a: MapTrack, b: MapTrack): boolean => {
+        const samePoint = (left?: GeoPoint, right?: GeoPoint): boolean =>
+          left === right || (!!left && !!right && left.lat === right.lat && left.lng === right.lng)
+        if (
+          a.points.length !== b.points.length ||
+          !samePoint(a.start, b.start) ||
+          !samePoint(a.finish, b.finish)
+        ) {
+          return false
+        }
+        for (let index = 0; index < a.points.length; index += 1) {
+          const left = a.points[index]!
+          const right = b.points[index]!
+          if (left.lat !== right.lat || left.lng !== right.lng) {
+            return false
+          }
+        }
+        return true
+      }
+
       /** Reuses polyline layers to draw contiguous replay runs, adding or removing only as needed. */
       const syncReplayLayers = (
         layers: ReturnType<typeof polyline>[],
@@ -294,7 +315,9 @@ export function createLeafletMapProvider(config: LeafletMapProviderConfig = {}):
 
       return {
         update(next: MapRenderOptions): void {
-          draw(next.track)
+          if (!sameTrack(next.track, currentTrack)) {
+            draw(next.track)
+          }
         },
         recenter(): void {
           fit(currentTrack)
