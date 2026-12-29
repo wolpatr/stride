@@ -5,6 +5,7 @@ import 'package:stride/core/services/platform/url_launcher_service.dart';
 import 'package:stride/features/activity/controllers/local_activity_history_controller.dart';
 import 'package:stride/features/activity/models/activity_type.dart';
 import 'package:stride/features/activity/models/local_activity_record.dart';
+import 'package:stride/features/activity/models/recording_lap.dart';
 import 'package:stride/features/activity/repositories/local_activity_repository.dart';
 import 'package:stride/features/activity/screens/activity_details_screen.dart';
 import 'package:stride/features/activity/services/activity_upload_service.dart';
@@ -567,6 +568,9 @@ class _LoadedController extends LocalActivityHistoryController {
 
   @override
   Future<GpxRoute?> loadRoute(LocalActivityRecord r) async => route;
+
+  @override
+  Future<List<RecordingLap>> loadLaps(LocalActivityRecord r) async => const [];
 
   @override
   Future<void> load() async {}

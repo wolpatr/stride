@@ -120,17 +120,22 @@ class MapSettingsRepository {
     ServerSettings settings, {
     required String origin,
   }) async {
+    var changed = false;
     final url = settings.tileserverUrl;
     if (url != null && url.isNotEmpty && isValidTileServerUrl(url)) {
-      await saveTileServerUrl(url, origin: origin);
+      await _preferences.write(key: _keyForOrigin(origin), value: url);
+      await _preferences.delete(key: _attributionKeyForOrigin(origin));
+      changed = true;
       final attribution = settings.tileserverAttribution?.trim();
       if (attribution != null && attribution.isNotEmpty) {
         await _preferences.write(
           key: _attributionKeyForOrigin(origin),
           value: attribution,
         );
-        changes?.notifyChanged();
       }
+    }
+    if (changed) {
+      changes?.notifyChanged();
     }
   }
 

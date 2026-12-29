@@ -450,7 +450,7 @@ void main() {
         await store.list();
 
         final db = await databaseFactoryFfi.openDatabase(dbPath);
-        expect(await db.getVersion(), 17);
+        expect(await db.getVersion(), 18);
         expect(
           await db.query(
             'sqlite_master',
@@ -461,13 +461,33 @@ void main() {
         );
         final columns = await db.rawQuery('PRAGMA table_info(local_activity)');
         final columnNames = columns.map((column) => column['name']);
-        expect(columnNames, isNot(contains('server_activity_id')));
+        expect(columnNames, contains('server_activity_id'));
         expect(columnNames, contains('max_speed_meters_per_second'));
         expect(columnNames, contains('elevation_gain_meters'));
         await db.close();
         await store.close();
       },
     );
+
+    test('persists and restores the server activity id', () async {
+      final dbPath = '${tempDir.path}${Platform.pathSeparator}activity.db';
+      final store = SqfliteActivityStore(
+        databaseFactory: databaseFactoryFfi,
+        databasePath: dbPath,
+      );
+      await store.upsert(
+        _record(id: 'srv-1').copyWith(serverActivityId: 'server-1'),
+      );
+      await store.close();
+
+      final reopened = SqfliteActivityStore(
+        databaseFactory: databaseFactoryFfi,
+        databasePath: dbPath,
+      );
+      final restored = await reopened.get('srv-1');
+      expect(restored?.serverActivityId, 'server-1');
+      await reopened.close();
+    });
 
     test('persists and restores the idempotency key', () async {
       final dbPath = '${tempDir.path}${Platform.pathSeparator}activity.db';

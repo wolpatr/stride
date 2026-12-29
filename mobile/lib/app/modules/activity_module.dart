@@ -31,6 +31,7 @@ import 'package:stride/features/activity/repositories/start_countdown_settings_r
 import 'package:stride/features/activity/services/activity_finalizer.dart';
 import 'package:stride/features/activity/services/activity_location_recorder.dart';
 import 'package:stride/features/activity/services/activity_recording_service.dart';
+import 'package:stride/features/activity/services/activity_streams_service.dart';
 import 'package:stride/features/activity/services/activity_upload_queue.dart';
 import 'package:stride/features/activity/services/activity_upload_service.dart';
 import 'package:stride/features/activity/services/audio_announcement_preview_adapter.dart';
@@ -94,6 +95,13 @@ class ActivityModule {
     failureCode: AppErrorCode.activityUploadFailed,
     expectedOrigin: expectedOrigin,
     expectedProfileId: expectedProfileId,
+  );
+
+  /// Reads bounded streams and paginated laps of uploaded activities for the
+  /// activity detail map and replay.
+  late final ActivityStreamsService activityStreams = ActivityStreamsService(
+    fetchJson: _auth.apiClient.getJsonObject,
+    endpoints: _infra.endpoints,
   );
 
   late final ActivityUploadService upload = ActivityUploadService(

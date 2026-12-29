@@ -167,6 +167,7 @@ class AppScreens {
       createController: _services.createLocalActivityHistoryController,
       uploadQueue: _services.activity.uploadQueue,
       mapSettingsRepository: _services.createMapSettingsRepository(),
+      activityStreamsService: _services.activity.activityStreams,
     );
   }
 
@@ -196,11 +197,17 @@ class AppScreens {
     Widget healthSync(BuildContext context) => HealthSyncScreen(
       createController: health.createSyncController,
       // Standalone (not beside a history list), so it owns its controller.
-      activityDetailsBuilder: (context, recordId) => ActivityDetailsScreen(
-        recordId: recordId,
-        urlLauncher: infra.urlLauncher,
-        createController: _services.createLocalActivityHistoryController,
-      ),
+      activityDetailsBuilder: (context, recordId) {
+        final mapSettings = _services.createMapSettingsRepository();
+        return ActivityDetailsScreen(
+          recordId: recordId,
+          urlLauncher: infra.urlLauncher,
+          createController: _services.createLocalActivityHistoryController,
+          tileServerUrlProvider: () => mapSettings.getTileServerUrl(),
+          tileAttributionProvider: () => mapSettings.getTileAttribution(),
+          activityStreamsService: activity.activityStreams,
+        );
+      },
     );
     // The import uploads to a server, so a guest's Health screen leaves it
     // out.

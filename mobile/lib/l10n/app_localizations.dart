@@ -1914,6 +1914,282 @@ abstract class AppLocalizations {
   /// **'Not available on this device'**
   String get activityHistoryFileMissing;
 
+  /// Map metric toggle option for the plain brand route - Used in: activity_route_map.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Route'**
+  String get activityMapMetricPlain;
+
+  /// Map recenter control label - Used in: activity_route_map.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Recenter map'**
+  String get activityMapRecenter;
+
+  /// Start marker label - Used in: activity_route_map.dart, flutter_map_activity_backend.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get activityMapStart;
+
+  /// Finish marker label - Used in: activity_route_map.dart, flutter_map_activity_backend.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Finish'**
+  String get activityMapFinish;
+
+  /// Split marker label - Used in: activity_route_map.dart, flutter_map_activity_backend.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Split {index}'**
+  String activityMapSplit(int index);
+
+  /// Screen reader label for the gradient legend - Used in: activity_route_map.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Route colour legend'**
+  String get activityMapLegendSemanticsLabel;
+
+  /// Gradient legend heading with metric and unit - Used in: activity_route_map.dart, activity_route_charts.dart
+  ///
+  /// In en, this message translates to:
+  /// **'{metric} ({unit})'**
+  String activityMapLegendTitle(String metric, String unit);
+
+  /// Distance row label in the map tooltip - Used in: activity_route_model.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Distance'**
+  String get activityMapTooltipDistance;
+
+  /// Elapsed time row label in the map tooltip - Used in: activity_route_model.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Elapsed'**
+  String get activityMapTooltipElapsed;
+
+  /// Pace row label in the map tooltip - Used in: activity_route_model.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Pace'**
+  String get activityMapTooltipPace;
+
+  /// Speed row label in the map tooltip - Used in: activity_route_model.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Speed'**
+  String get activityMapTooltipSpeed;
+
+  /// Elevation row label in the map tooltip - Used in: activity_route_model.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Elevation'**
+  String get activityMapTooltipElevation;
+
+  /// Heart rate row label in the map tooltip - Used in: activity_route_model.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Heart rate'**
+  String get activityMapTooltipHr;
+
+  /// Screen reader label for the map sample tooltip - Used in: activity_route_map.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Selected route point details'**
+  String get activityMapTooltipSemanticsLabel;
+
+  /// Pace metric label - Used in: activity_route_map.dart, activity_route_charts.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Pace'**
+  String get activityStreamsPace;
+
+  /// Speed metric label - Used in: activity_route_map.dart, activity_route_charts.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Speed'**
+  String get activityStreamsSpeed;
+
+  /// Heart rate metric label - Used in: activity_route_map.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Heart rate'**
+  String get activityStreamsHeartRate;
+
+  /// Replay card heading - Used in: activity_replay_panel.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Replay'**
+  String get activityReplayTitle;
+
+  /// Screen reader label for the replay panel - Used in: activity_replay_panel.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Activity replay'**
+  String get activityReplaySemanticsLabel;
+
+  /// Replay play button label - Used in: activity_replay_panel.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Play'**
+  String get activityReplayPlay;
+
+  /// Replay pause button label - Used in: activity_replay_panel.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Pause'**
+  String get activityReplayPause;
+
+  /// Replay recenter button label - Used in: activity_replay_panel.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Recenter'**
+  String get activityReplayRecenter;
+
+  /// Screen reader label for the replay controls group - Used in: activity_replay_panel.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Replay controls'**
+  String get activityReplayControlsSemanticsLabel;
+
+  /// Replay scrubber label - Used in: activity_replay_panel.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Elapsed time'**
+  String get activityReplayScrubberLabel;
+
+  /// Replay speed selector label - Used in: activity_replay_panel.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Speed'**
+  String get activityReplaySpeedLabel;
+
+  /// Replay speed option label - Used in: activity_replay_panel.dart
+  ///
+  /// In en, this message translates to:
+  /// **'{speed}x speed'**
+  String activityReplaySpeedOption(int speed);
+
+  /// Replay split jump label - Used in: activity_replay_panel.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Jump to split'**
+  String get activityReplayJumpToSplit;
+
+  /// Replay split jump option label - Used in: activity_replay_panel.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Split {index}'**
+  String activityReplaySplitOption(int index);
+
+  /// Replay follow camera switch label - Used in: activity_replay_panel.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Follow camera'**
+  String get activityReplayFollow;
+
+  /// Replay reduced motion switch label - Used in: activity_replay_panel.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Reduced motion'**
+  String get activityReplayReducedMotion;
+
+  /// Screen reader label for the replay HUD - Used in: activity_replay_panel.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Current stats'**
+  String get activityReplayHudSemanticsLabel;
+
+  /// Replay HUD elapsed time label - Used in: activity_replay.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Elapsed'**
+  String get activityReplayElapsed;
+
+  /// Replay HUD distance label - Used in: activity_replay.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Distance'**
+  String get activityReplayDistance;
+
+  /// Replay HUD pace label - Used in: activity_replay.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Pace'**
+  String get activityReplayPace;
+
+  /// Replay HUD speed label - Used in: activity_replay.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Speed'**
+  String get activityReplaySpeed;
+
+  /// Replay HUD elevation label - Used in: activity_replay.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Elevation'**
+  String get activityReplayElevation;
+
+  /// Replay HUD heart rate label - Used in: activity_replay.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Heart rate'**
+  String get activityReplayHeartRate;
+
+  /// Replay marker accessibility label - Used in: flutter_map_activity_backend.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Current replay position'**
+  String get activityReplayMarker;
+
+  /// Elevation chart heading - Used in: activity_route_charts.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Elevation'**
+  String get activityElevationChartTitle;
+
+  /// Elevation chart accessibility label - Used in: activity_route_charts.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Elevation chart'**
+  String get activityElevationChartSemanticsLabel;
+
+  /// Elevation chart accessibility value - Used in: activity_route_charts.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Selected elevation {elevation}'**
+  String activityElevationChartValue(String elevation);
+
+  /// Splits chart heading - Used in: activity_route_charts.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Splits'**
+  String get activitySplitsChartTitle;
+
+  /// Split bar accessibility label - Used in: activity_route_charts.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Split {index}: {value}'**
+  String activitySplitBarSemanticsLabel(int index, String value);
+
+  /// Chart basis toggle label - Used in: activity_details_screen.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Chart x-axis'**
+  String get activityChartBasisLabel;
+
+  /// Chart basis option for distance - Used in: activity_details_screen.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Distance'**
+  String get activityChartBasisDistance;
+
+  /// Chart basis option for time - Used in: activity_details_screen.dart
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get activityChartBasisTime;
+
   /// Record tab label - Used in: app_bottom_nav.dart
   ///
   /// In en, this message translates to:

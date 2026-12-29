@@ -400,6 +400,7 @@ class ActivityUploadService {
           pendingServerTypeActivityId: needsServerType
               ? serverActivityId
               : null,
+          serverActivityId: serverActivityId ?? updated.serverActivityId,
         );
         if (!await repository.updateIfPresent(updated)) {
           throw const AppException(AppErrorCode.activityLocalActivityNotFound);

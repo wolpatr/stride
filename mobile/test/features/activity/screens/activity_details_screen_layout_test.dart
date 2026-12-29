@@ -102,6 +102,10 @@ void main() {
         ],
       );
 
+      await tester.scrollUntilVisible(
+        find.text(_l10n.activityLapNumber(2)),
+        300,
+      );
       expect(find.text(_l10n.activityLapsHeading), findsOneWidget);
       expect(find.text(_l10n.activityLapNumber(1)), findsOneWidget);
       expect(

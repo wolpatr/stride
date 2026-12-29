@@ -5,10 +5,15 @@ import 'package:stride/core/utils/gpx_document_builder.dart';
 /// the coordinates within each. Segments preserve pause/resume boundaries so a
 /// route can be drawn without connecting across gaps.
 class GpxRoute {
-  const GpxRoute({required this.segments});
+  const GpxRoute({required this.segments, this.trackSegments});
 
   /// Non-empty track segments, each a list of at least one coordinate.
   final List<List<LatLng>> segments;
+
+  /// The timed track points of each segment, when the document carried times.
+  /// Used by the activity detail map and replay to build streams from the
+  /// local file without fetching full resolution data.
+  final List<List<GpxTrackPoint>>? trackSegments;
 
   /// All coordinates flattened across every segment, in order.
   List<LatLng> get points => [for (final segment in segments) ...segment];
@@ -65,7 +70,11 @@ class GpxRouteParser {
     if (segments.isEmpty) {
       return null;
     }
-    return GpxRoute(segments: segments);
+    final track = parseTrack(gpx);
+    return GpxRoute(
+      segments: segments,
+      trackSegments: track.isEmpty ? null : track,
+    );
   }
 
   /// The track of [gpx] with the time, elevation and heart rate of each

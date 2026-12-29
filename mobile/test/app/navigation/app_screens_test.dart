@@ -155,6 +155,9 @@ void main() {
       'record-1',
     ) as ActivityDetailsScreen;
     expect(details.recordId, 'record-1');
+    expect(details.tileServerUrlProvider, isNotNull);
+    expect(details.tileAttributionProvider, isNotNull);
+    expect(details.activityStreamsService, isNotNull);
 
     final deviceAccess =
         destinations.deviceAccess(context) as DeviceAccessScreen;
