@@ -45,7 +45,7 @@ class ActivityMapRenderModel {
 ///
 /// The shipped default is the `flutter_map` raster fallback. A MapLibre-backed
 /// Flutter implementation can implement this interface and receive the same
-/// route model, style URLs and callbacks without changing the controls,
+/// route model, tile source and callbacks without changing the controls,
 /// legend, tooltip, replay or chart wiring.
 abstract interface class ActivityMapBackend {
   Widget build(BuildContext context, ActivityMapRenderModel model);

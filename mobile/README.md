@@ -62,9 +62,15 @@ v3.0.
 - Error problem types use the Stride URNs (`urn:stride:error:*`) and build-time defines use
   `STRIDE_*` names (`STRIDE_CRASH_REPORTING_DSN`, `STRIDE_CLOUD_BASE_URL`,
   `STRIDE_ALLOWED_TILE_HOSTS`; opt-in crash reporting stays inactive without a DSN).
-- The existing map layer (`lib/features/map`, `lib/shared/map`, `flutter_map` with
-  OpenStreetMap tiles) is kept isolated. Implementing the MapLibre map and replay parity
-  is a separate follow-on task.
+- Activity details render the route map and interactive replay on the existing
+  `flutter_map` raster layer (`lib/shared/map`): route casing and base line, direction
+  chevrons, start/finish and split markers, a toggleable pace/speed/heart-rate gradient
+  with legend and sample tooltip, synced elevation and splits charts, and replay with
+  play/pause, scrubber, 1x/2x/4x/8x speeds, split jumps, an interpolated marker,
+  travelled/remaining route, current-stat HUD, follow camera, reduced-motion support and
+  keyboard/accessibility controls. Streams and laps come from the existing Stride API, and
+  privacy-hidden fields stay hidden. A MapLibre-backed Flutter map backend remains a
+  separate follow-on.
 
 ### Known limitations
 
