@@ -52,6 +52,7 @@ $flutter = Join-Path $FlutterSdk 'bin\flutter.bat'
 if (-not (Test-Path -LiteralPath $flutter -PathType Leaf)) {
     Fail "Flutter not found at $flutter. Point -FlutterSdk at the SDK directory that contains bin\flutter.bat."
 }
+$flutter = (Resolve-Path -LiteralPath $flutter).Path
 
 $previousErrorAction = $ErrorActionPreference
 $ErrorActionPreference = 'Continue'
@@ -87,6 +88,14 @@ if (-not (Test-Path -LiteralPath $platforms -PathType Container) -or
 
 $mobile = Split-Path -Parent $PSScriptRoot
 
+$signingVariableNames = @(
+    'ANDROID_KEYSTORE_PATH',
+    'ANDROID_KEYSTORE_PASSWORD',
+    'ANDROID_KEY_ALIAS',
+    'ANDROID_KEY_PASSWORD'
+)
+$debugSigning = $null
+
 $keyProperties = Join-Path $mobile 'android\key.properties'
 if (-not (Test-Path -LiteralPath $keyProperties -PathType Leaf)) {
     $signingVariables = @(
@@ -111,10 +120,12 @@ if (-not (Test-Path -LiteralPath $keyProperties -PathType Leaf)) {
             }
         }
         Write-Host "No upload key configured; signing the APK with the Android debug key at $debugKeystore. Use it for personal sideloading only."
-        $env:ANDROID_KEYSTORE_PATH = $debugKeystore
-        $env:ANDROID_KEYSTORE_PASSWORD = 'android'
-        $env:ANDROID_KEY_ALIAS = 'androiddebugkey'
-        $env:ANDROID_KEY_PASSWORD = 'android'
+        $debugSigning = @{
+            ANDROID_KEYSTORE_PATH     = $debugKeystore
+            ANDROID_KEYSTORE_PASSWORD = 'android'
+            ANDROID_KEY_ALIAS         = 'androiddebugkey'
+            ANDROID_KEY_PASSWORD      = 'android'
+        }
     }
 }
 
@@ -125,12 +136,22 @@ $env:Path = "$(Join-Path $env:JAVA_HOME 'bin');$(Join-Path $env:ANDROID_HOME 'pl
 
 Push-Location $mobile
 try {
+    if ($null -ne $debugSigning) {
+        foreach ($name in $signingVariableNames) {
+            Set-Item -Path "Env:$name" -Value $debugSigning[$name]
+        }
+    }
     & $flutter build apk --release --android-project-arg=stride.wearable=false
     if ($LASTEXITCODE -ne 0) {
         Fail "flutter build apk failed with exit code $LASTEXITCODE."
     }
 } finally {
     Pop-Location
+    if ($null -ne $debugSigning) {
+        foreach ($name in $signingVariableNames) {
+            Remove-Item -Path "Env:$name"
+        }
+    }
 }
 
 $apk = Join-Path $mobile 'build\app\outputs\flutter-apk\app-release.apk'

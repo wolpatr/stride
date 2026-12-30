@@ -188,6 +188,8 @@ curl.exe -f http://192.168.1.20:8080/api/v1/about
 
 The phone must be on the same network and able to reach the published port 8080. If it cannot connect, allow Docker Desktop or the port through Windows Firewall for the network the PC is on; Windows may classify a new Wi-Fi network as `Public`. The bind mount is served by Docker Desktop, so the Linux `chown 1000:1000` step does not apply.
 
+At a plain-http address a browser cannot keep you signed in: the server marks its refresh and SSO cookies `Secure`, so browsers refuse to store them over `http://` and a reload or SSO binding loses the session. Set up a [reverse proxy](reverse-proxy.md) with https for durable browser use. The phone app is unaffected because it receives its refresh token in the response body.
+
 ## First sign-in
 
 A new installation has no account and no default password. The first time you open Stride in a browser, it shows an onboarding page where you create the first administrator:
