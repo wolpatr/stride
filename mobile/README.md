@@ -153,6 +153,33 @@ A release build requires an upload keystore and `android/key.properties` or the
 `ANDROID_KEYSTORE_*` environment variables; never commit them (they are gitignored). No
 keystore or release signing is configured in this repository.
 
+## Build the phone APK on Windows
+
+`tool/build_apk.ps1` builds the release APK for the phone with the Wear OS link disabled and
+prints the artifact path. Point it at the Flutter SDK, a JDK 17 or 21, and the Android SDK;
+it verifies each toolchain and stops with an error when a path is missing or the JDK
+version is wrong:
+
+```powershell
+cd mobile
+.\tool\build_apk.ps1 `
+  -FlutterSdk C:\flutter `
+  -JavaHome C:\jdk-17 `
+  -AndroidSdk "$env:LOCALAPPDATA\Android\Sdk"
+```
+
+The parameters default to the `FLUTTER_SDK`, `JAVA_HOME` and `ANDROID_HOME` (or
+`ANDROID_SDK_ROOT`) environment variables. Android SDK platform 37.0, build-tools 37.0.0
+and the NDK that Flutter 3.50.3 expects are required.
+
+Without `ANDROID_KEYSTORE_*` upload-key credentials the script signs the APK with the
+standard Android debug keystore (`%USERPROFILE%\.android\debug.keystore`, created by a
+debug build) and says so. A debug-signed release APK is fine for personal sideloading; a
+keystore for distribution belongs outside the repository, with its path and passwords in
+the ignored `android/key.properties` or the environment.
+
+The artifact is `build\app\outputs\flutter-apk\app-release.apk`.
+
 ## Build for iOS
 
 Requires macOS with Xcode (cannot be done on Linux). Debug simulator build:

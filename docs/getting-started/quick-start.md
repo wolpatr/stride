@@ -139,6 +139,48 @@ sudo docker compose up -d
 * Open `http://<IP-OF-YOUR-SERVER>:8080` (unencrypted).
 * You cannot log in yet, because `STRIDE_HOST` does not match this URL. Set up a [reverse proxy](reverse-proxy.md) next.
 
+## Windows with Docker Desktop
+
+Docker Desktop runs the same Compose stack on Windows. Install Docker Desktop, start it, and wait until `docker version` prints a `Server` section before building.
+
+Clone the repository and copy the example files inside the checkout:
+
+```powershell
+Copy-Item .env.example .env
+Copy-Item docker-compose.yml.example docker-compose.yml
+```
+
+Create the data directories and set `LOCAL_PATH` in `.env` to that absolute path. Forward slashes work in `.env`:
+
+```powershell
+New-Item -ItemType Directory -Force C:\stride-data\backend\data, C:\stride-data\backend\logs, C:\stride-data\postgres
+# .env
+# LOCAL_PATH=C:/stride-data
+```
+
+Replace `DB_PASSWORD`, `POSTGRES_PASSWORD`, `SECRET_KEY` and `FERNET_KEY` with generated values, as the previous section describes. These PowerShell snippets print one value each:
+
+```powershell
+$bytes = [byte[]]::new(32)
+[Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($bytes)
+# DB_PASSWORD and POSTGRES_PASSWORD
+($bytes | ForEach-Object { $_.ToString('x2') }) -join ''
+# FERNET_KEY
+[Convert]::ToBase64String($bytes).Replace('+', '-').Replace('/', '_')
+```
+
+Set `STRIDE_HOST` to the LAN address the phone will use, for example `http://192.168.1.20:8080`. Get the Wi-Fi IPv4 address with `Get-NetIPAddress -AddressFamily IPv4` and set `ALLOWED_REDIRECT_URIS` only if you need a redirect other than the app's default callback.
+
+Build and start the stack from the checkout, then check it on the LAN address:
+
+```powershell
+docker compose up -d --build
+docker compose ps
+curl.exe -f http://192.168.1.20:8080/api/v1/about
+```
+
+Docker Desktop publishes port 8080 through its backend, which its firewall rules allow on the `Public` profile by default. If Windows Firewall still drops connections from the phone, allow the published port for the private network. The bind mount is served by Docker Desktop, so the Linux `chown 1000:1000` step does not apply.
+
 ## First sign-in
 
 A new installation has no account and no default password. The first time you open Stride in a browser, it shows an onboarding page where you create the first administrator:
