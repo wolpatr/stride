@@ -200,6 +200,12 @@ A new installation has no account and no default password. The first time you op
     docker compose logs stride | grep setup_token
     ```
 
+    On Windows PowerShell:
+
+    ```powershell
+    docker compose logs stride | Select-String setup_token
+    ```
+
 2. Open Stride at the address set in `STRIDE_HOST`.
 3. Enter the setup token, then the name, username, email and password of the first administrator. The password must meet the [password rules](../features/accounts-and-sign-in.md#password-rules): by default at least 15 characters, and not a common password, the username or the email.
 4. Submit the form. The administrator account is created and the onboarding page is closed for good. Sign in on the normal login page with the username and password you chose.
