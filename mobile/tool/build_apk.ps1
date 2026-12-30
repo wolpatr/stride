@@ -4,7 +4,8 @@ Builds the Stride phone APK on Windows and prints the artifact path.
 
 .DESCRIPTION
 Builds a release APK for the phone app only (no Wear OS). Without
-upload-key credentials it signs with the Android debug key, which is
+upload-key credentials it signs with the Android debug key, creating
+the standard debug keystore when it does not exist yet, which is
 enough for personal sideloading.
 
 Point the script at the toolchains with -FlutterSdk, -JavaHome and
@@ -84,25 +85,38 @@ if (-not (Test-Path -LiteralPath $platforms -PathType Container) -or
     Fail "Android SDK not found at $AndroidSdk (expected platforms\ and build-tools\). Point -AndroidSdk at the SDK root."
 }
 
-$signingVariables = @(
-    $env:ANDROID_KEYSTORE_PATH,
-    $env:ANDROID_KEYSTORE_PASSWORD,
-    $env:ANDROID_KEY_ALIAS,
-    $env:ANDROID_KEY_PASSWORD
-)
-if (@($signingVariables | Where-Object { -not [string]::IsNullOrWhiteSpace($_) }).Count -eq 0) {
-    $debugKeystore = Join-Path $env:USERPROFILE '.android\debug.keystore'
-    if (-not (Test-Path -LiteralPath $debugKeystore -PathType Leaf)) {
-        Fail "Release builds need upload-key credentials in ANDROID_KEYSTORE_PATH, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS and ANDROID_KEY_PASSWORD, or the standard Android debug keystore at $debugKeystore (created by a debug build). Set the upload-key variables to sign for distribution."
-    }
-    Write-Host "No upload key configured; signing the APK with the Android debug key at $debugKeystore. Use it for personal sideloading only."
-    $env:ANDROID_KEYSTORE_PATH = $debugKeystore
-    $env:ANDROID_KEYSTORE_PASSWORD = 'android'
-    $env:ANDROID_KEY_ALIAS = 'androiddebugkey'
-    $env:ANDROID_KEY_PASSWORD = 'android'
-}
-
 $mobile = Split-Path -Parent $PSScriptRoot
+
+$keyProperties = Join-Path $mobile 'android\key.properties'
+if (-not (Test-Path -LiteralPath $keyProperties -PathType Leaf)) {
+    $signingVariables = @(
+        $env:ANDROID_KEYSTORE_PATH,
+        $env:ANDROID_KEYSTORE_PASSWORD,
+        $env:ANDROID_KEY_ALIAS,
+        $env:ANDROID_KEY_PASSWORD
+    )
+    if (@($signingVariables | Where-Object { -not [string]::IsNullOrWhiteSpace($_) }).Count -eq 0) {
+        $debugKeystore = Join-Path $env:USERPROFILE '.android\debug.keystore'
+        if (-not (Test-Path -LiteralPath $debugKeystore -PathType Leaf)) {
+            $keytool = Join-Path $JavaHome 'bin\keytool.exe'
+            if (-not (Test-Path -LiteralPath $keytool -PathType Leaf)) {
+                Fail "keytool not found at $keytool. Point -JavaHome at a JDK 17 or 21 directory that contains bin\keytool.exe."
+            }
+            New-Item -ItemType Directory -Force (Split-Path -Parent $debugKeystore) | Out-Null
+            & $keytool -genkeypair -keystore $debugKeystore -storepass android -keypass android `
+                -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 `
+                -dname 'CN=Android Debug,O=Android,C=US'
+            if ($LASTEXITCODE -ne 0) {
+                Fail "Could not create the Android debug keystore at $debugKeystore (keytool exit code $LASTEXITCODE)."
+            }
+        }
+        Write-Host "No upload key configured; signing the APK with the Android debug key at $debugKeystore. Use it for personal sideloading only."
+        $env:ANDROID_KEYSTORE_PATH = $debugKeystore
+        $env:ANDROID_KEYSTORE_PASSWORD = 'android'
+        $env:ANDROID_KEY_ALIAS = 'androiddebugkey'
+        $env:ANDROID_KEY_PASSWORD = 'android'
+    }
+}
 
 $env:JAVA_HOME = (Resolve-Path -LiteralPath $JavaHome).Path
 $env:ANDROID_HOME = (Resolve-Path -LiteralPath $AndroidSdk).Path

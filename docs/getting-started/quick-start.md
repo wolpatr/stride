@@ -161,11 +161,18 @@ New-Item -ItemType Directory -Force C:\stride-data\backend\data, C:\stride-data\
 Replace `DB_PASSWORD`, `POSTGRES_PASSWORD`, `SECRET_KEY` and `FERNET_KEY` with generated values, as the previous section describes. These PowerShell snippets print one value each:
 
 ```powershell
+function New-HexSecret {
+    $bytes = [byte[]]::new(32)
+    [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($bytes)
+    ($bytes | ForEach-Object { $_.ToString('x2') }) -join ''
+}
+# DB_PASSWORD and POSTGRES_PASSWORD (use the same value for both)
+New-HexSecret
+# SECRET_KEY
+New-HexSecret
+# FERNET_KEY
 $bytes = [byte[]]::new(32)
 [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($bytes)
-# DB_PASSWORD and POSTGRES_PASSWORD
-($bytes | ForEach-Object { $_.ToString('x2') }) -join ''
-# FERNET_KEY
 [Convert]::ToBase64String($bytes).Replace('+', '-').Replace('/', '_')
 ```
 
@@ -179,7 +186,7 @@ docker compose ps
 curl.exe -f http://192.168.1.20:8080/api/v1/about
 ```
 
-Docker Desktop publishes port 8080 through its backend, which its firewall rules allow on the `Public` profile by default. If Windows Firewall still drops connections from the phone, allow the published port for the private network. The bind mount is served by Docker Desktop, so the Linux `chown 1000:1000` step does not apply.
+The phone must be on the same network and able to reach the published port 8080. If it cannot connect, allow Docker Desktop or the port through Windows Firewall for the network the PC is on; Windows may classify a new Wi-Fi network as `Public`. The bind mount is served by Docker Desktop, so the Linux `chown 1000:1000` step does not apply.
 
 ## First sign-in
 

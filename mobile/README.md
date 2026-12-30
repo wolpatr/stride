@@ -172,11 +172,14 @@ The parameters default to the `FLUTTER_SDK`, `JAVA_HOME` and `ANDROID_HOME` (or
 `ANDROID_SDK_ROOT`) environment variables. Android SDK platform 37.0, build-tools 37.0.0
 and the NDK that Flutter 3.50.3 expects are required.
 
-Without `ANDROID_KEYSTORE_*` upload-key credentials the script signs the APK with the
-standard Android debug keystore (`%USERPROFILE%\.android\debug.keystore`, created by a
-debug build) and says so. A debug-signed release APK is fine for personal sideloading; a
-keystore for distribution belongs outside the repository, with its path and passwords in
-the ignored `android/key.properties` or the environment.
+Without `ANDROID_KEYSTORE_*` upload-key credentials and without
+`android/key.properties` the script signs the APK with the standard Android debug
+keystore (`%USERPROFILE%\.android\debug.keystore`), creating it with `keytool` from the
+JDK when it does not exist yet, and says so. With `android/key.properties` present the
+script leaves signing to Gradle, which reads that file. A debug-signed release APK is
+fine for personal sideloading; a keystore for distribution belongs outside the
+repository, with its path and passwords in the ignored `android/key.properties` or the
+environment.
 
 The artifact is `build\app\outputs\flutter-apk\app-release.apk`.
 
