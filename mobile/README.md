@@ -83,7 +83,7 @@ v3.0.
 
 - Flutter **3.50.3** (Dart 3.14.3), pinned by `.flutter-version`.
 - Android builds: Android SDK with API 37 (compileSdk 37 / minor 0, Wear OS compileSdk
-  37.1), JDK 17, Gradle wrapper (Gradle 9.9.4 is downloaded by the wrapper).
+  37.1), JDK 17 or 21, Gradle wrapper (Gradle 9.9.4 is downloaded by the wrapper).
 - iOS builds: macOS with current Xcode (iOS 17+, watchOS 10+), CocoaPods if plugins need it,
   and Apple signing credentials for a device/archive build.
 

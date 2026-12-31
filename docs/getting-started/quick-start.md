@@ -1,13 +1,13 @@
 # Quick start
 
-This guide covers hosting your own production instance of Stride with Docker Compose. You can run Stride without a domain and reverse proxy, but this guide assumes you will add both afterwards (see [Reverse proxy](reverse-proxy.md)). Stride runs on any machine that supports OCI containers. The examples use Debian 13 (Debian 12 should also work).
+This guide covers hosting your own production instance of Stride with Docker Compose. You can run Stride without a domain and reverse proxy, but this guide assumes you will add both afterwards (see [Reverse proxy](reverse-proxy.md)). Stride runs on any machine that supports OCI containers. The Linux examples use Debian 13 (Debian 12 should also work).
 
 ## Prerequisites
 
 * A domain name pointing to your external IP address.
 * Firewall rules (and NAT, if you are on IPv4) that allow ports 80 and 443 to your server.
 * A server with enough disk space for your activity files.
-* A Linux distribution that provides the `docker compose` CLI.
+* A Linux distribution, or Windows with Docker Desktop ([Windows with Docker Desktop](#windows-with-docker-desktop)), that provides the `docker compose` CLI.
 
 ## Installing Docker
 
@@ -158,7 +158,7 @@ New-Item -ItemType Directory -Force C:\stride-data\backend\data, C:\stride-data\
 # LOCAL_PATH=C:/stride-data
 ```
 
-Replace `DB_PASSWORD`, `POSTGRES_PASSWORD`, `SECRET_KEY` and `FERNET_KEY` with generated values, as the previous section describes. These PowerShell snippets print one value each:
+Replace `DB_PASSWORD`, `POSTGRES_PASSWORD`, `SECRET_KEY` and `FERNET_KEY` with generated values, as [the `.env` description](#creating-the-docker-compose-and-env-file) says. These PowerShell snippets print one value each:
 
 ```powershell
 function New-HexSecret {
