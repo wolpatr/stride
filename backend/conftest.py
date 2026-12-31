@@ -6,9 +6,22 @@ time. ``pythonpath = ["app"]`` in ``pyproject.toml`` exposes the app
 packages without per-file ``sys.path`` mutation.
 """
 
+import importlib.util
+import os
+import sys
 from pathlib import Path
 
 from dotenv import load_dotenv
+
+# ``python-magic-bin`` ships ``libmagic.dll`` inside the ``magic`` package, while ``python-magic``'s
+# Windows loader searches only the current directory and ``PATH``. Expose the bundled directory
+# before any app import reaches ``safeuploads`` -> ``magic``.
+if sys.platform == 'win32':
+    _magic_spec = importlib.util.find_spec('magic')
+    if _magic_spec is not None and _magic_spec.origin is not None:
+        _libmagic_dir = Path(_magic_spec.origin).parent / 'libmagic'
+        if _libmagic_dir.is_dir():
+            os.environ['PATH'] = os.pathsep.join([str(_libmagic_dir), os.environ.get('PATH', '')])
 
 # Load test environment variables before any app module is imported.
 load_dotenv(dotenv_path=Path(__file__).parent / ".env.test")
