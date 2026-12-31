@@ -1,13 +1,13 @@
 # Quick start
 
-This guide covers hosting your own production instance of Stride with Docker Compose. You can run Stride without a domain and reverse proxy, but this guide assumes you will add both afterwards (see [Reverse proxy](reverse-proxy.md)). Stride runs on any machine that supports OCI containers. The examples use Debian 13 (Debian 12 should also work).
+This guide covers hosting your own production instance of Stride with Docker Compose. You can run Stride without a domain and reverse proxy, but this guide assumes you will add both afterwards (see [Reverse proxy](reverse-proxy.md)). Stride runs on any machine that supports OCI containers. The Linux examples use Debian 13 (Debian 12 should also work).
 
 ## Prerequisites
 
 * A domain name pointing to your external IP address.
 * Firewall rules (and NAT, if you are on IPv4) that allow ports 80 and 443 to your server.
 * A server with enough disk space for your activity files.
-* A Linux distribution that provides the `docker compose` CLI.
+* A Linux distribution, or Windows with Docker Desktop ([Windows with Docker Desktop](#windows-with-docker-desktop)), that provides the `docker compose` CLI.
 
 ## Installing Docker
 
@@ -139,6 +139,57 @@ sudo docker compose up -d
 * Open `http://<IP-OF-YOUR-SERVER>:8080` (unencrypted).
 * You cannot log in yet, because `STRIDE_HOST` does not match this URL. Set up a [reverse proxy](reverse-proxy.md) next.
 
+## Windows with Docker Desktop
+
+Docker Desktop runs the same Compose stack on Windows. Install Docker Desktop, start it, and wait until `docker version` prints a `Server` section before building.
+
+Clone the repository and copy the example files inside the checkout:
+
+```powershell
+Copy-Item .env.example .env
+Copy-Item docker-compose.yml.example docker-compose.yml
+```
+
+Create the data directories and set `LOCAL_PATH` in `.env` to that absolute path. Forward slashes work in `.env`:
+
+```powershell
+New-Item -ItemType Directory -Force C:\stride-data\backend\data, C:\stride-data\backend\logs, C:\stride-data\postgres
+# .env
+# LOCAL_PATH=C:/stride-data
+```
+
+Replace `DB_PASSWORD`, `POSTGRES_PASSWORD`, `SECRET_KEY` and `FERNET_KEY` with generated values, as [the `.env` description](#creating-the-docker-compose-and-env-file) says. These PowerShell snippets print one value each:
+
+```powershell
+function New-HexSecret {
+    $bytes = [byte[]]::new(32)
+    [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($bytes)
+    ($bytes | ForEach-Object { $_.ToString('x2') }) -join ''
+}
+# DB_PASSWORD and POSTGRES_PASSWORD (use the same value for both)
+New-HexSecret
+# SECRET_KEY
+New-HexSecret
+# FERNET_KEY
+$bytes = [byte[]]::new(32)
+[Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($bytes)
+[Convert]::ToBase64String($bytes).Replace('+', '-').Replace('/', '_')
+```
+
+Set `STRIDE_HOST` to the LAN address the phone will use, for example `http://192.168.1.20:8080`. Get the Wi-Fi IPv4 address with `Get-NetIPAddress -AddressFamily IPv4` and set `ALLOWED_REDIRECT_URIS` only if you need a redirect other than the app's default callback.
+
+Build and start the stack from the checkout, then check it on the LAN address:
+
+```powershell
+docker compose up -d --build
+docker compose ps
+curl.exe -f http://192.168.1.20:8080/api/v1/about
+```
+
+The phone must be on the same network and able to reach the published port 8080. If it cannot connect, allow Docker Desktop or the port through Windows Firewall for the network the PC is on; Windows may classify a new Wi-Fi network as `Public`. The bind mount is served by Docker Desktop, so the Linux `chown 1000:1000` step does not apply.
+
+At a plain-http address a browser cannot keep you signed in: the server marks its refresh and SSO cookies `Secure`, so browsers refuse to store them over `http://` and a reload or SSO binding loses the session. Set up a [reverse proxy](reverse-proxy.md) with https for durable browser use. The phone app is unaffected because it receives its refresh token in the response body.
+
 ## First sign-in
 
 A new installation has no account and no default password. The first time you open Stride in a browser, it shows an onboarding page where you create the first administrator:
@@ -147,6 +198,12 @@ A new installation has no account and no default password. The first time you op
 
     ```bash
     docker compose logs stride | grep setup_token
+    ```
+
+    On Windows PowerShell:
+
+    ```powershell
+    docker compose logs stride | Select-String setup_token
     ```
 
 2. Open Stride at the address set in `STRIDE_HOST`.

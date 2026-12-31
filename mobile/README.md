@@ -83,7 +83,7 @@ v3.0.
 
 - Flutter **3.50.3** (Dart 3.14.3), pinned by `.flutter-version`.
 - Android builds: Android SDK with API 37 (compileSdk 37 / minor 0, Wear OS compileSdk
-  37.1), JDK 17, Gradle wrapper (Gradle 9.9.4 is downloaded by the wrapper).
+  37.1), JDK 17 or 21, Gradle wrapper (Gradle 9.9.4 is downloaded by the wrapper).
 - iOS builds: macOS with current Xcode (iOS 17+, watchOS 10+), CocoaPods if plugins need it,
   and Apple signing credentials for a device/archive build.
 
@@ -152,6 +152,36 @@ watch build is run from `mobile/android` with
 A release build requires an upload keystore and `android/key.properties` or the
 `ANDROID_KEYSTORE_*` environment variables; never commit them (they are gitignored). No
 keystore or release signing is configured in this repository.
+
+## Build the phone APK on Windows
+
+`tool/build_apk.ps1` builds the release APK for the phone with the Wear OS link disabled and
+prints the artifact path. Point it at the Flutter SDK, a JDK 17 or 21, and the Android SDK;
+it verifies each toolchain and stops with an error when a path is missing or the JDK
+version is wrong:
+
+```powershell
+cd mobile
+.\tool\build_apk.ps1 `
+  -FlutterSdk C:\flutter `
+  -JavaHome C:\jdk-17 `
+  -AndroidSdk "$env:LOCALAPPDATA\Android\Sdk"
+```
+
+The parameters default to the `FLUTTER_SDK`, `JAVA_HOME` and `ANDROID_HOME` (or
+`ANDROID_SDK_ROOT`) environment variables. Android SDK platform 37.0, build-tools 37.0.0
+and the NDK that Flutter 3.50.3 expects are required.
+
+Without `ANDROID_KEYSTORE_*` upload-key credentials and without
+`android/key.properties` the script signs the APK with the standard Android debug
+keystore (`%USERPROFILE%\.android\debug.keystore`), creating it with `keytool` from the
+JDK when it does not exist yet, and says so. With `android/key.properties` present the
+script leaves signing to Gradle, which reads that file. A debug-signed release APK is
+fine for personal sideloading; a keystore for distribution belongs outside the
+repository, with its path and passwords in the ignored `android/key.properties` or the
+environment.
+
+The artifact is `build\app\outputs\flutter-apk\app-release.apk`.
 
 ## Build for iOS
 

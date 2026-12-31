@@ -81,6 +81,10 @@ test = [
     "pytest-xdist>=3.8.0",
     "testcontainers[postgres]>=4.15.0",
     "filelock>=4.3.3",
+    # safeuploads imports python-magic, which needs the native libmagic library.
+    # The Docker image installs it with apt; Windows hosts have no package manager
+    # for it, so bundle the DLL through the test-only Windows wheel.
+    "python-magic-bin>=0.4.14; sys_platform == 'win32'",
 ]
 dev = [
     "hatch>=1.18.2",

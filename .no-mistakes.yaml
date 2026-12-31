@@ -6,9 +6,7 @@ commands:
     uv --directory backend sync --frozen --no-dev --group test --group lint --no-install-project
     npm --prefix frontend ci --no-audit --no-fund
   test: |
-    tmp="$(mktemp -d "$PWD/.pytest-tmp.XXXXXX")"
-    trap 'rm -rf "$tmp"' EXIT
-    TMPDIR="$tmp" uv --directory backend run --no-sync pytest -n auto -q
+    uv --directory backend run --no-sync pytest -n auto -q
     npm --prefix frontend run test
   lint: |
     PYTHONPATH=app uv --directory backend run --no-sync lint-imports
